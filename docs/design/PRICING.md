@@ -47,7 +47,7 @@ The lines lock with the rest of the price when the rider books. A later change t
 
 A percentage of the fare is not allowed. A subscription, or any other fee charged to a driver to be online, is not allowed. Those limits are core rules.
 
-Which miles the per-mile fee counts is open. The occupied ride is one candidate. The occupied ride plus the pickup deadhead is the other. See [open question 27](../OPEN_QUESTIONS.md).
+The per-mile fee counts every mile from accept to drop-off. That is the pickup deadhead, the drive from the driver to the pickup, plus the occupied ride, the miles from pickup to drop-off. See [question 27](../OPEN_QUESTIONS.md).
 
 An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the fees match the operator's costs. The period of that report is not set.
 
@@ -119,5 +119,5 @@ The true cost per mile, and the suggested per-mile rate, are shown on the same s
 - [Routing](ROUTING.md) — the miles and the predicted minutes
 - [Regional rules](REGIONAL_RULES.md) — operator floors on the driver's rates, and the Proposition 22 description
 - [Cancellation](CANCELLATION.md) — who is charged when a trip is cancelled
-- [Open questions](../OPEN_QUESTIONS.md) — whether the return charges per minute, whether it uses a separate rate, and which miles the operator's per-mile fee counts
+- [Open questions](../OPEN_QUESTIONS.md) — whether the return charges per minute, and whether it uses a separate rate
 - [Decisions](../DECISIONS.md)

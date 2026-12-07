@@ -8,7 +8,7 @@ Practical experience is welcome, whether you have run a local service, organized
 
 Decided. Operator fees only cover costs. Operators need revenue for insurance, payment processing, servers, support, and state fees, and they need to at least break even. The only allowed fees are a per-mile fee and a flat per-ride fee. The operator sets each, and either may be 0. Both are charged to the rider on their own labeled lines. They are not taken from the driver's fare. A percentage of the fare, and a subscription or other fee charged to a driver to be online, are not allowed. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
-Which miles the per-mile fee counts is still open. That is question 27.
+The per-mile fee counts every mile from accept to drop-off: the pickup deadhead and the occupied ride. That is question 27.
 
 ## 2. How decentralized should the network be?
 
@@ -150,9 +150,7 @@ An operator who holds the coverage, or who keeps backup coverage because a drive
 
 ## 27. Which miles does the operator's per-mile fee count?
 
-The operator may set a per-mile fee, charged to the rider as its own labeled line. See [Pricing](design/PRICING.md).
-
-Which miles that fee counts is not decided. One candidate is the occupied ride only, the miles from pickup to dropoff. The other is those miles plus the pickup deadhead, the drive from the driver to the pickup. No choice is made.
+Decided. The operator's per-mile fee applies to every mile from booking, when the ride is accepted, through drop-off. That is the pickup deadhead plus the occupied ride. See [Pricing](design/PRICING.md).
 
 ## Later
 
