@@ -39,13 +39,19 @@ There is no acceptance-rate filter. An acceptance rate is not shown. See [Driver
 
 There is no luxury class. The listing states the make and model. The software does not check that the car is the one stated. A driver who misrepresents it gets bad reviews. See [Reviews](REVIEWS.md).
 
+## Live location
+
+From booking until pickup, the rider sees the driver's live location, and the driver sees the rider's live location. Sharing stops the moment the ride starts. Sharing also stops the moment the ride is canceled. Live location is the most sensitive data this software handles. It must be minimized. See [Privacy](PRIVACY.md).
+
+The driver sees the rider's pickup pin and the rider's live location, and chooses which one to drive to. See [Driver flow](DRIVER_FLOW.md).
+
 ## When the driver does not come
 
 If the booked driver has not started toward the pickup, the rider pays nothing. The rider gets a one-tap rebook with the next best driver. The driver is not paid. See [Driver flow](DRIVER_FLOW.md) and [Cancellation](CANCELLATION.md).
 
 ## When the rider is not at the pickup
 
-The driver can tap Arrived only when GPS shows them at the pickup. That starts a free wait. The default is 5 minutes. The rider is pinged. After the wait, the driver can mark a no-show. The rider pays only the empty drive to the pickup, at the driver's own rates. There is no wait-time charge and no fee. The rider receives an automatic 1-star review. The reason is: wasn't at pickup. See [Cancellation](CANCELLATION.md).
+The driver can tap Arrived only when GPS shows them at the point they chose, the pin or the rider's live location. That starts a free wait. The default is 5 minutes. The rider is pinged. During the wait, the driver must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver cannot mark a no-show, and the rider pays nothing. If the driver stays, then after the wait the driver can mark a no-show. The rider pays only the empty drive to the pickup, at the driver's own rates. There is no wait-time charge and no fee. The rider receives an automatic 1-star review. The reason is: wasn't at pickup. See [Cancellation](CANCELLATION.md).
 
 ## License plate
 
@@ -54,6 +60,7 @@ The listing shows the license plate. That is a safety suggestion so the rider ge
 ## See also
 
 - [Driver flow](DRIVER_FLOW.md) — the list refresh, the price check when the rider taps, and a driver who does not come
+- [Privacy](PRIVACY.md) — live location until pickup
 - [Cancellation](CANCELLATION.md) — a rider no-show, and what that charges
 - [Pricing](PRICING.md) — the upfront quote
 - [Ride chaining](RIDE_CHAINING.md) — pickup time while the driver finishes another trip

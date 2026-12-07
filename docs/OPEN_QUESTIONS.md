@@ -100,7 +100,7 @@ Whether a time part is charged at all is still question 16.
 
 ## 19. What are the exact thresholds for a driver no-show?
 
-After booking, the app uses GPS to check whether the driver's predicted arrival is shrinking. See [Driver flow](design/DRIVER_FLOW.md). If the driver has not started toward the pickup within about 2 minutes, or the predicted arrival slips well past the quoted pickup time, the rider can rebook and the driver is put offline. About 2 minutes is a proposed default. The exact thresholds are not set. That includes how far past the quoted pickup time counts.
+After booking, the app uses GPS to check whether the driver's predicted arrival is shrinking. See [Driver flow](design/DRIVER_FLOW.md). If the driver has not started toward the point they chose within about 2 minutes, or the predicted arrival slips well past the quoted pickup time, the rider can rebook and the driver is put offline. About 2 minutes is a proposed default. The exact thresholds are not set. That includes how far past the quoted pickup time counts.
 
 ## 20. How does the clock-off check keep the home address private?
 
@@ -110,7 +110,11 @@ The home address is personal data. The aim is to keep it on the driver's device 
 
 ## 21. How is a disputed no-show handled?
 
-A driver taps Arrived only when GPS shows them at the pickup. A driver no-show is also read from GPS. See [Driver flow](design/DRIVER_FLOW.md) and [Cancellation](design/CANCELLATION.md). GPS can drift, and the pickup pin can be wrong. How a dispute about that is handled is open.
+A driver taps Arrived only when GPS shows them at the point they chose, the rider's pin or the rider's live location. A driver no-show is also read from GPS. See [Driver flow](design/DRIVER_FLOW.md) and [Cancellation](design/CANCELLATION.md). GPS can drift, and the pickup pin can be wrong. How a dispute about that is handled is open.
+
+## 22. What if the rider moves far from the pickup pin?
+
+The driver sees the rider's pickup pin and the rider's live location, and chooses which one to drive to. See [Driver flow](design/DRIVER_FLOW.md). What to do when the rider moves far from the pin is open. No distance is set.
 
 ## Later
 

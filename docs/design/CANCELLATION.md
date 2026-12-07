@@ -20,13 +20,17 @@ The driver receives an automatic 1-star review. The reason is: didn't come to pi
 
 A rider no-show is an exception to the cancel rule above. A rider who cancels is charged the fare only when they are already in the car. A no-show is different. The rider pays the driver's real cost of driving to the pickup. It is not a penalty.
 
-The driver can tap Arrived only when GPS shows them at the pickup. That starts a free wait and pings the rider. The default wait is 5 minutes. The operator sets it. See [Operator settings](../OPERATOR_SETTINGS.md). After the wait, the driver can mark a no-show.
+The driver sees the rider's pickup pin and the rider's live location, and chooses which one to drive to. The driver can tap Arrived only when GPS shows them at that point. That starts a free wait and pings the rider. The default wait is 5 minutes. The operator sets it. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+During the wait, the driver stays GPS-tracked and must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver loses the right to mark a no-show, and the rider pays nothing.
+
+After the wait, if the driver has stayed, the driver can mark a no-show.
 
 The rider pays only the driver's empty drive to the pickup. The charge is the driver's own rates times that drive. There is no wait-time charge and no fee. The trip fare is not charged. Whether that empty drive includes a per-minute part is still [open question 16](../OPEN_QUESTIONS.md).
 
 The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic. That review is an operator setting and defaults to on.
 
-How a dispute is handled, for example when GPS drifts or the pin is wrong, is [open question 21](../OPEN_QUESTIONS.md).
+How a dispute is handled, for example when GPS drifts or the pin is wrong, is [open question 21](../OPEN_QUESTIONS.md). What to do when a rider moves far from the pin is [open question 22](../OPEN_QUESTIONS.md).
 
 Everything else is handled by ratings and by a "you get what you pay for" mindset. See [Reviews](REVIEWS.md).
 
@@ -45,5 +49,6 @@ The fare and the automatic review above already cover a rider who cancels, inclu
 - [Pricing](PRICING.md) — the fare a rider cancellation still charges once the rider is in the car
 - [Reviews](REVIEWS.md) — the automatic 1-star reviews, and rider ratings
 - [Operator settings](../OPERATOR_SETTINGS.md) — the free wait before a rider no-show
+- [Privacy](PRIVACY.md) — live location until pickup
 - [Regional rules](REGIONAL_RULES.md)
 - [Decisions](../DECISIONS.md)

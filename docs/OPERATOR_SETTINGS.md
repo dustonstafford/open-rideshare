@@ -80,7 +80,9 @@ These are fixed in the software. An operator cannot change them, and they are no
 | No acceptance rate | An acceptance rate is not shown on a profile and is not a rider filter. | A published rate would push drivers to accept rides they do not want. In California, Proposition 22 is the example of a rule against requiring specific rides. This is not legal advice. |
 | No skip control for an out-of-zone dropoff | A driver has no switch to skip a dropoff outside their zone. | The return charge pays for the drive back. |
 | Auto-offline has no lockout | Auto-offline takes the driver offline. The driver taps back online themselves, whenever they want. | The software stops offering rides. Coming back online is the driver's own tap. |
-| No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges only the driver's own rates times the empty drive to the pickup. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the pickup. | The rider no-show charge covers the drive the driver already made. It is not a penalty. A driver who does not come is not paid. |
+| No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges only the driver's own rates times the empty drive to the pickup. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the point they chose. If the driver leaves the pickup area before the wait ends, the rider pays nothing. | The rider no-show charge covers the drive the driver already made. It is not a penalty. A driver who does not come is not paid. A driver who leaves the wait is not paid for it. |
+| Live location is limited | From booking until pickup, the driver and the rider share live location with each other. Sharing stops when the ride starts or is canceled. Live location is the most sensitive data handled, and it must be minimized. | The share is so the two people can meet. It does not run before booking, and it does not run after the ride starts or is canceled. |
+| The driver chooses the pickup point | The driver sees the rider's pickup pin and the rider's live location, and chooses which to drive to. Arrived counts at that one. | A rider walking toward the car should not block Arrived. |
 
 ## Deferred
 
@@ -100,6 +102,7 @@ These are still not settings. The dropoff/idle geofence is a personal choice, ab
 - [Routing](design/ROUTING.md) — the engine and traffic feeds
 - [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
 - [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
+- [Privacy](design/PRIVACY.md) — live location until pickup
 - [Vision](VISION.md) — the four groups, as a design principle
 - [Open questions](OPEN_QUESTIONS.md) — defaults and bounds this page marks TBD
 - [Decisions](DECISIONS.md)

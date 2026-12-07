@@ -52,7 +52,7 @@ The driver sets a dropoff/idle geofence. A return empty drive is measured to the
 
 After a ride is booked, the app uses the driver's GPS. It checks whether the predicted arrival time is shrinking.
 
-If the driver has not started toward the pickup within about 2 minutes, that is a driver no-show. About 2 minutes is a proposed default. If the predicted arrival slips well past the quoted pickup time, that is a driver no-show too. The exact thresholds are open. See [open question 19](../OPEN_QUESTIONS.md).
+If the driver has not started toward the point they chose within about 2 minutes, that is a driver no-show. About 2 minutes is a proposed default. If the predicted arrival slips well past the quoted pickup time, that is a driver no-show too. The exact thresholds are open. See [open question 19](../OPEN_QUESTIONS.md).
 
 The rider pays nothing. The driver is not paid. The rider gets a one-tap rebook with the next best driver. See [Rider flow](RIDER_FLOW.md) and [Cancellation](CANCELLATION.md).
 
@@ -62,11 +62,21 @@ The driver is put offline immediately. The driver taps back online themselves, w
 
 Cancels in a row also put the driver offline. The default is 2. The operator sets the count. See [Operator settings](../OPERATOR_SETTINGS.md). When one cancel remains, the driver sees: 1 more cancel and you'll be put offline. With the default of 2, that warning is after the first cancel.
 
+## Live location
+
+From booking until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops the moment the ride starts. Sharing also stops the moment the ride is canceled. Live location is the most sensitive data this software handles. It must be minimized. See [Privacy](PRIVACY.md).
+
+## Which point to drive to
+
+The driver sees the rider's pickup pin and the rider's live location. The driver chooses which one to drive to. GPS Arrived counts at the one the driver chose. A rider walking toward the car does not keep Arrived from counting. What to do when a rider moves far from the pin is open. See [open question 22](../OPEN_QUESTIONS.md).
+
 ## Rider no-show
 
-The driver can tap Arrived only when GPS shows them at the pickup. That tap starts a free wait and pings the rider. The default wait is 5 minutes. The operator sets the length. See [Operator settings](../OPERATOR_SETTINGS.md).
+The driver can tap Arrived only when GPS shows them at the point they chose. That tap starts a free wait and pings the rider. The default wait is 5 minutes. The operator sets the length. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-After the wait, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's own rates times that drive. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md).
+During the wait, the driver stays GPS-tracked and must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver loses the right to mark a no-show, and the rider pays nothing.
+
+After the wait, if the driver has stayed, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's own rates times that drive. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md).
 
 The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic.
 
@@ -78,7 +88,7 @@ Clock-off is optional. The driver can set it, or change it, at any time, includi
 
 When it is set, the driver is not offered a ride whose predicted dropoff time, plus the predicted drive from that dropoff to the driver's saved home address, would pass the clock-off time. There is no maximum trip distance and no maximum trip duration. Clock-off is that limit.
 
-The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How to do that is open. See [open question 20](../OPEN_QUESTIONS.md).
+The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How to do that is open. See [Privacy](PRIVACY.md) and [open question 20](../OPEN_QUESTIONS.md).
 
 ## Deferred
 
@@ -96,5 +106,6 @@ Service areas and a maximum pickup distance are still not specified. They wait. 
 - [Return hold](RETURN_HOLD.md) — going offline during a return, and what that forfeits
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
-- [Open questions](../OPEN_QUESTIONS.md) — no-show thresholds, a private clock-off check, and no-show disputes
+- [Privacy](PRIVACY.md) — live location, and the home address
+- [Open questions](../OPEN_QUESTIONS.md) — no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
 - [Decisions](../DECISIONS.md)

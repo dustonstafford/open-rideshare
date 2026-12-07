@@ -38,3 +38,4 @@ Early planning. Contributions are welcome. This repository has no application co
 - [Reviews](docs/design/REVIEWS.md) — who can rate a driver
 - [Cancellation](docs/design/CANCELLATION.md) — who is charged when a trip is cancelled
 - [Routing](docs/design/ROUTING.md) — open routing engines, traffic data, and driver navigation
+- [Privacy](docs/design/PRIVACY.md) — live location is shared only from booking until pickup
