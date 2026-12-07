@@ -50,7 +50,9 @@ Tapping offline during a return hold shows a warning with the return amount at s
 
 ## Dropoff zone
 
-The driver sets a dropoff/idle geofence. A return is measured to the nearest edge of that zone. The rider pays only the extra distance past where the driver already was at booking. A driver inside the zone has a start distance of 0. The zone is the driver's setting. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
+The driver sets a dropoff/idle geofence. A return is measured to the nearest edge of that zone. The rider pays only the extra distance past where the driver already was at booking. A driver inside the zone has a start distance of 0. The zone is the driver's setting. It is not an operator service area, and it does not limit where a rider may be dropped off. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
+
+An operator may separately draw a pickup area. That area limits pickups only. There is no operator drop-off area. Drop-offs can be anywhere. See [Operator settings](../OPERATOR_SETTINGS.md) and [Rider flow](RIDER_FLOW.md).
 
 ## Auto-offline
 
@@ -110,9 +112,8 @@ The home address stays on the device where possible. The return charge to home n
 
 ## Deferred
 
-Service areas and a maximum pickup distance are still not specified. They wait. They are not open questions.
+A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-- Service areas
 - A maximum pickup distance
 
 ## See also

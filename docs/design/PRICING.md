@@ -63,7 +63,7 @@ Whether the return drive also charges per minute is still open. See [open questi
 
 ## Return empty drive
 
-The driver sets a dropoff/idle geofence. It is a personal setting. See [Operator settings](../OPERATOR_SETTINGS.md). The usual target is the nearest edge of that zone, not the center.
+The driver sets a dropoff/idle geofence. It is a personal setting. It only affects the return charge. It is not an operator limit on where a rider may be dropped off. See [Operator settings](../OPERATOR_SETTINGS.md). The usual target is the nearest edge of that zone, not the center.
 
 At booking, record the driver's route distance to that edge. That is the start distance. A driver who is already inside the zone has a start distance of 0.
 
@@ -83,7 +83,7 @@ Heading home is a driver switch. When it is on, the target is the driver's saved
 
 Whatever the empty-drive charge is, it locks with the rest of the quote. The return charge is held as pending. What the driver earns is in the return-hold note. Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
 
-Service areas and a maximum pickup distance are still not part of this. They remain deferred in [Driver flow](DRIVER_FLOW.md).
+An optional operator pickup area can limit where a ride is picked up. It does not limit drop-offs. There is no operator drop-off area. See [Rider flow](RIDER_FLOW.md). A maximum pickup distance is still not part of this. It remains deferred in [Driver flow](DRIVER_FLOW.md).
 
 ## Showing the cost
 
