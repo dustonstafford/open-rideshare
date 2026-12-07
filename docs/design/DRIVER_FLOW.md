@@ -20,9 +20,13 @@ No default minimum is given. The minimum is the driver's own setting. A user cou
 
 Auto-accept has a decline grace window. The default length is 45 seconds. The length is a market-tuning setting. The operator may change it only inside tight bounds around 45 seconds. The bounds are not set. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-A driver can cancel a ride after being booked. Inside the grace window, the default is no penalty and no ratings hit. That includes no automatic review. The operator can add a penalty.
+A driver can cancel a ride after being booked. Inside the grace window, there is no money penalty and no star penalty. That includes no automatic review.
 
 Outside the grace window, the [cancellation](CANCELLATION.md) rule applies. If the driver cancels, the driver is not paid, and no charge goes through. The driver also receives an automatic 1-star review. The review states the reason: driver cancelled after grace window. It is clearly marked as automatic. That review defaults to on. The operator can turn it off. See [Reviews](REVIEWS.md) and [Operator settings](../OPERATOR_SETTINGS.md).
+
+The software does not show an acceptance rate. It is not on a driver's profile, and a rider cannot filter by it. Drivers set their own trade-offs. See the [vision note](../VISION.md). A published acceptance rate would push a driver toward rides they do not want. In California, Proposition 22 is the founder's example of a rule that a platform must not require drivers to accept specific rides. This is not legal advice. See [Regional rules](REGIONAL_RULES.md).
+
+A dropoff outside the driver's zone does not get a skip control. The return charge pays the driver for the drive back. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
 
 ## Price
 
@@ -44,6 +48,22 @@ Tapping offline during a return hold shows a warning with the return amount at s
 
 The driver sets a dropoff/idle geofence. A return empty drive is measured to the nearest edge of that zone. The zone is the driver's setting. See [Pricing](PRICING.md).
 
+## Auto-offline
+
+A driver who auto-accepts a ride and then does not head to the pickup is put offline. How the software tells that the driver is not heading to the pickup is open. See [open question 19](../OPEN_QUESTIONS.md).
+
+Cancels in a row also put the driver offline. The default is 2. The operator sets the count. See [Operator settings](../OPERATOR_SETTINGS.md). When one cancel remains, the driver sees: 1 more cancel and you'll be put offline. With the default of 2, that warning is after the first cancel.
+
+After the driver is put offline this way, the driver can tap back online right away. The operator can set a lockout. The default lockout is 0, which is no wait.
+
+## Clock-off
+
+Clock-off is optional. The driver can set it, or change it, at any time, including while online.
+
+When it is set, the driver is not offered a ride whose predicted dropoff time, plus the predicted drive from that dropoff to the driver's saved home address, would pass the clock-off time. There is no maximum trip distance and no maximum trip duration. Clock-off is that limit.
+
+The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How to do that is open. See [open question 20](../OPEN_QUESTIONS.md).
+
 ## Deferred
 
 Service areas and a maximum pickup distance are still not specified. They wait. They are not open questions.
@@ -59,5 +79,6 @@ Service areas and a maximum pickup distance are still not specified. They wait. 
 - [Reviews](REVIEWS.md) — rider ratings, the minimum each side sets, and the automatic 1-star review
 - [Return hold](RETURN_HOLD.md) — going offline during a return, and what that forfeits
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
-- [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and the cancel penalties
+- [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
+- [Open questions](../OPEN_QUESTIONS.md) — no-show detection, and a private clock-off check
 - [Decisions](../DECISIONS.md)

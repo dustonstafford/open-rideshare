@@ -10,11 +10,11 @@ If the return has a mile part and a time part, those amounts lock in the quote. 
 
 ## How long the hold lasts
 
-The length is automatic. It is the estimated drive time from the dropoff back to the nearest edge of the driver's zone, plus a traffic cushion.
+The length is automatic. It is the predicted drive time from the dropoff back to the nearest edge of the driver's zone, plus a traffic cushion.
 
-The estimated drive time is the [routing](ROUTING.md) engine's duration for that route. The cushion lengthens the hold. It is not added to the quoted minutes, and it is not a charge.
+The predicted drive time is the [routing](ROUTING.md) engine's duration for that route. The cushion is a percentage of that predicted time. The percentage is not set. The cushion sets the deadline only. It does not change the amount held, and it is not added to the quoted minutes. The amount held is the driver's rates times the predicted return.
 
-The cushion is a market-tuning setting. Auto-tuning aims for at or under 50% of tracked returns to finish inside the hold, using the median. Its length is not set, and the bounds around it are not set. See [Operator settings](../OPERATOR_SETTINGS.md) and [Auto-tuning](AUTO_TUNING.md).
+The cushion is a market-tuning setting. Auto-tuning picks the smallest percentage that does not make out-of-zone dropoffs get canceled more often than other rides. The hard limits are not set. See [Operator settings](../OPERATOR_SETTINGS.md) and [Auto-tuning](AUTO_TUNING.md).
 
 ## Earning the return
 

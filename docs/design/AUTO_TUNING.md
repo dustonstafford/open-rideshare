@@ -18,15 +18,15 @@ What is still open is [open question 15](../OPEN_QUESTIONS.md).
 
 ## Traffic cushion
 
-The cushion is tuned so that the share of tracked returns finishing inside the hold is at or under 50%. The measure is the median of those returns.
+The cushion is a percentage of the predicted return drive time. Added to that predicted time, it is the deadline for the hold. The percentage is not set.
 
-Tracked returns are returns on real paid trips. The median is the measure because a minority of drivers cannot move it much by idling, or by making a return look slow.
+The cushion does not change the amount held. The amount held is the driver's rates times the predicted return. See [Return hold](RETURN_HOLD.md). A shorter deadline leaves more of that amount with the rider, because a driver who misses the deadline is paid only for progress.
 
-The trade-off is that about half of honest drivers finish slightly late and receive partial pay. The default k of 2 softens that. At 90% of the way back, the driver earns 81% of that part. See [Return hold](RETURN_HOLD.md).
+Auto-tuning chooses the smallest cushion that does not make rides with a dropoff outside the driver's zone get canceled more often than other rides. It steps the percentage down in small steps, and only after there is enough recent data. How much recent data is enough is not set. It steps the percentage up by one step when those out-of-zone rides are canceled more often than other rides. It stays inside hard limits. The limits are not set.
 
-An alternative is open, and it is not the rule. It would set aside the slowest 10% to 20% of tracked returns, and then aim for about 75% finishing inside the hold. See [open question 15](../OPEN_QUESTIONS.md).
+Every cushion change is logged in public, with the operator's settings.
 
-The cushion's length, and the bounds around it, are not set.
+This goal replaces the earlier one: at or under 50% of tracked returns finishing inside the hold, by the median. It also replaces the alternative of setting aside the slowest 10% to 20% of returns and aiming for about 75%. That alternative is closed.
 
 ## Partial-pay exponent k
 
@@ -56,5 +56,5 @@ What a test may change is a core rule. A test may change only how a driver earns
 - [Return hold](RETURN_HOLD.md) — the hold, k, and partial pay
 - [Driver flow](DRIVER_FLOW.md) — the grace window
 - [Reviews](REVIEWS.md) — the new-user period
-- [Open questions](../OPEN_QUESTIONS.md) — the trip count, the step size, the grace percentile, and the cushion alternative
+- [Open questions](../OPEN_QUESTIONS.md) — the trip count, the step size, the grace percentile, and the cushion limits
 - [Decisions](../DECISIONS.md)

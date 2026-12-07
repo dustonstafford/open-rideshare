@@ -6,7 +6,7 @@ If the rider cancels after they are already in the car, the rider is still charg
 
 If the driver cancels outside the auto-accept grace window, the driver is not paid, and no charge goes through. The driver also receives an automatic 1-star review. The review states the reason: driver cancelled after grace window. It is clearly marked as automatic. That review is an operator setting and defaults to on. See [Driver flow](DRIVER_FLOW.md) and [Reviews](REVIEWS.md).
 
-Inside the window, the default is no penalty and no ratings hit. That includes no automatic review. The operator can add a penalty. See [Driver flow](DRIVER_FLOW.md).
+Inside the window, there is no money penalty and no star penalty. That includes no automatic review. See [Driver flow](DRIVER_FLOW.md).
 
 Whether a rider has a cancel grace window is open. That is [open question 11](../OPEN_QUESTIONS.md).
 
