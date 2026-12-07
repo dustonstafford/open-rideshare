@@ -17,9 +17,9 @@ The operator controls these. They are the duties of a place, and the local setup
 | Setting | Recommended default | Allowed values / range | Reason |
 | --- | --- | --- | --- |
 | Region | None | A contributed region, or none | A place with no contributed rules has none, and the operator selects the region they use. |
-| Pickup rate floors | 0 where the dataset has no requirement. Otherwise the dataset amount for the pickup point. | Looked up from the pickup point. Not one number for the whole service. | The app applies that place's per-minute floor and per-mile floor to the whole ride, including the drive to the pickup. This supersedes one operator-wide floor. The floors are not core rules. |
-| Per-area floor override | No override | A per-minute amount and a per-mile amount for an area, including amounts below the dataset | The override replaces the dataset for pickups in that area. The screen shows the notice below. A lower floor means the operator must compensate drivers for the difference. |
-| Earnings period | TBD. At most 14 consecutive calendar days. | A length the operator sets, up to 14 consecutive calendar days | Used where a jurisdiction has an earnings guarantee. California Business and Professions Code section 7453 sets this maximum. The comparison may be an average over the period. |
+| Per-minute rate floor | 0 (no floor) | A per-minute amount the operator sets. 0 means no floor. | The operator sets this. It is not looked up from a map. A driver cannot publish a per-minute rate below it when it is above 0. It is an operator setting, not a core rule. The screen shows the notice below. |
+| Per-mile rate floor | 0 (no floor) | A per-mile amount the operator sets. 0 means no floor. | The operator sets this. It is not looked up from a map. A driver cannot publish a per-mile rate below it when it is above 0. It is an operator setting, not a core rule. The screen shows the same notice. |
+| Earnings period | TBD. At most 14 consecutive calendar days. | A length the operator sets, up to 14 consecutive calendar days | Where Proposition 22 applies, the earnings check uses this period and may be an average. California Business and Professions Code section 7453 sets the maximum. |
 | License check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Insurance check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Background check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
@@ -35,15 +35,13 @@ The operator controls these. They are the duties of a place, and the local setup
 | Automatic review when a rider is not at the pickup | On | On or off | The no-show goes on the rider's rating as an automatic 1-star review. The reason is: wasn't at pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Review response window | 24 hours (proposed) | A duration the operator sets | After a cancel or no-show review, the person it is about has this long to Confirm, Decline, or mark N/A. Silence becomes No response. 24 hours is a proposed default. On an automatic review, that reply does not change the stars. |
 
-For a region, the settings say which duties are on, and they hold the numbers the operator enters. Rate floors are not one of those operator-wide numbers. For each ride, the app finds the jurisdiction that contains the pickup point and applies that place's floors to the whole ride. Where the dataset has no requirement, both floors are 0. That is the recommended default for a place with no legal minimum. The floors are not a floor on the quoted total, and they are not core rules.
+For a region, the settings say which duties are on, and they hold the numbers the operator enters. The operator sets the per-minute floor and the per-mile floor. The recommended default for each is 0, which means no floor. There is no jurisdiction dataset and no automatic lookup from the pickup point. With a floor above 0, a driver cannot publish that rate below it. The floors are not a floor on the quoted total, and they are not core rules.
 
-The floors come from a versioned jurisdiction dataset: boundaries, the minimum wage, and the per-mile rate. The per-minute floor is calculated from the wage. It is 120 percent of the applicable minimum wage, divided by 60. The dataset is updated at least yearly, each January 1. Who maintains it, and how operators are told when a value changes, is [open question 26](OPEN_QUESTIONS.md). One candidate is a community-maintained data file in the repository. An operator can override a place.
+The floor screen shows this description:
 
-The override screen shows this notice:
+> Where Proposition 22 applies, drivers must earn at least 120% of the applicable minimum wage of the pickup location for all engaged time. That time is both the drive to the pickup and the ride itself. The pickup location's rate applies to the whole ride, even when the ride crosses a city line. Drivers must also earn the required amount per engaged mile, $0.37 in 2026. The check is per earnings period. You set that period. It cannot be longer than 14 days, and it may be an average across the period. Tips, tolls, and airport fees do not count. If you set these floors below this requirement, you must compensate drivers for the difference.
 
-> The app sets the per-minute and per-mile floors from where the passenger is picked up. Where no law requires a minimum, the floor is 0. You can override the floors for an area, including setting them lower. If you set a floor below the legally required minimum for that area, you must compensate drivers for the difference. In California, that compensation includes Proposition 22 pay-period top-ups.
-
-The legal comparison, for a jurisdiction that has one, is over the earnings period the operator sets. That period cannot be longer than 14 consecutive calendar days. It may be an average across the period. The details and the 2026 examples are in [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
+Reference figures for 2026, not defaults. California's minimum wage of $16.90 is $20.28 an hour at 120%, about 33.8 cents a minute. The City of San Diego's minimum wage of $17.75 is $21.30 an hour at 120%, about 35.5 cents a minute. The per-mile amount is $0.37. The legal source is [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
 
 ## Personal choices
 
@@ -51,9 +49,9 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 
 | Setting | Default | Who sets it | Reason |
 | --- | --- | --- | --- |
-| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. On a ride, the quote uses this rate or the pickup's per-mile floor, whichever is higher, unless the operator overrode that area. |
-| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. On a ride, the quote uses this rate or the pickup's per-minute floor, whichever is higher, unless the operator overrode that area. |
-| Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the pickup rate floors. How a base fee relates to this minimum is open. See [open questions](OPEN_QUESTIONS.md). |
+| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. The rate cannot go below the operator's per-mile floor when that floor is above 0. |
+| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. The rate cannot go below the operator's per-minute floor when that floor is above 0. |
+| Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's rate floors. How a base fee relates to this minimum is open. See [open questions](OPEN_QUESTIONS.md). |
 | Dropoff/idle geofence | None | Driver | The usual return target is the nearest edge of this zone. The rider pays only the extra distance. No default zone is given. |
 | Ride chaining | Off | Driver | Opt-in. While on a trip, the driver can be booked for a next pickup near the coming dropoff. It stays off until the driver turns it on. |
 | Chaining radius | TBD | Driver | The driver chooses how far from the dropoff a next pickup may be. No radius is given. |
@@ -115,7 +113,7 @@ These are still not settings. The dropoff/idle geofence is a personal choice, ab
 - [Return hold](design/RETURN_HOLD.md) — k, the traffic cushion, and partial pay
 - [Ride chaining](design/RIDE_CHAINING.md) — the opt-in and the radius
 - [Driver flow](design/DRIVER_FLOW.md) — checks, the grace window, and going offline
-- [Regional rules](design/REGIONAL_RULES.md) — pickup floors, the jurisdiction dataset, and the earnings period
+- [Regional rules](design/REGIONAL_RULES.md) — the region, the two rate floors, and the Proposition 22 description
 - [Routing](design/ROUTING.md) — the engine and traffic feeds
 - [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
 - [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
