@@ -15,7 +15,7 @@ Every driver in the list, and the Best Match result, shows:
 - the driver's rating
 - written reviews
 - the car's make and model
-- the fare, with each operator fee above 0 on its own labeled line: per mile, per minute, per ride, and a percentage of the driver's fare
+- the fare, with each operator fee above 0 on its own labeled line: per mile, per minute, per ride, and a percentage of the driver's fare. When the operator sets fees by coverage tier, those lines use the amounts for that driver's tier
 - the estimated pickup time
 - the estimated dropoff time
 

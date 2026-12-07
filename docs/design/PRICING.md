@@ -51,6 +51,8 @@ A subscription, or any other fee charged to a driver to be online, is not allowe
 
 An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the fees match the operator's costs. The period of that report is not set.
 
+An operator may also set different fee amounts for each driver coverage tier. That setting is optional, and it starts off. A tier is the set of periods that driver's verified insurance covers. When the setting is on, the labeled lines use the amounts for that driver's tier. A driver who carries more coverage can have lower fees. The lines are still charged to the rider, and they are still not deducted from the driver's fare. See [Regional rules](REGIONAL_RULES.md).
+
 ## True cost per mile
 
 The calculator builds a true cost per mile, then adds the earnings the driver wants. That sum is the suggested per-mile rate.
