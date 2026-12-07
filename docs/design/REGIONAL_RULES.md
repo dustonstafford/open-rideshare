@@ -18,7 +18,7 @@ California is the example. [Business and Professions Code section 7453](https://
 
 The operator sets a per-minute floor and a per-mile floor by hand. The recommended default for each is 0, which means no floor. The app does not look up a city, and there is no jurisdiction dataset. A driver cannot publish a rate below a floor the operator set above 0. See [Operator settings](../OPERATOR_SETTINGS.md) and [Pricing](PRICING.md).
 
-The floor screen describes the legal duty. Where Proposition 22 applies, drivers must earn at least 120 percent of the applicable minimum wage of the pickup location for all engaged time. That time is both the drive to the pickup and the ride itself. The pickup location's rate applies to the whole ride, even when the ride crosses a city line. Drivers must also earn the required amount per engaged mile. In 2026 that amount is $0.37. If the operator sets the floors below this requirement, the operator must compensate drivers for the difference.
+The floor screen describes the legal duty. These Proposition 22 requirements apply only to rides picked up in California. An operator elsewhere should check that place's own state and local driver pay laws. Where Proposition 22 applies, drivers must earn at least 120 percent of the applicable minimum wage of the pickup location for all engaged time. That time is both the drive to the pickup and the ride itself. The pickup location's wage applies to the whole ride, even when the ride crosses a city line. Only the wage part varies by city. The per-mile amount is $0.37 per engaged mile for 2026, and it is the same statewide across all of California. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts that amount yearly for inflation. If the operator sets the floors below this requirement, the operator must compensate drivers for the difference.
 
 Section 7453(d)(1) defines the applicable minimum wage. It is the state minimum wage for all industries. If the passenger is picked up inside a local government that has a higher minimum wage generally applicable to all industries, it is that local wage. The wage is determined at the pickup and applies to all engaged time spent completing that request. A wage that applies only to one industry, such as fast food, is not this wage.
 
@@ -26,8 +26,8 @@ Engaged time runs from accept to drop-off. It includes the drive to the pickup. 
 
 Reference figures for 2026. They are examples for the notice. They are not the default floors:
 
-- California, where no higher local wage applies: minimum wage $16.90, which is $20.28 an hour at 120 percent, about 33.8 cents a minute, plus $0.37 a mile.
-- A pickup in the City of San Diego: minimum wage $17.75, which is $21.30 an hour at 120 percent, about 35.5 cents a minute, plus $0.37 a mile. That San Diego rate covers the whole ride, including a drive to the pickup that started outside the city, and a dropoff outside the city.
+- California, where no higher local wage applies: minimum wage $16.90, which is $20.28 an hour at 120 percent, about 33.8 cents a minute, plus $0.37 per engaged mile.
+- A pickup in the City of San Diego: minimum wage $17.75, which is $21.30 an hour at 120 percent, about 35.5 cents a minute. The mileage amount stays $0.37 per engaged mile. That San Diego wage covers the whole ride, including a drive to the pickup that started outside the city, and a dropoff outside the city.
 
 The guarantee is checked per earnings period. Section 7453(d)(2) says the earnings period is a pay period the operator sets, not longer than 14 consecutive calendar days. Section 7453(e) says the floor may be calculated on an average basis over that period. Section 7453(b) says that if net earnings are lower, the operator includes the difference in the driver's earnings no later than the next earnings period.
 
