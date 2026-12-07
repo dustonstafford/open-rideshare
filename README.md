@@ -27,3 +27,9 @@ Early planning. Contributions are welcome. This repository has no application co
 - [Vision](docs/VISION.md) — founding goal, design principles, and the long-term picture
 - [Decisions](docs/DECISIONS.md) — choices already made, and why
 - [Open questions](docs/OPEN_QUESTIONS.md) — what is still unresolved
+- [Pricing](docs/design/PRICING.md) — drivers set the fare, by hand or with the cost calculator
+- [Regional rules](docs/design/REGIONAL_RULES.md) — local law as settings an operator fills in
+- [Rider flow](docs/design/RIDER_FLOW.md) — Best Match, the driver list, and what each listing shows
+- [Reviews](docs/design/REVIEWS.md) — who can rate a driver
+- [Cancellation](docs/design/CANCELLATION.md) — who is charged when a trip is cancelled
+- [Routing](docs/design/ROUTING.md) — open routing engines, traffic data, and driver navigation
