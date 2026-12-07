@@ -15,7 +15,7 @@ Every driver in the list, and the Best Match result, shows:
 - the driver's rating
 - written reviews
 - the car's make and model
-- the fare
+- the fare, with the operator's per-mile fee and per-ride fee on their own labeled lines when those fees are above 0
 - the estimated pickup time
 - the estimated dropoff time
 

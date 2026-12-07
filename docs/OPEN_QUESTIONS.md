@@ -6,11 +6,13 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-The connecting software aims to take as close to 0% of ride revenue as possible. Operators still pay for permits, insurance, vehicles, and day-to-day work. How they recover those costs is open. A flat fee, a per-ride fee, and a subscription are all candidates. Other models are welcome.
+Decided. Operator fees only cover costs. Operators need revenue for insurance, payment processing, servers, support, and state fees, and they need to at least break even. The only allowed fees are a per-mile fee and a flat per-ride fee. The operator sets each, and either may be 0. Both are charged to the rider on their own labeled lines. They are not taken from the driver's fare. A percentage of the fare, and a subscription or other fee charged to a driver to be online, are not allowed. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+
+Which miles the per-mile fee counts is still open. That is question 27.
 
 ## 2. How decentralized should the network be?
 
-The direction is peer-to-peer, so the service stays cheap to run and no central platform takes a cut. How far that goes is still open. A fully decentralized design, and a design with a lightweight server that each operator runs, are both on the table.
+The direction is peer-to-peer, so the service stays cheap to run. Operator fees only cover costs, and there is no percentage of the fare. How far decentralization goes is still open. A fully decentralized design, and a design with a lightweight server that each operator runs, are both on the table.
 
 ## 3. How do peers discover each other?
 
@@ -18,7 +20,7 @@ Phones have to find each other to match a trip. Mobile operating systems limit w
 
 ## 4. How do payments work?
 
-No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for operators to fund their own costs, and for a connecting layer that takes as close to 0% as possible. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). None of these notes settles how the money moves.
+No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for the operator's per-mile fee and per-ride fee, which only cover costs, and for the driver's fare to stay separate from those fees. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). None of these notes settles how the money moves.
 
 ## 5. How do trust and safety work on a decentralized network?
 
@@ -145,6 +147,12 @@ One candidate is a per-minute wait charge to the rider. Another is that the oper
 ## 26. What do operator transportation network company policies cost?
 
 An operator who holds the coverage, or who keeps backup coverage because a driver policy can lapse, has to buy that insurance. What those policies cost for a small operator is not recorded. Whether per-mile or other usage-based options exist for small operators is not recorded either. Both are to be researched. The coverage amounts and the per-period choice are already decided. See [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
+
+## 27. Which miles does the operator's per-mile fee count?
+
+The operator may set a per-mile fee, charged to the rider as its own labeled line. See [Pricing](design/PRICING.md).
+
+Which miles that fee counts is not decided. One candidate is the occupied ride only, the miles from pickup to dropoff. The other is those miles plus the pickup deadhead, the drive from the driver to the pickup. No choice is made.
 
 ## Later
 

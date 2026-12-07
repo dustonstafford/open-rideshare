@@ -1,10 +1,10 @@
 # Open Rideshare
 
-Open Rideshare (working name) is free software for running a local rideshare service. It connects riders with drivers and, later, autonomous vehicles. The software that makes the connection is meant to take as close to 0% of the fare as possible. Anyone can deploy it and operate a service where they live.
+Open Rideshare (working name) is free software for running a local rideshare service. It connects riders with drivers and, later, autonomous vehicles. Operator fees only cover costs. The only fees are a per-mile fee and a flat per-ride fee, both charged to the rider. Anyone can deploy it and operate a service where they live.
 
 ## Mission
 
-Make rideshare as cheap as possible for riders. Riders still pay for the trip. The share this project is built to shrink is the platform's cut of that payment. If the connecting layer takes as close to 0% of ride revenue as possible, transportation gets cheaper.
+Make rideshare as cheap as possible for riders. Riders still pay for the trip. Operator fees only cover costs: insurance, payment processing, servers, support, and state fees, at least breaking even. The only fees are a per-mile fee and a flat per-ride fee. A percentage of the fare is not allowed.
 
 ## How it is meant to be used
 
