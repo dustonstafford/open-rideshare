@@ -34,7 +34,7 @@ A dropoff outside the driver's zone does not get a skip control. The return char
 
 ## Price
 
-A driver can change their price at any time. Changing the price means the driver changes their own rates. The platform does not add surge. See [Pricing](PRICING.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
+A driver can change their price at any time. Changing the price means the driver changes their own rates. A rate cannot go below the operator's floor for that rate, when a floor is set. The platform does not add surge. See [Pricing](PRICING.md). Whether a limit is needed on how often a driver can change rates is open. See [Open questions](../OPEN_QUESTIONS.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
 
 A price change takes effect after 30 seconds. Going offline takes effect after the same delay. The rider list auto-refreshes every 30 seconds or less, and the delay matches that refresh. See [Rider flow](RIDER_FLOW.md).
 
@@ -80,7 +80,7 @@ The driver can tap Arrived only when GPS shows them at the point they chose. Tha
 
 During the wait, the driver stays GPS-tracked and must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver loses the right to mark a no-show, and the rider pays nothing.
 
-After the wait, if the driver has stayed, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's own rates times that drive. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md).
+After the wait, if the driver has stayed, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's per-mile rate times the miles of that drive, plus the driver's per-minute rate times the predicted minutes. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md). The free wait counts as Proposition 22 engaged time. How that time is paid is [open question 25](../OPEN_QUESTIONS.md).
 
 The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic.
 

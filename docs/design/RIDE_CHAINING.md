@@ -12,7 +12,7 @@ If the next ride is booked as a chain, the first rider pays no return. Any retur
 
 The first rider's quote may have locked with a return charge. That return charge comes off. The rest of the locked quote stays. The return, when there is one, is only the extra distance. See [Pricing](PRICING.md).
 
-The next rider pays the empty drive from the last dropoff to their pickup. That drive is the pickup empty drive on the next rider's quote. It is one charge, as in [Pricing](PRICING.md). Whether it is per mile only, or per mile plus per minute, is [open question 16](../OPEN_QUESTIONS.md). Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
+The next rider pays the empty drive from the last dropoff to their pickup. That drive is the pickup empty drive on the next rider's quote. It is one charge, as in [Pricing](PRICING.md): the driver's per-mile rate times the miles, plus the driver's per-minute rate times the predicted minutes. It uses the driver's own rates.
 
 The first rider does not pay for a return drive the driver is not going to make. The next rider pays for the empty drive their own pickup needs.
 
@@ -22,7 +22,7 @@ A driver can be booked partway through the drive back, while the driver is outsi
 
 The place where that booking happens is the booking point. It counts as the closest point reached on the return. The first rider pays the partial return for progress up to that point. Partial pay is in [Return hold](RETURN_HOLD.md). The part of the return charge that is not earned is released to the first rider.
 
-The next rider pays the empty drive from the booking point to their pickup. That is the pickup empty drive on the next quote. It is not measured from the earlier dropoff. The charge basis is the same open question as any other empty drive.
+The next rider pays the empty drive from the booking point to their pickup. That is the pickup empty drive on the next quote. It is not measured from the earlier dropoff. It is charged per mile and per minute at the driver's own rates, the same as any other pickup drive. Whether the return the first rider already started also charges per minute is [open question 16](../OPEN_QUESTIONS.md).
 
 ## See also
 

@@ -51,7 +51,7 @@ If the booked driver has not started toward the pickup, the rider pays nothing. 
 
 ## When the rider is not at the pickup
 
-The driver can tap Arrived only when GPS shows them at the point they chose, the pin or the rider's live location. That starts a free wait. The default is 5 minutes. The rider is pinged. During the wait, the driver must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver cannot mark a no-show, and the rider pays nothing. If the driver stays, then after the wait the driver can mark a no-show. The rider pays only the empty drive to the pickup, at the driver's own rates. There is no wait-time charge and no fee. The rider receives an automatic 1-star review. The reason is: wasn't at pickup. See [Cancellation](CANCELLATION.md).
+The driver can tap Arrived only when GPS shows them at the point they chose, the pin or the rider's live location. That starts a free wait. The default is 5 minutes. The rider is pinged. During the wait, the driver must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver cannot mark a no-show, and the rider pays nothing. If the driver stays, then after the wait the driver can mark a no-show. The rider pays only the empty drive to the pickup: the driver's per-mile rate times the miles, plus the driver's per-minute rate times the predicted minutes. There is no wait-time charge and no fee. How the free wait is paid under Proposition 22 is [open question 25](../OPEN_QUESTIONS.md). The rider receives an automatic 1-star review. The reason is: wasn't at pickup. See [Cancellation](CANCELLATION.md).
 
 ## Cancel together
 

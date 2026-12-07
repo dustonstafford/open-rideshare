@@ -17,7 +17,8 @@ The operator controls these. They are the duties of a place, and the local setup
 | Setting | Recommended default | Allowed values / range | Reason |
 | --- | --- | --- | --- |
 | Region | None | A contributed region, or none | A place with no contributed rules has none, and the operator selects the region they use. |
-| Earnings floor | No number shipped | A number the operator enters | The operator sets the floor, as with California's Proposition 22 floor, and the project does not ship a dollar amount. |
+| Per-minute rate floor | None. The California and San Diego reference config suggests 35.5 cents per minute. | A per-minute amount the operator sets, or none | A floor on the per-minute rate a driver can publish. It is an operator setting, not a core rule. The suggestion is the 2026 City of San Diego Proposition 22 engaged-time rate, about 35.5 cents a minute. An operator who sets a lower floor, or none, is responsible for any top-up. |
+| Per-mile rate floor | None. The California and San Diego reference config suggests 37 cents per mile. | A per-mile amount the operator sets, or none | A floor on the per-mile rate a driver can publish. It is an operator setting, not a core rule. The suggestion is the 2026 California Treasurer engaged-mile amount, 37 cents. An operator who sets a lower floor, or none, is responsible for any top-up. |
 | License check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Insurance check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Background check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
@@ -29,11 +30,13 @@ The operator controls these. They are the duties of a place, and the local setup
 | Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Cancels in a row before offline | 2 | A count the operator sets | That many driver cancels in a row put the driver offline. With the default, the first cancel shows: 1 more cancel and you'll be put offline. |
 | Automatic review when a driver does not come to the pickup | On | On or off | The no-show goes on the driver's rating as an automatic 1-star review. The reason is: didn't come to pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
-| Free wait before a rider no-show | 5 minutes | A duration the operator sets | After the driver taps Arrived, the rider has this long before the driver can mark a no-show. The wait is free. There is no wait-time charge. |
+| Free wait before a rider no-show | 5 minutes | A duration the operator sets | After the driver taps Arrived, the rider has this long before the driver can mark a no-show. The wait has no wait-time charge. That wait counts as Proposition 22 engaged time. How it is paid is open. See [open question 25](OPEN_QUESTIONS.md). |
 | Automatic review when a rider is not at the pickup | On | On or off | The no-show goes on the rider's rating as an automatic 1-star review. The reason is: wasn't at pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Review response window | 24 hours (proposed) | A duration the operator sets | After a cancel or no-show review, the person it is about has this long to Confirm, Decline, or mark N/A. Silence becomes No response. 24 hours is a proposed default. On an automatic review, that reply does not change the stars. |
 
-For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. The fare is the upfront quote for a trip. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
+For a region, the settings say which duties are on, and they hold the numbers the operator enters. The two rate floors apply to the rates a driver chooses. With a floor set, a driver cannot publish that rate below it. A floor of none means that rate has no floor. The floors are not a floor on the quoted total, and they are not core rules.
+
+California Proposition 22 guarantees drivers 120% of the local minimum wage for engaged time, from accept to drop-off, including the pickup drive, plus a per-engaged-mile amount. The guarantee is reconciled over a pay period. Idle time while the driver is online is not covered. For 2026, the California Treasurer's engaged-mile amount is $0.37. The statewide minimum wage of $16.90 is $20.28 an hour at 120%, about 33.8 cents a minute. The City of San Diego minimum wage of $17.75 is $21.30 an hour at 120%, about 35.5 cents a minute. The California and San Diego reference config suggests 35.5 cents per minute and 37 cents per mile, so an operator who keeps those floors does not owe a top-up. An operator may set lower floors, or none, and is then responsible for any top-up. The figures and the legal source are in [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
 
 ## Personal choices
 
@@ -41,9 +44,9 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 
 | Setting | Default | Who sets it | Reason |
 | --- | --- | --- | --- |
-| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. |
-| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. |
-| Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's earnings floor. |
+| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. The rate cannot go below the operator's per-mile floor when that floor is set. |
+| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. The rate cannot go below the operator's per-minute floor when that floor is set. |
+| Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's rate floors. How a base fee relates to this minimum is open. See [open questions](OPEN_QUESTIONS.md). |
 | Dropoff/idle geofence | None | Driver | The usual return target is the nearest edge of this zone. The rider pays only the extra distance. No default zone is given. |
 | Ride chaining | Off | Driver | Opt-in. While on a trip, the driver can be booked for a next pickup near the coming dropoff. It stays off until the driver turns it on. |
 | Chaining radius | TBD | Driver | The driver chooses how far from the dropoff a next pickup may be. No radius is given. |
@@ -85,7 +88,7 @@ These are fixed in the software. An operator cannot change them, and they are no
 | No acceptance rate | An acceptance rate is not shown on a profile and is not a rider filter. | A published rate would push drivers to accept rides they do not want. In California, Proposition 22 is the example of a rule against requiring specific rides. This is not legal advice. |
 | No skip control for an out-of-zone dropoff | A driver has no switch to skip a dropoff outside their zone. | The return charge pays for the drive back. |
 | Auto-offline has no lockout | Auto-offline takes the driver offline. The driver taps back online themselves, whenever they want. | The software stops offering rides. Coming back online is the driver's own tap. |
-| No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges only the driver's own rates times the empty drive to the pickup. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the point they chose. If the driver leaves the pickup area before the wait ends, the rider pays nothing. | The rider no-show charge covers the drive the driver already made. It is not a penalty. A driver who does not come is not paid. A driver who leaves the wait is not paid for it. |
+| No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges the driver's per-mile rate times the miles of the empty drive to the pickup, plus the driver's per-minute rate times the predicted minutes of that drive. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the point they chose. If the driver leaves the pickup area before the wait ends, the rider pays nothing. | The rider no-show charge covers the drive the driver already made, in miles and minutes. It is not a penalty. A driver who does not come is not paid. A driver who leaves the wait is not paid for it. How the free wait is paid under Proposition 22 is open. See [open question 25](OPEN_QUESTIONS.md). |
 | Live location is limited | From booking until pickup, the driver and the rider share live location with each other. Sharing stops when the ride starts or is canceled. Live location is the most sensitive data handled, and it must be minimized. | The share is so the two people can meet. It does not run before booking, and it does not run after the ride starts or is canceled. |
 | The driver chooses the pickup point | The driver sees the rider's pickup pin and the rider's live location, and chooses which to drive to. Arrived counts at that one. | A rider walking toward the car should not block Arrived. |
 | Return is the extra distance | The rider pays a return only for how much farther the dropoff is than the driver already was. The result is never below zero. A driver who started inside the zone has a start distance of 0. The hold is earned by getting back to that start distance. | The rider pays for the extra drive the trip adds. A ride that ends closer has no return charge. |
@@ -105,7 +108,7 @@ These are still not settings. The dropoff/idle geofence is a personal choice, ab
 - [Return hold](design/RETURN_HOLD.md) — k, the traffic cushion, and partial pay
 - [Ride chaining](design/RIDE_CHAINING.md) — the opt-in and the radius
 - [Driver flow](design/DRIVER_FLOW.md) — checks, the grace window, and going offline
-- [Regional rules](design/REGIONAL_RULES.md) — the region and the earnings floor
+- [Regional rules](design/REGIONAL_RULES.md) — the region and the two rate floors
 - [Routing](design/ROUTING.md) — the engine and traffic feeds
 - [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
 - [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
