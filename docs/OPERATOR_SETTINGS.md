@@ -12,7 +12,7 @@ This is not legal advice. The operator follows the law where they carry passenge
 
 ## Legal and local rules
 
-The operator controls these. They are the duties of a place, and the local setup of the service that operator runs. The count of cancels in a row that takes a driver offline is local setup too. These are not the market-tuning knobs further down, which stay inside tight bounds.
+The operator controls these. They are the duties of a place, and the local setup of the service that operator runs. The count of cancels in a row that takes a driver offline, and the free wait before a rider no-show, are local setup too. These are not the market-tuning knobs further down, which stay inside tight bounds.
 
 | Setting | Recommended default | Allowed values / range | Reason |
 | --- | --- | --- | --- |
@@ -28,6 +28,9 @@ The operator controls these. They are the duties of a place, and the local setup
 | Automatic review when a driver cancels outside the grace window | On | On or off | The cancel goes on the driver's rating as an automatic 1-star review that states the reason. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Cancels in a row before offline | 2 | A count the operator sets | That many driver cancels in a row put the driver offline. With the default, the first cancel shows: 1 more cancel and you'll be put offline. |
+| Automatic review when a driver does not come to the pickup | On | On or off | The no-show goes on the driver's rating as an automatic 1-star review. The reason is: didn't come to pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
+| Free wait before a rider no-show | 5 minutes | A duration the operator sets | After the driver taps Arrived, the rider has this long before the driver can mark a no-show. The wait is free. There is no wait-time charge. |
+| Automatic review when a rider is not at the pickup | On | On or off | The no-show goes on the rider's rating as an automatic 1-star review. The reason is: wasn't at pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 
 For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. The fare is the upfront quote for a trip. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
 
@@ -77,6 +80,7 @@ These are fixed in the software. An operator cannot change them, and they are no
 | No acceptance rate | An acceptance rate is not shown on a profile and is not a rider filter. | A published rate would push drivers to accept rides they do not want. In California, Proposition 22 is the example of a rule against requiring specific rides. This is not legal advice. |
 | No skip control for an out-of-zone dropoff | A driver has no switch to skip a dropoff outside their zone. | The return charge pays for the drive back. |
 | Auto-offline has no lockout | Auto-offline takes the driver offline. The driver taps back online themselves, whenever they want. | The software stops offering rides. Coming back online is the driver's own tap. |
+| No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges only the driver's own rates times the empty drive to the pickup. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the pickup. | The rider no-show charge covers the drive the driver already made. It is not a penalty. A driver who does not come is not paid. |
 
 ## Deferred
 

@@ -20,7 +20,11 @@ A driver receives one for cancelling outside the auto-accept grace window. The r
 
 A rider receives one for cancelling, whether or not the rider is already in the car. The reason is that the rider cancelled.
 
-Both reviews are operator settings. Both default to on. Marking a review as automatic is not a setting. The label stays. See [Operator settings](../OPERATOR_SETTINGS.md).
+A driver receives one for a no-show. The reason is: didn't come to pickup. See [Driver flow](DRIVER_FLOW.md).
+
+A rider receives one for a no-show. The reason is: wasn't at pickup. See [Cancellation](CANCELLATION.md).
+
+These reviews are operator settings. They default to on. Marking a review as automatic is not a setting. The label stays. See [Operator settings](../OPERATOR_SETTINGS.md).
 
 Whether a rider has a cancel grace window is open. That is [open question 11](../OPEN_QUESTIONS.md).
 
@@ -33,7 +37,7 @@ Where those reviews are stored, and who can take one down, is still open on a de
 ## See also
 
 - [Rider flow](RIDER_FLOW.md)
-- [Cancellation](CANCELLATION.md) — the automatic review left when a rider or a driver cancels
-- [Operator settings](../OPERATOR_SETTINGS.md) — the two automatic-review switches
+- [Cancellation](CANCELLATION.md) — the automatic review left when a rider or a driver cancels, and on a no-show
+- [Operator settings](../OPERATOR_SETTINGS.md) — the automatic-review switches
 - [Open questions](../OPEN_QUESTIONS.md)
 - [Decisions](../DECISIONS.md)

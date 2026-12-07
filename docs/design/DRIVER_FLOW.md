@@ -50,11 +50,27 @@ The driver sets a dropoff/idle geofence. A return empty drive is measured to the
 
 ## Auto-offline
 
-A driver who auto-accepts a ride and then does not head to the pickup is put offline. How the software tells that the driver is not heading to the pickup is open. See [open question 19](../OPEN_QUESTIONS.md).
+After a ride is booked, the app uses the driver's GPS. It checks whether the predicted arrival time is shrinking.
+
+If the driver has not started toward the pickup within about 2 minutes, that is a driver no-show. About 2 minutes is a proposed default. If the predicted arrival slips well past the quoted pickup time, that is a driver no-show too. The exact thresholds are open. See [open question 19](../OPEN_QUESTIONS.md).
+
+The rider pays nothing. The driver is not paid. The rider gets a one-tap rebook with the next best driver. See [Rider flow](RIDER_FLOW.md) and [Cancellation](CANCELLATION.md).
+
+The driver receives an automatic 1-star review. The reason is: didn't come to pickup. It is clearly marked as automatic. That review defaults to on. The operator can turn it off. See [Reviews](REVIEWS.md).
+
+The driver is put offline immediately. The driver taps back online themselves, whenever they want. There is no lockout.
 
 Cancels in a row also put the driver offline. The default is 2. The operator sets the count. See [Operator settings](../OPERATOR_SETTINGS.md). When one cancel remains, the driver sees: 1 more cancel and you'll be put offline. With the default of 2, that warning is after the first cancel.
 
-Auto-offline takes the driver offline. The driver taps back online themselves, whenever they want. There is no lockout. See [Operator settings](../OPERATOR_SETTINGS.md).
+## Rider no-show
+
+The driver can tap Arrived only when GPS shows them at the pickup. That tap starts a free wait and pings the rider. The default wait is 5 minutes. The operator sets the length. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+After the wait, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's own rates times that drive. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md).
+
+The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic.
+
+A dispute, such as GPS drift or a wrong pin, is open. See [open question 21](../OPEN_QUESTIONS.md).
 
 ## Clock-off
 
@@ -75,10 +91,10 @@ Service areas and a maximum pickup distance are still not specified. They wait. 
 
 - [Rider flow](RIDER_FLOW.md) — the list refresh, and the tap that re-checks the price
 - [Pricing](PRICING.md) — how a driver sets a fare
-- [Cancellation](CANCELLATION.md) — who is paid when a driver cancels outside the grace window, and the automatic review
+- [Cancellation](CANCELLATION.md) — who is paid when a driver cancels outside the grace window, and who pays on a no-show
 - [Reviews](REVIEWS.md) — rider ratings, the minimum each side sets, and the automatic 1-star review
 - [Return hold](RETURN_HOLD.md) — going offline during a return, and what that forfeits
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
-- [Open questions](../OPEN_QUESTIONS.md) — no-show detection, and a private clock-off check
+- [Open questions](../OPEN_QUESTIONS.md) — no-show thresholds, a private clock-off check, and no-show disputes
 - [Decisions](../DECISIONS.md)

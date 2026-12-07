@@ -98,15 +98,19 @@ Decided. Time progress is predicted remaining drive time from the routing engine
 
 Whether a time part is charged at all is still question 16.
 
-## 19. How does the software tell that a driver is not heading to the pickup?
+## 19. What are the exact thresholds for a driver no-show?
 
-A driver who auto-accepts a ride and then does not head to the pickup is put offline. See [Driver flow](design/DRIVER_FLOW.md). What counts as not heading there is not decided. One example is not moving toward the pickup within some number of minutes. That number is not set.
+After booking, the app uses GPS to check whether the driver's predicted arrival is shrinking. See [Driver flow](design/DRIVER_FLOW.md). If the driver has not started toward the pickup within about 2 minutes, or the predicted arrival slips well past the quoted pickup time, the rider can rebook and the driver is put offline. About 2 minutes is a proposed default. The exact thresholds are not set. That includes how far past the quoted pickup time counts.
 
 ## 20. How does the clock-off check keep the home address private?
 
 A driver can save a home address and a clock-off time. The driver is not offered a ride that would get them home after that time. See [Driver flow](design/DRIVER_FLOW.md).
 
 The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How that is done is open.
+
+## 21. How is a disputed no-show handled?
+
+A driver taps Arrived only when GPS shows them at the pickup. A driver no-show is also read from GPS. See [Driver flow](design/DRIVER_FLOW.md) and [Cancellation](design/CANCELLATION.md). GPS can drift, and the pickup pin can be wrong. How a dispute about that is handled is open.
 
 ## Later
 

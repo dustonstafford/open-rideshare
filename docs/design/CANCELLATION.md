@@ -10,13 +10,31 @@ Inside the window, there is no money penalty and no star penalty. That includes 
 
 Whether a rider has a cancel grace window is open. That is [open question 11](../OPEN_QUESTIONS.md).
 
+## Driver no-show
+
+A driver no-show is not a cancel. The rider pays nothing. The driver is not paid. The rider gets a one-tap rebook with the next best driver.
+
+The driver receives an automatic 1-star review. The reason is: didn't come to pickup. It is clearly marked as automatic. That review is an operator setting and defaults to on. The driver is put offline immediately. There is no lockout. See [Driver flow](DRIVER_FLOW.md).
+
+## Rider no-show
+
+A rider no-show is an exception to the cancel rule above. A rider who cancels is charged the fare only when they are already in the car. A no-show is different. The rider pays the driver's real cost of driving to the pickup. It is not a penalty.
+
+The driver can tap Arrived only when GPS shows them at the pickup. That starts a free wait and pings the rider. The default wait is 5 minutes. The operator sets it. See [Operator settings](../OPERATOR_SETTINGS.md). After the wait, the driver can mark a no-show.
+
+The rider pays only the driver's empty drive to the pickup. The charge is the driver's own rates times that drive. There is no wait-time charge and no fee. The trip fare is not charged. Whether that empty drive includes a per-minute part is still [open question 16](../OPEN_QUESTIONS.md).
+
+The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic. That review is an operator setting and defaults to on.
+
+How a dispute is handled, for example when GPS drifts or the pin is wrong, is [open question 21](../OPEN_QUESTIONS.md).
+
 Everything else is handled by ratings and by a "you get what you pay for" mindset. See [Reviews](REVIEWS.md).
 
 This is not legal advice.
 
 ## Deferred
 
-The fare and the automatic review above already cover a rider who cancels, including before the rider is in the car. These cases still wait until later layers of the product are built.
+The fare and the automatic review above already cover a rider who cancels, including before the rider is in the car. A rider no-show is decided above. It is not one of these waiting cases. These cases still wait until later layers of the product are built.
 
 - A rider cancels before pickup, after the driver has already driven toward them. The rider is not charged the fare, and the automatic review above still applies. The rest of this case waits.
 - A driver abandons a rider mid-ride.
@@ -25,6 +43,7 @@ The fare and the automatic review above already cover a rider who cancels, inclu
 
 - [Driver flow](DRIVER_FLOW.md) — the grace window before this rule applies to a driver cancel
 - [Pricing](PRICING.md) — the fare a rider cancellation still charges once the rider is in the car
-- [Reviews](REVIEWS.md) — the automatic 1-star review, and rider ratings
+- [Reviews](REVIEWS.md) — the automatic 1-star reviews, and rider ratings
+- [Operator settings](../OPERATOR_SETTINGS.md) — the free wait before a rider no-show
 - [Regional rules](REGIONAL_RULES.md)
 - [Decisions](../DECISIONS.md)
