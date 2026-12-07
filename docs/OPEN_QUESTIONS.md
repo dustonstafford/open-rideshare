@@ -93,9 +93,9 @@ Decided for now. The parts are weighted in proportion to the driver's own per-mi
 
 ## 18. Is return time progress predicted drive time, or minutes spent?
 
-Not confirmed. The proposal is that the time part uses predicted remaining drive time from the routing engine. That is the prediction from the closest point, compared with the prediction from the dropoff. It is not the minutes the driver has spent. Under that proposal, driving slowly does not earn more.
+Decided. Time progress is predicted remaining drive time from the routing engine. It is the prediction at the closest point, compared with the prediction at the dropoff. It is not the minutes the driver has spent. Driving slowly does not earn more. See the [decisions log](DECISIONS.md) and [Return hold](design/RETURN_HOLD.md).
 
-This only applies if the return has a time part. That is question 16. See [Return hold](design/RETURN_HOLD.md).
+Whether a time part is charged at all is still question 16.
 
 ## Later
 
