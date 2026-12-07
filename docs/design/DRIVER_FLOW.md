@@ -20,9 +20,13 @@ No default minimum is given. The minimum is the driver's own setting. A user cou
 
 Auto-accept has a decline grace window. The default length is 45 seconds. The length is a market-tuning setting. The operator may change it only inside tight bounds around 45 seconds. The bounds are not set. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-A driver can cancel a ride after being booked. Inside the grace window, there is no money penalty and no star penalty. That includes no automatic review.
+A driver can cancel a ride after being booked. Inside the grace window, there is no money penalty and no star penalty. That includes no automatic review, and the rider cannot leave a rating. Declining stays free.
 
-Outside the grace window, the [cancellation](CANCELLATION.md) rule applies. If the driver cancels, the driver is not paid, and no charge goes through. The driver also receives an automatic 1-star review. The review states the reason: driver cancelled after grace window. It is clearly marked as automatic. That review defaults to on. The operator can turn it off. See [Reviews](REVIEWS.md) and [Operator settings](../OPERATOR_SETTINGS.md).
+Outside the grace window, the [cancellation](CANCELLATION.md) rule applies. If the driver cancels, the driver is not paid, and no charge goes through. The driver also receives an automatic 1-star review. The review states the reason: driver cancelled after grace window. It is clearly marked as automatic. That review defaults to on. The operator can turn it off. The rider can also leave a star rating and a reason. How those reviews count is in [Reviews](REVIEWS.md). See [Operator settings](../OPERATOR_SETTINGS.md).
+
+## Cancel together
+
+Either person can propose canceling together, before pickup or during the ride. It happens only when the other person accepts. There is no review. Before pickup, nobody pays. During the ride, the rider pays the distance and time driven so far, at the driver's rates, and there is no return charge. See [Cancellation](CANCELLATION.md).
 
 The software does not show an acceptance rate. It is not on a driver's profile, and a rider cannot filter by it. Drivers set their own trade-offs. See the [vision note](../VISION.md). A published acceptance rate would push a driver toward rides they do not want. In California, Proposition 22 is the founder's example of a rule that a platform must not require drivers to accept specific rides. This is not legal advice. See [Regional rules](REGIONAL_RULES.md).
 

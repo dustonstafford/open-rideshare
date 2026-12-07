@@ -53,6 +53,12 @@ If the booked driver has not started toward the pickup, the rider pays nothing. 
 
 The driver can tap Arrived only when GPS shows them at the point they chose, the pin or the rider's live location. That starts a free wait. The default is 5 minutes. The rider is pinged. During the wait, the driver must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver cannot mark a no-show, and the rider pays nothing. If the driver stays, then after the wait the driver can mark a no-show. The rider pays only the empty drive to the pickup, at the driver's own rates. There is no wait-time charge and no fee. The rider receives an automatic 1-star review. The reason is: wasn't at pickup. See [Cancellation](CANCELLATION.md).
 
+## Cancel together
+
+Either person can propose canceling together, before pickup or during the ride. It happens only when the other person accepts. There is no review. Before pickup, nobody pays. During the ride, the rider pays the distance and time driven so far, at the driver's rates, and there is no return charge. See [Cancellation](CANCELLATION.md).
+
+After a cancel outside the grace window, or a no-show, the affected person can leave a star rating and a reason. A decline inside the grace window has no rating. See [Reviews](REVIEWS.md).
+
 ## License plate
 
 The listing shows the license plate. That is a safety suggestion so the rider gets in the right car. It is not a check that the plate is real, and it is not a verification of the make or model.
@@ -64,6 +70,6 @@ The listing shows the license plate. That is a safety suggestion so the rider ge
 - [Cancellation](CANCELLATION.md) — a rider no-show, and what that charges
 - [Pricing](PRICING.md) — the upfront quote
 - [Ride chaining](RIDE_CHAINING.md) — pickup time while the driver finishes another trip
-- [Reviews](REVIEWS.md)
+- [Reviews](REVIEWS.md) — a rating after a cancel or a no-show
 - [Routing](ROUTING.md)
 - [Decisions](../DECISIONS.md)

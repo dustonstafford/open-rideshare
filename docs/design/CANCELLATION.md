@@ -6,9 +6,21 @@ If the rider cancels after they are already in the car, the rider is still charg
 
 If the driver cancels outside the auto-accept grace window, the driver is not paid, and no charge goes through. The driver also receives an automatic 1-star review. The review states the reason: driver cancelled after grace window. It is clearly marked as automatic. That review is an operator setting and defaults to on. See [Driver flow](DRIVER_FLOW.md) and [Reviews](REVIEWS.md).
 
-Inside the window, there is no money penalty and no star penalty. That includes no automatic review. See [Driver flow](DRIVER_FLOW.md).
+Inside the window, there is no money penalty and no star penalty. That includes no automatic review, and the rider cannot leave a rating for that decline. Declining stays free. See [Driver flow](DRIVER_FLOW.md).
+
+Outside the grace window, and on a no-show, the affected person can also leave a star rating and a reason. How that review counts is in [Reviews](REVIEWS.md).
 
 Whether a rider has a cancel grace window is open. That is [open question 11](../OPEN_QUESTIONS.md).
+
+## Cancel together
+
+Either person can propose canceling together, before pickup or during the ride. It happens only when the other person accepts. Until then, the ride is unchanged.
+
+A mutual cancel leaves no review, automatic or from a person.
+
+Before pickup, nobody pays. During the ride, the rider pays the distance and time driven so far, at the driver's rates. There is no return charge.
+
+Afterward, either person can report that the mutual cancel was pressured. That report is not a review. A safety problem in the middle of a ride uses a safety report, not a rating. How those reports work is [open question 23](../OPEN_QUESTIONS.md).
 
 ## Driver no-show
 
@@ -38,7 +50,7 @@ This is not legal advice.
 
 ## Deferred
 
-The fare and the automatic review above already cover a rider who cancels, including before the rider is in the car. A rider no-show is decided above. It is not one of these waiting cases. These cases still wait until later layers of the product are built.
+The fare and the automatic review above already cover a rider who cancels, including before the rider is in the car. A rider no-show is decided above. A mutual cancel is decided above. Neither is one of these waiting cases. A safety report for a mid-ride cancel is [open question 23](../OPEN_QUESTIONS.md). It is not a rating, and it is not the deferred abandon case. These cases still wait until later layers of the product are built.
 
 - A rider cancels before pickup, after the driver has already driven toward them. The rider is not charged the fare, and the automatic review above still applies. The rest of this case waits.
 - A driver abandons a rider mid-ride.
@@ -47,7 +59,7 @@ The fare and the automatic review above already cover a rider who cancels, inclu
 
 - [Driver flow](DRIVER_FLOW.md) — the grace window before this rule applies to a driver cancel
 - [Pricing](PRICING.md) — the fare a rider cancellation still charges once the rider is in the car
-- [Reviews](REVIEWS.md) — the automatic 1-star reviews, and rider ratings
+- [Reviews](REVIEWS.md) — ratings after a cancel or a no-show, and when the stars count
 - [Operator settings](../OPERATOR_SETTINGS.md) — the free wait before a rider no-show
 - [Privacy](PRIVACY.md) — live location until pickup
 - [Regional rules](REGIONAL_RULES.md)

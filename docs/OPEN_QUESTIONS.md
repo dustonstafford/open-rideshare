@@ -116,9 +116,19 @@ A driver taps Arrived only when GPS shows them at the point they chose, the ride
 
 The driver sees the rider's pickup pin and the rider's live location, and chooses which one to drive to. See [Driver flow](design/DRIVER_FLOW.md). What to do when the rider moves far from the pin is open. No distance is set.
 
+## 23. How does a safety report work?
+
+A cancel in the middle of a ride that is about safety uses a safety report. It is not a star rating. See [Cancellation](design/CANCELLATION.md). How that report works is open.
+
+After a mutual cancel, either person can report that the cancel was pressured. That report is not a review. How it is sent is open.
+
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
+
+## Future review responses
+
+N/A on a cancel or no-show review is treated like Decline for now. It does not count toward stars, and it does not count toward a star minimum. The review still shows both sides. Revisit whether N/A should work differently from Decline. See [Reviews](design/REVIEWS.md).
 
 ## Future driver rate-setting
 
