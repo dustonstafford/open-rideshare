@@ -1,2 +1,29 @@
-# open-rideshare
-Open-source, zero-commission rideshare platform anyone can deploy locally. Peer-to-peer and AV-ready.
+# Open Rideshare
+
+Open Rideshare (working name) is free software for running a local rideshare service. It connects riders with drivers and, later, autonomous vehicles. The software that makes the connection is meant to take as close to 0% of the fare as possible. Anyone can deploy it and operate a service where they live.
+
+## Mission
+
+Make rideshare as cheap as possible for riders. Riders still pay for the trip. The share this project is built to shrink is the platform's cut of that payment. If the connecting layer takes as close to 0% of ride revenue as possible, transportation gets cheaper.
+
+## How it is meant to be used
+
+This is free software anyone can deploy to run a local rideshare service. There is no license fee. People and businesses with the capital to do so run the service in their own community. They take on permits, insurance, and the other costs of carrying passengers. The project publishes the software. Local operators carry the passengers. Competition among those services is how prices stay low.
+
+Operators are responsible for following the law where they operate. In California, for example, a rideshare operator needs a permit from the California Public Utilities Commission (CPUC) and commercial insurance. The software should make those requirements easier to meet.
+
+This is not legal advice.
+
+## Status
+
+Early planning. Contributions are welcome. This repository has no application code yet. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+
+## License
+
+[Apache License 2.0](LICENSE).
+
+## Docs
+
+- [Vision](docs/VISION.md) — founding goal, design principles, and the long-term picture
+- [Decisions](docs/DECISIONS.md) — choices already made, and why
+- [Open questions](docs/OPEN_QUESTIONS.md) — what is still unresolved

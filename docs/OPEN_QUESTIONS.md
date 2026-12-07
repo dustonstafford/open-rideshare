@@ -1,0 +1,37 @@
+# Open questions
+
+These questions are unresolved. They are written down so contributors know where thinking is still needed. Please read the [decisions log](DECISIONS.md) before proposing an answer. A proposal should fit the choices already made.
+
+Practical experience is welcome, whether you have run a local service, organized a driver cooperative, or worked from the published rules of a city or state.
+
+## 1. How do operators fund their costs?
+
+The connecting software aims to take as close to 0% of ride revenue as possible. Operators still pay for permits, insurance, vehicles, and day-to-day work. How they recover those costs is open. A flat fee, a per-ride fee, and a subscription are all candidates. Other models are welcome.
+
+## 2. How decentralized should the network be?
+
+The direction is peer-to-peer, so the service stays cheap to run and no central platform takes a cut. How far that goes is still open. A fully decentralized design, and a design with a lightweight server that each operator runs, are both on the table.
+
+## 3. How do peers discover each other?
+
+Phones have to find each other to match a trip. Mobile operating systems limit what an app can do in the background. Discovery has to work inside those limits. No approach is chosen yet.
+
+## 4. How do payments work?
+
+No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for operators to fund their own costs, and for a connecting layer that takes as close to 0% as possible.
+
+## 5. How do trust and safety work on a decentralized network?
+
+Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer.
+
+## 6. Which platform comes first?
+
+iOS, Android, and the web are all candidates. The first platform is undecided.
+
+## 7. What is the tech stack?
+
+The tech stack is undecided. This repository has no application dependencies yet. The founder has explored Firebase and Firestore, including authentication, while looking at free tiers. That exploration is background for the zero-budget constraint. The stack is still an open question.
+
+## 8. What is the final name?
+
+Open Rideshare is a working name. The permanent name is undecided.
