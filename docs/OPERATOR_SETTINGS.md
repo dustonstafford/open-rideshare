@@ -12,7 +12,7 @@ This is not legal advice. The operator follows the law where they carry passenge
 
 ## Legal and local rules
 
-The operator controls these. They are the duties of a place, and the local setup of the service that operator runs. They are not the market-tuning knobs further down, which stay inside tight bounds.
+The operator controls these. They are the duties of a place, and the local setup of the service that operator runs. The count of cancels in a row that takes a driver offline, and the free wait before a rider no-show, are local setup too. These are not the market-tuning knobs further down, which stay inside tight bounds.
 
 | Setting | Recommended default | Allowed values / range | Reason |
 | --- | --- | --- | --- |
@@ -25,9 +25,12 @@ The operator controls these. They are the duties of a place, and the local setup
 | Other built-in driver checks | TBD | On or off, for each check | Requirements differ by place, so any further check built into the software is its own switch. |
 | Routing engine | Valhalla | Valhalla, OSRM, GraphHopper, or another OpenStreetMap engine the operator runs | The operator runs the engine for their service. The routing note recommends Valhalla, and names OSRM and GraphHopper as fit alternatives. This is local setup, not a fare knob. |
 | Traffic feed | None | A feed the operator has the rights to use, or none | No outside feed is the default. An operator can load one for a region when they have the rights. The feed is a source of speeds, not a fare multiplier. |
-| Grace-window cancel penalty | No penalty (no ratings hit) | No penalty, or a penalty the operator adds | By default a cancel inside the window carries no penalty and no ratings hit. The operator can add a penalty. This is the operator's switch. It is not one of the bounded market-tuning knobs. |
 | Automatic review when a driver cancels outside the grace window | On | On or off | The cancel goes on the driver's rating as an automatic 1-star review that states the reason. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
+| Cancels in a row before offline | 2 | A count the operator sets | That many driver cancels in a row put the driver offline. With the default, the first cancel shows: 1 more cancel and you'll be put offline. |
+| Automatic review when a driver does not come to the pickup | On | On or off | The no-show goes on the driver's rating as an automatic 1-star review. The reason is: didn't come to pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
+| Free wait before a rider no-show | 5 minutes | A duration the operator sets | After the driver taps Arrived, the rider has this long before the driver can mark a no-show. The wait is free. There is no wait-time charge. |
+| Automatic review when a rider is not at the pickup | On | On or off | The no-show goes on the rider's rating as an automatic 1-star review. The reason is: wasn't at pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 
 For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. The fare is the upfront quote for a trip. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
 
@@ -46,6 +49,8 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 | Minimum rating | TBD | Rider, and driver | Each person sets the lowest rating they will accept. No starting value is given. |
 | Accept new drivers | On | Rider | A new driver bypasses the rider's star minimum and is shown only when this is on, so a newcomer can get a first ride. |
 | Accept new riders | On | Driver | A new rider bypasses the driver's star minimum and is auto-accepted only when this is on, so a newcomer can get a first ride. |
+| Clock-off time | Unset | Driver | Optional. The driver is not offered a ride that would get them home after this time. It can be set or changed while online. There is no maximum trip distance or duration. |
+| Home address for clock-off | Unset | Driver | Used for the clock-off check. It is personal data. The aim is to keep it on the driver's device. How the check stays private is open. |
 
 ## Market tuning
 
@@ -54,7 +59,7 @@ The operator may adjust these only inside tight bounds around a tested default. 
 | Setting | Default | Allowed range | Reason |
 | --- | --- | --- | --- |
 | Partial-pay exponent k | 2 | 1.25 to 4 | Partial pay is the part's charge times progress to the power k. k is greater than 1, so the final stretch of a return counts the most. Halfway back at the default earns 25% of that part. Auto-tuning matches k to how the chance of a booking rises as a driver gets closer to their zone, inside this range. See [Return hold](design/RETURN_HOLD.md). |
-| Traffic cushion | TBD | TBD | Added to the estimated drive back to set the length of a return hold. It is not a charge. Auto-tuning aims for at or under 50% of tracked returns to finish inside the hold, using the median. No length is given, and no bounds are given. |
+| Traffic cushion | TBD | TBD | A percentage of the predicted return drive time. It sets the hold's deadline only. It does not change the amount held. Auto-tuning uses the smallest percentage that does not make out-of-zone dropoffs get canceled more often than other rides. The percentage and the hard limits are not set. |
 | Decline grace window | 45 seconds | TBD | The driver gets a short chance to decline a ride that auto-accepted. Auto-tuning sets the length just past how long drivers take to decline. The percentile is TBD. The operator may move the length only inside tight bounds around 45 seconds. Those bounds are not set. |
 | Reviews before a user is no longer new | TBD | TBD | A user counts as new until they reach this count. No count is given, and no bounds are given. Auto-tuning of this count is deferred. |
 
@@ -71,6 +76,13 @@ These are fixed in the software. An operator cannot change them, and they are no
 | Automatic reviews are labeled | An automatic review is clearly marked as automatic. The label cannot be turned off. | The label keeps it distinct from a review a person wrote. The operator can still turn the review itself off. That switch is above. |
 | No platform surge | The platform does not raise or lower the fare. Drivers change their own rates. | Drivers moving their own prices is what replaces surge. |
 | Return tests leave the rider's price | A test may change only how a driver earns the return charge, and only during the drive back to their zone. It never changes the rider's quoted price, before the ride or during it. The hold never exceeds the quoted return charge. Testing is disclosed in public. | The return is where a test can learn. The price the rider locked is not a test. |
+| No in-grace money or star penalty | A cancel inside the grace window has no money penalty and no star penalty. The operator cannot add one. | Drivers set their own trade-offs. A charge or a star hit for declining would push them to take a specific ride. |
+| No acceptance rate | An acceptance rate is not shown on a profile and is not a rider filter. | A published rate would push drivers to accept rides they do not want. In California, Proposition 22 is the example of a rule against requiring specific rides. This is not legal advice. |
+| No skip control for an out-of-zone dropoff | A driver has no switch to skip a dropoff outside their zone. | The return charge pays for the drive back. |
+| Auto-offline has no lockout | Auto-offline takes the driver offline. The driver taps back online themselves, whenever they want. | The software stops offering rides. Coming back online is the driver's own tap. |
+| No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges only the driver's own rates times the empty drive to the pickup. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the point they chose. If the driver leaves the pickup area before the wait ends, the rider pays nothing. | The rider no-show charge covers the drive the driver already made. It is not a penalty. A driver who does not come is not paid. A driver who leaves the wait is not paid for it. |
+| Live location is limited | From booking until pickup, the driver and the rider share live location with each other. Sharing stops when the ride starts or is canceled. Live location is the most sensitive data handled, and it must be minimized. | The share is so the two people can meet. It does not run before booking, and it does not run after the ride starts or is canceled. |
+| The driver chooses the pickup point | The driver sees the rider's pickup pin and the rider's live location, and chooses which to drive to. Arrived counts at that one. | A rider walking toward the car should not block Arrived. |
 
 ## Deferred
 
@@ -90,6 +102,7 @@ These are still not settings. The dropoff/idle geofence is a personal choice, ab
 - [Routing](design/ROUTING.md) — the engine and traffic feeds
 - [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
 - [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
+- [Privacy](design/PRIVACY.md) — live location until pickup
 - [Vision](VISION.md) — the four groups, as a design principle
 - [Open questions](OPEN_QUESTIONS.md) — defaults and bounds this page marks TBD
 - [Decisions](DECISIONS.md)

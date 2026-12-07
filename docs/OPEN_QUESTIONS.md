@@ -77,7 +77,8 @@ Still open:
 - How many completed paid trips are required before a network is tuned. Below that count the network keeps the defaults. No count is recorded.
 - How large a step a change may take. The step is small, and a setting changes at most once a week. No step size is recorded.
 - Which percentile of decline times sets the grace window. The window is tuned to just past how long drivers take to decline. The percentile is TBD.
-- The cushion alternative. It would set aside the slowest 10% to 20% of tracked returns, then aim for about 75% finishing inside the hold. The chosen target is different: at or under 50%, using the median.
+- The traffic cushion percentage, and the hard limits around it. The goal is decided. The cushion is a percentage of the predicted return drive time, and it sets only the deadline. See [Auto-tuning](design/AUTO_TUNING.md). The percentage and the limits are not set.
+- How much recent data is required before the cushion steps down. No count is recorded.
 
 Tuning the new-user review count is deferred. It is not one of the gaps above. It will be reconsidered later.
 
@@ -96,6 +97,24 @@ Decided for now. The parts are weighted in proportion to the driver's own per-mi
 Decided. Time progress is predicted remaining drive time from the routing engine. It is the prediction at the closest point, compared with the prediction at the dropoff. It is not the minutes the driver has spent. Driving slowly does not earn more. See the [decisions log](DECISIONS.md) and [Return hold](design/RETURN_HOLD.md).
 
 Whether a time part is charged at all is still question 16.
+
+## 19. What are the exact thresholds for a driver no-show?
+
+After booking, the app uses GPS to check whether the driver's predicted arrival is shrinking. See [Driver flow](design/DRIVER_FLOW.md). If the driver has not started toward the point they chose within about 2 minutes, or the predicted arrival slips well past the quoted pickup time, the rider can rebook and the driver is put offline. About 2 minutes is a proposed default. The exact thresholds are not set. That includes how far past the quoted pickup time counts.
+
+## 20. How does the clock-off check keep the home address private?
+
+A driver can save a home address and a clock-off time. The driver is not offered a ride that would get them home after that time. See [Driver flow](design/DRIVER_FLOW.md).
+
+The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How that is done is open.
+
+## 21. How is a disputed no-show handled?
+
+A driver taps Arrived only when GPS shows them at the point they chose, the rider's pin or the rider's live location. A driver no-show is also read from GPS. See [Driver flow](design/DRIVER_FLOW.md) and [Cancellation](design/CANCELLATION.md). GPS can drift, and the pickup pin can be wrong. How a dispute about that is handled is open.
+
+## 22. What if the rider moves far from the pickup pin?
+
+The driver sees the rider's pickup pin and the rider's live location, and chooses which one to drive to. See [Driver flow](design/DRIVER_FLOW.md). What to do when the rider moves far from the pin is open. No distance is set.
 
 ## Later
 
