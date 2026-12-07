@@ -6,13 +6,13 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. Operator fees only cover costs. Operators need revenue for insurance, payment processing, servers, support, and state fees, and they need to at least break even. The only allowed fees are a per-mile fee and a flat per-ride fee. The operator sets each, and either may be 0. Both are charged to the rider on their own labeled lines. They are not taken from the driver's fare. A percentage of the fare, and a subscription or other fee charged to a driver to be online, are not allowed. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. Operator fees should cover costs. Operators need revenue for insurance, payment processing, servers, support, and state fees, and they need to at least break even. The allowed components are a per-mile fee, a per-minute fee, a flat per-ride fee, and a percentage of the driver's fare. The operator may use any combination. The operator sets each, and each may be 0. Each fee above 0 is charged to the rider on its own labeled line. The fees are not taken from the driver's fare. A subscription or other fee charged to a driver to be online is not allowed. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
-The per-mile fee counts every mile from accept to drop-off: the pickup deadhead and the occupied ride. That is question 27.
+For the per-mile fee and the per-minute fee, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27.
 
 ## 2. How decentralized should the network be?
 
-The direction is peer-to-peer, so the service stays cheap to run. Operator fees only cover costs, and there is no percentage of the fare. How far decentralization goes is still open. A fully decentralized design, and a design with a lightweight server that each operator runs, are both on the table.
+The direction is peer-to-peer, so the service stays cheap to run. Operator fees should cover costs. How far decentralization goes is still open. A fully decentralized design, and a design with a lightweight server that each operator runs, are both on the table.
 
 ## 3. How do peers discover each other?
 
@@ -20,7 +20,7 @@ Phones have to find each other to match a trip. Mobile operating systems limit w
 
 ## 4. How do payments work?
 
-No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for the operator's per-mile fee and per-ride fee, which only cover costs, and for the driver's fare to stay separate from those fees. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). None of these notes settles how the money moves.
+No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for the operator's fees, which should cover costs, and for the driver's fare to stay separate from those fees. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). None of these notes settles how the money moves.
 
 ## 5. How do trust and safety work on a decentralized network?
 
@@ -148,9 +148,9 @@ One candidate is a per-minute wait charge to the rider. Another is that the oper
 
 An operator who holds the coverage, or who keeps backup coverage because a driver policy can lapse, has to buy that insurance. What those policies cost for a small operator is not recorded. Whether per-mile or other usage-based options exist for small operators is not recorded either. Both are to be researched. The coverage amounts and the per-period choice are already decided. See [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
 
-## 27. Which miles does the operator's per-mile fee count?
+## 27. Which miles and minutes do the operator's per-mile and per-minute fees count?
 
-Decided. The operator's per-mile fee applies to every mile from booking, when the ride is accepted, through drop-off. That is the pickup deadhead plus the occupied ride. See [Pricing](design/PRICING.md).
+Decided. The operator chooses the span for the per-mile fee and the span for the per-minute fee. The suggested default for each is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return. That choice covers miles after drop-off: the billed return miles are included only when the operator selects that wider span, and the per-minute fee then includes the minutes of that return. See [Pricing](design/PRICING.md).
 
 ## Later
 

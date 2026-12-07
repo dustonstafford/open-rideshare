@@ -32,22 +32,22 @@ A later booking can take the return charge off a quote that already locked, or c
 
 ## Operator fees
 
-Operator fees only cover costs. An operator needs revenue for insurance, payment processing, servers, support, and state fees, and needs to at least break even. Those costs, especially transportation network company insurance, which is often priced per mile, scale with miles and with rides. They do not scale with the size of the fare.
+Operator fees should cover costs. That is the aim. An operator needs revenue for insurance, payment processing, servers, support, and state fees, and needs to at least break even. The operator chooses which fee components to use. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-The only allowed operator fees are:
+The allowed components are these four. The operator may use any combination. The operator sets each amount. Each amount may be 0. The recommended default for each is 0.
 
 - a per-mile fee
+- a per-minute fee
 - a flat fee per ride
+- a percentage of the driver's fare
 
-The operator sets each amount. Either amount may be 0. The recommended default for each is 0. See [Operator settings](../OPERATOR_SETTINGS.md).
+Each fee that is above 0 is charged to the rider. On the price shown before booking, and on the receipt, each one is its own line. The lines are labeled as the operator's per-mile fee, the operator's per-minute fee, the operator's per-ride fee, and the operator's percentage of the fare. The percentage is a percentage of the driver's fare, added for the rider to pay. The fees are not folded into the driver's fare. They are not deducted from what the driver earns. They are not part of the driver's net earnings.
 
-Both fees are charged to the rider. On the price shown before booking, and on the receipt, each one is its own line. The per-mile line is labeled as the operator's per-mile fee. The flat line is labeled as the operator's per-ride fee. They are not folded into the driver's fare. They are not deducted from what the driver earns. They are not part of the driver's net earnings.
+The lines lock with the rest of the price when the rider books. A later change to an operator fee applies to a new quote. A booked trip keeps the lines it locked.
 
-The lines lock with the rest of the price when the rider books. A later change to the operator's fee applies to a new quote. A booked trip keeps the lines it locked.
+For the per-mile fee and the per-minute fee, the operator chooses the span. The suggested default is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return as well. That wider span adds the billed return miles to the per-mile fee, and the minutes of that return to the per-minute fee. See [question 27](../OPEN_QUESTIONS.md).
 
-A percentage of the fare is not allowed. A subscription, or any other fee charged to a driver to be online, is not allowed. Those limits are core rules.
-
-The per-mile fee counts every mile from accept to drop-off. That is the pickup deadhead, the drive from the driver to the pickup, plus the occupied ride, the miles from pickup to drop-off. See [question 27](../OPEN_QUESTIONS.md).
+A subscription, or any other fee charged to a driver to be online, is not allowed. That limit is a core rule.
 
 An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the fees match the operator's costs. The period of that report is not set.
 
