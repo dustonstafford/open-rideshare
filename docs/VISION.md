@@ -28,6 +28,8 @@ Riders still pay for the ride. The part this project is built to shrink is the p
 
 **Self-sorting through user settings.** The platform does not pick who is a good match. Each rider and each driver sets their own filters: a minimum rating, whether to accept new users, how to sort, and others of that kind. The settings are a trade-off. A rider who wants the cheapest rides, and a driver who wants the most rides or the highest-paying rides, turns on the settings that aim at that. Stricter settings mean fewer matches. Where it is practical, a future feature should be a setting a user controls, rather than a rule the platform imposes on everyone.
 
+**Settings in four groups.** An operator might misjudge what makes fares cheapest, or might want higher fares. Every setting is in one of four groups. Legal and local rules are the operator's, including driver checks, pay floors, and insurance. Personal choices are the rider's or the driver's: minimum ratings, accepting new users, rates, zones, chaining, and the chaining radius. Market tuning is a short list the operator may move only inside tight bounds around a tested default, to be tuned from the network's own data later. Core rules are fixed in the software. The price locks on booking. A price change or going offline waits 30 seconds. A tap re-checks the price. A return charge is paid only for real progress. An automatic review is clearly labeled as automatic. The settings an operator controls are published in the app. Riders and drivers can compare operators and switch. Competition between operators punishes a bad setting. See [Operator settings](OPERATOR_SETTINGS.md).
+
 **Free tools, zero budget.** Build with free tools and free tiers. The project has no budget.
 
 ## The long-term picture
@@ -42,3 +44,4 @@ The project remains software. The people who hold the permits and carry the insu
 
 - [Decisions](DECISIONS.md) — the choices this vision rests on
 - [Open questions](OPEN_QUESTIONS.md) — what is still unresolved
+- [Operator settings](OPERATOR_SETTINGS.md) — the four groups of settings
