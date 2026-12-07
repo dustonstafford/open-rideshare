@@ -38,7 +38,7 @@ Open Rideshare is a working name. The permanent name is undecided.
 
 ## 9. Where are reviews stored, and who moderates them?
 
-A rating or a written review of a driver can come from a rider who completed a trip with that driver. A rider's rating is the same kind of record: reviews from drivers after a completed trip, plus automatic reviews. A cancellation can also leave an automatic 1-star review, marked as automatic. That is decided in [Reviews](design/REVIEWS.md). What is still open is where those reviews are kept when the network is decentralized, and who can take one down. A proposal has to fit the peer-to-peer direction in the [decisions log](DECISIONS.md).
+A rating or a written review of a driver can come from a rider who completed a trip with that driver. A rider's rating is the same kind of record: reviews from drivers after a completed trip, plus automatic reviews. A cancellation can also leave an automatic 1-star review, marked as automatic. That is decided in [Reviews](design/REVIEWS.md). An automatic 1-star review is removed only when the app's own logs back up a glitch. That is also decided. What is still open is where those reviews are kept when the network is decentralized, and who can take one down besides that glitch rule. A proposal has to fit the peer-to-peer direction in the [decisions log](DECISIONS.md).
 
 ## 10. What is the recommended default for each driver check?
 
@@ -116,9 +116,23 @@ A driver taps Arrived only when GPS shows them at the point they chose, the ride
 
 The driver sees the rider's pickup pin and the rider's live location, and chooses which one to drive to. See [Driver flow](design/DRIVER_FLOW.md). What to do when the rider moves far from the pin is open. No distance is set.
 
+## 23. How does a safety report work?
+
+A cancel in the middle of a ride that is about safety uses a safety report. It is not a star rating. See [Cancellation](design/CANCELLATION.md). How that report works is open.
+
+After a mutual cancel, either person can report that the cancel was pressured. That report is not a review. How it is sent is open.
+
+## 24. Should a profile show how often someone declines reviews?
+
+A person can Decline a cancel or no-show rating that another person wrote. That Decline keeps the review off the star average. See [Reviews](design/REVIEWS.md). Whether the profile shows how often they decline the reviews they get, so the dodging is visible, is open.
+
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
+
+## Future review responses
+
+N/A on a cancel or no-show rating that a person wrote is treated like Decline for now. It does not count toward stars, and it does not count toward a star minimum. The review still shows both sides. Revisit whether N/A should work differently from Decline. An automatic 1-star review is different. Decline and N/A do not remove it. See [Reviews](design/REVIEWS.md).
 
 ## Future driver rate-setting
 
