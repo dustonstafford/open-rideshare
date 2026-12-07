@@ -6,9 +6,9 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects the pass-through in the fare, as a monthly subscription, or both. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare, each on its own labeled line. The subscription is only for a truly fixed monthly cost. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects the pass-through in the fare, as a monthly subscription, or both. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The rider's main ride view shows each option's total cost and does not show the split. The subscription is only for a truly fixed monthly cost. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
-For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. Whether a driver-paid subscription reduces net earnings for the Proposition 22 guarantee is question 28.
+For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
 ## 2. How decentralized should the network be?
 
@@ -142,7 +142,7 @@ The free wait before a rider no-show defaults to 5 minutes. The operator sets th
 
 Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
 
-One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. The operator's rate floors in [Regional rules](design/REGIONAL_RULES.md) do not answer it. This is not legal advice.
+One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For a California operator who wants no top-up, the free wait still counts as engaged time. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). This is not legal advice.
 
 ## 26. What do operator transportation network company policies cost?
 
@@ -152,11 +152,33 @@ An operator who holds the coverage, or who keeps backup coverage because a drive
 
 Decided. The operator chooses the span for the per-mile pass-through and the span for the per-minute pass-through. The suggested default for each is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return. That choice covers miles after drop-off: the billed return miles are included only when the operator selects that wider span, and the per-minute component then includes the minutes of that return. See [Pricing](design/PRICING.md).
 
-## 28. Does a driver-paid subscription reduce net earnings for the Proposition 22 guarantee?
+## 28. Do operator charges to the driver reduce net earnings for the Proposition 22 guarantee?
 
-Not decided. It needs legal review. Do not treat either answer as settled.
+Decided, as a conservative default. This is not legal advice. Operators should confirm it with counsel.
 
-A driver may pay a monthly subscription when that charge is their own cost pass-through, and only for a truly fixed monthly cost. A pass-through the rider pays is not part of the driver's net earnings. Whether the subscription the driver pays counts as a reduction of net earnings for the California Proposition 22 guarantee check is a legal question. The engaged-time tracker records net earnings for that check. This design does not say whether the subscription is subtracted. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md). This is not legal advice.
+[Business and Professions Code section 7453(d)(3)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7453) defines net earnings as all earnings received by an app-based driver. Section 7453(a) says the net earnings floor cannot be reduced. The statute says nothing explicit about fees the network charges drivers.
+
+By default, for rides picked up in California, the driver line is the driver's earnings and the operator line is excluded. The engaged-time tracker and the top-up report subtract the driver's monthly subscription, prorated into the earnings period, before comparing earnings with the floor. The earnings period is at most 14 consecutive calendar days. The operator line is not driver earnings and is not taken out of the driver line. That is the same kind of exclusion as the customer pass-throughs in section 7453(d)(3)(A).
+
+In California, a subscription charged to a driver whose earnings are at or below the floor recovers nothing, because the top-up rises by the same amount. A subscription recovers cost only from a driver earning above the floor. The operator line does not reduce the driver's earnings. Outside California, no Proposition 22 adjustment applies. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md).
+
+## 29. Do California rules require specific fare disclosure or receipt contents for riders?
+
+Not decided. It needs a check of the California Public Utilities Commission rules, and of any other California rule on fare disclosure or receipts. This is not legal advice.
+
+The rider's main ride view is a core rule. It shows the list of planned ride options and each option's total cost. It does not show a driver line or an operator line. There is no setting to add that split. The two lines stay on the driver and operator views. See [Rider flow](design/RIDER_FLOW.md) and [Pricing](design/PRICING.md).
+
+If a rule requires specific disclosure or receipt contents, meet it with a minimal receipt available after the ride. Do not put that disclosure on the main ride view. What that receipt must contain is not recorded until the check is done.
+
+## 30. What data estimates the expected return-hold release for Best Match?
+
+Not decided. A planned Best Match ranks ride options by the upfront total minus the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. The source of that estimate is not chosen. It is not a location trail of one rider. See [Rider flow](design/RIDER_FLOW.md) and [Return hold](design/RETURN_HOLD.md).
+
+The price shown stays the upfront total, the maximum that can be charged. Best Match changes order and selection only. Whether a small "likely lower" hint fits the minimal rider view is also open.
+
+## 31. Should Best Match be the default way a rider picks?
+
+Not decided. Today a rider can use one-tap Best Match or the list. The planned rank in question 30 does not say which of those is the default. See [Rider flow](design/RIDER_FLOW.md).
 
 ## Later
 
@@ -172,7 +194,7 @@ The driver sets a per-mile rate and a per-minute rate. The operator may set a fl
 
 These parts of it are still open:
 
-- Rider matching. The rider might pick the driver, the app might auto-pick, or auto-pick might come with an option to choose. The rider flow today is a list the rider picks from, plus Best Match. Whether rate-setting changes that is open.
+- Rider matching. The rider might pick the driver, the app might auto-pick, or auto-pick might come with an option to choose. The rider flow today is a list the rider picks from, plus Best Match. A planned rank by the expected cost after the return hold is questions 30 and 31. Whether rate-setting changes that is open.
 - How often a driver can change rates. A driver can change rates at any time today, and a change waits 30 seconds. Whether a limit is needed so a driver cannot surge their own price, and what that limit would be, is open.
 - A base fee, and the minimum fare. A driver may set an optional minimum fare today. Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open.
 

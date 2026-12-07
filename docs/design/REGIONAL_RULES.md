@@ -16,7 +16,7 @@ Numeric values are for the operator to set. A contributed region does not ship a
 
 California is the example. [Business and Professions Code section 7453](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7453) is the earnings guarantee for app-based drivers.
 
-The operator sets a per-minute floor and a per-mile floor by hand. The recommended default for each is 0, which means no floor. The app does not look up a city, and there is no jurisdiction dataset. A driver cannot publish a rate below a floor the operator set above 0. See [Operator settings](../OPERATOR_SETTINGS.md) and [Pricing](PRICING.md).
+The operator sets a per-minute floor and a per-mile floor by hand. The recommended default for each is 0, which means no floor. The app does not look up a city, and there is no jurisdiction dataset. A driver cannot publish a rate below a floor the operator set above 0. A California operator who wants no top-up follows the zero top-up checklist. The floors stay manual. The top-up report stays as a safety net. See [Operator settings](../OPERATOR_SETTINGS.md) and [Pricing](PRICING.md).
 
 The floor screen describes the legal duty. These Proposition 22 requirements apply only to rides picked up in California. An operator elsewhere should check that place's own state and local driver pay laws. Where Proposition 22 applies, drivers must earn at least 120 percent of the applicable minimum wage of the pickup location for all engaged time. That time is both the drive to the pickup and the ride itself. The pickup location's wage applies to the whole ride, even when the ride crosses a city line. Only the wage part varies by city. The per-mile amount is $0.37 per engaged mile for 2026, and it is the same statewide across all of California. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts that amount yearly for inflation. If the operator sets the floors below this requirement, the operator must compensate drivers for the difference.
 
@@ -31,7 +31,7 @@ Reference figures for 2026. They are examples for the notice. They are not the d
 
 The guarantee is checked per earnings period. Section 7453(d)(2) says the earnings period is a pay period the operator sets, not longer than 14 consecutive calendar days. Section 7453(e) says the floor may be calculated on an average basis over that period. Section 7453(b) says that if net earnings are lower, the operator includes the difference in the driver's earnings no later than the next earnings period.
 
-Section 7453(d)(3) defines net earnings. Tips, tolls, and airport fees do not count. The section also excludes cleaning fees and other customer pass-throughs. The amount may include incentives or other bonuses.
+Section 7453(d)(3) defines net earnings as all earnings received by an app-based driver in an earnings period. Tips, tolls, cleaning fees, airport fees, and other customer pass-throughs do not count. Section 7453(d)(3)(A) is the exclusion. The amount may include incentives or other bonuses. Section 7453(a) says the net earnings floor cannot be reduced. The statute does not say how a fee the network charges the driver is treated. The tracker's conservative default is below.
 
 ## Engaged-time tracker
 
@@ -42,15 +42,19 @@ For each driver, and for each earnings period, the tracker records each ride as 
 - engaged minutes, from acceptance through drop-off, including the drive to the pickup, any wait at the pickup, and the ride
 - engaged miles over that same span
 - the pickup jurisdiction, as a tag for which minimum wage applies, not a street address
-- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. A pass-through the rider pays is not part of these earnings. It is not deducted from the driver's fare. Whether a subscription the driver pays reduces net earnings for the Proposition 22 check is open and needs legal review. See [open question 28](../OPEN_QUESTIONS.md).
+- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. The driver line is these earnings. The operator line is excluded. It is not added, and it is not taken out of the driver line.
 
 Idle time while the driver is online, with no accepted ride, is not engaged time and is not recorded here. The period total is the sum of those ride records. The record does not keep a route or any other location history. See [Privacy](PRIVACY.md).
 
-The operator has a reference view for the period. For rides picked up in California, it computes a floor for each pickup location: 120 percent of that location's applicable minimum wage times the engaged hours there, plus $0.37 times the engaged miles there. Engaged hours are the recorded minutes divided by 60. For 2026, $0.37 is the statewide amount. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts it yearly for inflation. Only the wage part changes with the city. The driver's floor is the sum of those location floors. Rides picked up outside California are not part of that sum. The view compares the floor with the driver's net earnings on those California pickups. If those net earnings are lower, it shows the shortfall. That is the amount to add to the driver's earnings by the next earnings period. The view does not change the rate floors the operator set.
+The operator has a reference view for the period. For rides picked up in California, it computes a floor for each pickup location: 120 percent of that location's applicable minimum wage times the engaged hours there, plus $0.37 times the engaged miles there. Engaged hours are the recorded minutes divided by 60. For 2026, $0.37 is the statewide amount. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts it yearly for inflation. Only the wage part changes with the city. The driver's floor is the sum of those location floors. Rides picked up outside California are not part of that sum. Before the comparison, the view subtracts operator charges to the driver. If the earnings that remain are lower than the floor, it shows the shortfall. That is the amount to add to the driver's earnings by the next earnings period. The view does not change the rate floors the operator set.
+
+The driver line is the driver's earnings. The operator line is excluded, as section 7453(d)(3)(A) leaves out customer pass-throughs. The charge subtracted, for California pickups only, is the driver's monthly subscription prorated into that earnings period. The earnings period is at most 14 consecutive calendar days. The operator line is not subtracted from the driver line.
+
+In California, a subscription charged to a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. A subscription recovers cost only from a driver whose earnings are above the floor. The operator line does not reduce those earnings. This is a conservative reading, not legal advice. Operators should confirm it with counsel. Outside California, no Proposition 22 adjustment applies. See [question 28](../OPEN_QUESTIONS.md).
 
 The operator supplies the applicable minimum wage for each California pickup place in that view. The 2026 reference figures above are $16.90 where no higher local wage applies, and $17.75 for a pickup in the City of San Diego. Those wage entries are for this reference report only. They do not change the rate floors, and they are not an automatic jurisdiction dataset.
 
-A driver can see their own totals for the period: engaged minutes, engaged miles, net earnings, and, for their California pickups, the reference floor and any shortfall. A driver does not see another driver's totals.
+A driver can see their own totals for the period: engaged minutes, engaged miles, net earnings, and, for their California pickups, the reference floor and any shortfall. The shortfall is after the driver-side charges above are subtracted. A driver does not see another driver's totals.
 
 ## Transportation network company insurance
 
@@ -97,6 +101,8 @@ Sources, checked 2026-12-07: [Business and Professions Code section 7453](https:
 Other places are the same kind of setting. A contributor describes the duty and leaves the values for the operator.
 
 This is not legal advice. Each operator is still responsible for following the law where they carry passengers. The software should make those duties easier to meet. It is not a way around them.
+
+Whether the California Public Utilities Commission, or another California rule, requires specific fare disclosure or receipt contents for riders is open. If it does, that disclosure is a minimal receipt available after the ride, not on the rider's main ride view. See [open question 29](../OPEN_QUESTIONS.md).
 
 ## See also
 

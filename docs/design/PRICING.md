@@ -14,7 +14,17 @@ The per-minute rate is there so a driver does not have to pad the per-mile rate 
 
 The cost calculator suggests the per-mile rate. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those.
 
-The operator sets a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. The app does not look up a floor from the pickup point. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The floor screen describes the Proposition 22 duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. An engaged-time tracker is always on. The operator's reference report uses it to show any shortfall for the earnings period. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
+The operator sets a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. The app does not look up a floor from the pickup point. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The floor screen describes the Proposition 22 duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. An engaged-time tracker is always on. The operator's reference report uses it to show any shortfall for the earnings period. The report stays as a safety net. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
+
+The floors stay manual so a California operator can avoid a top-up. The app does not set them.
+
+Zero top-up checklist, for a California operator:
+
+1. Set the per-minute floor at or above 120 percent of the highest applicable minimum wage inside the pickup area, per engaged minute. Set the per-mile floor at or above the current per-engaged-mile rate. For 2026, $21.30 an hour in the City of San Diego is $0.355 a minute, and $20.28 an hour statewide is $0.338 a minute. The per-engaged-mile rate is $0.37. If no pickup area is set, use the highest applicable wage of the places where pickups happen. The operator enters these amounts.
+2. Bill all engaged time at no less than the floor. That includes the drive to the pickup and the free pickup wait. If the wait stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. How the wait is paid is still open. See [question 25](../OPEN_QUESTIONS.md).
+3. Keep cost pass-throughs on the operator line. They are not taken from the driver line. A subscription still reduces net earnings under the conservative reading. To stay top-up free, raise the floors by that subscription so what the driver keeps still meets the amounts in step 1.
+
+An optional warning when a floor is below the checklist amounts the operator entered does not block saving and does not change the floor. This is not legal advice.
 
 ## The quote
 
@@ -26,7 +36,7 @@ The pickup empty drive is added. The return empty drive is added when the trip l
 
 If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from the operator's rate floors. See [Regional rules](REGIONAL_RULES.md). Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. See [open questions](../OPEN_QUESTIONS.md).
 
-The rider sees the driver's fare. The operator's fees, when they are above 0, appear beside it as their own labeled lines. The whole price locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
+The rider's main ride view shows each option's total cost. It does not show the driver line or the operator line. There is no setting to add that split. The total locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
 
 A later booking can take the return charge off a quote that already locked, or cut the return back to the progress the driver has made. The rest of the quote stays. See [Ride chaining](RIDE_CHAINING.md).
 
@@ -51,9 +61,11 @@ When the pass-through is built into the fare, the operator may use any combinati
 - a flat amount per ride
 - a percentage of the driver's fare
 
-Each component above 0 is charged to the rider. On the price shown before booking, and on the receipt, each one is its own line. The lines are labeled as that driver's per-mile pass-through, per-minute pass-through, per-ride pass-through, and percentage of the fare. The rider sees them. The percentage is a percentage of the driver's fare, added for the rider to pay. The lines are not folded into the driver's rate. They are not deducted from what the driver earns. They are not part of the driver's net earnings.
+Each component above 0 is charged to the rider. Together they are the operator line. The driver line is the driver's charge from the driver's own rates, at or above the floors. On the driver app, in earnings and trip details, and on the operator dashboard and reports, those two lines are always separate. Operator money is never taken from the driver line or added into it. Driver money is never in the operator line. That split is a core rule. The percentage is a percentage of the driver's fare, added on the operator line for the rider to pay. It is not part of the driver's net earnings.
 
-The lines lock with the rest of the price when the rider books. A later change applies to a new quote. A booked trip keeps the lines it locked.
+The rider's main ride view shows the list of planned ride options and each option's total cost. It does not show the two lines. There is no setting to show them. The total the rider sees, and the two lines kept for the driver and the operator, lock when the rider books. A later change applies to a new quote. A booked trip keeps what it locked.
+
+Whether the California Public Utilities Commission, or another California rule, requires specific fare disclosure or receipt contents for riders is open. If it does, meet it with a minimal receipt available after the ride, not on the main ride view. See [question 29](../OPEN_QUESTIONS.md). This is not legal advice.
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return as well. That wider span adds the billed return miles to the per-mile amount, and the minutes of that return to the per-minute amount. See [question 27](../OPEN_QUESTIONS.md).
 
@@ -65,7 +77,9 @@ Shared fixed costs that are not per driver are allocated by each driver's usage 
 
 An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set.
 
-Whether a subscription the driver pays reduces net earnings for the Proposition 22 guarantee is open. It needs legal review. See [question 28](../OPEN_QUESTIONS.md). This is not legal advice.
+For California pickups, the driver line is the driver's earnings. The operator line is excluded. It is not added to earnings, and it is not taken out of the driver line. The tracker and the top-up report still subtract a monthly subscription, prorated into the earnings period, before comparing earnings with the Proposition 22 floor. The earnings period is at most 14 consecutive calendar days.
+
+In California, a subscription charged to a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. A subscription recovers cost only from a driver whose earnings are above the floor. The operator line does not reduce the driver's earnings. This is a conservative reading of Business and Professions Code section 7453, not legal advice. Operators should confirm it with counsel. Outside California, no Proposition 22 adjustment applies. See [question 28](../OPEN_QUESTIONS.md).
 
 ## True cost per mile
 

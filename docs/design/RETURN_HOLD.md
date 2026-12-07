@@ -116,4 +116,5 @@ A lost signal does not forfeit the charge. A dead zone does not forfeit it. The 
 - [Routing](ROUTING.md) — the route for the extra distance
 - [Operator settings](../OPERATOR_SETTINGS.md) — k, and the traffic cushion
 - [Open questions](../OPEN_QUESTIONS.md) — payments, whether a time part is charged, the later revisit of this weighting, and auto-tuning
+- [Rider flow](RIDER_FLOW.md) — a planned Best Match rank by the expected release of this hold
 - [Decisions](../DECISIONS.md)

@@ -115,7 +115,7 @@ Pickup time is the engine's duration from the driver to the rider. Dropoff time 
 
 With only OpenStreetMap speeds, both times are a free-flow estimate: the posted speed, or a default for the kind of road. When segment speeds from this service's drivers are loaded, or a public feed the operator has the rights to use, the same request is traffic-aware. On Valhalla that is the speed order above. On OSRM it is the speed file last applied with `osrm-customize`.
 
-Best Match balances the fare against this pickup time.
+Best Match balances the fare against this pickup time. A planned rank uses the expected cost after the return hold settles. The price shown is still the upfront total. See [Rider flow](RIDER_FLOW.md).
 
 The navigation app computes its own arrival time and does not send it back. The time on the rider's screen and the time on the driver's navigation screen can differ. The project does not scrape Google, Waze, or Apple to copy their number.
 
