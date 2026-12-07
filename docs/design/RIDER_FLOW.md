@@ -15,7 +15,7 @@ Every driver in the list, and the Best Match result, shows:
 - the driver's rating
 - written reviews
 - the car's make and model
-- the fare, with each pass-through above 0 on its own labeled line: per mile, per minute, per ride, and a percentage of the driver's fare. The lines are that driver's own cost. A driver with nothing owed on the fare shows no pass-through lines
+- the fare, as one total. If the operator turns on the breakdown, the listing also shows the driver line and the operator line
 - the estimated pickup time
 - the estimated dropoff time
 
