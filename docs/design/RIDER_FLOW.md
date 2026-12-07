@@ -1,0 +1,43 @@
+# Rider flow
+
+A rider has two ways to pick a driver.
+
+**Best Match** is one tap. It balances the fare and the wait, and it shows both: the fare, and the time until pickup. Tapping it books that driver.
+
+**The list** is the other way. The rider's saved preferences are already applied. The rider can change the sort and the filter. Tapping a driver books that driver at the fare on the listing. The fare is already locked. See [Pricing](PRICING.md).
+
+## What each listing shows
+
+Every driver in the list, and the Best Match result, shows:
+
+- the driver's rating
+- written reviews
+- the car's make and model
+- the fare
+- the estimated pickup time
+- the estimated dropoff time
+
+Pickup time and dropoff time come from the [routing](ROUTING.md) estimate.
+
+## Sort and filter
+
+The rider can sort in either of these ways:
+
+- cheapest fare, among drivers whose wait is within the maximum wait the rider will accept
+- shortest wait
+- earliest dropoff
+
+The rider can filter by a minimum star rating.
+
+There is no luxury class. The listing states the make and model. The software does not check that the car is the one stated. A driver who misrepresents it gets bad reviews. See [Reviews](REVIEWS.md).
+
+## License plate
+
+The listing shows the license plate. That is a safety suggestion so the rider gets in the right car. It is not a check that the plate is real, and it is not a verification of the make or model.
+
+## See also
+
+- [Pricing](PRICING.md)
+- [Reviews](REVIEWS.md)
+- [Routing](ROUTING.md)
+- [Decisions](../DECISIONS.md)

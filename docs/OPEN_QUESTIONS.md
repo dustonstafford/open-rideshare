@@ -18,11 +18,11 @@ Phones have to find each other to match a trip. Mobile operating systems limit w
 
 ## 4. How do payments work?
 
-No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for operators to fund their own costs, and for a connecting layer that takes as close to 0% as possible.
+No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for operators to fund their own costs, and for a connecting layer that takes as close to 0% as possible. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. It does not settle how the money moves.
 
 ## 5. How do trust and safety work on a decentralized network?
 
-Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer.
+Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may leave a review is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
 
 ## 6. Which platform comes first?
 
@@ -35,3 +35,7 @@ The tech stack is undecided. This repository has no application dependencies yet
 ## 8. What is the final name?
 
 Open Rideshare is a working name. The permanent name is undecided.
+
+## 9. Where are reviews stored, and who moderates them?
+
+A rating or a written review can come only from a rider who completed a trip with that driver. That is decided in [Reviews](design/REVIEWS.md). What is still open is where those reviews are kept when the network is decentralized, and who can take one down. A proposal has to fit the peer-to-peer direction in the [decisions log](DECISIONS.md).
