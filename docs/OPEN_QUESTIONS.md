@@ -142,7 +142,7 @@ The free wait before a rider no-show defaults to 5 minutes. The operator sets th
 
 Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
 
-One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. The operator's rate floors in [Regional rules](design/REGIONAL_RULES.md) do not answer it. This is not legal advice.
+One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For a California operator who wants no top-up, the free wait still counts as engaged time. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). This is not legal advice.
 
 ## 26. What do operator transportation network company policies cost?
 

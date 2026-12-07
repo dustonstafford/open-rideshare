@@ -14,7 +14,17 @@ The per-minute rate is there so a driver does not have to pad the per-mile rate 
 
 The cost calculator suggests the per-mile rate. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those.
 
-The operator sets a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. The app does not look up a floor from the pickup point. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The floor screen describes the Proposition 22 duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. An engaged-time tracker is always on. The operator's reference report uses it to show any shortfall for the earnings period. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
+The operator sets a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. The app does not look up a floor from the pickup point. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The floor screen describes the Proposition 22 duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. An engaged-time tracker is always on. The operator's reference report uses it to show any shortfall for the earnings period. The report stays as a safety net. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
+
+The floors stay manual so a California operator can avoid a top-up. The app does not set them.
+
+Zero top-up checklist, for a California operator:
+
+1. Set the per-minute floor at or above 120 percent of the highest applicable minimum wage inside the pickup area, per engaged minute. Set the per-mile floor at or above the current per-engaged-mile rate. For 2026, $21.30 an hour in the City of San Diego is $0.355 a minute, and $20.28 an hour statewide is $0.338 a minute. The per-engaged-mile rate is $0.37. If no pickup area is set, use the highest applicable wage of the places where pickups happen. The operator enters these amounts.
+2. Bill all engaged time at no less than the floor. That includes the drive to the pickup and the free pickup wait. If the wait stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. How the wait is paid is still open. See [question 25](../OPEN_QUESTIONS.md).
+3. Put cost pass-throughs on rider-paid lines. A driver-side charge, a subscription or a cut taken from the driver's fare, reduces net earnings under the conservative reading. To stay top-up free, raise the floors by that amount so what the driver keeps still meets the amounts in step 1.
+
+An optional warning when a floor is below the checklist amounts the operator entered does not block saving and does not change the floor. This is not legal advice.
 
 ## The quote
 
