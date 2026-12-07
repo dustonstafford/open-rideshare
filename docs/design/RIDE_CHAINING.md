@@ -10,7 +10,7 @@ In the rider list, the pickup time for that driver includes the time left to fin
 
 If the next ride is booked as a chain, the first rider pays no return. Any return hold on that trip is dropped.
 
-The first rider's quote may have locked with a return charge, when the dropoff is outside the driver's zone. That return charge comes off. The rest of the locked quote stays.
+The first rider's quote may have locked with a return charge. That return charge comes off. The rest of the locked quote stays. The return, when there is one, is only the extra distance. See [Pricing](PRICING.md).
 
 The next rider pays the empty drive from the last dropoff to their pickup. That drive is the pickup empty drive on the next rider's quote. It is one charge, as in [Pricing](PRICING.md). Whether it is per mile only, or per mile plus per minute, is [open question 16](../OPEN_QUESTIONS.md). Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
 

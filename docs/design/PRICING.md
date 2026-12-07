@@ -20,7 +20,7 @@ The quote is built from the [route estimate](ROUTING.md): the miles, and the pre
 
 The occupied trip is the per-mile rate times the miles from pickup to dropoff, plus the per-minute rate times the predicted minutes of that same route.
 
-The pickup empty drive is added. The return empty drive is added when the dropoff is outside the driver's zone. Both are described below.
+The pickup empty drive is added. The return empty drive is added when the trip leaves the driver farther from the target than they started. Both are described below.
 
 If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from an operator's earnings floor. See [Regional rules](REGIONAL_RULES.md).
 
@@ -61,13 +61,23 @@ Which per-mile rate applies, when the charge uses one, is also open. The driver 
 
 ## Return empty drive
 
-The rider pays for the drive back only when the dropoff is outside the driver's dropoff/idle geofence. The driver sets that zone. It is a personal setting. See [Operator settings](../OPERATOR_SETTINGS.md).
+The driver sets a dropoff/idle geofence. It is a personal setting. See [Operator settings](../OPERATOR_SETTINGS.md). The usual target is the nearest edge of that zone, not the center.
 
-If the dropoff is inside the zone, there is no return charge.
+At booking, record the driver's route distance to that edge. That is the start distance. A driver who is already inside the zone has a start distance of 0.
 
-If the dropoff is outside the zone, the return is the route from the dropoff to the nearest edge of the zone. The distance and the predicted time both come from the routing engine. The route runs to the nearest edge, not to the center of the zone. Whether the rider is charged for the miles only, or for the miles and the predicted minutes, is open. That is the same question as for the pickup drive. See [open question 16](../OPEN_QUESTIONS.md).
+At the dropoff, measure the route distance to the nearest edge again. That is the dropoff distance.
+
+The rider pays the return only for the dropoff distance minus the start distance. That result is never below zero. A ride that ends closer to the zone, or at the same distance, has no return charge.
+
+Example: the driver starts 8 miles out, and the dropoff is 10 miles out. The rider pays for 2 miles back, not 10.
+
+A driver who started inside the zone is unchanged. The start distance is 0, so a dropoff outside the zone is the whole drive back to the nearest edge. A dropoff inside the zone has no return charge.
+
+Whether the return is charged per mile only, or per mile plus per minute, is open. That is the same question as for the pickup drive. See [open question 16](../OPEN_QUESTIONS.md). If a time part is charged, it uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the start distance, not the full drive to the zone.
 
 [Return hold](RETURN_HOLD.md) assumes a time part exists, so partial pay has a minute side to measure. That assumption is not confirmed.
+
+Heading home is a driver switch. When it is on, the target is the driver's saved home address instead of the zone. The same extra-distance rule is measured to home. See [Driver flow](DRIVER_FLOW.md).
 
 Whatever the empty-drive charge is, it locks with the rest of the quote. The return charge is held as pending. What the driver earns is in the return-hold note. Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
 

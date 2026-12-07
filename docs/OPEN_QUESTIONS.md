@@ -62,7 +62,7 @@ Each person sets the lowest rating they will accept. That minimum is their own s
 
 ## 14. Do empty drives use a separate per-mile rate?
 
-The rider pays for the drive to the pickup, and for the drive back when the dropoff is outside the driver's zone. See [Pricing](design/PRICING.md).
+The rider pays for the drive to the pickup, and for the extra distance of a return. See [Pricing](design/PRICING.md).
 
 Whether those drives are charged per mile only, or per mile plus per minute, is question 16.
 
@@ -86,7 +86,7 @@ Tuning the new-user review count is deferred. It is not one of the gaps above. I
 
 A pickup empty drive, and a return empty drive, might be charged per mile only. Either might be charged per mile plus per minute. Not decided. See [Pricing](design/PRICING.md).
 
-The [return hold](design/RETURN_HOLD.md) assumes a time part exists on the return, so partial pay has a minute side to measure. That assumption is not confirmed.
+The [return hold](design/RETURN_HOLD.md) assumes a time part exists on the return, so partial pay has a minute side to measure. That assumption is not confirmed. If a time part is charged, it uses the same extra-only rule as the miles. Whether a time part is charged at all stays open.
 
 ## 17. How are the distance part and the time part of a return weighted?
 
@@ -107,6 +107,8 @@ After booking, the app uses GPS to check whether the driver's predicted arrival 
 A driver can save a home address and a clock-off time. The driver is not offered a ride that would get them home after that time. See [Driver flow](design/DRIVER_FLOW.md).
 
 The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How that is done is open.
+
+Heading home uses the same address for the return charge. See [Driver flow](design/DRIVER_FLOW.md). That charge needs a privacy-preserving distance computation. The rider should not learn the driver's home. How to compute that distance is open.
 
 ## 21. How is a disputed no-show handled?
 

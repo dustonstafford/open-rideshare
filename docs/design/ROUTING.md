@@ -111,7 +111,7 @@ The driver chooses which app. The project does not require an account with any o
 
 The [rider flow](RIDER_FLOW.md) shows two times.
 
-Pickup time is the engine's duration from the driver to the rider. Dropoff time is that pickup time plus the engine's duration from the rider to the destination. The upfront quote uses these routes. The occupied trip is the route from pickup to dropoff. The pickup empty drive is the route from the driver to the pickup. A return empty drive, when the dropoff is outside the driver's zone, is the route from the dropoff to the nearest edge of that zone. See [Pricing](PRICING.md).
+Pickup time is the engine's duration from the driver to the rider. Dropoff time is that pickup time plus the engine's duration from the rider to the destination. The upfront quote uses these routes. The occupied trip is the route from pickup to dropoff. The pickup empty drive is the route from the driver to the pickup. A return empty drive is the extra distance past where the driver started, toward the nearest edge of the zone, or toward home when heading home is on. See [Pricing](PRICING.md).
 
 With only OpenStreetMap speeds, both times are a free-flow estimate: the posted speed, or a default for the kind of road. When segment speeds from this service's drivers are loaded, or a public feed the operator has the rights to use, the same request is traffic-aware. On Valhalla that is the speed order above. On OSRM it is the speed file last applied with `osrm-customize`.
 
