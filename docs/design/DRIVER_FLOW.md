@@ -34,7 +34,9 @@ A dropoff outside the driver's zone does not get a skip control. The return char
 
 ## Price
 
-A driver can change their price at any time. Changing the price means the driver changes their own rates. A rate cannot go below the operator's floor for that rate when that floor is above 0. The recommended floor is 0. The platform does not add surge. See [Pricing](PRICING.md). Whether a limit is needed on how often a driver can change rates is open. See [Open questions](../OPEN_QUESTIONS.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
+A driver can change their price at any time. Changing the price means the driver changes their own rates. A rate cannot go below the operator's floor for that rate when that floor is above 0. The recommended floor is 0. The platform does not add surge. See [Pricing](PRICING.md).
+
+The driver can see their own engaged-time totals for the current earnings period. That view shows engaged minutes, engaged miles, net earnings, and any Proposition 22 shortfall on their California pickups. It does not show another driver's totals. The tracker is always on. See [Regional rules](REGIONAL_RULES.md). Whether a limit is needed on how often a driver can change rates is open. See [Open questions](../OPEN_QUESTIONS.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
 
 A price change takes effect after 30 seconds. Going offline takes effect after the same delay. The rider list auto-refreshes every 30 seconds or less, and the delay matches that refresh. See [Rider flow](RIDER_FLOW.md).
 
@@ -125,6 +127,7 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Return hold](RETURN_HOLD.md) — going offline during a return, and what that forfeits
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
-- [Privacy](PRIVACY.md) — live location, and the home address
+- [Privacy](PRIVACY.md) — live location, the home address, and the engaged-time aggregates
+- [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
 - [Open questions](../OPEN_QUESTIONS.md) — no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
 - [Decisions](../DECISIONS.md)

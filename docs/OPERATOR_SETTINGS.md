@@ -46,6 +46,8 @@ Reference figures for 2026, not defaults. California's minimum wage of $16.90 is
 
 An operator who wants every pickup inside one wage jurisdiction can draw a pickup area. That area limits pickups only. There is no operator drop-off area. Drop-offs can be anywhere. A driver's dropoff zone is a separate personal setting and only affects the return charge.
 
+An engaged-time tracker runs for every driver. The operator cannot turn it off. It is the reference when the rate floors are 0, or below the legal minimum described above. For each driver and each earnings period, it records engaged minutes and engaged miles from acceptance through drop-off, tagged by the pickup location, and net earnings. Net earnings exclude tips, tolls, airport fees, and cleaning fees. The operator's reference report computes the Proposition 22 floor for California pickups, compares it with net earnings on those pickups, and shows any shortfall to pay by the next period. The operator supplies each California pickup place's applicable minimum wage for that report only. Those entries do not change the rate floors. A driver can see their own totals. See [Regional rules](design/REGIONAL_RULES.md) and [Privacy](design/PRIVACY.md).
+
 ## Personal choices
 
 The rider or the driver controls these. The operator does not. Sorting, and the maximum wait used when sorting by cheapest fare, are personal choices too. [Rider flow](design/RIDER_FLOW.md) describes them. No operator default applies, so they are not given a row here.
@@ -102,6 +104,7 @@ These are fixed in the software. An operator cannot change them, and they are no
 | Return is the extra distance | The rider pays a return only for how much farther the dropoff is than the driver already was. The result is never below zero. A driver who started inside the zone has a start distance of 0. The hold is earned by getting back to that start distance. | The rider pays for the extra drive the trip adds. A ride that ends closer has no return charge. |
 | Heading home has no cap and no filter | Heading home does not turn on by itself. It does not limit which rides are offered. There is no daily cap. | The driver chooses when the return target is home. The mode is not a shift limit. |
 | No operator drop-off area | An operator cannot draw an area that limits drop-offs. Drop-offs can be anywhere. | The pickup area limits only where a ride may start. A driver's dropoff zone is separate and only affects the return charge. |
+| Engaged-time tracker | Always on. For each driver and each earnings period, the software records engaged minutes, engaged miles, the pickup location, and net earnings. The operator's reference report shows any Proposition 22 shortfall. A driver can see their own totals. The record is aggregates, not a location trail. See [Regional rules](design/REGIONAL_RULES.md). | The period comparison has to be available when the rate floors are 0 or below the legal minimum. The record does not keep a route. |
 
 ## Deferred
 
@@ -117,11 +120,11 @@ The pickup area is a setting, above. The driver's dropoff zone is a personal cho
 - [Ride chaining](design/RIDE_CHAINING.md) — the opt-in and the radius
 - [Driver flow](design/DRIVER_FLOW.md) — checks, the grace window, and going offline
 - [Rider flow](design/RIDER_FLOW.md) — the pickup area on the booking map
-- [Regional rules](design/REGIONAL_RULES.md) — the region, the two rate floors, and the Proposition 22 description
+- [Regional rules](design/REGIONAL_RULES.md) — the region, the two rate floors, the Proposition 22 description, and the engaged-time tracker
 - [Routing](design/ROUTING.md) — the engine and traffic feeds
 - [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
 - [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
-- [Privacy](design/PRIVACY.md) — live location until pickup
+- [Privacy](design/PRIVACY.md) — live location until pickup, and the engaged-time aggregates
 - [Vision](VISION.md) — the four groups, as a design principle
 - [Open questions](OPEN_QUESTIONS.md) — defaults and bounds this page marks TBD
 - [Decisions](DECISIONS.md)
