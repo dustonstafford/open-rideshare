@@ -26,9 +26,30 @@ The pickup empty drive is added. The return empty drive is added when the trip l
 
 If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from the operator's rate floors. See [Regional rules](REGIONAL_RULES.md). Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. See [open questions](../OPEN_QUESTIONS.md).
 
-The rider sees this total. It locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
+The rider sees the driver's fare. The operator's fees, when they are above 0, appear beside it as their own labeled lines. The whole price locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
 
 A later booking can take the return charge off a quote that already locked, or cut the return back to the progress the driver has made. The rest of the quote stays. See [Ride chaining](RIDE_CHAINING.md).
+
+## Operator fees
+
+Operator fees should cover costs. That is the aim. An operator needs revenue for insurance, payment processing, servers, support, and state fees, and needs to at least break even. The operator chooses which fee components to use. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+The allowed components are these four. The operator may use any combination. The operator sets each amount. Each amount may be 0. The recommended default for each is 0.
+
+- a per-mile fee
+- a per-minute fee
+- a flat fee per ride
+- a percentage of the driver's fare
+
+Each fee that is above 0 is charged to the rider. On the price shown before booking, and on the receipt, each one is its own line. The lines are labeled as the operator's per-mile fee, the operator's per-minute fee, the operator's per-ride fee, and the operator's percentage of the fare. The percentage is a percentage of the driver's fare, added for the rider to pay. The fees are not folded into the driver's fare. They are not deducted from what the driver earns. They are not part of the driver's net earnings.
+
+The lines lock with the rest of the price when the rider books. A later change to an operator fee applies to a new quote. A booked trip keeps the lines it locked.
+
+For the per-mile fee and the per-minute fee, the operator chooses the span. The suggested default is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return as well. That wider span adds the billed return miles to the per-mile fee, and the minutes of that return to the per-minute fee. See [question 27](../OPEN_QUESTIONS.md).
+
+A subscription, or any other fee charged to a driver to be online, is not allowed. That limit is a core rule.
+
+An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the fees match the operator's costs. The period of that report is not set.
 
 ## True cost per mile
 

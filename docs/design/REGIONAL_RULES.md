@@ -42,7 +42,7 @@ For each driver, and for each earnings period, the tracker records each ride as 
 - engaged minutes, from acceptance through drop-off, including the drive to the pickup, any wait at the pickup, and the ride
 - engaged miles over that same span
 - the pickup jurisdiction, as a tag for which minimum wage applies, not a street address
-- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included.
+- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. Operator fees charged to the rider are not part of these earnings. They are not deducted from the driver's fare.
 
 Idle time while the driver is online, with no accepted ride, is not engaged time and is not recorded here. The period total is the sum of those ride records. The record does not keep a route or any other location history. See [Privacy](PRIVACY.md).
 
