@@ -54,7 +54,7 @@ A driver who auto-accepts a ride and then does not head to the pickup is put off
 
 Cancels in a row also put the driver offline. The default is 2. The operator sets the count. See [Operator settings](../OPERATOR_SETTINGS.md). When one cancel remains, the driver sees: 1 more cancel and you'll be put offline. With the default of 2, that warning is after the first cancel.
 
-After the driver is put offline this way, the driver can tap back online right away. The operator can set a lockout. The default lockout is 0, which is no wait.
+Auto-offline takes the driver offline. The driver taps back online themselves, whenever they want. There is no lockout. See [Operator settings](../OPERATOR_SETTINGS.md).
 
 ## Clock-off
 

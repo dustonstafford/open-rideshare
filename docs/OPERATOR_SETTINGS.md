@@ -12,7 +12,7 @@ This is not legal advice. The operator follows the law where they carry passenge
 
 ## Legal and local rules
 
-The operator controls these. They are the duties of a place, and the local setup of the service that operator runs. Taking a driver offline after a no-show or after cancels in a row is local setup too. These are not the market-tuning knobs further down, which stay inside tight bounds.
+The operator controls these. They are the duties of a place, and the local setup of the service that operator runs. The count of cancels in a row that takes a driver offline is local setup too. These are not the market-tuning knobs further down, which stay inside tight bounds.
 
 | Setting | Recommended default | Allowed values / range | Reason |
 | --- | --- | --- | --- |
@@ -28,7 +28,6 @@ The operator controls these. They are the duties of a place, and the local setup
 | Automatic review when a driver cancels outside the grace window | On | On or off | The cancel goes on the driver's rating as an automatic 1-star review that states the reason. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Cancels in a row before offline | 2 | A count the operator sets | That many driver cancels in a row put the driver offline. With the default, the first cancel shows: 1 more cancel and you'll be put offline. |
-| Offline lockout | 0 | A duration the operator sets | After auto-offline, the driver can tap back online right away when this is 0. A longer duration is a wait before that tap works. |
 
 For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. The fare is the upfront quote for a trip. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
 
@@ -77,6 +76,7 @@ These are fixed in the software. An operator cannot change them, and they are no
 | No in-grace money or star penalty | A cancel inside the grace window has no money penalty and no star penalty. The operator cannot add one. | Drivers set their own trade-offs. A charge or a star hit for declining would push them to take a specific ride. |
 | No acceptance rate | An acceptance rate is not shown on a profile and is not a rider filter. | A published rate would push drivers to accept rides they do not want. In California, Proposition 22 is the example of a rule against requiring specific rides. This is not legal advice. |
 | No skip control for an out-of-zone dropoff | A driver has no switch to skip a dropoff outside their zone. | The return charge pays for the drive back. |
+| Auto-offline has no lockout | Auto-offline takes the driver offline. The driver taps back online themselves, whenever they want. | The software stops offering rides. Coming back online is the driver's own tap. |
 
 ## Deferred
 
