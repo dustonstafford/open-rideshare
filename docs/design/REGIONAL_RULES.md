@@ -54,15 +54,19 @@ A driver can see their own totals for the period: engaged minutes, engaged miles
 
 ## Transportation network company insurance
 
-California Public Utilities Code section 5433, as amended by SB 371, effective January 1, 2026, is the insurance rule for a transportation network company. These requirements apply to rides picked up in California. An operator elsewhere should check that place's own state and local insurance laws. This is not legal advice. The text is at [section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433).
+California Public Utilities Code section 5433, as amended by SB 371, effective January 1, 2026, is the insurance rule for a transportation network company. The settings screen shows these amounts as the requirement for rides picked up in California. The text is at [section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433).
 
-The operator chooses, separately for each period, whether drivers provide the primary coverage, the operator holds it, or the two are combined. No recommended default is set.
+Most US states have their own transportation network company insurance laws. The operator must check the law where they operate. Operating without adequate coverage exposes the operator and the drivers to personal liability. This is not legal advice.
+
+For a place where the California requirements do not apply, the operator can turn the insurance requirements off or set custom amounts. No recommended default is set. When the requirements are off, drivers do not upload a policy, and an expired policy does not take a driver offline. Custom amounts replace the California figures for that service. The per-period choice below still applies to custom amounts.
+
+When the requirements are the California amounts or custom amounts, the operator chooses, separately for each period, whether drivers provide the primary coverage, the operator holds it, or the two are combined.
 
 The ride period runs from accept until the ride is complete, or until the transaction on the app is complete, whichever is later. Primary coverage for that period is $1,000,000 for death, personal injury, and property damage.
 
 The waiting period has two slices. The first is from log on until the driver accepts a ride. The second is from the end of the ride period until the driver accepts another ride or logs off. Primary coverage for that period is at least $50,000 per person and $100,000 per incident for death and personal injury, and at least $30,000 for property damage.
 
-Two coverages stay with the operator in every case. The per-period choice cannot move them.
+When the operator uses the California amounts, two coverages stay with the operator. The per-period choice cannot move them. A custom setting can use different amounts. Off does not apply these California figures.
 
 - Excess coverage of at least $200,000 per occurrence for the waiting period. It insures the operator and the driver for liability above the waiting-period primary limits.
 - Uninsured and underinsured motorist coverage of $60,000 per person and $300,000 per incident. It runs while a passenger is in the vehicle, from entry until the passenger exits. It is primary over any other uninsured or underinsured motorist coverage.
@@ -71,7 +75,7 @@ A driver policy counts toward a period only when the operator verifies two thing
 
 If a driver policy that was counted toward this section lapses or ceases, the operator provides the coverage this section requires, beginning with the first dollar of a claim. An operator who chooses drivers, or a combination, still needs backup coverage for that lapse.
 
-When the choice requires a driver policy, the driver uploads the insurer, the policy number, the coverage limits for each period, the transportation network company endorsement, and the expiry. The operator verifies the upload. The app tracks the expiry and reminds the driver and the operator before it. A missing, unverified, or expired required policy keeps the driver offline until the operator verifies a renewal. There is no money penalty and no star penalty. See [Operator settings](../OPERATOR_SETTINGS.md).
+When the requirements are on and the choice requires a driver policy, the driver uploads the insurer, the policy number, the coverage limits for each period, the transportation network company endorsement, and the expiry. The operator verifies the upload. The app tracks the expiry and reminds the driver and the operator before it. A missing, unverified, or expired required policy keeps the driver offline until the operator verifies a renewal. There is no money penalty and no star penalty. When the requirements are off, that upload is not required and expiry does not take the driver offline. See [Operator settings](../OPERATOR_SETTINGS.md).
 
 What those operator policies cost, and whether per-mile or usage-based options exist for small operators, is open. See [open question 26](../OPEN_QUESTIONS.md).
 

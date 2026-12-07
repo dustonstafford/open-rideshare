@@ -8,7 +8,7 @@ A driver who has turned on ride chaining can also be booked during a trip, for a
 
 License, background check, vehicle checks, and the other driver checks are built into the software. Each one is optional. The local operator switches each one on or off, because requirements differ by place. Whether each of those switches starts on or off is still open. See [Operator settings](../OPERATOR_SETTINGS.md) and [open question 10](../OPEN_QUESTIONS.md).
 
-Insurance is a separate choice for each coverage period. The operator chooses drivers, the operator, or a combination. When that choice requires a driver policy, the driver uploads proof and the operator verifies it. A required policy that is missing, unverified, or expired keeps the driver offline until the operator verifies a renewal. There is no penalty. See [Regional rules](REGIONAL_RULES.md).
+Insurance requirements can be the California amounts, custom amounts, or off. Off and custom amounts are for a place where the California requirements do not apply. When they are off, the driver does not upload a policy, and an expired policy does not take the driver offline. When they are on, the operator chooses, for each coverage period, drivers, the operator, or a combination. When that choice requires a driver policy, the driver uploads proof and the operator verifies it. A required policy that is missing, unverified, or expired keeps the driver offline until the operator verifies a renewal. There is no penalty. See [Regional rules](REGIONAL_RULES.md).
 
 ## Minimum rating
 
