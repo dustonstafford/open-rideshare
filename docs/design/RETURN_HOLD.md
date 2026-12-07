@@ -2,7 +2,7 @@
 
 When a trip has a return charge, that charge is held as pending. It is not charged and then refunded. The rider's money for the return stays pending until the driver earns it, or until the unearned part is released.
 
-If the dropoff is inside the driver's zone, there is no return charge and no hold. How the quote is built is in [Pricing](PRICING.md). How the money moves is still [open question 4](../OPEN_QUESTIONS.md). This note settles the hold, the mile progress, and k. The time reading and the weight of the two parts are proposals.
+If the dropoff is inside the driver's zone, there is no return charge and no hold. How the quote is built is in [Pricing](PRICING.md). How the money moves is still [open question 4](../OPEN_QUESTIONS.md). This note settles the hold, the mile progress, k, the weight of the two parts, and the time reading. Whether a time part is charged is still open.
 
 Whether the return is charged per mile only, or per mile plus per minute, is open. See [open question 16](../OPEN_QUESTIONS.md). This note assumes a time part exists, so the minute side below has something to measure. That assumption is not confirmed.
 
@@ -22,10 +22,10 @@ The driver earns the full return charge by reaching the zone within the hold.
 
 If the driver does not reach the zone in time, the driver is paid only for progress. The part that is not earned is released to the rider.
 
-The mile part and the time part are measured separately. The time part is a proposal, below.
+The mile part and the time part are measured separately.
 
 - The mile part uses miles closer to the zone.
-- The time part, if it is charged, uses predicted drive time still left. That reading is not confirmed.
+- The time part, if it is charged, uses predicted remaining drive time from the routing engine.
 
 ## Progress
 
@@ -43,11 +43,9 @@ p is clamped to the range 0 to 1. If the driver never gets closer than the dropo
 
 Distance left is a route, from the routing engine, to the nearest edge. It is not a straight line, and it is not measured to the center of the zone.
 
-## Time progress (proposed)
+## Time progress
 
-Not confirmed. See [open question 18](../OPEN_QUESTIONS.md). Whether a time part is charged at all is [open question 16](../OPEN_QUESTIONS.md).
-
-The proposal is that time progress is predicted remaining drive time from the routing engine. It is the prediction from the closest point, compared with the prediction from the dropoff. It is not the minutes the driver has spent.
+Whether a time part is charged at all is [open question 16](../OPEN_QUESTIONS.md). When it is charged, time progress is predicted remaining drive time from the routing engine. It is the prediction at the closest point, compared with the prediction at the dropoff. It is not the minutes the driver has spent.
 
 Starting time is the engine's predicted drive from the dropoff to the nearest edge. Time left is the engine's predicted drive from the closest point to the nearest edge. The closest point is the same point the mile part uses.
 
@@ -82,15 +80,13 @@ The k = 2 column is exact. Other cells are rounded to the nearest tenth of a per
 
 The table is the share of one part. It does not set how the mile part and the time part are weighted against each other.
 
-## Weight of the two parts (open)
+## Weight of the two parts
 
-Not confirmed. See [open question 17](../OPEN_QUESTIONS.md).
-
-The proposal is to weight the distance part and the time part by the driver's own rates, in proportion to the dollars each part comes to. A fixed half and half is the other reading.
+When the return has both a distance part and a time part, the parts are weighted by the driver's own per-mile rate and per-minute rate, in proportion to the dollars each part comes to. It is not a fixed half and half. This is the rule for now. It is to be revisited when how drivers set those rates is designed. See [Open questions](../OPEN_QUESTIONS.md).
 
 Example, not a rate the project ships: 6 miles at $0.50 a mile is $3.00, and 12 minutes at $0.10 a minute is $1.20. Together that is $4.20. The distance part is about 71%. The time part is about 29%.
 
-Under that proposal, each part pays its own charge times p to the power k, and the two payments are added. The part charges are those dollar amounts, so the larger part counts for more. A 50/50 weight would give the two parts equal shares of the return charge before progress is applied. Neither reading is confirmed.
+Each part pays its own charge times p to the power k, and the two payments are added. The part charges are those dollar amounts, so the larger part counts for more.
 
 Whatever share is not earned is released to the rider.
 
@@ -109,5 +105,5 @@ A lost signal does not forfeit the charge. A dead zone does not forfeit it. The 
 - [Driver flow](DRIVER_FLOW.md) — the go-offline control, and the 30-second delay
 - [Routing](ROUTING.md) — the route to the nearest edge
 - [Operator settings](../OPERATOR_SETTINGS.md) — k, and the traffic cushion
-- [Open questions](../OPEN_QUESTIONS.md) — payments, whether a time part is charged, how the parts are weighted, and auto-tuning
+- [Open questions](../OPEN_QUESTIONS.md) — payments, whether a time part is charged, the later revisit of this weighting, and auto-tuning
 - [Decisions](../DECISIONS.md)
