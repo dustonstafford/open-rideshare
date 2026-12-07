@@ -2,7 +2,7 @@
 
 When a trip has a return charge, that charge is held as pending. It is not charged and then refunded. The rider's money for the return stays pending until the driver earns it, or until the unearned part is released.
 
-If the extra distance is zero, there is no return charge and no hold. How the quote is built is in [Pricing](PRICING.md). How the money moves is still [open question 4](../OPEN_QUESTIONS.md). This note settles the hold, the mile progress, k, the weight of the two parts, and the time reading. Whether a time part is charged is still open.
+If the extra distance is zero, there is no return charge and no hold. How the quote is built is in [Pricing](PRICING.md). How the money moves is still [open question 4](../OPEN_QUESTIONS.md). This note settles the hold, the mile progress, k, the weight of the two parts, and the time reading. Whether a return time part is charged is still open. The pickup drive is already charged per minute. That is not this note.
 
 Whether the return is charged per mile only, or per mile plus per minute, is open. See [open question 16](../OPEN_QUESTIONS.md). This note assumes a time part exists, so the minute side below has something to measure. That assumption is not confirmed.
 
@@ -55,7 +55,7 @@ Those route distances come from the routing engine. They are not a straight line
 
 ## Time progress
 
-Whether a time part is charged at all is [open question 16](../OPEN_QUESTIONS.md). When it is charged, time progress is predicted remaining drive time from the routing engine. It is the prediction at the closest point, compared with the prediction at the dropoff. It is not the minutes the driver has spent.
+Whether a return time part is charged at all is [open question 16](../OPEN_QUESTIONS.md). When it is charged, time progress is predicted remaining drive time from the routing engine. It is the prediction at the closest point, compared with the prediction at the dropoff. It is not the minutes the driver has spent.
 
 Starting time is the engine's predicted drive for the extra distance, from the dropoff back to the start distance. Time left is the predicted drive from the closest point back to the start distance. The closest point is the same point the mile part uses.
 

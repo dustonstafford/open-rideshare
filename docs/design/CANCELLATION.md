@@ -38,7 +38,7 @@ During the wait, the driver stays GPS-tracked and must stay at that pickup. If t
 
 After the wait, if the driver has stayed, the driver can mark a no-show.
 
-The rider pays only the driver's empty drive to the pickup. The charge is the driver's own rates times that drive. There is no wait-time charge and no fee. The trip fare is not charged. Whether that empty drive includes a per-minute part is still [open question 16](../OPEN_QUESTIONS.md).
+The rider pays only the driver's empty drive to the pickup. The charge is the driver's per-mile rate times the miles of that drive, plus the driver's per-minute rate times the predicted minutes. There is no wait-time charge and no fee. The trip fare is not charged. The free wait counts as Proposition 22 engaged time. How that time is paid is [open question 25](../OPEN_QUESTIONS.md).
 
 The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic. That review is an operator setting and defaults to on.
 

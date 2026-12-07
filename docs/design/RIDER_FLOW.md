@@ -21,6 +21,24 @@ Every driver in the list, and the Best Match result, shows:
 
 Pickup time and dropoff time come from the [routing](ROUTING.md) estimate.
 
+## Pickup area
+
+An operator may draw a pickup area. It is optional. When it is set, the booking map shows the area, and a ride can be picked up only inside it. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+The map shows this line:
+
+> Pickups must be inside the highlighted area. Drop-offs can be anywhere.
+
+If the rider's pickup pin is outside the area, the app does not offer a ride. It shows:
+
+> This pickup is outside the service area. Move the pin inside the highlighted area. Drop-offs can be anywhere.
+
+There is no operator drop-off area. The drop-off pin is not checked against an area. Drop-offs can be anywhere.
+
+A driver's dropoff zone is a different setting. It is not drawn as a limit on the rider's drop-off. It only affects the return charge. See [Pricing](PRICING.md).
+
+When the operator has not drawn a pickup area, pickups can be anywhere. The map does not show an area. Drop-offs can still be anywhere.
+
 The fare is the upfront quote. It locks on booking. See [Pricing](PRICING.md).
 
 If the driver has turned on ride chaining and is still finishing another trip, the pickup time includes the time left on that trip. See [Ride chaining](RIDE_CHAINING.md).
@@ -51,7 +69,7 @@ If the booked driver has not started toward the pickup, the rider pays nothing. 
 
 ## When the rider is not at the pickup
 
-The driver can tap Arrived only when GPS shows them at the point they chose, the pin or the rider's live location. That starts a free wait. The default is 5 minutes. The rider is pinged. During the wait, the driver must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver cannot mark a no-show, and the rider pays nothing. If the driver stays, then after the wait the driver can mark a no-show. The rider pays only the empty drive to the pickup, at the driver's own rates. There is no wait-time charge and no fee. The rider receives an automatic 1-star review. The reason is: wasn't at pickup. See [Cancellation](CANCELLATION.md).
+The driver can tap Arrived only when GPS shows them at the point they chose, the pin or the rider's live location. That starts a free wait. The default is 5 minutes. The rider is pinged. During the wait, the driver must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver cannot mark a no-show, and the rider pays nothing. If the driver stays, then after the wait the driver can mark a no-show. The rider pays only the empty drive to the pickup: the driver's per-mile rate times the miles, plus the driver's per-minute rate times the predicted minutes. There is no wait-time charge and no fee. How the free wait is paid under Proposition 22 is [open question 25](../OPEN_QUESTIONS.md). The rider receives an automatic 1-star review. The reason is: wasn't at pickup. See [Cancellation](CANCELLATION.md).
 
 ## Cancel together
 
@@ -68,7 +86,8 @@ The listing shows the license plate. That is a safety suggestion so the rider ge
 - [Driver flow](DRIVER_FLOW.md) — the list refresh, the price check when the rider taps, and a driver who does not come
 - [Privacy](PRIVACY.md) — live location until pickup
 - [Cancellation](CANCELLATION.md) — a rider no-show, and what that charges
-- [Pricing](PRICING.md) — the upfront quote
+- [Pricing](PRICING.md) — the upfront quote, and a driver's dropoff zone
+- [Operator settings](../OPERATOR_SETTINGS.md) — the optional pickup area
 - [Ride chaining](RIDE_CHAINING.md) — pickup time while the driver finishes another trip
 - [Reviews](REVIEWS.md) — a rating after a cancel or a no-show
 - [Routing](ROUTING.md)

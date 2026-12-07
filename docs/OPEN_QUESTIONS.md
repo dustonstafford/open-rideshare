@@ -64,9 +64,11 @@ Each person sets the lowest rating they will accept. That minimum is their own s
 
 The rider pays for the drive to the pickup, and for the extra distance of a return. See [Pricing](design/PRICING.md).
 
-Whether those drives are charged per mile only, or per mile plus per minute, is question 16.
+The pickup drive uses the driver's own per-mile rate and the driver's own per-minute rate. A separate pickup rate is not used.
 
-If a per-mile rate is used, whether the driver sets a separate rate for the pickup drive and a separate rate for the return drive, or both use the driver's normal per-mile rate, is not decided.
+Whether the return is charged per minute as well as per mile is question 16.
+
+If the return is charged per mile, whether that charge uses the driver's normal per-mile rate, or a separate return rate, is not decided. The same question covers a per-minute rate if the return has a time part.
 
 ## 15. What is still open in auto-tuning?
 
@@ -84,9 +86,11 @@ Tuning the new-user review count is deferred. It is not one of the gaps above. I
 
 ## 16. Are empty drives charged per mile only, or per mile and per minute?
 
-A pickup empty drive, and a return empty drive, might be charged per mile only. Either might be charged per mile plus per minute. Not decided. See [Pricing](design/PRICING.md).
+Half decided. The pickup empty drive is charged per mile and per minute, both at the driver's own rates. See [Pricing](design/PRICING.md) and the [decisions log](DECISIONS.md).
 
-The [return hold](design/RETURN_HOLD.md) assumes a time part exists on the return, so partial pay has a minute side to measure. That assumption is not confirmed. If a time part is charged, it uses the same extra-only rule as the miles. Whether a time part is charged at all stays open.
+Still open: whether the empty return drive also charges per minute. The mile part of a return is the extra distance only. If a time part is charged, it uses that same extra-only rule.
+
+The [return hold](design/RETURN_HOLD.md) assumes a time part exists on the return, so partial pay has a minute side to measure. That assumption is not confirmed.
 
 ## 17. How are the distance part and the time part of a return weighted?
 
@@ -96,7 +100,7 @@ Decided for now. The parts are weighted in proportion to the driver's own per-mi
 
 Decided. Time progress is predicted remaining drive time from the routing engine. It is the prediction at the closest point, compared with the prediction at the dropoff. It is not the minutes the driver has spent. Driving slowly does not earn more. See the [decisions log](DECISIONS.md) and [Return hold](design/RETURN_HOLD.md).
 
-Whether a time part is charged at all is still question 16.
+Whether a return time part is charged at all is still question 16. The pickup time part is decided.
 
 ## 19. What are the exact thresholds for a driver no-show?
 
@@ -128,6 +132,14 @@ After a mutual cancel, either person can report that the cancel was pressured. T
 
 A person can Decline a cancel or no-show rating that another person wrote. That Decline keeps the review off the star average. See [Reviews](design/REVIEWS.md). Whether the profile shows how often they decline the reviews they get, so the dodging is visible, is open.
 
+## 25. How is the free pickup wait paid when it counts as engaged time?
+
+The free wait before a rider no-show defaults to 5 minutes. The operator sets the length. The rider is not charged for that wait. There is no wait-time charge and no fee. See [Cancellation](design/CANCELLATION.md).
+
+Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
+
+One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. The operator's rate floors in [Regional rules](design/REGIONAL_RULES.md) do not answer it. This is not legal advice.
+
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
@@ -138,6 +150,12 @@ N/A on a cancel or no-show rating that a person wrote is treated like Decline fo
 
 ## Future driver rate-setting
 
-The driver sets a per-mile rate and a per-minute rate. See [Pricing](design/PRICING.md). How that setting is designed is still ahead.
+The driver sets a per-mile rate and a per-minute rate. The operator may set a floor on each. See [Pricing](design/PRICING.md). How that setting is designed is still ahead.
+
+These parts of it are still open:
+
+- Rider matching. The rider might pick the driver, the app might auto-pick, or auto-pick might come with an option to choose. The rider flow today is a list the rider picks from, plus Best Match. Whether rate-setting changes that is open.
+- How often a driver can change rates. A driver can change rates at any time today, and a change waits 30 seconds. Whether a limit is needed so a driver cannot surge their own price, and what that limit would be, is open.
+- A base fee, and the minimum fare. A driver may set an optional minimum fare today. Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open.
 
 When that design is done, revisit the weighting of a return's distance part and time part. The rule for now weights those parts in proportion to the driver's own per-mile rate and per-minute rate. It is not a fixed 50/50. See [Return hold](design/RETURN_HOLD.md) and the [decisions log](DECISIONS.md).

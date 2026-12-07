@@ -14,6 +14,8 @@ The per-minute rate is there so a driver does not have to pad the per-mile rate 
 
 The cost calculator suggests the per-mile rate. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those.
 
+The operator sets a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. The app does not look up a floor from the pickup point. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The floor screen describes the Proposition 22 duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. An engaged-time tracker is always on. The operator's reference report uses it to show any shortfall for the earnings period. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
+
 ## The quote
 
 The quote is built from the [route estimate](ROUTING.md): the miles, and the predicted minutes.
@@ -22,7 +24,7 @@ The occupied trip is the per-mile rate times the miles from pickup to dropoff, p
 
 The pickup empty drive is added. The return empty drive is added when the trip leaves the driver farther from the target than they started. Both are described below.
 
-If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from an operator's earnings floor. See [Regional rules](REGIONAL_RULES.md).
+If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from the operator's rate floors. See [Regional rules](REGIONAL_RULES.md). Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. See [open questions](../OPEN_QUESTIONS.md).
 
 The rider sees this total. It locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
 
@@ -53,15 +55,15 @@ Empty miles are not part of this rate. The pickup drive and the return drive are
 
 The rider pays for the driver's drive from the driver's location to the pickup.
 
+The charge is the driver's per-mile rate times the miles of that drive, plus the driver's per-minute rate times the predicted minutes of that drive. Both are the driver's own rates. There is no separate pickup rate.
+
 A far driver costs more, so the cheapest options are usually the closest drivers. Across the network, that cuts driving with no rider in the car.
 
-Whether this drive is charged per mile only, or per mile plus per minute, is open. The same question covers the return drive. See [open question 16](../OPEN_QUESTIONS.md).
-
-Which per-mile rate applies, when the charge uses one, is also open. The driver might set a separate pickup rate, or the drive might use the driver's normal per-mile rate. See [open question 14](../OPEN_QUESTIONS.md).
+Whether the return drive also charges per minute is still open. See [open question 16](../OPEN_QUESTIONS.md).
 
 ## Return empty drive
 
-The driver sets a dropoff/idle geofence. It is a personal setting. See [Operator settings](../OPERATOR_SETTINGS.md). The usual target is the nearest edge of that zone, not the center.
+The driver sets a dropoff/idle geofence. It is a personal setting. It only affects the return charge. It is not an operator limit on where a rider may be dropped off. See [Operator settings](../OPERATOR_SETTINGS.md). The usual target is the nearest edge of that zone, not the center.
 
 At booking, record the driver's route distance to that edge. That is the start distance. A driver who is already inside the zone has a start distance of 0.
 
@@ -73,7 +75,7 @@ Example: the driver starts 8 miles out, and the dropoff is 10 miles out. The rid
 
 A driver who started inside the zone is unchanged. The start distance is 0, so a dropoff outside the zone is the whole drive back to the nearest edge. A dropoff inside the zone has no return charge.
 
-Whether the return is charged per mile only, or per mile plus per minute, is open. That is the same question as for the pickup drive. See [open question 16](../OPEN_QUESTIONS.md). If a time part is charged, it uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the start distance, not the full drive to the zone.
+Whether the return is charged per mile only, or per mile plus per minute, is open. The pickup drive is already both. See [open question 16](../OPEN_QUESTIONS.md). If a time part is charged, it uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the start distance, not the full drive to the zone.
 
 [Return hold](RETURN_HOLD.md) assumes a time part exists, so partial pay has a minute side to measure. That assumption is not confirmed.
 
@@ -81,7 +83,7 @@ Heading home is a driver switch. When it is on, the target is the driver's saved
 
 Whatever the empty-drive charge is, it locks with the rest of the quote. The return charge is held as pending. What the driver earns is in the return-hold note. Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
 
-Service areas and a maximum pickup distance are still not part of this. They remain deferred in [Driver flow](DRIVER_FLOW.md).
+An optional operator pickup area can limit where a ride is picked up. It does not limit drop-offs. There is no operator drop-off area. See [Rider flow](RIDER_FLOW.md). A maximum pickup distance is still not part of this. It remains deferred in [Driver flow](DRIVER_FLOW.md).
 
 ## Showing the cost
 
@@ -94,7 +96,7 @@ The true cost per mile, and the suggested per-mile rate, are shown on the same s
 - [Driver flow](DRIVER_FLOW.md) — changing a rate, and the price a booked ride keeps
 - [Rider flow](RIDER_FLOW.md) — the fare the rider sees, and the check when the rider taps
 - [Routing](ROUTING.md) — the miles and the predicted minutes
-- [Regional rules](REGIONAL_RULES.md) — an earnings floor on the fare
+- [Regional rules](REGIONAL_RULES.md) — operator floors on the driver's rates, and the Proposition 22 description
 - [Cancellation](CANCELLATION.md) — who is charged when a trip is cancelled
-- [Open questions](../OPEN_QUESTIONS.md) — separate pickup and return rates
+- [Open questions](../OPEN_QUESTIONS.md) — whether the return charges per minute, and whether it uses a separate rate
 - [Decisions](../DECISIONS.md)

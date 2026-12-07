@@ -17,7 +17,10 @@ The operator controls these. They are the duties of a place, and the local setup
 | Setting | Recommended default | Allowed values / range | Reason |
 | --- | --- | --- | --- |
 | Region | None | A contributed region, or none | A place with no contributed rules has none, and the operator selects the region they use. |
-| Earnings floor | No number shipped | A number the operator enters | The operator sets the floor, as with California's Proposition 22 floor, and the project does not ship a dollar amount. |
+| Per-minute rate floor | 0 (no floor) | A per-minute amount the operator sets. 0 means no floor. | The operator sets this. It is not looked up from a map. A driver cannot publish a per-minute rate below it when it is above 0. It is an operator setting, not a core rule. The screen shows the notice below. |
+| Per-mile rate floor | 0 (no floor) | A per-mile amount the operator sets. 0 means no floor. | The operator sets this. It is not looked up from a map. A driver cannot publish a per-mile rate below it when it is above 0. It is an operator setting, not a core rule. The screen shows the same notice. |
+| Earnings period | TBD. At most 14 consecutive calendar days. | A length the operator sets, up to 14 consecutive calendar days | Where Proposition 22 applies, the earnings check uses this period and may be an average. California Business and Professions Code section 7453 sets the maximum. |
+| Pickup area | Unset | An area the operator draws, or none | Optional. A ride can be picked up only inside it. The rider's booking map shows the area, and a pin outside it cannot be requested. There is no operator drop-off area. Drop-offs can be anywhere. This is not a driver's dropoff zone. A pickup area can keep pickups inside one jurisdiction so one rate floor matches that place's minimum wage. |
 | License check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Insurance check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Background check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
@@ -29,11 +32,21 @@ The operator controls these. They are the duties of a place, and the local setup
 | Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Cancels in a row before offline | 2 | A count the operator sets | That many driver cancels in a row put the driver offline. With the default, the first cancel shows: 1 more cancel and you'll be put offline. |
 | Automatic review when a driver does not come to the pickup | On | On or off | The no-show goes on the driver's rating as an automatic 1-star review. The reason is: didn't come to pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
-| Free wait before a rider no-show | 5 minutes | A duration the operator sets | After the driver taps Arrived, the rider has this long before the driver can mark a no-show. The wait is free. There is no wait-time charge. |
+| Free wait before a rider no-show | 5 minutes | A duration the operator sets | After the driver taps Arrived, the rider has this long before the driver can mark a no-show. The wait has no wait-time charge. That wait counts as Proposition 22 engaged time. How it is paid is open. See [open question 25](OPEN_QUESTIONS.md). |
 | Automatic review when a rider is not at the pickup | On | On or off | The no-show goes on the rider's rating as an automatic 1-star review. The reason is: wasn't at pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Review response window | 24 hours (proposed) | A duration the operator sets | After a cancel or no-show review, the person it is about has this long to Confirm, Decline, or mark N/A. Silence becomes No response. 24 hours is a proposed default. On an automatic review, that reply does not change the stars. |
 
-For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. The fare is the upfront quote for a trip. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
+For a region, the settings say which duties are on, and they hold the numbers the operator enters. The operator sets the per-minute floor and the per-mile floor. The recommended default for each is 0, which means no floor. There is no jurisdiction dataset and no automatic lookup from the pickup point. With a floor above 0, a driver cannot publish that rate below it. The floors are not a floor on the quoted total, and they are not core rules.
+
+The floor screen shows this description:
+
+> These Proposition 22 requirements apply only to rides picked up in California. Operators elsewhere should check their own state and local driver pay laws. Where it applies, drivers must earn at least 120% of the applicable minimum wage of the pickup location for all engaged time. That time is both the drive to the pickup and the ride itself. The pickup location's wage applies to the whole ride, even when the ride crosses a city line. Only the wage part varies by city. The per-mile amount is $0.37 per engaged mile for 2026, and it is the same statewide across all of California. The California State Treasurer adjusts that amount yearly for inflation: https://www.treasurer.ca.gov/prop-22. The check is per earnings period. You set that period. It cannot be longer than 14 days, and it may be an average across the period. Tips, tolls, and airport fees do not count. If you set these floors below this requirement, you must compensate drivers for the difference.
+
+Reference figures for 2026, not defaults. California's minimum wage of $16.90 is $20.28 an hour at 120%, about 33.8 cents a minute. The City of San Diego's minimum wage of $17.75 is $21.30 an hour at 120%, about 35.5 cents a minute. The mileage amount does not change between those places: $0.37 per engaged mile for 2026. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts it yearly for inflation. The rest of the legal source is in [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
+
+An operator who wants every pickup inside one wage jurisdiction can draw a pickup area. That area limits pickups only. There is no operator drop-off area. Drop-offs can be anywhere. A driver's dropoff zone is a separate personal setting and only affects the return charge.
+
+An engaged-time tracker runs for every driver. The operator cannot turn it off. It is the reference when the rate floors are 0, or below the legal minimum described above. For each driver and each earnings period, it records engaged minutes and engaged miles from acceptance through drop-off, tagged by the pickup location, and net earnings. Net earnings exclude tips, tolls, airport fees, and cleaning fees. The operator's reference report computes the Proposition 22 floor for California pickups, compares it with net earnings on those pickups, and shows any shortfall to pay by the next period. The operator supplies each California pickup place's applicable minimum wage for that report only. Those entries do not change the rate floors. A driver can see their own totals. See [Regional rules](design/REGIONAL_RULES.md) and [Privacy](design/PRIVACY.md).
 
 ## Personal choices
 
@@ -41,10 +54,10 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 
 | Setting | Default | Who sets it | Reason |
 | --- | --- | --- | --- |
-| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. |
-| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. |
-| Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's earnings floor. |
-| Dropoff/idle geofence | None | Driver | The usual return target is the nearest edge of this zone. The rider pays only the extra distance. No default zone is given. |
+| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. The rate cannot go below the operator's per-mile floor when that floor is above 0. |
+| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. The rate cannot go below the operator's per-minute floor when that floor is above 0. |
+| Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's rate floors. How a base fee relates to this minimum is open. See [open questions](OPEN_QUESTIONS.md). |
+| Dropoff/idle geofence | None | Driver | The usual return target is the nearest edge of this zone. The rider pays only the extra distance. No default zone is given. This is the driver's own zone. It is not the operator's pickup area, and it does not limit where a rider may be dropped off. |
 | Ride chaining | Off | Driver | Opt-in. While on a trip, the driver can be booked for a next pickup near the coming dropoff. It stays off until the driver turns it on. |
 | Chaining radius | TBD | Driver | The driver chooses how far from the dropoff a next pickup may be. No radius is given. |
 | Minimum rating | TBD | Rider, and driver | Each person sets the lowest rating they will accept. No starting value is given. |
@@ -85,17 +98,18 @@ These are fixed in the software. An operator cannot change them, and they are no
 | No acceptance rate | An acceptance rate is not shown on a profile and is not a rider filter. | A published rate would push drivers to accept rides they do not want. In California, Proposition 22 is the example of a rule against requiring specific rides. This is not legal advice. |
 | No skip control for an out-of-zone dropoff | A driver has no switch to skip a dropoff outside their zone. | The return charge pays for the drive back. |
 | Auto-offline has no lockout | Auto-offline takes the driver offline. The driver taps back online themselves, whenever they want. | The software stops offering rides. Coming back online is the driver's own tap. |
-| No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges only the driver's own rates times the empty drive to the pickup. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the point they chose. If the driver leaves the pickup area before the wait ends, the rider pays nothing. | The rider no-show charge covers the drive the driver already made. It is not a penalty. A driver who does not come is not paid. A driver who leaves the wait is not paid for it. |
+| No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges the driver's per-mile rate times the miles of the empty drive to the pickup, plus the driver's per-minute rate times the predicted minutes of that drive. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the point they chose. If the driver leaves the pickup area before the wait ends, the rider pays nothing. | The rider no-show charge covers the drive the driver already made, in miles and minutes. It is not a penalty. A driver who does not come is not paid. A driver who leaves the wait is not paid for it. How the free wait is paid under Proposition 22 is open. See [open question 25](OPEN_QUESTIONS.md). |
 | Live location is limited | From booking until pickup, the driver and the rider share live location with each other. Sharing stops when the ride starts or is canceled. Live location is the most sensitive data handled, and it must be minimized. | The share is so the two people can meet. It does not run before booking, and it does not run after the ride starts or is canceled. |
 | The driver chooses the pickup point | The driver sees the rider's pickup pin and the rider's live location, and chooses which to drive to. Arrived counts at that one. | A rider walking toward the car should not block Arrived. |
 | Return is the extra distance | The rider pays a return only for how much farther the dropoff is than the driver already was. The result is never below zero. A driver who started inside the zone has a start distance of 0. The hold is earned by getting back to that start distance. | The rider pays for the extra drive the trip adds. A ride that ends closer has no return charge. |
 | Heading home has no cap and no filter | Heading home does not turn on by itself. It does not limit which rides are offered. There is no daily cap. | The driver chooses when the return target is home. The mode is not a shift limit. |
+| No operator drop-off area | An operator cannot draw an area that limits drop-offs. Drop-offs can be anywhere. | The pickup area limits only where a ride may start. A driver's dropoff zone is separate and only affects the return charge. |
+| Engaged-time tracker | Always on. For each driver and each earnings period, the software records engaged minutes, engaged miles, the pickup location, and net earnings. The operator's reference report shows any Proposition 22 shortfall. A driver can see their own totals. The record is aggregates, not a location trail. See [Regional rules](design/REGIONAL_RULES.md). | The period comparison has to be available when the rate floors are 0 or below the legal minimum. The record does not keep a route. |
 
 ## Deferred
 
-These are still not settings. The dropoff/idle geofence is a personal choice, above. Service areas and a maximum pickup distance wait. They are not open questions. See [Driver flow](design/DRIVER_FLOW.md).
+The pickup area is a setting, above. The driver's dropoff zone is a personal choice, above. A maximum pickup distance still waits. It is not an open question. See [Driver flow](design/DRIVER_FLOW.md).
 
-- Service areas
 - A maximum pickup distance
 
 ## See also
@@ -105,11 +119,12 @@ These are still not settings. The dropoff/idle geofence is a personal choice, ab
 - [Return hold](design/RETURN_HOLD.md) — k, the traffic cushion, and partial pay
 - [Ride chaining](design/RIDE_CHAINING.md) — the opt-in and the radius
 - [Driver flow](design/DRIVER_FLOW.md) — checks, the grace window, and going offline
-- [Regional rules](design/REGIONAL_RULES.md) — the region and the earnings floor
+- [Rider flow](design/RIDER_FLOW.md) — the pickup area on the booking map
+- [Regional rules](design/REGIONAL_RULES.md) — the region, the two rate floors, the Proposition 22 description, and the engaged-time tracker
 - [Routing](design/ROUTING.md) — the engine and traffic feeds
 - [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
 - [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
-- [Privacy](design/PRIVACY.md) — live location until pickup
+- [Privacy](design/PRIVACY.md) — live location until pickup, and the engaged-time aggregates
 - [Vision](VISION.md) — the four groups, as a design principle
 - [Open questions](OPEN_QUESTIONS.md) — defaults and bounds this page marks TBD
 - [Decisions](DECISIONS.md)

@@ -34,7 +34,9 @@ A dropoff outside the driver's zone does not get a skip control. The return char
 
 ## Price
 
-A driver can change their price at any time. Changing the price means the driver changes their own rates. The platform does not add surge. See [Pricing](PRICING.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
+A driver can change their price at any time. Changing the price means the driver changes their own rates. A rate cannot go below the operator's floor for that rate when that floor is above 0. The recommended floor is 0. The platform does not add surge. See [Pricing](PRICING.md).
+
+The driver can see their own engaged-time totals for the current earnings period. That view shows engaged minutes, engaged miles, net earnings, and any Proposition 22 shortfall on their California pickups. It does not show another driver's totals. The tracker is always on. See [Regional rules](REGIONAL_RULES.md). Whether a limit is needed on how often a driver can change rates is open. See [Open questions](../OPEN_QUESTIONS.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
 
 A price change takes effect after 30 seconds. Going offline takes effect after the same delay. The rider list auto-refreshes every 30 seconds or less, and the delay matches that refresh. See [Rider flow](RIDER_FLOW.md).
 
@@ -50,7 +52,9 @@ Tapping offline during a return hold shows a warning with the return amount at s
 
 ## Dropoff zone
 
-The driver sets a dropoff/idle geofence. A return is measured to the nearest edge of that zone. The rider pays only the extra distance past where the driver already was at booking. A driver inside the zone has a start distance of 0. The zone is the driver's setting. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
+The driver sets a dropoff/idle geofence. A return is measured to the nearest edge of that zone. The rider pays only the extra distance past where the driver already was at booking. A driver inside the zone has a start distance of 0. The zone is the driver's setting. It is not an operator service area, and it does not limit where a rider may be dropped off. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
+
+An operator may separately draw a pickup area. That area limits pickups only. There is no operator drop-off area. Drop-offs can be anywhere. See [Operator settings](../OPERATOR_SETTINGS.md) and [Rider flow](RIDER_FLOW.md).
 
 ## Auto-offline
 
@@ -80,7 +84,7 @@ The driver can tap Arrived only when GPS shows them at the point they chose. Tha
 
 During the wait, the driver stays GPS-tracked and must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver loses the right to mark a no-show, and the rider pays nothing.
 
-After the wait, if the driver has stayed, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's own rates times that drive. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md).
+After the wait, if the driver has stayed, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's per-mile rate times the miles of that drive, plus the driver's per-minute rate times the predicted minutes. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md). The free wait counts as Proposition 22 engaged time. How that time is paid is [open question 25](../OPEN_QUESTIONS.md).
 
 The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic.
 
@@ -110,9 +114,8 @@ The home address stays on the device where possible. The return charge to home n
 
 ## Deferred
 
-Service areas and a maximum pickup distance are still not specified. They wait. They are not open questions.
+A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-- Service areas
 - A maximum pickup distance
 
 ## See also
@@ -124,6 +127,7 @@ Service areas and a maximum pickup distance are still not specified. They wait. 
 - [Return hold](RETURN_HOLD.md) — going offline during a return, and what that forfeits
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
-- [Privacy](PRIVACY.md) — live location, and the home address
+- [Privacy](PRIVACY.md) — live location, the home address, and the engaged-time aggregates
+- [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
 - [Open questions](../OPEN_QUESTIONS.md) — no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
 - [Decisions](../DECISIONS.md)
