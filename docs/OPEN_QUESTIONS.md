@@ -170,6 +170,16 @@ The rider's main ride view is a core rule. It shows the list of planned ride opt
 
 If a rule requires specific disclosure or receipt contents, meet it with a minimal receipt available after the ride. Do not put that disclosure on the main ride view. What that receipt must contain is not recorded until the check is done.
 
+## 30. What data estimates the expected return-hold release for Best Match?
+
+Not decided. A planned Best Match ranks ride options by the upfront total minus the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. The source of that estimate is not chosen. It is not a location trail of one rider. See [Rider flow](design/RIDER_FLOW.md) and [Return hold](design/RETURN_HOLD.md).
+
+The price shown stays the upfront total, the maximum that can be charged. Best Match changes order and selection only. Whether a small "likely lower" hint fits the minimal rider view is also open.
+
+## 31. Should Best Match be the default way a rider picks?
+
+Not decided. Today a rider can use one-tap Best Match or the list. The planned rank in question 30 does not say which of those is the default. See [Rider flow](design/RIDER_FLOW.md).
+
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
@@ -184,7 +194,7 @@ The driver sets a per-mile rate and a per-minute rate. The operator may set a fl
 
 These parts of it are still open:
 
-- Rider matching. The rider might pick the driver, the app might auto-pick, or auto-pick might come with an option to choose. The rider flow today is a list the rider picks from, plus Best Match. Whether rate-setting changes that is open.
+- Rider matching. The rider might pick the driver, the app might auto-pick, or auto-pick might come with an option to choose. The rider flow today is a list the rider picks from, plus Best Match. A planned rank by the expected cost after the return hold is questions 30 and 31. Whether rate-setting changes that is open.
 - How often a driver can change rates. A driver can change rates at any time today, and a change waits 30 seconds. Whether a limit is needed so a driver cannot surge their own price, and what that limit would be, is open.
 - A base fee, and the minimum fare. A driver may set an optional minimum fare today. Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open.
 

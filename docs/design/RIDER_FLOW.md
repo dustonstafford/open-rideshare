@@ -4,6 +4,8 @@ A rider has two ways to pick a driver.
 
 **Best Match** is one tap when the price on screen is still current. It balances the fare and the wait, and it shows both: the fare, and the time until pickup.
 
+A later Best Match is planned. It is not this rule yet. It ranks the ride options by the estimated cost after the return hold settles. See [Return hold](RETURN_HOLD.md). For each option, estimate the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. Rank by the upfront total minus that expected release. The price on the list stays the upfront total. That total is the maximum that can be charged. There is no surprise charge. Best Match changes the order and the selection only. The rider view stays the list and each option's price. Whether a small hint such as "likely lower" fits that minimal view is open. What data the estimate uses, and whether this Best Match is the default way a rider picks, are open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
+
 **The list** is the other way. The rider's saved preferences are already applied. The rider can change the sort and the filter. The list auto-refreshes every 30 seconds or less.
 
 Tapping a driver, in Best Match or in the list, re-checks that driver's current price. If the price changed, the rider sees the new price before confirming, and the price locks on confirm. If the price did not change, the tap books the fare the rider was shown. See [Driver flow](DRIVER_FLOW.md) and [Pricing](PRICING.md).
