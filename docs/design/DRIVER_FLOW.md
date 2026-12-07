@@ -34,7 +34,7 @@ A dropoff outside the driver's zone does not get a skip control. The return char
 
 ## Price
 
-A driver can change their price at any time. Changing the price means the driver changes their own rates. A rate cannot go below the operator's floor for that rate when that floor is above 0. The recommended floor is 0. The platform does not add surge. See [Pricing](PRICING.md). Whether a limit is needed on how often a driver can change rates is open. See [Open questions](../OPEN_QUESTIONS.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
+A driver can change their price at any time. Changing the price means the driver changes their own rates. There is no single floor for every ride. On a ride, the quote uses the driver's rate or the pickup jurisdiction's floor, whichever is higher, unless the operator overrode that area. Where no legal requirement applies, the floor is 0. The platform does not add surge. See [Pricing](PRICING.md). Whether a limit is needed on how often a driver can change rates is open. See [Open questions](../OPEN_QUESTIONS.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
 
 A price change takes effect after 30 seconds. Going offline takes effect after the same delay. The rider list auto-refreshes every 30 seconds or less, and the delay matches that refresh. See [Rider flow](RIDER_FLOW.md).
 

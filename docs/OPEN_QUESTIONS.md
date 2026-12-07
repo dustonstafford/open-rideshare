@@ -138,7 +138,15 @@ The free wait before a rider no-show defaults to 5 minutes. The operator sets th
 
 Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
 
-One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. The rate floors in [Regional rules](design/REGIONAL_RULES.md) do not answer it. This is not legal advice.
+One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. The pickup rate floors in [Regional rules](design/REGIONAL_RULES.md) do not answer it. The earnings-period comparison can still leave the operator to pay for engaged time the quote did not charge. This is not legal advice.
+
+## 26. Who maintains the jurisdiction floor dataset, and how are operators told when it changes?
+
+The per-minute and per-mile floors for a ride come from a versioned dataset of boundaries, minimum wage, and per-mile rate. The app looks up the pickup point. The dataset is updated at least yearly, each January 1. See [Regional rules](design/REGIONAL_RULES.md).
+
+Who keeps that dataset current is open. One candidate is a community-maintained data file in this repository. An operator can override a place, including setting a lower floor. That override is decided. It is not this question.
+
+How an operator is alerted when a boundary, a wage, or a per-mile rate changes is open with it. That includes the January 1 update.
 
 ## Later
 
@@ -150,7 +158,7 @@ N/A on a cancel or no-show rating that a person wrote is treated like Decline fo
 
 ## Future driver rate-setting
 
-The driver sets a per-mile rate and a per-minute rate. The operator may set a floor on each. See [Pricing](design/PRICING.md). How that setting is designed is still ahead.
+The driver sets a per-mile rate and a per-minute rate. A ride's floors come from the pickup jurisdiction. An operator can override an area. See [Pricing](design/PRICING.md). How that setting is designed is still ahead.
 
 These parts of it are still open:
 

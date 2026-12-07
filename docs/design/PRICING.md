@@ -14,7 +14,7 @@ The per-minute rate is there so a driver does not have to pad the per-mile rate 
 
 The cost calculator suggests the per-mile rate. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those.
 
-The operator may set a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The operator screen says that some places legally require a minimum, that an operator there should set the floors to that requirement, and that an operator who sets the floors below that minimum must compensate drivers for the difference. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
+A ride also has a per-minute floor and a per-mile floor from the jurisdiction that contains the pickup point. This supersedes one floor for the whole service. The floors apply to the whole ride, including the drive to the pickup, even when the ride crosses into another city. Where that place has no legal requirement, both floors are 0. An operator can override the floors for an area, including setting them lower. The effective floor is the dataset floor unless that area is overridden. On the quote, each driver rate is raised to the effective floor when the driver's rate is lower. The override screen says that a floor below the legal minimum requires the operator to compensate drivers for the difference. The floors are not core rules. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
 
 ## The quote
 
@@ -24,7 +24,7 @@ The occupied trip is the per-mile rate times the miles from pickup to dropoff, p
 
 The pickup empty drive is added. The return empty drive is added when the trip leaves the driver farther from the target than they started. Both are described below.
 
-If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from the operator's rate floors. See [Regional rules](REGIONAL_RULES.md). Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. See [open questions](../OPEN_QUESTIONS.md).
+If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from the pickup rate floors. See [Regional rules](REGIONAL_RULES.md). Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. See [open questions](../OPEN_QUESTIONS.md).
 
 The rider sees this total. It locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
 
@@ -96,7 +96,7 @@ The true cost per mile, and the suggested per-mile rate, are shown on the same s
 - [Driver flow](DRIVER_FLOW.md) — changing a rate, and the price a booked ride keeps
 - [Rider flow](RIDER_FLOW.md) — the fare the rider sees, and the check when the rider taps
 - [Routing](ROUTING.md) — the miles and the predicted minutes
-- [Regional rules](REGIONAL_RULES.md) — operator floors on the driver's rates
+- [Regional rules](REGIONAL_RULES.md) — floors from the pickup jurisdiction, and the earnings period
 - [Cancellation](CANCELLATION.md) — who is charged when a trip is cancelled
 - [Open questions](../OPEN_QUESTIONS.md) — whether the return charges per minute, and whether it uses a separate rate
 - [Decisions](../DECISIONS.md)
