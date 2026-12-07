@@ -34,9 +34,13 @@ A cancel inside the grace window has no rating. Declining there stays free. Ther
 
 The person the review is about can Confirm, Decline, or mark N/A. N/A means it does not apply. They can also not respond. After the response window, silence becomes No response. The proposed default is 24 hours. The operator sets the length. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-The reason and the response both show on the review. This covers a rating a person wrote and an automatic 1-star review.
+The reason and the response both show on the review.
 
-The stars count toward the overall rating only if the other person confirms, or does not respond. A Decline or an N/A does not count toward stars, and it does not count toward a star minimum. It stays as its own review with no stars, and it shows both sides. N/A is treated like Decline for now. That treatment can be revisited. See [Open questions](../OPEN_QUESTIONS.md).
+For a rating a person wrote, the stars count only if the other person confirms, or does not respond. A Decline or an N/A does not count toward stars, and it does not count toward a star minimum. It stays as its own review with no stars, and it shows both sides. N/A is treated like Decline for now. That treatment can be revisited. See [Open questions](../OPEN_QUESTIONS.md).
+
+An automatic 1-star review always counts toward stars and toward star minimums. Decline or N/A does not take it off. It is removed only when the app's own logs back up a glitch, such as a recorded GPS outage, an app crash, or a routing error. The review rests on those recorded facts. A person who can tap Decline would otherwise decline every one.
+
+Whether a profile should show how often a person declines the reviews they get is open. See [open question 24](../OPEN_QUESTIONS.md).
 
 A mutual cancel leaves no review, automatic or from a person. See [Cancellation](CANCELLATION.md).
 
