@@ -111,7 +111,7 @@ The driver chooses which app. The project does not require an account with any o
 
 The [rider flow](RIDER_FLOW.md) shows two times.
 
-Pickup time is the engine's duration from the driver to the rider. Dropoff time is that pickup time plus the engine's duration from the rider to the destination. The paid miles and the empty miles in the [fare calculator](PRICING.md) are those same two routes.
+Pickup time is the engine's duration from the driver to the rider. Dropoff time is that pickup time plus the engine's duration from the rider to the destination. The upfront quote uses these routes. The occupied trip is the route from pickup to dropoff. The pickup empty drive is the route from the driver to the pickup. A return empty drive, when the dropoff is outside the driver's zone, is the route from the dropoff to the nearest edge of that zone. See [Pricing](PRICING.md).
 
 With only OpenStreetMap speeds, both times are a free-flow estimate: the posted speed, or a default for the kind of road. When segment speeds from this service's drivers are loaded, or a public feed the operator has the rights to use, the same request is traffic-aware. On Valhalla that is the speed order above. On OSRM it is the speed file last applied with `osrm-customize`.
 
@@ -122,7 +122,7 @@ The navigation app computes its own arrival time and does not send it back. The 
 ## See also
 
 - [Operator settings](../OPERATOR_SETTINGS.md) — the engine and an optional traffic feed
-- [Pricing](PRICING.md) — empty miles and paid miles
+- [Pricing](PRICING.md) — the quote, and the pickup and return drives
 - [Rider flow](RIDER_FLOW.md) — pickup time, dropoff time, and Best Match
 - [Decisions](../DECISIONS.md)
 - [Open questions](../OPEN_QUESTIONS.md) — the tech stack, and how decentralized storage should be

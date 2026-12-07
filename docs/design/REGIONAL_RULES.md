@@ -16,7 +16,7 @@ Numeric values stay blank for the operator to set. A contributed region does not
 
 California is the example. That region enforces the Proposition 22 minimum earnings floor for app-based drivers.
 
-The operator configures the floor. The software does not ship a dollar amount for it. With the region turned on, a driver cannot publish a fare below the floor the operator entered. The driver sets a fare that meets it. If the driver's own fare is already higher, that fare stands.
+The operator configures the floor. The software does not ship a dollar amount for it. With the region turned on, a driver cannot publish a fare below the floor the operator entered. The fare is the upfront quote for a trip. The driver sets a fare that meets it. If the driver's own fare is already higher, that fare stands.
 
 Other places are the same kind of setting. A contributor describes the duty and leaves the values for the operator.
 

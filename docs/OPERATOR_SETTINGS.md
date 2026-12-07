@@ -1,44 +1,93 @@
 # Operator settings
 
-A local operator configures a service with the settings below. The recommended default is the one the docs already give. Where the docs do not give a default, the cell says TBD. Those defaults are recorded in [Open questions](OPEN_QUESTIONS.md).
+An operator might misjudge what makes fares cheapest, or might want higher fares. Settings are split into four groups so a core rule is not a knob, and so a personal choice is not left with the operator.
+
+Legal and local rules, and market tuning, are the operator's settings. They are published in the app. Riders and drivers can compare operators and switch. Competition between operators punishes a bad setting.
+
+Personal choices belong to the rider or the driver. Core rules are fixed in the software on every deployment.
+
+Where this page does not have a default or a bound, the cell says TBD. Those open points are recorded in [Open questions](OPEN_QUESTIONS.md).
 
 This is not legal advice. The operator follows the law where they carry passengers.
+
+## Legal and local rules
+
+The operator controls these. They are the duties of a place, and the local setup of the service that operator runs. They are not the market-tuning knobs further down, which stay inside tight bounds.
 
 | Setting | Recommended default | Allowed values / range | Reason |
 | --- | --- | --- | --- |
 | Region | None | A contributed region, or none | A place with no contributed rules has none, and the operator selects the region they use. |
 | Earnings floor | No number shipped | A number the operator enters | The operator sets the floor, as with California's Proposition 22 floor, and the project does not ship a dollar amount. |
-| Routing engine | Valhalla | Valhalla, OSRM, GraphHopper, or another OpenStreetMap engine the operator runs | The routing note recommends Valhalla as the engine to design against, and names OSRM and GraphHopper as fit alternatives. |
-| Traffic feed | None | A feed the operator has the rights to use, or none | No outside feed is the default, and an operator can load one for a region when they have the rights. |
 | License check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Insurance check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Background check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Vehicle checks | TBD | On or off | Requirements differ by place, so the local operator switches these checks on or off. |
 | Other built-in driver checks | TBD | On or off, for each check | Requirements differ by place, so any further check built into the software is its own switch. |
-| Decline grace window | 45 seconds | Any length of time the operator sets (no bounds stated) | The driver gets a short chance to decline a ride that auto-accepted. |
-| Grace-window cancel penalty | No penalty (no ratings hit) | No penalty, or a penalty the operator adds | By default a cancel inside the window carries no penalty and no ratings hit, and the operator can add a penalty. |
-| Automatic review when a driver cancels outside the grace window | On | On or off | The cancel goes on the driver's rating as an automatic 1-star review that states the reason, and the operator can turn that review off. |
-| Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not, and the operator can turn that review off. |
-| Starting minimum rating | TBD | A star minimum the rider sets for drivers, and a star minimum the driver sets for riders | Each person sets the lowest rating they will accept, and no starting value is given. |
-| Accept new drivers | On | On or off, set by the rider | A new driver bypasses the rider's star minimum and is shown only when this is on, so a newcomer can get a first ride. |
-| Accept new riders | On | On or off, set by the driver | A new rider bypasses the driver's star minimum and is auto-accepted only when this is on, so a newcomer can get a first ride. |
-| Reviews before a user is no longer new | TBD | A number of reviews the operator sets (no bounds stated) | A user counts as new until they reach this count, and no count is given. |
+| Routing engine | Valhalla | Valhalla, OSRM, GraphHopper, or another OpenStreetMap engine the operator runs | The operator runs the engine for their service. The routing note recommends Valhalla, and names OSRM and GraphHopper as fit alternatives. This is local setup, not a fare knob. |
+| Traffic feed | None | A feed the operator has the rights to use, or none | No outside feed is the default. An operator can load one for a region when they have the rights. The feed is a source of speeds, not a fare multiplier. |
+| Grace-window cancel penalty | No penalty (no ratings hit) | No penalty, or a penalty the operator adds | By default a cancel inside the window carries no penalty and no ratings hit. The operator can add a penalty. This is the operator's switch. It is not one of the bounded market-tuning knobs. |
+| Automatic review when a driver cancels outside the grace window | On | On or off | The cancel goes on the driver's rating as an automatic 1-star review that states the reason. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
+| Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 
-For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
+For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. The fare is the upfront quote for a trip. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
+
+## Personal choices
+
+The rider or the driver controls these. The operator does not. Sorting, and the maximum wait used when sorting by cheapest fare, are personal choices too. [Rider flow](design/RIDER_FLOW.md) describes them. No operator default applies, so they are not given a row here.
+
+| Setting | Default | Who sets it | Reason |
+| --- | --- | --- | --- |
+| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. |
+| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. |
+| Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's earnings floor. |
+| Dropoff/idle geofence | None | Driver | The return drive is measured to the nearest edge of this zone. No default zone is given. |
+| Ride chaining | Off | Driver | Opt-in. While on a trip, the driver can be booked for a next pickup near the coming dropoff. It stays off until the driver turns it on. |
+| Chaining radius | TBD | Driver | The driver chooses how far from the dropoff a next pickup may be. No radius is given. |
+| Minimum rating | TBD | Rider, and driver | Each person sets the lowest rating they will accept. No starting value is given. |
+| Accept new drivers | On | Rider | A new driver bypasses the rider's star minimum and is shown only when this is on, so a newcomer can get a first ride. |
+| Accept new riders | On | Driver | A new rider bypasses the driver's star minimum and is auto-accepted only when this is on, so a newcomer can get a first ride. |
+
+## Market tuning
+
+The operator may adjust these only inside tight bounds around a tested default. Later they are tuned from the network's own data, so an operator's guess is not what sets the fare. That design is in progress. See [open question 15](OPEN_QUESTIONS.md).
+
+| Setting | Default | Allowed range | Reason |
+| --- | --- | --- | --- |
+| Partial-pay exponent k | 2 | 1.25 to 4 | Partial pay is the part's charge times progress to the power k. k is greater than 1, so the final stretch of a return counts the most. Halfway back at the default earns 25% of that part. See [Return hold](design/RETURN_HOLD.md). |
+| Traffic cushion | TBD | TBD | Added to the estimated drive back to set the length of a return hold. It is not a charge. No length is given, and no bounds are given. |
+| Decline grace window | 45 seconds | TBD | The driver gets a short chance to decline a ride that auto-accepted. The operator may move the length only inside tight bounds around 45 seconds. Those bounds are not set. |
+| Reviews before a user is no longer new | TBD | TBD | A user counts as new until they reach this count. No count is given, and no bounds are given. |
+
+## Core rules
+
+These are fixed in the software. An operator cannot change them, and they are not a rider's or a driver's setting.
+
+| Rule | What is fixed | Reason |
+| --- | --- | --- |
+| Price locks on booking | The quoted total locks when the rider books. A booked trip keeps that total. | The rider keeps the price the booking locked. A chain can still take the return charge off, or cut it to progress already made. See [Ride chaining](design/RIDE_CHAINING.md). |
+| 30-second delay | A price change, or going offline, takes effect after 30 seconds. | The delay lines up with the rider list refresh. |
+| Tap-time price re-check | At the tap, the app re-checks the driver's current price. If it changed, the rider sees the new price before confirming, and the price locks on confirm. | The re-check covers network lag. |
+| Return pay follows real progress | A return charge is paid only for progress the driver made, using the closest point reached during the hold. The unearned part is released to the rider. | Driving in circles, or driving away, earns nothing. See [Return hold](design/RETURN_HOLD.md). |
+| Automatic reviews are labeled | An automatic review is clearly marked as automatic. The label cannot be turned off. | The label keeps it distinct from a review a person wrote. The operator can still turn the review itself off. That switch is above. |
+| No platform surge | The platform does not raise or lower the fare. Drivers change their own rates. | Drivers moving their own prices is what replaces surge. |
 
 ## Deferred
 
-These are not settings yet. They wait until the pricing structure is settled. See [Driver flow](design/DRIVER_FLOW.md).
+These are still not settings. The dropoff/idle geofence is a personal choice, above. Service areas and a maximum pickup distance wait. They are not open questions. See [Driver flow](design/DRIVER_FLOW.md).
 
 - Service areas
 - A maximum pickup distance
 
 ## See also
 
-- [Driver flow](design/DRIVER_FLOW.md) — checks, the grace window, and the penalty
+- [Pricing](design/PRICING.md) — rates, the quote, and empty drives
+- [Return hold](design/RETURN_HOLD.md) — k, the traffic cushion, and partial pay
+- [Ride chaining](design/RIDE_CHAINING.md) — the opt-in and the radius
+- [Driver flow](design/DRIVER_FLOW.md) — checks, the grace window, and going offline
 - [Regional rules](design/REGIONAL_RULES.md) — the region and the earnings floor
 - [Routing](design/ROUTING.md) — the engine and traffic feeds
-- [Cancellation](design/CANCELLATION.md) — the rule outside the grace window, and the rider's fare
-- [Reviews](design/REVIEWS.md) — the automatic 1-star reviews, and rider ratings
-- [Open questions](OPEN_QUESTIONS.md) — defaults the table marks TBD
+- [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
+- [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
+- [Vision](VISION.md) — the four groups, as a design principle
+- [Open questions](OPEN_QUESTIONS.md) — defaults and bounds this page marks TBD
 - [Decisions](DECISIONS.md)

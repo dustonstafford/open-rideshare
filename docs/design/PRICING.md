@@ -1,18 +1,36 @@
 # Pricing
 
-Drivers set their own fare. They can type a per-mile rate, or they can use the built-in calculator and then add what they want to earn. The software does not invent the price.
+Drivers set their own prices. They set a per-mile rate and a per-minute rate, and they may set a minimum fare. The software does not invent the price. There is no platform surge. When a driver wants a higher price, or a lower one, the driver changes their own rates.
 
-The driver sets the fare before going online, and can change it at any time. A rider who sees a driver sees a fare that is already set. A booked ride keeps the price the rider saw. The driver is not asked to price that trip again. [Driver flow](DRIVER_FLOW.md) describes when a price change shows up, and how the app checks the price when the rider taps.
+The driver sets the rates before going online, and can change them at any time. The app quotes each trip up front. The total locks on booking. A booked trip keeps that total. The driver is not asked to price that trip again. [Driver flow](DRIVER_FLOW.md) describes when a rate change shows up, and how the app checks the price when the rider taps.
 
-## What the driver sets beforehand
+## What the driver sets
 
-A manual fare is a per-mile rate the driver types.
+- a per-mile rate
+- a per-minute rate
+- an optional minimum fare
 
-The calculator is the other path. Before going online, the driver enters the car, the fuel, the maintenance, the fixed costs, and the earnings they want. For a particular trip, the dollar fare is that setting applied to the route. The rider sees the result. A booked ride keeps that price.
+The per-minute rate is there so a driver does not have to pad the per-mile rate for the worst traffic. A slow trip has more predicted minutes. A fast trip has fewer. The average fare is lower because the per-mile rate can stay at the cost of a mile.
+
+The cost calculator suggests the per-mile rate. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those.
+
+## The quote
+
+The quote is built from the [route estimate](ROUTING.md): the miles, and the predicted minutes.
+
+The occupied trip is the per-mile rate times the miles from pickup to dropoff, plus the per-minute rate times the predicted minutes of that same route.
+
+The pickup empty drive is added. The return empty drive is added when the dropoff is outside the driver's zone. Both are described below.
+
+If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from an operator's earnings floor. See [Regional rules](REGIONAL_RULES.md).
+
+The rider sees this total. It locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
+
+A later booking can take the return charge off a quote that already locked, or cut the return back to the progress the driver has made. The rest of the quote stays. See [Ride chaining](RIDE_CHAINING.md).
 
 ## True cost per mile
 
-The calculator builds a true cost per mile, then adds the driver's earnings on top.
+The calculator builds a true cost per mile, then adds the earnings the driver wants. That sum is the suggested per-mile rate.
 
 True cost per mile is:
 
@@ -29,23 +47,44 @@ Maintenance per mile is the driver's own figure. They can enter it per mile, or 
 
 Fixed yearly costs are insurance, registration, and loan interest. Those are spread over the miles the driver expects to drive that year.
 
-## Empty miles
+Empty miles are not part of this rate. The pickup drive and the return drive are charged on the trip, on their own. Putting them into the per-mile rate as well would count them twice.
 
-Empty miles are the miles driven to a pickup with no rider in the car. They are unpaid. The calculator spreads their cost over the miles the rider pays for:
+## Pickup empty drive
 
-cost per paid mile = (car + fuel + maintenance + fixed) × (paid miles + empty miles) / paid miles
+The rider pays for the driver's drive from the driver's location to the pickup.
 
-The paid miles are the routed trip from pickup to dropoff. The empty miles are the routed trip from the driver to the pickup. Both distances come from the [routing](ROUTING.md) engine. The driver then adds the earnings they want. The fare the rider sees is that total for the trip.
+A far driver costs more, so the cheapest options are usually the closest drivers. Across the network, that cuts driving with no rider in the car.
 
-A driver who typed a manual rate is responsible for covering empty miles inside the number they typed. The true cost is still shown beside it.
+Whether this drive is charged per mile only, or per mile plus per minute, is open. The same question covers the return drive. See [open question 16](../OPEN_QUESTIONS.md).
+
+Which per-mile rate applies, when the charge uses one, is also open. The driver might set a separate pickup rate, or the drive might use the driver's normal per-mile rate. See [open question 14](../OPEN_QUESTIONS.md).
+
+## Return empty drive
+
+The rider pays for the drive back only when the dropoff is outside the driver's dropoff/idle geofence. The driver sets that zone. It is a personal setting. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+If the dropoff is inside the zone, there is no return charge.
+
+If the dropoff is outside the zone, the return is the route from the dropoff to the nearest edge of the zone. The distance and the predicted time both come from the routing engine. The route runs to the nearest edge, not to the center of the zone. Whether the rider is charged for the miles only, or for the miles and the predicted minutes, is open. That is the same question as for the pickup drive. See [open question 16](../OPEN_QUESTIONS.md).
+
+[Return hold](RETURN_HOLD.md) assumes a time part exists, so partial pay has a minute side to measure. That assumption is not confirmed.
+
+Whatever the empty-drive charge is, it locks with the rest of the quote. The return charge is held as pending. What the driver earns is in the return-hold note. Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
+
+Service areas and a maximum pickup distance are still not part of this. They remain deferred in [Driver flow](DRIVER_FLOW.md).
 
 ## Showing the cost
 
-The true cost per mile is shown on the same screen where the driver sets the rate or the earnings, in the same view, before they confirm. The point is that underpricing is obvious. Riders do not see this cost. They see the fare.
+The true cost per mile, and the suggested per-mile rate, are shown on the same screen where the driver sets the rates, in the same view, before they confirm. The point is that underpricing is obvious. Riders do not see this cost. They see the quote.
 
 ## See also
 
-- [Driver flow](DRIVER_FLOW.md) — changing a price, and the price a booked ride keeps
+- [Return hold](RETURN_HOLD.md) — the pending return charge, and partial pay
+- [Ride chaining](RIDE_CHAINING.md) — when a later booking changes the return
+- [Driver flow](DRIVER_FLOW.md) — changing a rate, and the price a booked ride keeps
 - [Rider flow](RIDER_FLOW.md) — the fare the rider sees, and the check when the rider taps
-- [Routing](ROUTING.md) — where the paid miles and the empty miles come from
+- [Routing](ROUTING.md) — the miles and the predicted minutes
+- [Regional rules](REGIONAL_RULES.md) — an earnings floor on the fare
+- [Cancellation](CANCELLATION.md) — who is charged when a trip is cancelled
+- [Open questions](../OPEN_QUESTIONS.md) — separate pickup and return rates
 - [Decisions](../DECISIONS.md)

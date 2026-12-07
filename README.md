@@ -27,9 +27,11 @@ Early planning. Contributions are welcome. This repository has no application co
 - [Vision](docs/VISION.md) — founding goal, design principles, and the long-term picture
 - [Decisions](docs/DECISIONS.md) — choices already made, and why
 - [Open questions](docs/OPEN_QUESTIONS.md) — what is still unresolved
-- [Pricing](docs/design/PRICING.md) — drivers set the fare, by hand or with the cost calculator
+- [Pricing](docs/design/PRICING.md) — per-mile and per-minute rates, an upfront quote, and empty drives
+- [Return hold](docs/design/RETURN_HOLD.md) — the pending return charge and partial pay
+- [Ride chaining](docs/design/RIDE_CHAINING.md) — an opt-in next pickup near the dropoff
 - [Regional rules](docs/design/REGIONAL_RULES.md) — local law as settings an operator fills in
-- [Operator settings](docs/OPERATOR_SETTINGS.md) — recommended defaults for the settings a local operator changes
+- [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules
 - [Rider flow](docs/design/RIDER_FLOW.md) — Best Match, the driver list, and what each listing shows
 - [Driver flow](docs/design/DRIVER_FLOW.md) — going online, auto-accept, the grace window, and price changes
 - [Reviews](docs/design/REVIEWS.md) — who can rate a driver

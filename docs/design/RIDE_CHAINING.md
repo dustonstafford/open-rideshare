@@ -1,0 +1,34 @@
+# Ride chaining
+
+Chaining is an opt-in setting the driver controls. It is off until the driver turns it on. The driver also chooses a radius around the dropoff. No default radius is given. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+While the driver is on a trip, a rider can book them for a next pickup inside that radius of the coming dropoff. The radius is around the dropoff, not around the driver's current location.
+
+In the rider list, the pickup time for that driver includes the time left to finish the current ride. The next rider is picked up after that ride ends, by a drive that starts at the dropoff. See [Rider flow](RIDER_FLOW.md).
+
+## Chained instead of a return
+
+If the next ride is booked as a chain, the first rider pays no return. Any return hold on that trip is dropped.
+
+The first rider's quote may have locked with a return charge, when the dropoff is outside the driver's zone. That return charge comes off. The rest of the locked quote stays.
+
+The next rider pays the empty drive from the last dropoff to their pickup. That drive is the pickup empty drive on the next rider's quote. It is one charge, as in [Pricing](PRICING.md). Whether it is per mile only, or per mile plus per minute, is [open question 16](../OPEN_QUESTIONS.md). Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
+
+The first rider does not pay for a return drive the driver is not going to make. The next rider pays for the empty drive their own pickup needs.
+
+## Booked during the return
+
+A driver can be booked partway through the drive back, while the driver is outside the chaining radius around the dropoff.
+
+The place where that booking happens is the booking point. It counts as the closest point reached on the return. The first rider pays the partial return for progress up to that point. Partial pay is in [Return hold](RETURN_HOLD.md). The part of the return charge that is not earned is released to the first rider.
+
+The next rider pays the empty drive from the booking point to their pickup. That is the pickup empty drive on the next quote. It is not measured from the earlier dropoff. The charge basis is the same open question as any other empty drive.
+
+## See also
+
+- [Pricing](PRICING.md) — the pickup empty drive, and the locked quote
+- [Return hold](RETURN_HOLD.md) — partial pay from the closest point
+- [Rider flow](RIDER_FLOW.md) — the pickup time on a listing
+- [Driver flow](DRIVER_FLOW.md) — going online, and booking during a trip
+- [Operator settings](../OPERATOR_SETTINGS.md) — the opt-in, and the radius
+- [Decisions](../DECISIONS.md)

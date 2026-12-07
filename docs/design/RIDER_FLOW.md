@@ -21,6 +21,10 @@ Every driver in the list, and the Best Match result, shows:
 
 Pickup time and dropoff time come from the [routing](ROUTING.md) estimate.
 
+The fare is the upfront quote. It locks on booking. See [Pricing](PRICING.md).
+
+If the driver has turned on ride chaining and is still finishing another trip, the pickup time includes the time left on that trip. See [Ride chaining](RIDE_CHAINING.md).
+
 ## Sort and filter
 
 The rider can sort in either of these ways:
@@ -40,7 +44,8 @@ The listing shows the license plate. That is a safety suggestion so the rider ge
 ## See also
 
 - [Driver flow](DRIVER_FLOW.md) — the list refresh, and the price check when the rider taps
-- [Pricing](PRICING.md)
+- [Pricing](PRICING.md) — the upfront quote
+- [Ride chaining](RIDE_CHAINING.md) — pickup time while the driver finishes another trip
 - [Reviews](REVIEWS.md)
 - [Routing](ROUTING.md)
 - [Decisions](../DECISIONS.md)

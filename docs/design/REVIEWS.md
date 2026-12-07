@@ -10,7 +10,7 @@ The rider and the driver each set a minimum rating they will accept, such as 4 s
 
 Someone who is still new is handled by a separate filter. The rider has an accept-new-drivers toggle. The driver has an accept-new-riders toggle. Each toggle is independent of the star minimum. A user who is still new bypasses the star minimum and is allowed or excluded only by that toggle. The toggle defaults to on, so a newcomer can get a first ride and build a rating.
 
-A user counts as new until they reach a number of reviews the operator sets. That number is not given. See [open question 12](../OPEN_QUESTIONS.md) and [Operator settings](../OPERATOR_SETTINGS.md).
+A user counts as new until they reach a number of reviews. That number is a market-tuning setting. The number is not given, and the bounds around it are not given. See [open question 12](../OPEN_QUESTIONS.md) and [Operator settings](../OPERATOR_SETTINGS.md).
 
 No default minimum is given. That starting value is [open question 13](../OPEN_QUESTIONS.md).
 
@@ -20,7 +20,7 @@ A driver receives one for cancelling outside the auto-accept grace window. The r
 
 A rider receives one for cancelling, whether or not the rider is already in the car. The reason is that the rider cancelled.
 
-Both reviews are operator settings. Both default to on. See [Operator settings](../OPERATOR_SETTINGS.md).
+Both reviews are operator settings. Both default to on. Marking a review as automatic is not a setting. The label stays. See [Operator settings](../OPERATOR_SETTINGS.md).
 
 Whether a rider has a cancel grace window is open. That is [open question 11](../OPEN_QUESTIONS.md).
 
