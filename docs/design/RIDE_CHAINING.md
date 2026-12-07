@@ -12,7 +12,7 @@ If the next ride is booked as a chain, the first rider pays no return. Any retur
 
 The first rider's quote may have locked with a return charge, when the dropoff is outside the driver's zone. That return charge comes off. The rest of the locked quote stays.
 
-The next rider pays the empty drive from the last dropoff to their pickup. That drive is the pickup empty drive on the next rider's quote. It is one charge, per mile, as in [Pricing](PRICING.md). Which per-mile rate applies is [open question 14](../OPEN_QUESTIONS.md).
+The next rider pays the empty drive from the last dropoff to their pickup. That drive is the pickup empty drive on the next rider's quote. It is one charge, as in [Pricing](PRICING.md). Whether it is per mile only, or per mile plus per minute, is [open question 16](../OPEN_QUESTIONS.md). Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
 
 The first rider does not pay for a return drive the driver is not going to make. The next rider pays for the empty drive their own pickup needs.
 
@@ -22,7 +22,7 @@ A driver can be booked partway through the drive back, while the driver is outsi
 
 The place where that booking happens is the booking point. It counts as the closest point reached on the return. The first rider pays the partial return for progress up to that point. Partial pay is in [Return hold](RETURN_HOLD.md). The part of the return charge that is not earned is released to the first rider.
 
-The next rider pays the empty drive from the booking point to their pickup, per mile. That is the pickup empty drive on the next quote. It is not measured from the earlier dropoff.
+The next rider pays the empty drive from the booking point to their pickup. That is the pickup empty drive on the next quote. It is not measured from the earlier dropoff. The charge basis is the same open question as any other empty drive.
 
 ## See also
 

@@ -51,11 +51,13 @@ Empty miles are not part of this rate. The pickup drive and the return drive are
 
 ## Pickup empty drive
 
-The rider pays for the driver's drive from the driver's location to the pickup. That drive is charged per mile.
+The rider pays for the driver's drive from the driver's location to the pickup.
 
 A far driver costs more, so the cheapest options are usually the closest drivers. Across the network, that cuts driving with no rider in the car.
 
-Which per-mile rate applies is open. The driver might set a pickup rate, or this drive might use the driver's normal per-mile rate. See [open question 14](../OPEN_QUESTIONS.md).
+Whether this drive is charged per mile only, or per mile plus per minute, is open. The same question covers the return drive. See [open question 16](../OPEN_QUESTIONS.md).
+
+Which per-mile rate applies, when the charge uses one, is also open. The driver might set a separate pickup rate, or the drive might use the driver's normal per-mile rate. See [open question 14](../OPEN_QUESTIONS.md).
 
 ## Return empty drive
 
@@ -63,11 +65,11 @@ The rider pays for the drive back only when the dropoff is outside the driver's 
 
 If the dropoff is inside the zone, there is no return charge.
 
-If the dropoff is outside the zone, the return is the route from the dropoff to the nearest edge of the zone. The distance and the time both come from the routing engine. The route runs to the nearest edge, not to the center of the zone.
+If the dropoff is outside the zone, the return is the route from the dropoff to the nearest edge of the zone. The distance and the predicted time both come from the routing engine. The route runs to the nearest edge, not to the center of the zone. Whether the rider is charged for the miles only, or for the miles and the predicted minutes, is open. That is the same question as for the pickup drive. See [open question 16](../OPEN_QUESTIONS.md).
 
-The return charge has two parts. The per-mile part is the return miles times the per-mile rate. Which per-mile rate applies is the same open question as the pickup drive. The per-minute part is the return's predicted minutes times the driver's per-minute rate.
+[Return hold](RETURN_HOLD.md) assumes a time part exists, so partial pay has a minute side to measure. That assumption is not confirmed.
 
-Those two amounts are locked in the quote. The return charge is held as pending. What the driver earns is in [Return hold](RETURN_HOLD.md).
+Whatever the empty-drive charge is, it locks with the rest of the quote. The return charge is held as pending. What the driver earns is in the return-hold note. Which per-mile rate applies, when the charge uses one, is [open question 14](../OPEN_QUESTIONS.md).
 
 Service areas and a maximum pickup distance are still not part of this. They remain deferred in [Driver flow](DRIVER_FLOW.md).
 

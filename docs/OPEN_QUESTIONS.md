@@ -62,12 +62,36 @@ Each person sets the lowest rating they will accept. That minimum is their own s
 
 ## 14. Do empty drives use a separate per-mile rate?
 
-The rider pays for the drive from the driver to the pickup, per mile. The rider pays for the drive back when the dropoff is outside the driver's zone, and that return has a per-mile part and a per-minute part. See [Pricing](design/PRICING.md).
+The rider pays for the drive to the pickup, and for the drive back when the dropoff is outside the driver's zone. See [Pricing](design/PRICING.md).
 
-Whether the driver sets a separate per-mile rate for the pickup drive and a separate per-mile rate for the return drive, or both drives use the driver's normal per-mile rate, is not decided. The return's per-minute part uses the driver's per-minute rate.
+Whether those drives are charged per mile only, or per mile plus per minute, is question 16.
+
+If a per-mile rate is used, whether the driver sets a separate rate for the pickup drive and a separate rate for the return drive, or both use the driver's normal per-mile rate, is not decided.
 
 ## 15. How will market-tuning settings be auto-tuned?
 
 Some settings shape the market: the partial-pay exponent k, the traffic cushion on a return hold, the decline grace window, and the number of reviews that ends the new-user period. An operator may adjust them only inside tight bounds around a tested default. Where a default or a bound is not decided, [Operator settings](OPERATOR_SETTINGS.md) says TBD.
 
 The later step is to tune these from the network's own data, so an operator's guess is not what sets the fare. That design is in progress. No method is chosen yet.
+
+## 16. Are empty drives charged per mile only, or per mile and per minute?
+
+A pickup empty drive, and a return empty drive, might be charged per mile only. Either might be charged per mile plus per minute. Not decided. See [Pricing](design/PRICING.md).
+
+The [return hold](design/RETURN_HOLD.md) assumes a time part exists on the return, so partial pay has a minute side to measure. That assumption is not confirmed.
+
+## 17. How are the distance part and the time part of a return weighted?
+
+Not decided. This matters if the return has both parts. That is question 16.
+
+The proposal, not confirmed, is to weight the parts by the driver's own rates, in proportion to the dollars each part comes to. It is not a fixed 50/50.
+
+Example, not a shipped rate: 6 miles at $0.50 a mile is $3.00, and 12 minutes at $0.10 a minute is $1.20. The distance part is about 71% of that sum. The time part is about 29%.
+
+A fixed half and half would give each part the same weight no matter the rates. See [Return hold](design/RETURN_HOLD.md).
+
+## 18. Is return time progress predicted drive time, or minutes spent?
+
+Not confirmed. The proposal is that the time part uses predicted remaining drive time from the routing engine. That is the prediction from the closest point, compared with the prediction from the dropoff. It is not the minutes the driver has spent. Under that proposal, driving slowly does not earn more.
+
+This only applies if the return has a time part. That is question 16. See [Return hold](design/RETURN_HOLD.md).
