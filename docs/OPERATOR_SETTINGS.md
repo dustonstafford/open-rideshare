@@ -17,8 +17,8 @@ The operator controls these. They are the duties of a place, and the local setup
 | Setting | Recommended default | Allowed values / range | Reason |
 | --- | --- | --- | --- |
 | Region | None | A contributed region, or none | A place with no contributed rules has none, and the operator selects the region they use. |
-| Per-minute rate floor | None. The California and San Diego reference config suggests 35.5 cents per minute. | A per-minute amount the operator sets, or none | A floor on the per-minute rate a driver can publish. It is an operator setting, not a core rule. The suggestion is the 2026 City of San Diego Proposition 22 engaged-time rate, about 35.5 cents a minute. An operator who sets a lower floor, or none, is responsible for any top-up. |
-| Per-mile rate floor | None. The California and San Diego reference config suggests 37 cents per mile. | A per-mile amount the operator sets, or none | A floor on the per-mile rate a driver can publish. It is an operator setting, not a core rule. The suggestion is the 2026 California Treasurer engaged-mile amount, 37 cents. An operator who sets a lower floor, or none, is responsible for any top-up. |
+| Per-minute rate floor | 0 (no floor) | A per-minute amount the operator sets. 0 means no floor. | A floor on the per-minute rate a driver can publish. It is an operator setting, not a core rule. The operator screen shows 0 and the notice below. |
+| Per-mile rate floor | 0 (no floor) | A per-mile amount the operator sets. 0 means no floor. | A floor on the per-mile rate a driver can publish. It is an operator setting, not a core rule. The operator screen shows 0 and the same notice. |
 | License check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Insurance check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
 | Background check | TBD | On or off | Requirements differ by place, so the local operator switches this check on or off. |
@@ -34,9 +34,13 @@ The operator controls these. They are the duties of a place, and the local setup
 | Automatic review when a rider is not at the pickup | On | On or off | The no-show goes on the rider's rating as an automatic 1-star review. The reason is: wasn't at pickup. The operator can turn that review off. Marking it automatic is a core rule, and that label stays on. |
 | Review response window | 24 hours (proposed) | A duration the operator sets | After a cancel or no-show review, the person it is about has this long to Confirm, Decline, or mark N/A. Silence becomes No response. 24 hours is a proposed default. On an automatic review, that reply does not change the stars. |
 
-For a region, the settings say which duties are on, and they hold the numbers the operator enters. The two rate floors apply to the rates a driver chooses. With a floor set, a driver cannot publish that rate below it. A floor of none means that rate has no floor. The floors are not a floor on the quoted total, and they are not core rules.
+For a region, the settings say which duties are on, and they hold the numbers the operator enters. The two rate floors apply to the rates a driver chooses. With a floor above 0, a driver cannot publish that rate below it. A floor of 0 means that rate has no floor. The recommended default is 0. The floors are not a floor on the quoted total, and they are not core rules.
 
-California Proposition 22 guarantees drivers 120% of the local minimum wage for engaged time, from accept to drop-off, including the pickup drive, plus a per-engaged-mile amount. The guarantee is reconciled over a pay period. Idle time while the driver is online is not covered. For 2026, the California Treasurer's engaged-mile amount is $0.37. The statewide minimum wage of $16.90 is $20.28 an hour at 120%, about 33.8 cents a minute. The City of San Diego minimum wage of $17.75 is $21.30 an hour at 120%, about 35.5 cents a minute. The California and San Diego reference config suggests 35.5 cents per minute and 37 cents per mile, so an operator who keeps those floors does not owe a top-up. An operator may set lower floors, or none, and is then responsible for any top-up. The figures and the legal source are in [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
+The operator screen shows this notice with the two floors:
+
+> Some jurisdictions legally require a minimum. California Proposition 22 is one example. An operator in a place with that kind of requirement should set these floors to the amount the law requires. Leaving a floor at 0, or setting it below that requirement, leaves any top-up with the operator.
+
+The notice includes these 2026 examples. They are not defaults. Proposition 22 guarantees drivers 120% of the local minimum wage for engaged time, from accept to drop-off, including the pickup drive, plus a per-engaged-mile amount. The guarantee is reconciled over a pay period. Idle time while the driver is online is not covered. The California Treasurer's engaged-mile amount is $0.37. The statewide minimum wage of $16.90 is $20.28 an hour at 120%, about 33.8 cents a minute. The City of San Diego minimum wage of $17.75 is $21.30 an hour at 120%, about 35.5 cents a minute. The sources are in [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
 
 ## Personal choices
 
@@ -44,8 +48,8 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 
 | Setting | Default | Who sets it | Reason |
 | --- | --- | --- | --- |
-| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. The rate cannot go below the operator's per-mile floor when that floor is set. |
-| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. The rate cannot go below the operator's per-minute floor when that floor is set. |
+| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. The rate cannot go below the operator's per-mile floor when that floor is above 0. |
+| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. The rate cannot go below the operator's per-minute floor when that floor is above 0. |
 | Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's rate floors. How a base fee relates to this minimum is open. See [open questions](OPEN_QUESTIONS.md). |
 | Dropoff/idle geofence | None | Driver | The usual return target is the nearest edge of this zone. The rider pays only the extra distance. No default zone is given. |
 | Ride chaining | Off | Driver | Opt-in. While on a trip, the driver can be booked for a next pickup near the coming dropoff. It stays off until the driver turns it on. |

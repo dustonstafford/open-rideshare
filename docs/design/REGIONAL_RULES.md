@@ -10,7 +10,7 @@ A place with no contributed rules has none. The software does not invent any.
 
 Anyone can contribute a region, the same way they can contribute any other part of the project. A contribution names the place, links the legal source, and lists the settings that place needs.
 
-Numeric values are for the operator to set. A contributed region does not ship a number the contributor has not checked against the current law. A checked suggestion, such as the California and San Diego rate floors below, is a reference the operator can keep, lower, or turn off. It is not a core rule.
+Numeric values are for the operator to set. A contributed region does not ship a number the contributor has not checked against the current law. The rate floors default to 0. A notice can show checked examples, such as the 2026 California and San Diego figures below. Those examples are not the default, and they are not a core rule.
 
 ## California
 
@@ -18,15 +18,17 @@ California is the example. Proposition 22 guarantees app-based drivers 120% of t
 
 Engaged time runs from accept to drop-off. It includes the drive to the pickup. It includes time the driver is waiting at the pickup after accept. Idle time while the driver is online, with no accepted ride, is not covered. The guarantee is reconciled over a pay period, not on each trip by itself.
 
-The operator sets that guarantee as two floors on the rates a driver chooses: a per-minute floor and a per-mile floor. A driver cannot publish a rate below the floor set for it. Either floor can be none. The floors are operator settings. They are not core rules, and the software does not hardcode them. See [Operator settings](../OPERATOR_SETTINGS.md).
+The operator sets that guarantee as two floors on the rates a driver chooses: a per-minute floor and a per-mile floor. A driver cannot publish a rate below a floor that is above 0. The recommended default for each floor is 0, which means no floor. The floors are operator settings. They are not core rules, and the software does not hardcode a required amount. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-A California and City of San Diego reference config suggests 35.5 cents per minute and 37 cents per mile. Those are suggestions for 2026, so an operator who keeps them does not owe a top-up:
+The operator screen shows 0, and this notice: some jurisdictions legally require a minimum, California Proposition 22 is one example, and an operator in those places should set the floors to that requirement. Leaving a floor at 0, or setting it below the requirement, leaves any top-up with the operator.
 
-- The California Treasurer's 2026 amount is $0.37 per engaged mile. The suggested per-mile floor is 37 cents.
+The notice uses these 2026 figures as examples. They are not the default:
+
+- The California Treasurer's amount is $0.37 per engaged mile.
 - The statewide minimum wage of $16.90, at 120%, is $20.28 an hour, about 33.8 cents a minute.
-- The City of San Diego minimum wage of $17.75, at 120%, is $21.30 an hour, about 35.5 cents a minute. The suggested per-minute floor uses this higher city rate.
+- The City of San Diego minimum wage of $17.75, at 120%, is $21.30 an hour, about 35.5 cents a minute.
 
-An operator may set lower floors, or none. An operator who does is responsible for any Proposition 22 top-up. A different city's minimum wage can be higher than San Diego's. The reference config does not cover that city. The operator there sets the floors that match the local wage.
+A different city's minimum wage can be higher than San Diego's. These examples do not cover that city. The operator there sets the floors that match the local wage.
 
 Sources, checked 2026-12-07: the [California Treasurer's per-mile table](https://www.treasurer.ca.gov/prop-22), the [state minimum wage](https://www.dir.ca.gov/dlse/Minimum_Wage.htm), and the [City of San Diego minimum wage schedule](https://www.sandiego.gov/olse/minimum-wage/earned-sick-leave).
 
