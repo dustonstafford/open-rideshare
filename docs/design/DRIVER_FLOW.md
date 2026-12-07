@@ -92,13 +92,17 @@ Clock-off is optional. The driver can set it, or change it, at any time, includi
 
 When it is set, the driver is not offered a ride whose predicted dropoff time, plus the predicted drive from that dropoff to the driver's saved home address, would pass the clock-off time. There is no maximum trip distance and no maximum trip duration. Clock-off is that limit.
 
+Clock-off and heading home are separate. Clock-off does not turn heading home on. A driver can use clock-off without heading home. They share only the saved home address.
+
 The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How to do that is open. See [Privacy](PRIVACY.md) and [open question 20](../OPEN_QUESTIONS.md).
 
 ## Heading home
 
 Heading home is a switch the driver turns on. It does not turn on by itself, including when clock-off is near.
 
-When it is on, the return charge and the hold use the saved home address instead of the zone. The address is the same one clock-off uses. The extra-distance rule is the same, measured to home. The driver earns the return by getting back to the start distance from home, not all the way home. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
+Heading home and clock-off are separate. A driver can use heading home with no clock-off time set, including a driver who has no time they need to be home by. A driver can use clock-off without heading home. The two share only the saved home address.
+
+When heading home is on, the return charge and the hold use that saved home address instead of the zone. The extra-distance rule is the same, measured to home. The driver earns the return by getting back to the start distance from home, not all the way home. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
 
 The driver can still get any ride. This mode does not filter rides. There is no daily cap.
 
