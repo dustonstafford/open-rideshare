@@ -42,7 +42,7 @@ For each driver, and for each earnings period, the tracker records each ride as 
 - engaged minutes, from acceptance through drop-off, including the drive to the pickup, any wait at the pickup, and the ride
 - engaged miles over that same span
 - the pickup jurisdiction, as a tag for which minimum wage applies, not a street address
-- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. Operator fees charged to the rider are not part of these earnings. They are not deducted from the driver's fare.
+- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. A pass-through the rider pays is not part of these earnings. It is not deducted from the driver's fare. Whether a subscription the driver pays reduces net earnings for the Proposition 22 check is open and needs legal review. See [open question 28](../OPEN_QUESTIONS.md).
 
 Idle time while the driver is online, with no accepted ride, is not engaged time and is not recorded here. The period total is the sum of those ride records. The record does not keep a route or any other location history. See [Privacy](PRIVACY.md).
 
@@ -84,11 +84,11 @@ If a driver policy that was counted toward this section lapses or ceases, the op
 
 When the requirements are on, the driver may upload proof: the insurer, the policy number, the coverage limits for each period, the transportation network company endorsement, and the expiry. The operator verifies the upload. An unverified upload does not count. The app tracks the expiry and reminds the driver and the operator before it.
 
-Each driver sees their effective split: which periods they hold, and which the operator holds. They also see which added coverage would change that split. The operator sees a breakdown of drivers by coverage tier. A tier is the set of periods that driver's verified policy covers.
+Each driver sees their effective split: which periods they hold, and which the operator holds. They also see which added coverage would change that split, and that covering a gap themselves removes the cost of that gap. The operator sees a breakdown of drivers by coverage tier. A tier is the set of periods that driver's verified policy covers.
 
-When a verified policy expires, the app recalculates that driver's split immediately. A period that policy no longer covers becomes operator-held when the operator accepts driver coverage, and the driver stays online. That same period takes the driver offline when the operator requires it, until a renewal is verified. There is no money penalty and no star penalty. A period the operator always provides does not change. When the requirements are off, that upload is not required and expiry does not take the driver offline. See [Operator settings](../OPERATOR_SETTINGS.md).
+The operator's cost of the gaps it covers for a driver is passed through to that driver at cost. There is no markup. A driver whose verified policy covers every gap owes nothing for that coverage. A period the operator always provides is the operator's coverage for that driver. If that cost is per driver, it is passed through the same way. If it is a shared cost, it is allocated by usage share. The two operator-only coverages above are not gaps. They are shared costs, allocated by each driver's usage share, along with other shared fixed costs such as servers. See [Pricing](PRICING.md).
 
-An operator may set different operator fee amounts for each coverage tier. That setting is optional, and it starts off. When it is on, a driver who carries more verified coverage can have lower fees. Riders still see the usual labeled fee lines. The fees are still charged to the rider, and they are still not deducted from the driver's fare. See [Pricing](PRICING.md).
+When a verified policy expires, the app recalculates that driver's split immediately, and it recalculates that driver's pass-through with it. A period that policy no longer covers becomes operator-held when the operator accepts driver coverage, and the driver stays online. That same period takes the driver offline when the operator requires it, until a renewal is verified. There is no money penalty and no star penalty. A period the operator always provides does not change. When the requirements are off, that upload is not required and expiry does not take the driver offline. See [Operator settings](../OPERATOR_SETTINGS.md).
 
 What those operator policies cost, and whether per-mile or usage-based options exist for small operators, is open. See [open question 26](../OPEN_QUESTIONS.md).
 

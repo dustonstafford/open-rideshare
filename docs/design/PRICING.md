@@ -30,28 +30,42 @@ The rider sees the driver's fare. The operator's fees, when they are above 0, ap
 
 A later booking can take the return charge off a quote that already locked, or cut the return back to the progress the driver has made. The rest of the quote stays. See [Ride chaining](RIDE_CHAINING.md).
 
-## Operator fees
+## No redistribution of costs
 
-Operator fees should cover costs. That is the aim. An operator needs revenue for insurance, payment processing, servers, support, and state fees, and needs to at least break even. The operator chooses which fee components to use. See [Operator settings](../OPERATOR_SETTINGS.md).
+No redistribution of costs. That is a core rule. The operator's cost of covering a driver is passed straight through to that driver at cost. There is no markup. Drivers do not subsidize each other. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-The allowed components are these four. The operator may use any combination. The operator sets each amount. Each amount may be 0. The recommended default for each is 0.
+That cost is the insurance for that driver's coverage gaps under the per-driver split. A driver whose verified, unexpired, transportation network company policy covers those periods owes nothing for them. A period the operator always provides is the operator's coverage for that driver. If that cost is per driver, it is passed through to that driver at cost. If it is a shared cost, it is allocated by usage share, and the published method says so. See [Regional rules](REGIONAL_RULES.md).
 
-- a per-mile fee
-- a per-minute fee
-- a flat fee per ride
+The same rule covers the operator's other costs, such as payment processing, support, and state fees. A cost that follows one driver is passed through to that driver. A shared cost is allocated by usage share. There is still no markup.
+
+The operator chooses how each driver's pass-through is collected. The choices are these:
+
+- built into that driver's fare
+- a monthly subscription
+- both
+
+When the pass-through is built into the fare, the operator may use any combination of these components:
+
+- a per-mile amount
+- a per-minute amount
+- a flat amount per ride
 - a percentage of the driver's fare
 
-Each fee that is above 0 is charged to the rider. On the price shown before booking, and on the receipt, each one is its own line. The lines are labeled as the operator's per-mile fee, the operator's per-minute fee, the operator's per-ride fee, and the operator's percentage of the fare. The percentage is a percentage of the driver's fare, added for the rider to pay. The fees are not folded into the driver's fare. They are not deducted from what the driver earns. They are not part of the driver's net earnings.
+Each component above 0 is charged to the rider. On the price shown before booking, and on the receipt, each one is its own line. The lines are labeled as that driver's per-mile pass-through, per-minute pass-through, per-ride pass-through, and percentage of the fare. The rider sees them. The percentage is a percentage of the driver's fare, added for the rider to pay. The lines are not folded into the driver's rate. They are not deducted from what the driver earns. They are not part of the driver's net earnings.
 
-The lines lock with the rest of the price when the rider books. A later change to an operator fee applies to a new quote. A booked trip keeps the lines it locked.
+The lines lock with the rest of the price when the rider books. A later change applies to a new quote. A booked trip keeps the lines it locked.
 
-For the per-mile fee and the per-minute fee, the operator chooses the span. The suggested default is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return as well. That wider span adds the billed return miles to the per-mile fee, and the minutes of that return to the per-minute fee. See [question 27](../OPEN_QUESTIONS.md).
+For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return as well. That wider span adds the billed return miles to the per-mile amount, and the minutes of that return to the per-minute amount. See [question 27](../OPEN_QUESTIONS.md).
 
-A subscription, or any other fee charged to a driver to be online, is not allowed. That limit is a core rule.
+Usage-based insurance costs should go through those fare components. The monthly subscription is for a truly fixed monthly cost, such as a base or minimum premium. A flat subscription split evenly across drivers is not allowed when the premium is usage-rated. Part-time drivers would then subsidize full-time drivers, and that breaks this rule.
 
-An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the fees match the operator's costs. The period of that report is not set.
+A usage-rated cost is allocated by each driver's engaged miles and engaged minutes. Those totals come from the engaged-time tracker. The allocation is trued up each earnings period.
 
-An operator may also set different fee amounts for each driver coverage tier. That setting is optional, and it starts off. A tier is the set of periods that driver's verified insurance covers. When the setting is on, the labeled lines use the amounts for that driver's tier. A driver who carries more coverage can have lower fees. The lines are still charged to the rider, and they are still not deducted from the driver's fare. See [Regional rules](REGIONAL_RULES.md).
+Shared fixed costs that are not per driver are allocated by each driver's usage share. That share uses the same engaged miles and engaged minutes. The shared costs include the California uninsured and underinsured motorist coverage, the waiting-period excess of at least $200,000, and servers. The operator documents the allocation method and publishes it.
+
+An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set.
+
+Whether a subscription the driver pays reduces net earnings for the Proposition 22 guarantee is open. It needs legal review. See [question 28](../OPEN_QUESTIONS.md). This is not legal advice.
 
 ## True cost per mile
 

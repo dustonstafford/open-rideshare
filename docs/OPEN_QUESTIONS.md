@@ -6,13 +6,13 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. Operator fees should cover costs. Operators need revenue for insurance, payment processing, servers, support, and state fees, and they need to at least break even. The allowed components are a per-mile fee, a per-minute fee, a flat per-ride fee, and a percentage of the driver's fare. The operator may use any combination. The operator sets each, and each may be 0. Each fee above 0 is charged to the rider on its own labeled line. The fees are not taken from the driver's fare. A subscription or other fee charged to a driver to be online is not allowed. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects the pass-through in the fare, as a monthly subscription, or both. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare, each on its own labeled line. The subscription is only for a truly fixed monthly cost. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
-For the per-mile fee and the per-minute fee, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27.
+For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. Whether a driver-paid subscription reduces net earnings for the Proposition 22 guarantee is question 28.
 
 ## 2. How decentralized should the network be?
 
-The direction is peer-to-peer, so the service stays cheap to run. Operator fees should cover costs. How far decentralization goes is still open. A fully decentralized design, and a design with a lightweight server that each operator runs, are both on the table.
+The direction is peer-to-peer, so the service stays cheap to run. Costs are passed through at cost, with no redistribution. How far decentralization goes is still open. A fully decentralized design, and a design with a lightweight server that each operator runs, are both on the table.
 
 ## 3. How do peers discover each other?
 
@@ -20,7 +20,7 @@ Phones have to find each other to match a trip. Mobile operating systems limit w
 
 ## 4. How do payments work?
 
-No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for the operator's fees, which should cover costs, and for the driver's fare to stay separate from those fees. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). None of these notes settles how the money moves.
+No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for each driver's cost pass-through, and for the driver's fare to stay separate from a pass-through the rider pays. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). None of these notes settles how the money moves.
 
 ## 5. How do trust and safety work on a decentralized network?
 
@@ -148,9 +148,15 @@ One candidate is a per-minute wait charge to the rider. Another is that the oper
 
 An operator who holds the coverage, or who keeps backup coverage because a driver policy can lapse, has to buy that insurance. What those policies cost for a small operator is not recorded. Whether per-mile or other usage-based options exist for small operators is not recorded either. Both are to be researched. The coverage amounts and the per-period choice are already decided. See [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
 
-## 27. Which miles and minutes do the operator's per-mile and per-minute fees count?
+## 27. Which miles and minutes do the per-mile and per-minute pass-throughs count?
 
-Decided. The operator chooses the span for the per-mile fee and the span for the per-minute fee. The suggested default for each is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return. That choice covers miles after drop-off: the billed return miles are included only when the operator selects that wider span, and the per-minute fee then includes the minutes of that return. See [Pricing](design/PRICING.md).
+Decided. The operator chooses the span for the per-mile pass-through and the span for the per-minute pass-through. The suggested default for each is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return. That choice covers miles after drop-off: the billed return miles are included only when the operator selects that wider span, and the per-minute component then includes the minutes of that return. See [Pricing](design/PRICING.md).
+
+## 28. Does a driver-paid subscription reduce net earnings for the Proposition 22 guarantee?
+
+Not decided. It needs legal review. Do not treat either answer as settled.
+
+A driver may pay a monthly subscription when that charge is their own cost pass-through, and only for a truly fixed monthly cost. A pass-through the rider pays is not part of the driver's net earnings. Whether the subscription the driver pays counts as a reduction of net earnings for the California Proposition 22 guarantee check is a legal question. The engaged-time tracker records net earnings for that check. This design does not say whether the subscription is subtracted. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md). This is not legal advice.
 
 ## Later
 
