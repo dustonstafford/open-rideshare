@@ -6,9 +6,13 @@ Riders have ratings too. A rider's rating has the same structure as a driver's. 
 
 A driver can rate a rider, and can write a review, only after a completed trip with that rider. A driver who has not finished a trip with that rider cannot leave either one.
 
-The rider and the driver each set a minimum rating they will accept, such as 4 stars and up. A match happens only when each side meets the other's minimum. A rider never sees a driver whose minimum the rider does not meet. Auto-accept does not give a driver a rider below the driver's minimum. Drivers do not browse rider ratings. See [Rider flow](RIDER_FLOW.md) and [Driver flow](DRIVER_FLOW.md).
+The rider and the driver each set a minimum rating they will accept, such as 4 stars and up. For someone who is no longer new, a match happens only when each side meets the other's minimum. A rider never sees a driver whose minimum the rider does not meet. Auto-accept does not give a driver a rider below the driver's minimum. Drivers do not browse rider ratings. See [Rider flow](RIDER_FLOW.md) and [Driver flow](DRIVER_FLOW.md).
 
-No default minimum is given. That starting value is [open question 13](../OPEN_QUESTIONS.md). How a minimum treats a new rider or driver with no rating yet is [open question 12](../OPEN_QUESTIONS.md).
+Someone who is still new is handled by a separate filter. The rider has an accept-new-drivers toggle. The driver has an accept-new-riders toggle. Each toggle is independent of the star minimum. A user who is still new bypasses the star minimum and is allowed or excluded only by that toggle. The toggle defaults to on, so a newcomer can get a first ride and build a rating.
+
+A user counts as new until they reach a number of reviews the operator sets. That number is not given. See [open question 12](../OPEN_QUESTIONS.md) and [Operator settings](../OPERATOR_SETTINGS.md).
+
+No default minimum is given. That starting value is [open question 13](../OPEN_QUESTIONS.md).
 
 A cancellation can also leave an automatic 1-star review. The review states the reason, and it is clearly marked as automatic. It is separate from a review a person wrote.
 

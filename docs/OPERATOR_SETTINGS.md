@@ -20,6 +20,9 @@ This is not legal advice. The operator follows the law where they carry passenge
 | Automatic review when a driver cancels outside the grace window | On | On or off | The cancel goes on the driver's rating as an automatic 1-star review that states the reason, and the operator can turn that review off. |
 | Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not, and the operator can turn that review off. |
 | Starting minimum rating | TBD | A star minimum the rider sets for drivers, and a star minimum the driver sets for riders | Each person sets the lowest rating they will accept, and no starting value is given. |
+| Accept new drivers | On | On or off, set by the rider | A new driver bypasses the rider's star minimum and is shown only when this is on, so a newcomer can get a first ride. |
+| Accept new riders | On | On or off, set by the driver | A new rider bypasses the driver's star minimum and is auto-accepted only when this is on, so a newcomer can get a first ride. |
+| Reviews before a user is no longer new | TBD | A number of reviews the operator sets (no bounds stated) | A user counts as new until they reach this count, and no count is given. |
 
 For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
 

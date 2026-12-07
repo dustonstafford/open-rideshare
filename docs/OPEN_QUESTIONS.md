@@ -22,7 +22,7 @@ No payment approach is chosen yet. Still open: who pays whom, when money moves, 
 
 ## 5. How do trust and safety work on a decentralized network?
 
-Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. How a minimum treats someone with no rating yet is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check, an insurance check, a background check, or a vehicle check is a switch the operator sets. See [Driver flow](design/DRIVER_FLOW.md). Which way each switch starts is question 10. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
+Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check, an insurance check, a background check, or a vehicle check is a switch the operator sets. See [Driver flow](design/DRIVER_FLOW.md). Which way each switch starts is question 10. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
 
 ## 6. Which platform comes first?
 
@@ -50,9 +50,9 @@ No on or off default is recorded for those switches. [Operator settings](OPERATO
 
 A driver has a decline grace window. See [Driver flow](design/DRIVER_FLOW.md). A rider who cancels is charged the fare only when they are already in the car, and receives an automatic 1-star review either way. See [Cancellation](design/CANCELLATION.md). Whether the rider also gets a grace window is undecided.
 
-## 12. How do minimum-rating filters treat someone with no rating yet?
+## 12. How many reviews end the new-user period?
 
-A rider and a driver each set a minimum rating they will accept. A match requires each side to meet the other's minimum. See [Reviews](design/REVIEWS.md). What is still open is how that filter treats a new rider or a new driver who has no rating yet. The candidates are: always allowed, filtered out, or given a starting rating. Who chooses among those, the person or the operator, is also open.
+A rider or a driver counts as new until they reach a number of reviews the operator sets. While they are new, the other side's accept-new toggle decides the match, and the star minimum does not. See [Reviews](design/REVIEWS.md). No count is recorded. [Operator settings](OPERATOR_SETTINGS.md) marks it TBD.
 
 ## 13. What is the starting minimum rating?
 

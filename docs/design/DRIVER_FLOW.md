@@ -10,9 +10,9 @@ Whether each switch starts on or off is still open. See [Operator settings](../O
 
 ## Minimum rating
 
-The driver sets a minimum rating they will accept in a rider. Auto-accept gives the driver a rider only when the rider meets that minimum and the driver meets the rider's minimum. The driver does not browse rider ratings. See [Reviews](REVIEWS.md) and [Rider flow](RIDER_FLOW.md).
+The driver sets a minimum rating they will accept in a rider. The driver also has an accept-new-riders toggle, separate from that minimum. It defaults to on. A rider who is still new bypasses the star minimum. Auto-accept gives the driver that rider only when the toggle is on. A rider who is no longer new is included only when the rider meets the driver's minimum and the driver meets the rider's minimum. The driver does not browse rider ratings. See [Reviews](REVIEWS.md) and [Rider flow](RIDER_FLOW.md).
 
-No default minimum is given. How the minimum treats a rider or a driver with no rating yet is open. See [open question 12](../OPEN_QUESTIONS.md).
+No default minimum is given. A user counts as new until they reach a number of reviews the operator sets. That number is open. See [open question 12](../OPEN_QUESTIONS.md).
 
 ## Grace window
 
