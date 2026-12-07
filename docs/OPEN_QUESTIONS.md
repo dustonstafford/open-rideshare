@@ -22,7 +22,7 @@ No payment approach is chosen yet. Still open: who pays whom, when money moves, 
 
 ## 5. How do trust and safety work on a decentralized network?
 
-Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check, an insurance check, a background check, or a vehicle check is a switch the operator sets. See [Driver flow](design/DRIVER_FLOW.md). Which way each switch starts is question 10. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
+Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check, a background check, or a vehicle check is a switch the operator sets. See [Driver flow](design/DRIVER_FLOW.md). Which way each of those switches starts is question 10. Insurance is a per-period choice of who holds the coverage. See [Regional rules](design/REGIONAL_RULES.md). What operator policies cost is question 26. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
 
 ## 6. Which platform comes first?
 
@@ -42,9 +42,11 @@ A rating or a written review of a driver can come from a rider who completed a t
 
 ## 10. What is the recommended default for each driver check?
 
-License, insurance, background check, vehicle checks, and any other driver check are built into the software. Each one is optional. The local operator switches it on or off, because requirements differ by place. See [Driver flow](design/DRIVER_FLOW.md).
+License, background check, vehicle checks, and any other driver check are built into the software. Each one is optional. The local operator switches it on or off, because requirements differ by place. See [Driver flow](design/DRIVER_FLOW.md).
 
 No on or off default is recorded for those switches. They are legal and local settings. [Operator settings](OPERATOR_SETTINGS.md) marks each one TBD.
+
+Insurance is not one of those switches. The operator chooses, for the ride period and for the waiting period, whether drivers provide the policy, the operator holds it, or the two are combined. No recommended default is recorded for either choice. See [Regional rules](design/REGIONAL_RULES.md).
 
 ## 11. Do riders get a cancel grace window?
 
@@ -139,6 +141,10 @@ The free wait before a rider no-show defaults to 5 minutes. The operator sets th
 Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
 
 One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. The operator's rate floors in [Regional rules](design/REGIONAL_RULES.md) do not answer it. This is not legal advice.
+
+## 26. What do operator transportation network company policies cost?
+
+An operator who holds the coverage, or who keeps backup coverage because a driver policy can lapse, has to buy that insurance. What those policies cost for a small operator is not recorded. Whether per-mile or other usage-based options exist for small operators is not recorded either. Both are to be researched. The coverage amounts and the per-period choice are already decided. See [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
 
 ## Later
 
