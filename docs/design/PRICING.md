@@ -2,13 +2,13 @@
 
 Drivers set their own fare. They can type a per-mile rate, or they can use the built-in calculator and then add what they want to earn. The software does not invent the price.
 
-The driver does this before going online. A rider who sees a driver sees a fare that is already set. That fare is locked once it is shown. Tapping the driver books the ride at that fare. The driver is not asked to price the trip again.
+The driver sets the fare before going online, and can change it at any time. A rider who sees a driver sees a fare that is already set. A booked ride keeps the price the rider saw. The driver is not asked to price that trip again. [Driver flow](DRIVER_FLOW.md) describes when a price change shows up, and how the app checks the price when the rider taps.
 
 ## What the driver sets beforehand
 
 A manual fare is a per-mile rate the driver types.
 
-The calculator is the other path. Before going online, the driver enters the car, the fuel, the maintenance, the fixed costs, and the earnings they want. For a particular trip, the dollar fare is that setting applied to the route. The rider sees the result, and it locks.
+The calculator is the other path. Before going online, the driver enters the car, the fuel, the maintenance, the fixed costs, and the earnings they want. For a particular trip, the dollar fare is that setting applied to the route. The rider sees the result. A booked ride keeps that price.
 
 ## True cost per mile
 
@@ -45,6 +45,7 @@ The true cost per mile is shown on the same screen where the driver sets the rat
 
 ## See also
 
-- [Rider flow](RIDER_FLOW.md) — the fare the rider sees, and booking on a tap
+- [Driver flow](DRIVER_FLOW.md) — changing a price, and the price a booked ride keeps
+- [Rider flow](RIDER_FLOW.md) — the fare the rider sees, and the check when the rider taps
 - [Routing](ROUTING.md) — where the paid miles and the empty miles come from
 - [Decisions](../DECISIONS.md)

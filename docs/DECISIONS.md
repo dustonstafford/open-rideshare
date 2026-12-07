@@ -2,7 +2,7 @@
 
 Choices that later design and code should follow. When a decision changes, add a new row and leave the old row in place.
 
-Questions that are still open live in [Open questions](OPEN_QUESTIONS.md). The notes under [design/](design/) spell the product decisions out.
+Questions that are still open live in [Open questions](OPEN_QUESTIONS.md). The notes under [design/](design/) spell the product decisions out. The settings a local operator can change are in [Operator settings](OPERATOR_SETTINGS.md).
 
 | Date | Decision | Reason |
 | --- | --- | --- |
@@ -19,5 +19,13 @@ Questions that are still open live in [Open questions](OPEN_QUESTIONS.md). The n
 | 2026-12-07 | Only a rider who completed a trip with that driver can rate them or write a review. | A review should come from a trip that happened. A large number of those reviews drowns out a fake. |
 | 2026-12-07 | If the rider cancels, the rider is still charged. If the driver cancels, the driver is not paid and no charge goes through. That rule is final for now. A rider cancelling before pickup, and a driver abandoning a rider mid-ride, wait for later layers. | The simple case is settled. Ratings and a "you get what you pay for" mindset cover the rest. The two later cases are named under Deferred in the cancellation note. They wait for later layers, and they are not open questions. |
 | 2026-12-07 | Routes and the rider's time estimates come from an OpenStreetMap routing engine the operator runs. Drivers navigate with Google Maps, Waze, or Apple Maps through a deep link. A traffic-aware estimate uses speeds from the service's own drivers. | The project has no budget and has to run anywhere. Free tiers from TomTom, HERE, and Mapbox were checked on 2026-12-07. The caps, the caching rules, and the limits on where results can be shown do not fit a service anyone can deploy. The routing note has the sources and recommends Valhalla as the engine to design against. |
+| 2026-12-07 | Driver checks are built into the software, and each one is optional. The local operator switches license, insurance, background check, vehicle checks, and the other checks on or off. | Requirements differ by place. A check that one city needs can be the wrong requirement somewhere else. |
+| 2026-12-07 | A driver taps to go online. Once online, rides auto-accept. Online means the driver is ready to take a ride now. | A rider who sees an online driver can book that driver without waiting for a second yes. |
+| 2026-12-07 | Auto-accept has a decline grace window. The default length is 45 seconds, and the operator can set the length. By default, a driver who cancels inside the window gets no penalty and no ratings hit. The operator can add a penalty. | The driver needs a short chance to decline a ride that was accepted automatically. The default leaves that decline off the driver's rating. |
+| 2026-12-07 | A driver can cancel a ride after being booked. Outside the grace window, the existing cancellation rule applies: the driver is not paid, and no charge goes through. See the cancellation note. | The settled cancellation rule stays in place once the grace window has passed. |
+| 2026-12-07 | A driver can change their price at any time. A booked ride keeps the price the rider saw. That price stays locked. | The driver sets the price, and a rider who already booked is held to the price they saw. |
+| 2026-12-07 | A driver's price change, or going offline, takes effect after a 30-second delay. The rider list auto-refreshes every 30 seconds or less. At the moment the rider taps, the app re-checks the driver's current price. If it changed, the rider sees the new price before confirming, and the price locks on confirm. | The delay lines up with the list refresh. The tap-time check is a safety net for network lag. |
+| 2026-12-07 | A driver has a quick-offline toggle and a hybrid mode. In hybrid mode the driver finishes the current ride and is hidden from new riders while editing their price. | The driver can finish the current ride and edit a price without a new booking landing in the middle. |
+| 2026-12-07 | Driver geofences are deferred until the pricing structure is settled. That includes service areas and a maximum pickup distance. They are named under Deferred in the driver flow note. They wait, and they are not open questions. | A service area and a maximum pickup distance need the pricing structure before they can be set. |
 
 This log is a record of project choices. It is not legal advice. Operators follow the laws that apply where they carry passengers.
