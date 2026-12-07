@@ -89,13 +89,7 @@ The [return hold](design/RETURN_HOLD.md) assumes a time part exists on the retur
 
 ## 17. How are the distance part and the time part of a return weighted?
 
-Not decided. This matters if the return has both parts. That is question 16.
-
-The proposal, not confirmed, is to weight the parts by the driver's own rates, in proportion to the dollars each part comes to. It is not a fixed 50/50.
-
-Example, not a shipped rate: 6 miles at $0.50 a mile is $3.00, and 12 minutes at $0.10 a minute is $1.20. The distance part is about 71% of that sum. The time part is about 29%.
-
-A fixed half and half would give each part the same weight no matter the rates. See [Return hold](design/RETURN_HOLD.md).
+Decided for now. The parts are weighted in proportion to the driver's own per-mile rate and per-minute rate, not a fixed 50/50. See the [decisions log](DECISIONS.md) and [Return hold](design/RETURN_HOLD.md). Revisit it when driver rate-setting is designed. That note is under Future driver rate-setting, below.
 
 ## 18. Is return time progress predicted drive time, or minutes spent?
 
@@ -106,3 +100,9 @@ This only applies if the return has a time part. That is question 16. See [Retur
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
+
+## Future driver rate-setting
+
+The driver sets a per-mile rate and a per-minute rate. See [Pricing](design/PRICING.md). How that setting is designed is still ahead.
+
+When that design is done, revisit the weighting of a return's distance part and time part. The rule for now weights those parts in proportion to the driver's own per-mile rate and per-minute rate. It is not a fixed 50/50. See [Return hold](design/RETURN_HOLD.md) and the [decisions log](DECISIONS.md).
