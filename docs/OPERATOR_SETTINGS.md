@@ -49,14 +49,14 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 
 ## Market tuning
 
-The operator may adjust these only inside tight bounds around a tested default. Later they are tuned from the network's own data, so an operator's guess is not what sets the fare. That design is in progress. See [open question 15](OPEN_QUESTIONS.md).
+The operator may adjust these only inside tight bounds around a tested default. Auto-tuning moves the same knobs toward a goal measured from real paid trips, and it stays inside those same bounds. See [Auto-tuning](design/AUTO_TUNING.md). Tuning waits until the network has enough completed paid trips. That count is TBD. Below it, the network keeps the defaults. What is still open is [open question 15](OPEN_QUESTIONS.md).
 
 | Setting | Default | Allowed range | Reason |
 | --- | --- | --- | --- |
-| Partial-pay exponent k | 2 | 1.25 to 4 | Partial pay is the part's charge times progress to the power k. k is greater than 1, so the final stretch of a return counts the most. Halfway back at the default earns 25% of that part. See [Return hold](design/RETURN_HOLD.md). |
-| Traffic cushion | TBD | TBD | Added to the estimated drive back to set the length of a return hold. It is not a charge. No length is given, and no bounds are given. |
-| Decline grace window | 45 seconds | TBD | The driver gets a short chance to decline a ride that auto-accepted. The operator may move the length only inside tight bounds around 45 seconds. Those bounds are not set. |
-| Reviews before a user is no longer new | TBD | TBD | A user counts as new until they reach this count. No count is given, and no bounds are given. |
+| Partial-pay exponent k | 2 | 1.25 to 4 | Partial pay is the part's charge times progress to the power k. k is greater than 1, so the final stretch of a return counts the most. Halfway back at the default earns 25% of that part. Auto-tuning matches k to how the chance of a booking rises as a driver gets closer to their zone, inside this range. See [Return hold](design/RETURN_HOLD.md). |
+| Traffic cushion | TBD | TBD | Added to the estimated drive back to set the length of a return hold. It is not a charge. Auto-tuning aims for at or under 50% of tracked returns to finish inside the hold, using the median. No length is given, and no bounds are given. |
+| Decline grace window | 45 seconds | TBD | The driver gets a short chance to decline a ride that auto-accepted. Auto-tuning sets the length just past how long drivers take to decline. The percentile is TBD. The operator may move the length only inside tight bounds around 45 seconds. Those bounds are not set. |
+| Reviews before a user is no longer new | TBD | TBD | A user counts as new until they reach this count. No count is given, and no bounds are given. Auto-tuning of this count is deferred. |
 
 ## Core rules
 
@@ -70,6 +70,7 @@ These are fixed in the software. An operator cannot change them, and they are no
 | Return pay follows real progress | A return charge is paid only for progress the driver made, using the closest point reached during the hold. The unearned part is released to the rider. | Driving in circles, or driving away, earns nothing. See [Return hold](design/RETURN_HOLD.md). |
 | Automatic reviews are labeled | An automatic review is clearly marked as automatic. The label cannot be turned off. | The label keeps it distinct from a review a person wrote. The operator can still turn the review itself off. That switch is above. |
 | No platform surge | The platform does not raise or lower the fare. Drivers change their own rates. | Drivers moving their own prices is what replaces surge. |
+| Return tests leave the rider's price | A test may change only how a driver earns the return charge, and only during the drive back to their zone. It never changes the rider's quoted price, before the ride or during it. The hold never exceeds the quoted return charge. Testing is disclosed in public. | The return is where a test can learn. The price the rider locked is not a test. |
 
 ## Deferred
 
@@ -81,6 +82,7 @@ These are still not settings. The dropoff/idle geofence is a personal choice, ab
 ## See also
 
 - [Pricing](design/PRICING.md) — rates, the quote, and empty drives
+- [Auto-tuning](design/AUTO_TUNING.md) — the goal for each market-tuning setting
 - [Return hold](design/RETURN_HOLD.md) — k, the traffic cushion, and partial pay
 - [Ride chaining](design/RIDE_CHAINING.md) — the opt-in and the radius
 - [Driver flow](design/DRIVER_FLOW.md) — checks, the grace window, and going offline

@@ -54,7 +54,7 @@ A driver has a decline grace window. See [Driver flow](design/DRIVER_FLOW.md). A
 
 A rider or a driver counts as new until they reach a number of reviews. While they are new, the other side's accept-new toggle decides the match, and the star minimum does not. See [Reviews](design/REVIEWS.md).
 
-That number is a market-tuning setting. The operator may adjust it only inside tight bounds around a default. No count is recorded, and no bounds are recorded. [Operator settings](OPERATOR_SETTINGS.md) marks both TBD. Tuning this from network data later is question 15.
+That number is a market-tuning setting. The operator may adjust it only inside tight bounds around a default. No count is recorded, and no bounds are recorded. [Operator settings](OPERATOR_SETTINGS.md) marks both TBD. Auto-tuning of this count is deferred. See [Auto-tuning](design/AUTO_TUNING.md).
 
 ## 13. What is the starting minimum rating?
 
@@ -68,11 +68,18 @@ Whether those drives are charged per mile only, or per mile plus per minute, is 
 
 If a per-mile rate is used, whether the driver sets a separate rate for the pickup drive and a separate rate for the return drive, or both use the driver's normal per-mile rate, is not decided.
 
-## 15. How will market-tuning settings be auto-tuned?
+## 15. What is still open in auto-tuning?
 
-Some settings shape the market: the partial-pay exponent k, the traffic cushion on a return hold, the decline grace window, and the number of reviews that ends the new-user period. An operator may adjust them only inside tight bounds around a tested default. Where a default or a bound is not decided, [Operator settings](OPERATOR_SETTINGS.md) says TBD.
+The approach is decided. Each market-tuning setting has its own goal, measured from real paid trips. The safety rules, the cushion target, the goal for k, and the goal for the grace window are in [Auto-tuning](design/AUTO_TUNING.md).
 
-The later step is to tune these from the network's own data, so an operator's guess is not what sets the fare. That design is in progress. No method is chosen yet.
+Still open:
+
+- How many completed paid trips are required before a network is tuned. Below that count the network keeps the defaults. No count is recorded.
+- How large a step a change may take. The step is small, and a setting changes at most once a week. No step size is recorded.
+- Which percentile of decline times sets the grace window. The window is tuned to just past how long drivers take to decline. The percentile is TBD.
+- The cushion alternative. It would set aside the slowest 10% to 20% of tracked returns, then aim for about 75% finishing inside the hold. The chosen target is different: at or under 50%, using the median.
+
+Tuning the new-user review count is deferred. It is not one of the gaps above. It will be reconsidered later.
 
 ## 16. Are empty drives charged per mile only, or per mile and per minute?
 
@@ -95,3 +102,7 @@ A fixed half and half would give each part the same weight no matter the rates. 
 Not confirmed. The proposal is that the time part uses predicted remaining drive time from the routing engine. That is the prediction from the closest point, compared with the prediction from the dropoff. It is not the minutes the driver has spent. Under that proposal, driving slowly does not earn more.
 
 This only applies if the return has a time part. That is question 16. See [Return hold](design/RETURN_HOLD.md).
+
+## Later
+
+How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
