@@ -22,7 +22,7 @@ No payment approach is chosen yet. Still open: who pays whom, when money moves, 
 
 ## 5. How do trust and safety work on a decentralized network?
 
-Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may leave a review is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. Whether the software requires a license check, an insurance check, a background check, or a vehicle check is a switch the operator sets. See [Driver flow](design/DRIVER_FLOW.md). Which way each switch starts is question 10. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
+Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings. Whether drivers see those ratings is question 11. Whether riders get a cancel grace window is question 12. Whether the software requires a license check, an insurance check, a background check, or a vehicle check is a switch the operator sets. See [Driver flow](design/DRIVER_FLOW.md). Which way each switch starts is question 10. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
 
 ## 6. Which platform comes first?
 
@@ -38,10 +38,18 @@ Open Rideshare is a working name. The permanent name is undecided.
 
 ## 9. Where are reviews stored, and who moderates them?
 
-A rating or a written review can come only from a rider who completed a trip with that driver. That is decided in [Reviews](design/REVIEWS.md). What is still open is where those reviews are kept when the network is decentralized, and who can take one down. A proposal has to fit the peer-to-peer direction in the [decisions log](DECISIONS.md).
+A rating or a written review of a driver can come from a rider who completed a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. That is decided in [Reviews](design/REVIEWS.md). What is still open is where those reviews are kept when the network is decentralized, and who can take one down. A proposal has to fit the peer-to-peer direction in the [decisions log](DECISIONS.md).
 
 ## 10. What is the recommended default for each driver check?
 
 License, insurance, background check, vehicle checks, and any other driver check are built into the software. Each one is optional. The local operator switches it on or off, because requirements differ by place. See [Driver flow](design/DRIVER_FLOW.md).
 
 No on or off default is recorded for those switches. [Operator settings](OPERATOR_SETTINGS.md) marks each one TBD.
+
+## 11. Do drivers see rider ratings?
+
+Riders have ratings, including the automatic 1-star review left when a rider cancels. See [Reviews](design/REVIEWS.md). Whether drivers see rider ratings is undecided.
+
+## 12. Do riders get a cancel grace window?
+
+A driver has a decline grace window. See [Driver flow](design/DRIVER_FLOW.md). A rider who cancels is charged the fare only when they are already in the car, and receives an automatic 1-star review either way. See [Cancellation](design/CANCELLATION.md). Whether the rider also gets a grace window is undecided.

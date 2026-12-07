@@ -12,9 +12,9 @@ Whether each switch starts on or off is still open. See [Operator settings](../O
 
 Auto-accept has a decline grace window. The default length is 45 seconds. The operator can set the length. No minimum or maximum is stated.
 
-A driver can cancel a ride after being booked. Inside the grace window, the default is no penalty and no ratings hit. The operator can add a penalty.
+A driver can cancel a ride after being booked. Inside the grace window, the default is no penalty and no ratings hit. That includes no automatic review. The operator can add a penalty.
 
-Outside the grace window, the [cancellation](CANCELLATION.md) rule applies. If the driver cancels, the driver is not paid, and no charge goes through.
+Outside the grace window, the [cancellation](CANCELLATION.md) rule applies. If the driver cancels, the driver is not paid, and no charge goes through. The driver also receives an automatic 1-star review. The review states the reason: driver cancelled after grace window. It is clearly marked as automatic. That review defaults to on. The operator can turn it off. See [Reviews](REVIEWS.md) and [Operator settings](../OPERATOR_SETTINGS.md).
 
 ## Price
 
@@ -41,6 +41,7 @@ Driver geofences wait until the pricing structure is settled. They are not part 
 
 - [Rider flow](RIDER_FLOW.md) — the list refresh, and the tap that re-checks the price
 - [Pricing](PRICING.md) — how a driver sets a fare
-- [Cancellation](CANCELLATION.md) — who is paid when a driver cancels outside the grace window
-- [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and the penalty
+- [Cancellation](CANCELLATION.md) — who is paid when a driver cancels outside the grace window, and the automatic review
+- [Reviews](REVIEWS.md) — the automatic 1-star review
+- [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and the cancel penalties
 - [Decisions](../DECISIONS.md)
