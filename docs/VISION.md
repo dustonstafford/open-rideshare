@@ -8,19 +8,19 @@ Duston Stafford started the project. Running a service is for operators who choo
 
 Make rideshare as cheap as possible for riders.
 
-A trip already has real costs: a vehicle, a driver or an autonomous system, energy, insurance, and the work of running a lawful local service. Operator fees should cover costs. The operator needs revenue for insurance, payment processing, servers, support, and state fees, and needs to at least break even. The operator chooses any combination of a per-mile fee, a per-minute fee, a flat per-ride fee, and a percentage of the fare. Each may be 0. Each fee above 0 is charged to the rider. See [Pricing](design/PRICING.md).
+A trip already has real costs: a vehicle, a driver or an autonomous system, energy, insurance, and the work of running a lawful local service. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost. There is no markup. Drivers do not subsidize each other. See [Pricing](design/PRICING.md).
 
-Riders still pay for the ride, including those fees on their own labeled lines. The fees are not taken from the driver's fare. A fee charged to a driver to be online is not allowed.
+Riders still pay for the ride. A pass-through built into the fare is on its own labeled lines, and it is not taken from the driver's fare. A monthly subscription is allowed only as that driver's own pass-through, and only for a truly fixed monthly cost.
 
 ## Design principles
 
-**Operator fees should cover costs.** The fare should mostly be the cost of the ride. The operator's fees cover the cost of running the service, and they at least break even. The connecting software matches people and vehicles.
+**No redistribution of costs.** The fare should mostly be the cost of the ride. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The connecting software matches people and vehicles.
 
 **Open, in whatever form works.** The project is open source. It may become an app, a program, a protocol, or a mix of those. The right form is whichever one lets a local service actually run. The license is Apache 2.0 so the largest number of people and businesses, including commercial operators, can build their own platforms on it.
 
-**Many local services.** Prices come down when many local rideshare services compete. Uber and Lyft are examples of the large national platforms riders use today, and of how large a share of each fare a platform can take. Operators here compete on the fees they set, and those fees should cover the cost of running the service. Competition is what protects riders. The license stays permissive so that competition can happen.
+**Many local services.** Prices come down when many local rideshare services compete. Uber and Lyft are examples of the large national platforms riders use today, and of how large a share of each fare a platform can take. Operators here pass costs through at cost. They compete by keeping those costs low. They do not add a markup. Competition is what protects riders. The license stays permissive so that competition can happen.
 
-**Peer-to-peer, with a trust layer.** The architecture to explore is decentralized. Participants should be able to connect at low cost. Operator fees should cover costs. Trust is part of the same network: verified identity, proof of insurance, and ratings. Licensed local operators and driver cooperatives should be able to plug into that layer and run a service on it.
+**Peer-to-peer, with a trust layer.** The architecture to explore is decentralized. Participants should be able to connect at low cost. Costs are passed through at cost, with no redistribution. Trust is part of the same network: verified identity, proof of insurance, and ratings. Licensed local operators and driver cooperatives should be able to plug into that layer and run a service on it.
 
 **One protocol for people and autonomous vehicles.** A human driver and a self-driving car should be able to accept the same kind of trip. Launch with people. Autonomous vehicles join that protocol as laws and technology allow.
 
