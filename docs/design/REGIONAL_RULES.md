@@ -20,7 +20,7 @@ Engaged time runs from accept to drop-off. It includes the drive to the pickup. 
 
 The operator sets that guarantee as two floors on the rates a driver chooses: a per-minute floor and a per-mile floor. A driver cannot publish a rate below a floor that is above 0. The recommended default for each floor is 0, which means no floor. The floors are operator settings. They are not core rules, and the software does not hardcode a required amount. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-The operator screen shows 0, and this notice: some jurisdictions legally require a minimum, California Proposition 22 is one example, and an operator in those places should set the floors to that requirement. Leaving a floor at 0, or setting it below the requirement, leaves any top-up with the operator.
+The operator screen shows 0, and this notice: some jurisdictions legally require a minimum, California Proposition 22 is one example, and an operator in those places should set the floors to that requirement. If an operator sets the floors below the legally required minimum in their jurisdiction, including leaving them at 0, the operator must compensate drivers for the difference. In California, that compensation includes Proposition 22 pay-period top-ups.
 
 The notice uses these 2026 figures as examples. They are not the default:
 

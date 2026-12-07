@@ -14,7 +14,7 @@ The per-minute rate is there so a driver does not have to pad the per-mile rate 
 
 The cost calculator suggests the per-mile rate. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those.
 
-The operator may set a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The operator screen says that some places legally require a minimum, and that an operator there should set the floors to that requirement. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
+The operator may set a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The operator screen says that some places legally require a minimum, that an operator there should set the floors to that requirement, and that an operator who sets the floors below that minimum must compensate drivers for the difference. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
 
 ## The quote
 

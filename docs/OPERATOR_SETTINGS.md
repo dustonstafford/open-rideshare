@@ -38,7 +38,7 @@ For a region, the settings say which duties are on, and they hold the numbers th
 
 The operator screen shows this notice with the two floors:
 
-> Some jurisdictions legally require a minimum. California Proposition 22 is one example. An operator in a place with that kind of requirement should set these floors to the amount the law requires. Leaving a floor at 0, or setting it below that requirement, leaves any top-up with the operator.
+> Some jurisdictions legally require a minimum. California Proposition 22 is one example. An operator in a place with that kind of requirement should set these floors to the amount the law requires. If an operator sets the floors below the legally required minimum in their jurisdiction, including leaving them at 0, the operator must compensate drivers for the difference. In California, that compensation includes Proposition 22 pay-period top-ups.
 
 The notice includes these 2026 examples. They are not defaults. Proposition 22 guarantees drivers 120% of the local minimum wage for engaged time, from accept to drop-off, including the pickup drive, plus a per-engaged-mile amount. The guarantee is reconciled over a pay period. Idle time while the driver is online is not covered. The California Treasurer's engaged-mile amount is $0.37. The statewide minimum wage of $16.90 is $20.28 an hour at 120%, about 33.8 cents a minute. The City of San Diego minimum wage of $17.75 is $21.30 an hour at 120%, about 35.5 cents a minute. The sources are in [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
 
