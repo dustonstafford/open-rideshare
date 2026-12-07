@@ -50,7 +50,7 @@ Tapping offline during a return hold shows a warning with the return amount at s
 
 ## Dropoff zone
 
-The driver sets a dropoff/idle geofence. A return empty drive is measured to the nearest edge of that zone. The zone is the driver's setting. See [Pricing](PRICING.md).
+The driver sets a dropoff/idle geofence. A return is measured to the nearest edge of that zone. The rider pays only the extra distance past where the driver already was at booking. A driver inside the zone has a start distance of 0. The zone is the driver's setting. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
 
 ## Auto-offline
 
@@ -93,6 +93,16 @@ Clock-off is optional. The driver can set it, or change it, at any time, includi
 When it is set, the driver is not offered a ride whose predicted dropoff time, plus the predicted drive from that dropoff to the driver's saved home address, would pass the clock-off time. There is no maximum trip distance and no maximum trip duration. Clock-off is that limit.
 
 The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How to do that is open. See [Privacy](PRIVACY.md) and [open question 20](../OPEN_QUESTIONS.md).
+
+## Heading home
+
+Heading home is a switch the driver turns on. It does not turn on by itself, including when clock-off is near.
+
+When it is on, the return charge and the hold use the saved home address instead of the zone. The address is the same one clock-off uses. The extra-distance rule is the same, measured to home. The driver earns the return by getting back to the start distance from home, not all the way home. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
+
+The driver can still get any ride. This mode does not filter rides. There is no daily cap.
+
+The home address stays on the device where possible. The return charge to home needs a distance the rider can be charged without learning where the driver lives. How to do that is open. See [open question 20](../OPEN_QUESTIONS.md).
 
 ## Deferred
 

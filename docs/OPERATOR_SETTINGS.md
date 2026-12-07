@@ -44,14 +44,15 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 | Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. |
 | Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. |
 | Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's earnings floor. |
-| Dropoff/idle geofence | None | Driver | The return drive is measured to the nearest edge of this zone. No default zone is given. |
+| Dropoff/idle geofence | None | Driver | The usual return target is the nearest edge of this zone. The rider pays only the extra distance. No default zone is given. |
 | Ride chaining | Off | Driver | Opt-in. While on a trip, the driver can be booked for a next pickup near the coming dropoff. It stays off until the driver turns it on. |
 | Chaining radius | TBD | Driver | The driver chooses how far from the dropoff a next pickup may be. No radius is given. |
 | Minimum rating | TBD | Rider, and driver | Each person sets the lowest rating they will accept. No starting value is given. |
 | Accept new drivers | On | Rider | A new driver bypasses the rider's star minimum and is shown only when this is on, so a newcomer can get a first ride. |
 | Accept new riders | On | Driver | A new rider bypasses the driver's star minimum and is auto-accepted only when this is on, so a newcomer can get a first ride. |
 | Clock-off time | Unset | Driver | Optional. The driver is not offered a ride that would get them home after this time. It can be set or changed while online. There is no maximum trip distance or duration. |
-| Home address for clock-off | Unset | Driver | Used for the clock-off check. It is personal data. The aim is to keep it on the driver's device. How the check stays private is open. |
+| Home address for clock-off | Unset | Driver | Used for the clock-off check and for heading home. It is personal data. The aim is to keep it on the driver's device. How those checks stay private is open. |
+| Heading home | Off | Driver | When on, the return charge and the hold use the saved home address instead of the zone, with the same extra-distance rule. It does not turn on by itself, including near clock-off. It does not filter rides. There is no daily cap. |
 
 ## Market tuning
 
@@ -76,7 +77,7 @@ These are fixed in the software. An operator cannot change them, and they are no
 | Return pay follows real progress | A return charge is paid only for progress the driver made, using the closest point reached during the hold. The unearned part is released to the rider. | Driving in circles, or driving away, earns nothing. See [Return hold](design/RETURN_HOLD.md). |
 | Automatic reviews are labeled | An automatic review is clearly marked as automatic. The label cannot be turned off. | The label keeps it distinct from a review a person wrote. The operator can still turn the review itself off. That switch is above. |
 | No platform surge | The platform does not raise or lower the fare. Drivers change their own rates. | Drivers moving their own prices is what replaces surge. |
-| Return tests leave the rider's price | A test may change only how a driver earns the return charge, and only during the drive back to their zone. It never changes the rider's quoted price, before the ride or during it. The hold never exceeds the quoted return charge. Testing is disclosed in public. | The return is where a test can learn. The price the rider locked is not a test. |
+| Return tests leave the rider's price | A test may change only how a driver earns the return charge, and only during the drive back toward the start distance, to the zone or toward home. It never changes the rider's quoted price, before the ride or during it. The hold never exceeds the quoted return charge. Testing is disclosed in public. | The return is where a test can learn. The price the rider locked is not a test. |
 | No in-grace money or star penalty | A cancel inside the grace window has no money penalty and no star penalty. There is no automatic review and no rating from the other person. The operator cannot add one. | Drivers set their own trade-offs. A charge or a star hit for declining would push them to take a specific ride. |
 | Cancel and no-show stars a person wrote | A rating a person wrote after a cancel or a no-show counts toward stars only when the other person confirms it or does not respond. A Decline or an N/A does not count toward stars or star minimums. It stays visible with no stars, and it shows both sides. N/A is treated like Decline for now. | Silence should not hide a review a person wrote. A declined one should not move the star average. |
 | Automatic reviews always count | An automatic 1-star review always counts toward stars and star minimums. Decline or N/A does not remove it. It is removed only when the app's own logs back up a glitch, such as a recorded GPS outage, an app crash, or a routing error. | The person being rated would otherwise decline every automatic review. The review rests on recorded facts. |
@@ -87,6 +88,8 @@ These are fixed in the software. An operator cannot change them, and they are no
 | No-show charges | A driver no-show charges the rider nothing, and the driver is not paid. A rider no-show charges only the driver's own rates times the empty drive to the pickup. There is no wait-time charge and no fee. The driver can tap Arrived only when GPS shows them at the point they chose. If the driver leaves the pickup area before the wait ends, the rider pays nothing. | The rider no-show charge covers the drive the driver already made. It is not a penalty. A driver who does not come is not paid. A driver who leaves the wait is not paid for it. |
 | Live location is limited | From booking until pickup, the driver and the rider share live location with each other. Sharing stops when the ride starts or is canceled. Live location is the most sensitive data handled, and it must be minimized. | The share is so the two people can meet. It does not run before booking, and it does not run after the ride starts or is canceled. |
 | The driver chooses the pickup point | The driver sees the rider's pickup pin and the rider's live location, and chooses which to drive to. Arrived counts at that one. | A rider walking toward the car should not block Arrived. |
+| Return is the extra distance | The rider pays a return only for how much farther the dropoff is than the driver already was. The result is never below zero. A driver who started inside the zone has a start distance of 0. The hold is earned by getting back to that start distance. | The rider pays for the extra drive the trip adds. A ride that ends closer has no return charge. |
+| Heading home has no cap and no filter | Heading home does not turn on by itself. It does not limit which rides are offered. There is no daily cap. | The driver chooses when the return target is home. The mode is not a shift limit. |
 
 ## Deferred
 
