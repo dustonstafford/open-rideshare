@@ -6,7 +6,7 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects the pass-through in the fare, as a monthly subscription, or both. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The rider sees one total by default. The subscription is only for a truly fixed monthly cost. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects the pass-through in the fare, as a monthly subscription, or both. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The rider's main ride view shows each option's total cost and does not show the split. The subscription is only for a truly fixed monthly cost. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
@@ -161,6 +161,14 @@ Decided, as a conservative default. This is not legal advice. Operators should c
 By default, for rides picked up in California, the driver line is the driver's earnings and the operator line is excluded. The engaged-time tracker and the top-up report subtract the driver's monthly subscription, prorated into the earnings period, before comparing earnings with the floor. The earnings period is at most 14 consecutive calendar days. The operator line is not driver earnings and is not taken out of the driver line. That is the same kind of exclusion as the customer pass-throughs in section 7453(d)(3)(A).
 
 In California, a subscription charged to a driver whose earnings are at or below the floor recovers nothing, because the top-up rises by the same amount. A subscription recovers cost only from a driver earning above the floor. The operator line does not reduce the driver's earnings. Outside California, no Proposition 22 adjustment applies. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md).
+
+## 29. Do California rules require specific fare disclosure or receipt contents for riders?
+
+Not decided. It needs a check of the California Public Utilities Commission rules, and of any other California rule on fare disclosure or receipts. This is not legal advice.
+
+The rider's main ride view is a core rule. It shows the list of planned ride options and each option's total cost. It does not show a driver line or an operator line. There is no setting to add that split. The two lines stay on the driver and operator views. See [Rider flow](design/RIDER_FLOW.md) and [Pricing](design/PRICING.md).
+
+If a rule requires specific disclosure or receipt contents, meet it with a minimal receipt available after the ride. Do not put that disclosure on the main ride view. What that receipt must contain is not recorded until the check is done.
 
 ## Later
 

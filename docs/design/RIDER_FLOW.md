@@ -10,14 +10,18 @@ Tapping a driver, in Best Match or in the list, re-checks that driver's current 
 
 ## What each listing shows
 
+The rider's main ride view is minimalist. This is a core rule. It shows the list of planned ride options and each option's total cost. It does not show the driver's charge and the operator's charge as separate lines. There is no setting to show that split.
+
 Every driver in the list, and the Best Match result, shows:
 
 - the driver's rating
 - written reviews
 - the car's make and model
-- the fare, as one total. If the operator turns on the breakdown, the listing also shows the driver line and the operator line
+- the total cost
 - the estimated pickup time
 - the estimated dropoff time
+
+The total is the only price on that view. Whether a California rule requires more fare disclosure, or a receipt, is open. If it does, that disclosure is a minimal receipt after the ride, not on this view. See [open question 29](../OPEN_QUESTIONS.md).
 
 Pickup time and dropoff time come from the [routing](ROUTING.md) estimate.
 
