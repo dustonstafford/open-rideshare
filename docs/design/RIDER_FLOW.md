@@ -2,9 +2,11 @@
 
 A rider has two ways to pick a driver.
 
-**Best Match** is one tap. It balances the fare and the wait, and it shows both: the fare, and the time until pickup. Tapping it books that driver.
+**Best Match** is one tap when the price on screen is still current. It balances the fare and the wait, and it shows both: the fare, and the time until pickup.
 
-**The list** is the other way. The rider's saved preferences are already applied. The rider can change the sort and the filter. Tapping a driver books that driver at the fare on the listing. The fare is already locked. See [Pricing](PRICING.md).
+**The list** is the other way. The rider's saved preferences are already applied. The rider can change the sort and the filter. The list auto-refreshes every 30 seconds or less.
+
+Tapping a driver, in Best Match or in the list, re-checks that driver's current price. If the price changed, the rider sees the new price before confirming, and the price locks on confirm. If the price did not change, the tap books the fare the rider was shown. See [Driver flow](DRIVER_FLOW.md) and [Pricing](PRICING.md).
 
 ## What each listing shows
 
@@ -27,7 +29,7 @@ The rider can sort in either of these ways:
 - shortest wait
 - earliest dropoff
 
-The rider can filter by a minimum star rating.
+The rider sets a minimum rating they will accept in a driver, such as 4 stars and up. The rider also has an accept-new-drivers toggle, separate from that minimum. It defaults to on. A driver who is still new bypasses the star minimum and is shown only when that toggle is on. A driver who is no longer new is included only when that driver meets the rider's minimum and the rider meets the driver's minimum. A rider who is still new sees a driver only when that driver accepts new riders. No default minimum is given. See [Reviews](REVIEWS.md).
 
 There is no luxury class. The listing states the make and model. The software does not check that the car is the one stated. A driver who misrepresents it gets bad reviews. See [Reviews](REVIEWS.md).
 
@@ -37,6 +39,7 @@ The listing shows the license plate. That is a safety suggestion so the rider ge
 
 ## See also
 
+- [Driver flow](DRIVER_FLOW.md) — the list refresh, and the price check when the rider taps
 - [Pricing](PRICING.md)
 - [Reviews](REVIEWS.md)
 - [Routing](ROUTING.md)

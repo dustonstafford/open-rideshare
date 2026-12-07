@@ -26,6 +26,8 @@ Riders still pay for the ride. The part this project is built to shrink is the p
 
 **Lawful operation.** Each operator follows the law where they carry passengers. The software should make it easier to handle permits, proof of insurance, and the other duties local rules impose. In California, a rideshare operator needs a permit from the California Public Utilities Commission (CPUC) and commercial insurance. Other places have their own rules. Helping anyone skip those duties is outside this project. This is not legal advice.
 
+**Self-sorting through user settings.** The platform does not pick who is a good match. Each rider and each driver sets their own filters: a minimum rating, whether to accept new users, how to sort, and others of that kind. The settings are a trade-off. A rider who wants the cheapest rides, and a driver who wants the most rides or the highest-paying rides, turns on the settings that aim at that. Stricter settings mean fewer matches. Where it is practical, a future feature should be a setting a user controls, rather than a rule the platform imposes on everyone.
+
 **Free tools, zero budget.** Build with free tools and free tiers. The project has no budget.
 
 ## The long-term picture

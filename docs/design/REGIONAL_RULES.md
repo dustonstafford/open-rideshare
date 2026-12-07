@@ -24,6 +24,7 @@ This is not legal advice. Each operator is still responsible for following the l
 
 ## See also
 
+- [Operator settings](../OPERATOR_SETTINGS.md) — the region, the earnings floor, and the other operator settings
 - [Pricing](PRICING.md) — drivers set the fare; a region can refuse one that falls short of a configured floor
 - [Cancellation](CANCELLATION.md) — who is charged when a rider or a driver cancels
 - [Decisions](../DECISIONS.md)

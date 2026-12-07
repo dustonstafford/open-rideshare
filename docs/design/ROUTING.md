@@ -121,6 +121,7 @@ The navigation app computes its own arrival time and does not send it back. The 
 
 ## See also
 
+- [Operator settings](../OPERATOR_SETTINGS.md) — the engine and an optional traffic feed
 - [Pricing](PRICING.md) — empty miles and paid miles
 - [Rider flow](RIDER_FLOW.md) — pickup time, dropoff time, and Best Match
 - [Decisions](../DECISIONS.md)
