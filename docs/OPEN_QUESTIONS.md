@@ -8,7 +8,7 @@ Practical experience is welcome, whether you have run a local service, organized
 
 Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects the pass-through in the fare, as a monthly subscription, or both. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare, each on its own labeled line. The subscription is only for a truly fixed monthly cost. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
-For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. Whether a driver-paid subscription reduces net earnings for the Proposition 22 guarantee is question 28.
+For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
 ## 2. How decentralized should the network be?
 
@@ -152,11 +152,15 @@ An operator who holds the coverage, or who keeps backup coverage because a drive
 
 Decided. The operator chooses the span for the per-mile pass-through and the span for the per-minute pass-through. The suggested default for each is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return. That choice covers miles after drop-off: the billed return miles are included only when the operator selects that wider span, and the per-minute component then includes the minutes of that return. See [Pricing](design/PRICING.md).
 
-## 28. Does a driver-paid subscription reduce net earnings for the Proposition 22 guarantee?
+## 28. Do operator charges to the driver reduce net earnings for the Proposition 22 guarantee?
 
-Not decided. It needs legal review. Do not treat either answer as settled.
+Decided, as a conservative default. This is not legal advice. Operators should confirm it with counsel.
 
-A driver may pay a monthly subscription when that charge is their own cost pass-through, and only for a truly fixed monthly cost. A pass-through the rider pays is not part of the driver's net earnings. Whether the subscription the driver pays counts as a reduction of net earnings for the California Proposition 22 guarantee check is a legal question. The engaged-time tracker records net earnings for that check. This design does not say whether the subscription is subtracted. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md). This is not legal advice.
+[Business and Professions Code section 7453(d)(3)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7453) defines net earnings as all earnings received by an app-based driver. Section 7453(a) says the net earnings floor cannot be reduced. The statute says nothing explicit about fees the network charges drivers.
+
+By default, for rides picked up in California, the engaged-time tracker and the top-up report subtract operator charges to the driver before comparing earnings with the floor. Those charges are the driver's monthly subscription, prorated into the earnings period, and any pass-through taken from the driver's fare. The earnings period is at most 14 consecutive calendar days. A pass-through shown as its own rider-paid line, which never goes to the driver, is not driver earnings and does not count either way. That is the same kind of exclusion as the customer pass-throughs in section 7453(d)(3)(A).
+
+In California, charging a driver whose earnings are at or below the floor recovers nothing, because the top-up rises by the same amount. Driver-side charges recover costs only from drivers earning above the floor. Rider-line pass-throughs are the reliable way to recover costs in California. Outside California, no Proposition 22 adjustment applies. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md).
 
 ## Later
 

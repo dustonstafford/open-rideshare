@@ -65,7 +65,9 @@ Shared fixed costs that are not per driver are allocated by each driver's usage 
 
 An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set.
 
-Whether a subscription the driver pays reduces net earnings for the Proposition 22 guarantee is open. It needs legal review. See [question 28](../OPEN_QUESTIONS.md). This is not legal advice.
+For California pickups, the engaged-time tracker and the top-up report subtract operator charges to the driver before comparing earnings with the Proposition 22 floor. Those charges are the monthly subscription prorated into the earnings period, and any pass-through taken from the driver's fare. The earnings period is at most 14 consecutive calendar days. A pass-through on its own rider-paid line, which never goes to the driver, is not driver earnings and is not subtracted.
+
+In California, a charge to a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. Driver-side charges recover costs only from drivers earning above the floor. Rider-line pass-throughs are the reliable way to recover costs in California. This is a conservative reading of Business and Professions Code section 7453, not legal advice. Operators should confirm it with counsel. Outside California, no Proposition 22 adjustment applies. See [question 28](../OPEN_QUESTIONS.md).
 
 ## True cost per mile
 

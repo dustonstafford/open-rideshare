@@ -31,7 +31,7 @@ Reference figures for 2026. They are examples for the notice. They are not the d
 
 The guarantee is checked per earnings period. Section 7453(d)(2) says the earnings period is a pay period the operator sets, not longer than 14 consecutive calendar days. Section 7453(e) says the floor may be calculated on an average basis over that period. Section 7453(b) says that if net earnings are lower, the operator includes the difference in the driver's earnings no later than the next earnings period.
 
-Section 7453(d)(3) defines net earnings. Tips, tolls, and airport fees do not count. The section also excludes cleaning fees and other customer pass-throughs. The amount may include incentives or other bonuses.
+Section 7453(d)(3) defines net earnings as all earnings received by an app-based driver in an earnings period. Tips, tolls, cleaning fees, airport fees, and other customer pass-throughs do not count. Section 7453(d)(3)(A) is the exclusion. The amount may include incentives or other bonuses. Section 7453(a) says the net earnings floor cannot be reduced. The statute does not say how a fee the network charges the driver is treated. The tracker's conservative default is below.
 
 ## Engaged-time tracker
 
@@ -42,15 +42,19 @@ For each driver, and for each earnings period, the tracker records each ride as 
 - engaged minutes, from acceptance through drop-off, including the drive to the pickup, any wait at the pickup, and the ride
 - engaged miles over that same span
 - the pickup jurisdiction, as a tag for which minimum wage applies, not a street address
-- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. A pass-through the rider pays is not part of these earnings. It is not deducted from the driver's fare. Whether a subscription the driver pays reduces net earnings for the Proposition 22 check is open and needs legal review. See [open question 28](../OPEN_QUESTIONS.md).
+- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. A pass-through shown as its own line that the rider pays, and that never goes to the driver, is not driver earnings. It is not added, and it is not subtracted. It is not deducted from the driver's fare.
 
 Idle time while the driver is online, with no accepted ride, is not engaged time and is not recorded here. The period total is the sum of those ride records. The record does not keep a route or any other location history. See [Privacy](PRIVACY.md).
 
-The operator has a reference view for the period. For rides picked up in California, it computes a floor for each pickup location: 120 percent of that location's applicable minimum wage times the engaged hours there, plus $0.37 times the engaged miles there. Engaged hours are the recorded minutes divided by 60. For 2026, $0.37 is the statewide amount. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts it yearly for inflation. Only the wage part changes with the city. The driver's floor is the sum of those location floors. Rides picked up outside California are not part of that sum. The view compares the floor with the driver's net earnings on those California pickups. If those net earnings are lower, it shows the shortfall. That is the amount to add to the driver's earnings by the next earnings period. The view does not change the rate floors the operator set.
+The operator has a reference view for the period. For rides picked up in California, it computes a floor for each pickup location: 120 percent of that location's applicable minimum wage times the engaged hours there, plus $0.37 times the engaged miles there. Engaged hours are the recorded minutes divided by 60. For 2026, $0.37 is the statewide amount. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts it yearly for inflation. Only the wage part changes with the city. The driver's floor is the sum of those location floors. Rides picked up outside California are not part of that sum. Before the comparison, the view subtracts operator charges to the driver. If the earnings that remain are lower than the floor, it shows the shortfall. That is the amount to add to the driver's earnings by the next earnings period. The view does not change the rate floors the operator set.
+
+The charges subtracted, for California pickups only, are the driver's monthly subscription prorated into that earnings period, and any pass-through taken from the driver's fare. The earnings period is at most 14 consecutive calendar days. A rider-paid line that never goes to the driver is left out of the comparison either way, as section 7453(d)(3)(A) leaves out customer pass-throughs.
+
+In California, a charge to a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. A charge to the driver recovers cost only from a driver whose earnings are above the floor. A pass-through on its own rider-paid line is the reliable way to recover a cost in California. This is a conservative reading, not legal advice. Operators should confirm it with counsel. Outside California, no Proposition 22 adjustment applies. See [question 28](../OPEN_QUESTIONS.md).
 
 The operator supplies the applicable minimum wage for each California pickup place in that view. The 2026 reference figures above are $16.90 where no higher local wage applies, and $17.75 for a pickup in the City of San Diego. Those wage entries are for this reference report only. They do not change the rate floors, and they are not an automatic jurisdiction dataset.
 
-A driver can see their own totals for the period: engaged minutes, engaged miles, net earnings, and, for their California pickups, the reference floor and any shortfall. A driver does not see another driver's totals.
+A driver can see their own totals for the period: engaged minutes, engaged miles, net earnings, and, for their California pickups, the reference floor and any shortfall. The shortfall is after the driver-side charges above are subtracted. A driver does not see another driver's totals.
 
 ## Transportation network company insurance
 
