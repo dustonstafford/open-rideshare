@@ -14,7 +14,7 @@ The length is automatic. It is the estimated drive time from the dropoff back to
 
 The estimated drive time is the [routing](ROUTING.md) engine's duration for that route. The cushion lengthens the hold. It is not added to the quoted minutes, and it is not a charge.
 
-The cushion is a market-tuning setting. Its length is not set, and the bounds around it are not set. See [Operator settings](../OPERATOR_SETTINGS.md).
+The cushion is a market-tuning setting. Auto-tuning aims for at or under 50% of tracked returns to finish inside the hold, using the median. Its length is not set, and the bounds around it are not set. See [Operator settings](../OPERATOR_SETTINGS.md) and [Auto-tuning](AUTO_TUNING.md).
 
 ## Earning the return
 
@@ -67,7 +67,7 @@ k is greater than 1. The final stretch counts the most. Being closer to the zone
 
 The default k is 2. Halfway back, p is 0.5, and 0.5 to the power 2 is 0.25, so the driver earns 25% of that part's charge.
 
-The operator may set k only from 1.25 to 4. See [Operator settings](../OPERATOR_SETTINGS.md). Later this is meant to be tuned from the network's own data. That design is in progress. It is [open question 15](../OPEN_QUESTIONS.md).
+The operator may set k only from 1.25 to 4. See [Operator settings](../OPERATOR_SETTINGS.md). Auto-tuning moves k inside that range to match how bookings rise as a driver gets closer to their zone. See [Auto-tuning](AUTO_TUNING.md). What is still open is [open question 15](../OPEN_QUESTIONS.md).
 
 The share of a part's charge:
 
