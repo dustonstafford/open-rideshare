@@ -8,7 +8,7 @@ If the driver cancels outside the auto-accept grace window, the driver is not pa
 
 Inside the window, the default is no penalty and no ratings hit. That includes no automatic review. The operator can add a penalty. See [Driver flow](DRIVER_FLOW.md).
 
-Whether a driver sees a rider's rating, and whether a rider has a cancel grace window, are open. See [Open questions](../OPEN_QUESTIONS.md).
+Whether a rider has a cancel grace window is open. That is [open question 11](../OPEN_QUESTIONS.md).
 
 Everything else is handled by ratings and by a "you get what you pay for" mindset. See [Reviews](REVIEWS.md).
 

@@ -29,7 +29,7 @@ The rider can sort in either of these ways:
 - shortest wait
 - earliest dropoff
 
-The rider can filter by a minimum star rating.
+The rider sets a minimum rating they will accept in a driver, such as 4 stars and up. The list and Best Match include a driver only when that driver meets the rider's minimum and the rider meets the driver's minimum. A rider never sees a driver whose minimum they do not meet. No default minimum is given. See [Reviews](REVIEWS.md).
 
 There is no luxury class. The listing states the make and model. The software does not check that the car is the one stated. A driver who misrepresents it gets bad reviews. See [Reviews](REVIEWS.md).
 

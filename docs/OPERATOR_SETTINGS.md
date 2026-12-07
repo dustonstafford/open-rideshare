@@ -19,6 +19,7 @@ This is not legal advice. The operator follows the law where they carry passenge
 | Grace-window cancel penalty | No penalty (no ratings hit) | No penalty, or a penalty the operator adds | By default a cancel inside the window carries no penalty and no ratings hit, and the operator can add a penalty. |
 | Automatic review when a driver cancels outside the grace window | On | On or off | The cancel goes on the driver's rating as an automatic 1-star review that states the reason, and the operator can turn that review off. |
 | Automatic review when a rider cancels | On | On or off | The cancel goes on the rider's rating as an automatic 1-star review that states the reason, in the car or not, and the operator can turn that review off. |
+| Starting minimum rating | TBD | A star minimum the rider sets for drivers, and a star minimum the driver sets for riders | Each person sets the lowest rating they will accept, and no starting value is given. |
 
 For a region, the settings say which duties are on, and they hold the numbers the operator enters. With an earnings floor set, a driver cannot publish a fare below the number the operator entered. If the driver's own fare is already higher, that fare stands. An earnings floor in another place works the same way as California's Proposition 22 floor.
 

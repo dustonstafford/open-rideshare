@@ -8,6 +8,12 @@ License, insurance, background check, vehicle checks, and the other driver check
 
 Whether each switch starts on or off is still open. See [Operator settings](../OPERATOR_SETTINGS.md) and [open question 10](../OPEN_QUESTIONS.md).
 
+## Minimum rating
+
+The driver sets a minimum rating they will accept in a rider. Auto-accept gives the driver a rider only when the rider meets that minimum and the driver meets the rider's minimum. The driver does not browse rider ratings. See [Reviews](REVIEWS.md) and [Rider flow](RIDER_FLOW.md).
+
+No default minimum is given. How the minimum treats a rider or a driver with no rating yet is open. See [open question 12](../OPEN_QUESTIONS.md).
+
 ## Grace window
 
 Auto-accept has a decline grace window. The default length is 45 seconds. The operator can set the length. No minimum or maximum is stated.
@@ -42,6 +48,6 @@ Driver geofences wait until the pricing structure is settled. They are not part 
 - [Rider flow](RIDER_FLOW.md) — the list refresh, and the tap that re-checks the price
 - [Pricing](PRICING.md) — how a driver sets a fare
 - [Cancellation](CANCELLATION.md) — who is paid when a driver cancels outside the grace window, and the automatic review
-- [Reviews](REVIEWS.md) — the automatic 1-star review
+- [Reviews](REVIEWS.md) — rider ratings, the minimum each side sets, and the automatic 1-star review
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and the cancel penalties
 - [Decisions](../DECISIONS.md)
