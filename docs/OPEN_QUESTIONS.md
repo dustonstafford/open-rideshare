@@ -60,7 +60,7 @@ A driver has a decline grace window. See [Driver flow](design/DRIVER_FLOW.md). A
 
 A rider or a driver counts as new until they reach a number of reviews. While they are new, the other side's accept-new toggle decides the match, and the star minimum does not. See [Reviews](design/REVIEWS.md).
 
-That number is a market-tuning setting. The operator may adjust it only inside tight bounds around a default. No count is recorded, and no bounds are recorded. [Operator settings](OPERATOR_SETTINGS.md) marks both TBD. Auto-tuning of this count is deferred. See [Auto-tuning](design/AUTO_TUNING.md).
+That number is a market-tuning setting. The operator may adjust it only inside tight bounds around a default. The default is 5 reviews. The bounds are still not recorded. [Operator settings](OPERATOR_SETTINGS.md) records the default and leaves the bounds TBD. Auto-tuning of this count is deferred. See [Auto-tuning](design/AUTO_TUNING.md) and the decisions log.
 
 ## 13. What is the starting minimum rating?
 

@@ -140,7 +140,7 @@ The operator may adjust these only inside tight bounds around a tested default. 
 | Partial-pay exponent k | 2 | 1.25 to 4 | Partial pay is the part's charge times progress to the power k. k is greater than 1, so the final stretch of a return counts the most. Halfway back at the default earns 25% of that part. Auto-tuning matches k to how the chance of a booking rises as a driver gets closer to their zone, inside this range. See [Return hold](design/RETURN_HOLD.md). |
 | Traffic cushion | TBD | TBD | A percentage of the predicted return drive time. It sets the hold's deadline only. It does not change the amount held. Auto-tuning uses the smallest percentage that does not make out-of-zone dropoffs get canceled more often than other rides. The percentage and the hard limits are not set. |
 | Decline grace window | 45 seconds | TBD | The driver gets a short chance to decline a ride that auto-accepted. Auto-tuning sets the length just past how long drivers take to decline. The percentile is TBD. The operator may move the length only inside tight bounds around 45 seconds. Those bounds are not set. |
-| Reviews before a user is no longer new | TBD | TBD | A user counts as new until they reach this count. No count is given, and no bounds are given. Auto-tuning of this count is deferred. |
+| Reviews before a user is no longer new | 5 | TBD | A user counts as new until they reach this count. The default is 5. No bounds are given. Auto-tuning of this count is deferred. |
 
 ## Not configurable
 
