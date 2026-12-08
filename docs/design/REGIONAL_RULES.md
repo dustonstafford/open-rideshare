@@ -102,7 +102,7 @@ Other places are the same kind of setting. A contributor describes the duty and 
 
 This is not legal advice. Each operator is still responsible for following the law where they carry passengers. The software should make those duties easier to meet. It is not a way around them.
 
-Whether the California Public Utilities Commission, or another California rule, requires specific fare disclosure or receipt contents for riders is open. If it does, that disclosure is a minimal receipt available after the ride, not on the rider's main ride view. See [open question 29](../OPEN_QUESTIONS.md).
+A receipt is always available after the ride. It is the place for any California fare disclosure. Whether the California Public Utilities Commission, or another California rule, requires specific contents is open. That disclosure is not on the booking view. See [open question 29](../OPEN_QUESTIONS.md).
 
 ## See also
 

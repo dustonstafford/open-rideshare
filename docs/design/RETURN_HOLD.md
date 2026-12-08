@@ -100,6 +100,8 @@ Each part pays its own charge times p to the power k, and the two payments are a
 
 Whatever share is not earned is released to the rider.
 
+The booking view does not show that split. The price there is the total fare, which includes the full hold, and that total is the maximum that can be charged. After the ride, the receipt shows the released part as a discount the rider received. The return charge that was earned is a driver line on that receipt. The receipt lines add up to the amount charged, to the cent. See [Rider flow](RIDER_FLOW.md).
+
 A new booking during the return can end the hold at the booking point. For that booking, the booking point counts as the closest point. See [Ride chaining](RIDE_CHAINING.md).
 
 ## Going offline

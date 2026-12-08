@@ -50,7 +50,7 @@ Whether a rider has a cancel grace window is open. That is [open question 11](..
 
 The protection against fake reviews is volume. Real completed trips produce real reviews, and a large number of them drowns out a fake.
 
-The driver listing shows the rating and the written reviews. A cancel or no-show review shows there too, including one with no stars. An automatic review there is marked as automatic. See [Rider flow](RIDER_FLOW.md). A driver who misstates the car is answered there, by riders who took the trip, rather than by a make-and-model check in the software.
+The booking list does not show the rating or the written reviews. A rider can still filter by a minimum star rating. A cancel or no-show review stays on the record, including one with no stars. An automatic review is marked as automatic. See [Rider flow](RIDER_FLOW.md). A driver who misstates the car is answered by riders who took the trip, rather than by a make-and-model check in the software.
 
 Where those reviews are stored, and who can take one down, is still open on a decentralized network. That question is [open question 9](../OPEN_QUESTIONS.md).
 
