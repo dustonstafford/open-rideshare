@@ -106,6 +106,10 @@ Either person can propose canceling together, before pickup or during the ride. 
 
 After a cancel outside the grace window, or a no-show, the affected person can leave a star rating and a reason. A decline inside the grace window has no rating. See [Reviews](REVIEWS.md).
 
+## Names and contact
+
+After booking, the rider sees the driver's first name. The driver sees the rider's first name. A last name is not shown. Calls and chat stay in the app, and the numbers are masked. A direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. See [Cancellation](CANCELLATION.md).
+
 ## License plate
 
 The license plate is shown after booking, when the rider is meeting the car. It is not on the booking list. It is a safety suggestion so the rider gets in the right car. It is not a check that the plate is real, and it is not a verification of the make or model.

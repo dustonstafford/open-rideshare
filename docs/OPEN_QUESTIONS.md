@@ -20,7 +20,7 @@ Phones have to find each other to match a trip. Mobile operating systems limit w
 
 ## 4. How do payments work?
 
-No payment approach is chosen yet. Still open: who pays whom, when money moves, and which tools move it. Any answer needs room for each driver's cost pass-through, and for the driver's fare to stay separate from a pass-through the rider pays. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). None of these notes settles how the money moves.
+Partly decided. The operator is the payment middleman through Stripe Connect. The operator's account is the platform account. Each driver is a connected account. The processor collects what the rider pays and pays the driver. The driver's fare stays separate from a pass-through the rider pays. When the money moves, beyond the charges already settled, is still open. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). Whether the operator may instead hold rider funds and pay drivers from the operator's own account is question 59. That question needs a lawyer.
 
 ## 5. How do trust and safety work on a decentralized network?
 
@@ -289,6 +289,10 @@ Not decided. The method is decided. Expected usage is a recency-weighted rolling
 ## 58. Is a driver's stated ride count weighted by past accuracy?
 
 Not decided. At signup a driver may state how many rides they expect in a period. The field is optional. It seeds that driver's usage estimate in place of the network average. As actual rides accrue, the statement loses weight. Whether it is also weighted by how accurate that driver has been before is not chosen. A driver with no past rides has no accuracy to use. Overstating the count lowers early fares. The shortfall stays on that driver's later rides. See [Driver flow](design/DRIVER_FLOW.md).
+
+## 59. If the operator holds rider funds and pays drivers itself, is that money transmission?
+
+Not decided. This needs a lawyer. The design uses Stripe Connect. The operator's account is the platform account. Each driver is a connected account. The processor collects the rider's payment and pays the driver. Whether an operator who instead holds those funds and pays drivers from the operator's own account is a money transmitter, and whether that needs state licenses, is not answered. This design does not assert a result. This is not legal advice. See question 4.
 
 ## Later
 

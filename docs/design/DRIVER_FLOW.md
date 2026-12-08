@@ -189,6 +189,10 @@ The notice is a map named `windDown` on the driver record. It is empty when the 
 
 Account deletion keeps the identity key, the outstanding balance, and the onboarding-cost record. The notice is not part of that kept set. See [Privacy](PRIVACY.md). The fields use the same record shape as the other driver fields: a string status, integer counts, and UTC timestamps.
 
+## Off-app rides
+
+Onboarding tells the driver that a ride arranged off the app is not covered by the operator's policy or by a transportation network company policy, and that a personal auto policy usually excludes a paid ride. Calls and chat stay in the app on masked numbers. The driver sees the rider's first name. The patterns that flag an off-app cancel, and the optional fee that stays off, are in [Cancellation](CANCELLATION.md). This is not legal advice.
+
 ## Deferred
 
 A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md).
