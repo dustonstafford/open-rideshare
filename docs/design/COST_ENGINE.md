@@ -25,6 +25,8 @@ The billing basis is how that bill is stated:
 - per driver per month
 - one-time
 
+None of these is a subscription, and none is a fee to be online. A bill stated per driver per month is collected on that driver's fares.
+
 An operator insurance policy is one cost with as many billing components as the bill has. The operator can turn on any combination of the components below. Each component keeps its own amount and its own cost driver. The engine does not collapse them into one unit.
 
 - Per mile. Optional period, such as on-trip miles only. The miles are that period's miles.
@@ -126,7 +128,11 @@ A driver who plans to stop can give notice and state how many more rides they in
 
 Manual fee entry is an advanced override. It is off by default. When it is off, the engine's lines are the fees.
 
-When it is on, the operator types the fee amounts. The span choices for per-mile and per-minute amounts apply only in that override. The engine still shows the rates it would have derived. A unit mismatch still shows a warning in operator settings and in the published cost report. The warning does not block saving and does not change the typed amount. Whether a mismatch should block saving is [open question 38](../OPEN_QUESTIONS.md).
+When it is on, the operator types the fee amounts. The span choices for per-mile and per-minute amounts apply only in that override. The engine still shows the rates it would have derived. A unit mismatch still shows a warning in operator settings and on the public cost report. The warning does not block saving and does not change the typed amount. Saving a mismatch is allowed. The report is generated every period and published, so the mismatch is public either way. See [open question 38](../OPEN_QUESTIONS.md).
+
+An optional operator margin is separate from these costs. It defaults to 0%. It cannot exceed 5% of the fare before the margin. The public cost report shows it. The receipt shows it on its own line when it is above 0. It is operator money. It is not taken from the driver line. The project's aim is as close to 0% of ride revenue as possible. Cost-recovery fees stay. The margin is the only profit, and it is capped.
+
+Card processing is passed to the rider, including on a short ride. See [Payments](PAYMENTS.md).
 
 ## What riders and drivers see
 
@@ -158,6 +164,7 @@ A minimum premium is not a seventh line on this trip. If the month's usage compo
 ## See also
 
 - [Pricing](PRICING.md) — cost-matched fees, and the driver's cost calculator
+- [Payments](PAYMENTS.md) — Stripe's published card and payout fees
 - [Operator settings](../OPERATOR_SETTINGS.md) — collection method, the override, and the core rules
 - [Regional rules](REGIONAL_RULES.md) — coverage periods and the per-driver split
 - [Operator signals](OPERATOR_SIGNALS.md) — price signals from these fees

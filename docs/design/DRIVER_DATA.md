@@ -1,6 +1,6 @@
 # Driver records
 
-This is the record of each driver: the money ledger, the identity fingerprint, and the documents. The shapes below are ordinary records. An example deployment uses Firebase Auth, Firestore, Cloud Storage, and Secret Manager. That example is not a decision. Questions 2, 6, and 7 stay open. The example does not say any of those services is free. The same fields fit another database. Example paths are given where the mapping matters. This is not legal advice.
+This is the record of each driver: the money ledger, the identity fingerprint, and the documents. The shapes below are ordinary records. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Questions 2 and 6 stay open. The hosted prices are not a claim that a hosted plan is free. See [Self-hosting](SELF_HOSTING.md). Example paths are given where the mapping matters. This is not legal advice.
 
 Insurance records and insurance text in this note apply only while the insurance module is on. While it is off, the software does not ask for a policy, does not store a coverage map, and does not store an operator policy.
 
@@ -34,7 +34,7 @@ In the example deployment the paths are:
 
 A relational database uses one table per record, with `driverId` on the child rows. The append-only rule is the same in either store.
 
-In the example, Firebase Auth holds the login. The driver's Auth uid is `authUid` on the driver record. The uid is not the license number. Custom claims carry `operatorId`, `role`, and `driverId`. Roles are `driver`, `rider`, `operator_support`, `operator_insurance`, and `operator_admin`.
+Supabase Auth holds the login. The driver's Auth uid is `authUid` on the driver record. The uid is not the license number. The token carries `operatorId`, `role`, and `driverId`. Roles are `driver`, `rider`, `operator_support`, `operator_insurance`, and `operator_admin`. Google sign-in uses the operator's own OAuth client. Email is the other default. Phone SMS uses a paid SMS provider.
 
 ## Driver
 
@@ -117,7 +117,7 @@ There is still no fee to join, no fee to be online, and no direct bill to the dr
 
 ## Identity fingerprint
 
-The fingerprint is a keyed hash (HMAC) of the normalized license number and the state code. The raw license number is not the key. The hash function is HMAC-SHA256. A secret key acts as the salt. In the example deployment the key lives in Secret Manager, readable by the server runtime only. The key is never a field in the database, never in client code, and never in the audit log. The example does not say that service is free.
+The fingerprint is a keyed hash (HMAC) of the normalized license number and the state code. The raw license number is not the key. The hash function is HMAC-SHA256. A secret key acts as the salt. The key lives in the operator's secret store, readable by the server runtime only. The key is never a field in the database, never in client code, and never in the audit log.
 
 The license number is normalized before the hash. Uppercase, stripping spaces, and stripping punctuation, plus the state code, are the open parameters. See [open question 51](../OPEN_QUESTIONS.md).
 
@@ -291,7 +291,7 @@ service cloud.firestore {
 
 A rider token matches none of these allows. Missing documents are denied.
 
-Cloud Storage objects use the same idea. Client rules allow no read and no write. The server issues a short-lived signed URL after the same checks.
+Object storage uses the same idea. On the default path that store is Supabase Storage. Client rules allow no read and no write. The server issues a short-lived signed URL after the same checks.
 
 ```
 rules_version = '2';
@@ -306,11 +306,11 @@ service firebase.storage {
 
 ## Encryption and files
 
-Traffic uses TLS. Firestore and Cloud Storage encrypt data at rest with the provider's keys. A customer-managed key is an operator deployment choice. This design does not require one.
+Traffic uses TLS. The database and object storage encrypt data at rest with the provider's keys. A customer-managed key is an operator deployment choice. This design does not require one.
 
 The HMAC key is the exception that must stay out of the data store. It is in the secrets manager.
 
-Document files live in Cloud Storage at `operators/{operatorId}/drivers/{driverId}/documents/{documentId}`. The server returns a signed URL that lasts a few minutes. The URL is not stored on the document row. Upload URLs are minted for the signed-in driver, for that driver's own path, with a size limit and an allowed content type. Download URLs for a document are minted for the driver and for insurance staff.
+Document files live in object storage at `operators/{operatorId}/drivers/{driverId}/documents/{documentId}`. The server returns a signed URL that lasts a few minutes. The URL is not stored on the document row. Upload URLs are minted for the signed-in driver, for that driver's own path, with a size limit and an allowed content type. Download URLs for a document are minted for the driver and for insurance staff.
 
 The plate and the policy file are not placed on the booking response. The booking view stays the total fare, the make and model, and the timeline.
 
@@ -364,15 +364,15 @@ Other lookups:
 
 ## Rough storage cost
 
-These figures are a sketch of the example deployment, not a quote, and not a claim that the service is free. List prices move. The sketch uses about $0.18 per GiB-month for Firestore stored data and about $0.02 per GB-month for Cloud Storage Standard, and it assumes one active driver with:
+These figures are an order-of-magnitude sketch, not a quote, and not the chosen host's price list. They use published Firestore and Cloud Storage list prices only to show that stored bytes are small. List prices move. The sketch uses about $0.18 per GiB-month for stored document data and about $0.02 per GB-month for standard object storage, and it assumes one active driver with:
 
 - About 20 KB for the driver record, document rows, and fingerprint
 - About 100 KB of ledger for a year of rides
 - About 6 MB of files (license photo, registration, policy PDF, vehicle photo)
 
-Firestore storage for that driver is about 0.00012 GB, on the order of $0.00002 per month. File storage is about 0.006 GB, on the order of $0.0001 per month. Together, stored bytes are well under one cent per driver per month.
+Database storage for that driver is about 0.00012 GB, on the order of $0.00002 per month at the document-store rate above. File storage is about 0.006 GB, on the order of $0.0001 per month. Together, stored bytes are well under one cent per driver per month.
 
-Writes cost more than those stored bytes and are still small at this size. A handful of ledger writes per ride, at about $0.18 per 100,000 Firestore writes, is a fraction of a cent per ride. Reading files through signed URLs adds storage egress, which depends on how often someone opens a document. The expiry job should query documents that are about to expire, not download the files.
+Writes cost more than those stored bytes and are still small at this size. A handful of ledger writes per ride, at about $0.18 per 100,000 document writes, is a fraction of a cent per ride. Reading files through signed URLs adds storage egress, which depends on how often someone opens a document. The expiry job should query documents that are about to expire, not download the files.
 
 ## See also
 
