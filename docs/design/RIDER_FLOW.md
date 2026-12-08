@@ -42,6 +42,10 @@ The booking view is minimalist. This is a core rule. Each driver option, includi
 
 Nothing else about the price is on that view. There is no driver line, no operator line, and no setting to add them. The times come from the [routing](ROUTING.md) estimate. Whether a small "likely lower" hint fits this view is open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
 
+## Animals and wheelchairs
+
+A service animal is accepted on every ride. The rider is not charged for it. The list is not filtered. A pet is offered only to a driver who accepts pets. A pet fee the driver set is inside the total. A wheelchair-accessible request shows only vehicles marked that way. A folding wheelchair shows drivers who can carry one. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
+
 ## Scheduled rides
 
 A rider can save a time, a pickup, and a destination. That save is a reminder and a demand signal. It is not a booking.

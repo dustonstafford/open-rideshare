@@ -312,6 +312,34 @@ Not decided. This needs a lawyer and a broker. A captive is one way the cost not
 
 Not decided. This needs a broker. The next step is quotes from two or three brokers who write transportation network company coverage. One quote is for coverage of every period. The other is for Periods 2 and 3 only, with the driver holding a verified Period 1 endorsement. The figures in [Insurance](design/INSURANCE.md) stay estimates until those quotes exist. This is not legal advice.
 
+## 64. Which service-animal definition binds a driver?
+
+Not decided. This needs a lawyer. The Department of Justice rule defines a service animal as a trained dog and treats a miniature horse as a separate reasonable modification. The Department of Transportation rule, written for transit entities, includes any trained animal. California Civil Code section 54.2 names a guide dog, a signal dog, or a service dog, and people training those dogs. The CPUC fact sheet says drivers must not discriminate based on a bona fide service animal. Which of those texts binds a transportation network company driver, and whether an emotional support animal is included, is not answered. Until it is, the product accepts an animal the rider marks as a service animal, with no driver opt-out and no extra charge, and it treats an emotional support animal as a pet. This design does not assert a legal result. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md). This is not legal advice.
+
+## 65. May a driver ask about a service animal, or refuse one that is out of control?
+
+Not decided. This needs a lawyer. The Department of Justice rule allows two questions and allows removal when the animal is out of control or not housebroken. The app does not ask those questions and does not collect papers. It has no refusal button. Whether a driver may ask, and whether a refusal is allowed, is not answered. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md). This is not legal advice.
+
+## 66. Must every vehicle carry a folding wheelchair?
+
+Not decided. This needs a lawyer. The Access for All fee is described by the commission as support for people who need a wheelchair-accessible vehicle, not a folding wheelchair. The product gives the driver a flag for a folding wheelchair, defaulting to yes, and a separate flag for a wheelchair-accessible vehicle, defaulting to no. Whether the law requires every car to carry a folding wheelchair is not answered. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md). This is not legal advice.
+
+## 67. Can a small operator meet Access for All by remitting the fee and partnering, without its own wheelchair-accessible fleet?
+
+Not decided. This needs a lawyer. Section 5440.5 requires the per-trip fee, allows an offset for money spent on wheelchair-accessible service, and allows an exemption when the commission's service level is met. The Access Fund pays access providers. Whether remitting the fee and partnering with a local provider satisfies the company's own duty is not answered. The product, when the California example preset is applied, passes ten cents through on each completed trip, flags vehicles that are wheelchair accessible, and does not require the operator to buy a fleet. Whether the fee is still owed if the operator does not apply that preset is part of the same question. This design does not assert a legal result. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md). This is not legal advice.
+
+## 68. Is the pet fee a flat amount?
+
+Not decided. The driver sets the pet fee. The default is 0. It is driver money, inside the quoted total, and it locks on booking. It is not charged for a service animal. The recommendation is a flat amount for the ride, because a pet does not add miles. A charge that follows the driver's per-mile and per-minute rates is the other option. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
+
+## 69. How is a disputed pet cleaning charge handled?
+
+Not decided. The driver's cleaning amount is shown before a pet booking. It is charged after the ride only when the driver reports a mess and the rider confirms. It is not charged for a service animal. What happens when the rider does not confirm, and what proof is required, is not chosen. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
+
+## 70. Should the app store Access for All response-time minutes?
+
+Not decided. Decision 20-03-007 sets Level 1 and Level 2 response times by county, and later decisions changed the reporting. This note does not copy that table. The recommendation is to leave the minutes out of the software until a current commission table is copied on purpose. Filing the report stays the operator's own work for now. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
+
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
