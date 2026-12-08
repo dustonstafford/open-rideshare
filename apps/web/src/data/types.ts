@@ -1,0 +1,111 @@
+import type { LngLat } from '../domain/geo'
+import type { RideCandidate, RideOption } from '../domain/match'
+import type { Receipt } from '../domain/receipt'
+import type { TripLeg } from '../domain/locationSharing'
+
+export interface Place extends LngLat {
+  id: string
+  name: string
+  subtitle: string
+}
+
+export interface RouteEstimate {
+  points: LngLat[]
+  meters: number
+  minutes: number
+}
+
+export interface ServiceSettings {
+  standbyWindowSeconds: number
+  maxPickupMinutes: number
+  reviewsBeforeRated: number
+  tipsEnabled: boolean
+  timezone: string
+  areaName: string
+}
+
+export interface ActiveTrip {
+  id: string
+  option: RideOption
+  plate: string
+  leg: TripLeg
+  driver: LngLat
+  driverStart: LngLat
+  pickupPoint: LngLat
+  dropoffPoint: LngLat
+  pickupLabel: string
+  dropoffLabel: string
+}
+
+export interface HistoryItem {
+  id: string
+  completedAt: string
+  pickupLabel: string
+  dropoffLabel: string
+  car: string
+  chargedCents: number
+}
+
+export interface Rating {
+  rideId: string
+  stars: number
+  note: string
+}
+
+export interface SharedTrip {
+  token: string
+  car: string
+  plate: string
+  leg: TripLeg
+  driver: LngLat
+  pickup: LngLat
+  dropoff: LngLat
+  pickupLabel: string
+  dropoffLabel: string
+  option: RideOption
+}
+
+/**
+ * Data boundary for the rider app. Supabase replaces MockRideService.
+ * Quote internals stay behind this interface so a pricing engine can replace them.
+ */
+export interface RideService {
+  settings(): ServiceSettings
+  pickupArea(): LngLat[] | null
+  containsPickup(point: LngLat): boolean
+  sampleCurrentLocation(): Place
+  search(query: string): Promise<Place[]>
+  reverse(point: LngLat): Promise<Place>
+  route(from: LngLat, to: LngLat): Promise<RouteEstimate>
+  openRequest(input: { pickup: Place; dropoff: Place; now: Date }): Promise<{
+    askedCount: number
+    options: RideCandidate[]
+  }>
+  recheck(id: string, now: Date): Promise<{ changed: boolean; option: RideOption }>
+  book(id: string, now: Date): Promise<ActiveTrip>
+  cancel(tripId: string): Promise<{ chargedCents: number }>
+  enterCar(tripId: string): Promise<ActiveTrip>
+  complete(tripId: string, now: Date): Promise<Receipt>
+  history(): HistoryItem[]
+  receipt(id: string): Receipt | null
+  saveRating(rating: Rating): void
+  rating(rideId: string): Rating | null
+  shareTrip(tripId: string): { url: string; token: string }
+  tripByToken(token: string): SharedTrip | null
+  applyTip(receiptId: string, tipCents: number): Receipt | null
+  reportSafety(report: { id: string; source: 'trip' | 'receipt'; details: string }): void
+}
+
+/**
+ * Geocoder boundary. The mock searches sample places.
+ * Photon or Nominatim can replace it without changing the screens.
+ */
+export interface Geocoder {
+  search(query: string): Promise<Place[]>
+  reverse(point: LngLat): Promise<Place>
+}
+
+/** Routing boundary. Valhalla, OSRM, or GraphHopper can replace the mock. */
+export interface Router {
+  route(from: LngLat, to: LngLat): Promise<RouteEstimate>
+}

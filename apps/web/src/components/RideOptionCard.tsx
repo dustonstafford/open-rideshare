@@ -1,0 +1,48 @@
+import { formatCents } from '../domain/money'
+import { showsNewBadge, type RideOption } from '../domain/match'
+import { Timeline } from './Timeline'
+
+export function RideOptionCard({
+  option,
+  timeZone,
+  selected,
+  reviewsBeforeRated,
+  onSelect,
+}: {
+  option: RideOption
+  timeZone: string
+  selected: boolean
+  reviewsBeforeRated: number
+  onSelect: (id: string) => void
+}) {
+  const isNew = showsNewBadge(option.reviewCount, reviewsBeforeRated)
+  return (
+    <button
+      type="button"
+      className={selected ? 'option-card is-selected' : 'option-card'}
+      data-testid="ride-option"
+      aria-pressed={selected}
+      onClick={() => onSelect(option.id)}
+    >
+      <div className="fare-row">
+        <p className="fare">{formatCents(option.totalCents)}</p>
+        <p className="eta">{option.minutesUntilPickup} min</p>
+      </div>
+      <p className="driver-line">
+        <span>{option.firstName}</span>
+        {isNew ? (
+          <span className="badge-new">New</span>
+        ) : (
+          <span className="rating-score" aria-label={`Rated ${option.rating.toFixed(1)}`}>
+            ★ {option.rating.toFixed(1)}
+          </span>
+        )}
+      </p>
+      <p className="car">
+        {option.make} {option.model}
+        <span> · {option.seats} seats</span>
+      </p>
+      <Timeline option={option} timeZone={timeZone} />
+    </button>
+  )
+}

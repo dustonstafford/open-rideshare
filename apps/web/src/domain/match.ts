@@ -1,0 +1,118 @@
+export type MatchMode = 'cheapest' | 'quickest' | 'best'
+
+export interface RideOption {
+  id: string
+  totalCents: number
+  firstName: string
+  make: string
+  model: string
+  seats: number
+  /** Star average. Hidden on the list when the driver is still new. */
+  rating: number
+  reviewCount: number
+  minutesUntilPickup: number
+  pickupAt: string
+  rideMinutes: number
+  dropoffAt: string
+}
+
+export type RideCandidate = RideOption
+
+export interface RideListFilters {
+  mode: MatchMode
+  maxPickupMinutes: number
+  minSeats: number
+  /** Null means any rating. */
+  minRating: number | null
+  includeNewDrivers: boolean
+  /** Star average replaces the New badge once a driver reaches this many reviews. */
+  reviewsBeforeRated: number
+}
+
+export const RATING_FILTERS: { label: string; value: number | null }[] = [
+  { label: 'Any', value: null },
+  { label: '4.0+', value: 4 },
+  { label: '4.5+', value: 4.5 },
+  { label: '4.8+', value: 4.8 },
+]
+
+const VIEW_KEYS = [
+  'id',
+  'totalCents',
+  'firstName',
+  'make',
+  'model',
+  'seats',
+  'rating',
+  'reviewCount',
+  'minutesUntilPickup',
+  'pickupAt',
+  'rideMinutes',
+  'dropoffAt',
+] as const
+
+export function showsNewBadge(reviewCount: number, reviewsBeforeRated: number): boolean {
+  return reviewCount < reviewsBeforeRated
+}
+
+export function toRideOption(candidate: RideCandidate): RideOption {
+  return {
+    id: candidate.id,
+    totalCents: candidate.totalCents,
+    firstName: candidate.firstName,
+    make: candidate.make,
+    model: candidate.model,
+    seats: candidate.seats,
+    rating: candidate.rating,
+    reviewCount: candidate.reviewCount,
+    minutesUntilPickup: candidate.minutesUntilPickup,
+    pickupAt: candidate.pickupAt,
+    rideMinutes: candidate.rideMinutes,
+    dropoffAt: candidate.dropoffAt,
+  }
+}
+
+export function isFareRow(option: RideOption): boolean {
+  const keys = Object.keys(option).sort()
+  return JSON.stringify(keys) === JSON.stringify([...VIEW_KEYS].sort())
+}
+
+function allowed(option: RideCandidate, filters: RideListFilters): boolean {
+  if (option.minutesUntilPickup > filters.maxPickupMinutes) return false
+  if (option.seats < filters.minSeats) return false
+  const isNew = showsNewBadge(option.reviewCount, filters.reviewsBeforeRated)
+  if (isNew) return filters.includeNewDrivers
+  if (filters.minRating != null && option.rating < filters.minRating) return false
+  return true
+}
+
+/** Filtered fares, sorted by the matching mode. The first row is the preselected fare. */
+export function listRides(options: RideCandidate[], filters: RideListFilters): RideCandidate[] {
+  const pool = options.filter((option) => allowed(option, filters))
+  const fareScale = Math.max(...pool.map((option) => option.totalCents), 1)
+  const waitScale = Math.max(filters.maxPickupMinutes, 1)
+  const score = (option: RideCandidate) => option.totalCents / fareScale + option.minutesUntilPickup / waitScale
+  return pool.sort((a, b) => {
+    if (filters.mode === 'cheapest') {
+      return a.totalCents - b.totalCents || a.minutesUntilPickup - b.minutesUntilPickup
+    }
+    if (filters.mode === 'quickest') {
+      return a.minutesUntilPickup - b.minutesUntilPickup || a.totalCents - b.totalCents
+    }
+    return score(a) - score(b) || a.totalCents - b.totalCents
+  })
+}
+
+export function defaultFilters(input: {
+  maxPickupMinutes: number
+  reviewsBeforeRated: number
+}): RideListFilters {
+  return {
+    mode: 'cheapest',
+    maxPickupMinutes: input.maxPickupMinutes,
+    minSeats: 1,
+    minRating: null,
+    includeNewDrivers: true,
+    reviewsBeforeRated: input.reviewsBeforeRated,
+  }
+}
