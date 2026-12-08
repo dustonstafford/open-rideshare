@@ -14,4 +14,5 @@ The engaged-time tracker is a different record. It is always on. For each ride i
 - [Regional rules](REGIONAL_RULES.md) — the engaged-time tracker and the operator's reference report
 - [Rider flow](RIDER_FLOW.md) — what the rider sees before pickup
 - [Open questions](../OPEN_QUESTIONS.md) — a private clock-off check
+- [Operator signals](OPERATOR_SIGNALS.md) — dashboard aggregates, with no individual location trail
 - [Decisions](../DECISIONS.md)

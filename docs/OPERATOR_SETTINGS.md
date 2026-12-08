@@ -10,6 +10,8 @@ Where this page does not have a default or a bound, the cell says TBD. Those ope
 
 This is not legal advice. The operator follows the law where they carry passengers.
 
+Rider and driver feedback reaches the operator primarily through prices and through supply and demand. The dashboard shows those signals in aggregate. Ratings, reports, and comments are secondary. A safety report is always handled directly. See [Operator signals](design/OPERATOR_SIGNALS.md).
+
 ## Legal and local rules
 
 The operator controls these. They are the duties of a place, and the local setup of the service that operator runs. The count of cancels in a row that takes a driver offline, the free wait before a rider no-show, and the review response window, are local setup too. These are not the market-tuning knobs further down, which stay inside tight bounds.
@@ -138,6 +140,7 @@ These are fixed in the software. An operator cannot change them, and they are no
 | Two fare lines | On the driver app, in earnings and trip details, and on the operator dashboard and reports, every fare is two lines. The driver line is the driver's charge from the driver's own rates, at or above the floors. The operator line is the operator's charge: the fees and the cost pass-throughs. Operator money is never taken from the driver line or added into it. Driver money is never in the operator line. The booking view does not show these lines. | The two amounts stay separate for the driver and the operator. The rider does not see that split while booking. |
 | Booking view | Each driver option shows only the total fare, the car's make and model, and a timeline: time until pickup, the pickup clock time, the ride length, and the drop-off clock time. The total fare is the only price, and it is the maximum that can be charged. Nothing else about the price is shown. There is no setting to add more. | The rider compares options by the most they can be charged, the car, and the time. A price breakdown does not belong on that list. |
 | Post-ride receipt | Always available after the ride. It shows any return-hold release as a discount. It shows each driver line and each operator line. Those lines add up to the amount charged, to the cent, with no rounding slack. The breakdown is only on the receipt. | The rider can see where the charged amount went. The booking list stays free of that breakdown. |
+| Market signals | The operator dashboard shows aggregate price and supply signals. Ratings, reports, and comments are secondary. A safety report is always handled directly. The view does not show an individual location trail. The exact measures are not fixed. | The operator hears riders and drivers through prices and through who is online and who books. A safety report is handled on its own. |
 | No redistribution of costs | Each driver's own cost is passed through to that driver at cost. There is no markup. Drivers do not subsidize each other. A monthly subscription is allowed only as that pass-through, and only for a truly fixed monthly cost. A usage-rated premium is not split evenly across drivers. | One driver's costs are not collected from another driver. An even split of a usage-rated premium would make part-time drivers pay for full-time drivers. |
 | Expired driver policy | When a verified policy expires, that driver's split is recalculated immediately. If the operator requires the coverage that lapsed, the driver is offline until a renewal is verified. There is no money penalty and no star penalty. If the operator accepts driver coverage, the gap becomes operator-held and the driver stays online. When the requirements are off, this rule does not run. | The driver comes back online after the required coverage is verified again. Under the California amounts, a lapse still leaves the operator covering a claim from the first dollar. |
 
@@ -160,6 +163,7 @@ The pickup area is a setting, above. The driver's dropoff zone is a personal cho
 - [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
 - [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
 - [Privacy](design/PRIVACY.md) — live location until pickup, and the engaged-time aggregates
+- [Operator signals](design/OPERATOR_SIGNALS.md) — aggregate price and supply signals on the dashboard
 - [Vision](VISION.md) — the four groups, as a design principle
 - [Open questions](OPEN_QUESTIONS.md) — defaults and bounds this page marks TBD
 - [Decisions](DECISIONS.md)

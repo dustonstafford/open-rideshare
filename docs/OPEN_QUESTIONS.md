@@ -199,3 +199,13 @@ These parts of it are still open:
 - A base fee, and the minimum fare. A driver may set an optional minimum fare today. Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open.
 
 When that design is done, revisit the weighting of a return's distance part and time part. The rule for now weights those parts in proportion to the driver's own per-mile rate and per-minute rate. It is not a fixed 50/50. See [Return hold](design/RETURN_HOLD.md) and the [decisions log](DECISIONS.md).
+
+## To work on later
+
+Driver-facing demand information is parked. It would tell a driver where and when riders request rides, as a non-monetary reason to be online. It is not designed now.
+
+The same later entry records two ideas that were raised and not adopted. One is a reliability badge a rider can see. The other is giving drivers a say in the operator's settings. Neither is part of the current design.
+
+An incentive in this later work must not require a minimum number of hours. It must not penalize a driver for going offline. That constraint follows Proposition 22. This is not legal advice.
+
+See [Operator signals](design/OPERATOR_SIGNALS.md). The dashboard signals there are the current design. This entry is parked for later.

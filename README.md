@@ -32,6 +32,7 @@ Early planning. Contributions are welcome. This repository has no application co
 - [Ride chaining](docs/design/RIDE_CHAINING.md) — an opt-in next pickup near the dropoff
 - [Regional rules](docs/design/REGIONAL_RULES.md) — local law as settings an operator fills in
 - [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules
+- [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator
 - [Auto-tuning](docs/design/AUTO_TUNING.md) — one goal per market-tuning setting, from real paid trips
 - [Rider flow](docs/design/RIDER_FLOW.md) — Best Match, the driver list, and what each listing shows
 - [Driver flow](docs/design/DRIVER_FLOW.md) — going online, auto-accept, the grace window, and price changes
