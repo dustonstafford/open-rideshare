@@ -16,4 +16,19 @@ describe('supabase role policies', () => {
     expect(view).not.toContain('payment_hint')
     expect(view).not.toContain('saved_place_label')
   })
+
+  it('stores the wheelchair claim on the driver vehicle and keeps verification off that grant', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261208140000_vehicle_access.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('wheelchair_accessible boolean not null default false')
+    expect(sql).toContain('wav_verified boolean not null default false')
+    expect(sql).toContain('carries_folding_wheelchair boolean not null default true')
+    expect(sql).toContain("public.current_app_role() = 'driver'")
+    expect(sql).toContain('driver_user_id = auth.uid()')
+    expect(sql).toContain('grant update (wheelchair_accessible, carries_folding_wheelchair)')
+    expect(sql).not.toContain('grant update (wav_verified')
+    expect(sql).toContain('wav_verified = false')
+  })
 })

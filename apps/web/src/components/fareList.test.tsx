@@ -115,6 +115,31 @@ describe('request filters', () => {
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument()
     expect(screen.getByText('Wait 30 seconds for more drivers')).toBeInTheDocument()
   })
+
+  it('says when no verified wheelchair-accessible vehicle is available', () => {
+    const onFilters = vi.fn()
+    render(
+      <RequestCard
+        standbySeconds={30}
+        remainingSeconds={0}
+        standbyActive={false}
+        askedCount={2}
+        filters={{ ...filters, wheelchairAccessibleOnly: true }}
+        onFilters={onFilters}
+        options={[]}
+        selectedId={null}
+        onSelect={() => undefined}
+        timeZone={zone}
+        onConfirm={() => undefined}
+        onWaitAgain={() => undefined}
+        onCancel={() => undefined}
+      />,
+    )
+    expect(screen.getByRole('status')).toHaveTextContent(/No wheelchair-accessible vehicle is available/)
+    expect(screen.getByRole('status')).toHaveTextContent(/folding wheelchair/)
+    fireEvent.click(screen.getByRole('button', { name: 'Use a folding wheelchair instead' }))
+    expect(onFilters).toHaveBeenCalledWith(expect.objectContaining({ wheelchairAccessibleOnly: false }))
+  })
 })
 
 describe('receipt view', () => {

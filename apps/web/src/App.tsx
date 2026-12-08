@@ -441,6 +441,10 @@ export function App() {
             onRequest={() => void ride.requestFromHome()}
             onAddStops={() => setPlanner('stops')}
             onSchedule={() => setPlanner('schedule')}
+            wheelchairAccessibleOnly={ride.filters.wheelchairAccessibleOnly}
+            onWheelchairAccessibleOnly={(wheelchairAccessibleOnly) =>
+              ride.setFilters({ ...ride.filters, wheelchairAccessibleOnly })
+            }
           />
         )}
         {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && pinMode && (

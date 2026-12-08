@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canRead } from '../auth/access'
+import { canRead, canUpdateVehicle } from '../auth/access'
 import { roleFromDriverStatus } from '../auth/roles'
 import { driveGuard, pathForDrive } from './drive'
 
@@ -50,4 +50,27 @@ describe('row policies', () => {
     expect(canRead({ role: 'driver', table: 'saved_rides', actorId: 'driver-1', ownerId: 'driver-1' })).toBe(true)
   })
 
+  it('lets a driver read only their own vehicle and not set verification', () => {
+    expect(canRead({ role: 'driver', table: 'vehicles', actorId: 'driver-1', ownerId: 'driver-1' })).toBe(true)
+    expect(canRead({ role: 'driver', table: 'vehicles', actorId: 'driver-1', ownerId: 'driver-2' })).toBe(false)
+    expect(canRead({ role: 'rider', table: 'vehicles', actorId: 'rider-1', ownerId: 'rider-1' })).toBe(false)
+    expect(canRead({ role: 'pending_driver', table: 'vehicles', actorId: 'p-1', ownerId: 'p-1' })).toBe(false)
+    expect(
+      canUpdateVehicle({ role: 'driver', actorId: 'driver-1', ownerId: 'driver-1', column: 'wheelchair_accessible' }),
+    ).toBe(true)
+    expect(
+      canUpdateVehicle({
+        role: 'driver',
+        actorId: 'driver-1',
+        ownerId: 'driver-1',
+        column: 'carries_folding_wheelchair',
+      }),
+    ).toBe(true)
+    expect(canUpdateVehicle({ role: 'driver', actorId: 'driver-1', ownerId: 'driver-1', column: 'wav_verified' })).toBe(
+      false,
+    )
+    expect(canUpdateVehicle({ role: 'rider', actorId: 'rider-1', ownerId: 'rider-1', column: 'wheelchair_accessible' })).toBe(
+      false,
+    )
+  })
 })

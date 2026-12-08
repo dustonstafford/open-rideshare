@@ -1,3 +1,5 @@
+import { vehicleMatchesWav, type VehicleAccess } from './vehicle'
+
 export type MatchMode = 'cheapest' | 'quickest' | 'best'
 
 export interface RideOption {
@@ -16,7 +18,7 @@ export interface RideOption {
   dropoffAt: string
 }
 
-export type RideCandidate = RideOption
+export interface RideCandidate extends RideOption, VehicleAccess {}
 
 export interface RideListFilters {
   mode: MatchMode
@@ -27,6 +29,8 @@ export interface RideListFilters {
   includeNewDrivers: boolean
   /** Star average replaces the New badge once a driver reaches this many reviews. */
   reviewsBeforeRated: number
+  /** When on, the list includes only vehicles with a verified ramp or lift. */
+  wheelchairAccessibleOnly: boolean
 }
 
 export const RATING_FILTERS: { label: string; value: number | null }[] = [
@@ -78,6 +82,7 @@ export function isFareRow(option: RideOption): boolean {
 }
 
 function allowed(option: RideCandidate, filters: RideListFilters): boolean {
+  if (!vehicleMatchesWav(option, filters.wheelchairAccessibleOnly)) return false
   if (option.minutesUntilPickup > filters.maxPickupMinutes) return false
   if (option.seats < filters.minSeats) return false
   const isNew = showsNewBadge(option.reviewCount, filters.reviewsBeforeRated)
@@ -114,5 +119,6 @@ export function defaultFilters(input: {
     minRating: null,
     includeNewDrivers: true,
     reviewsBeforeRated: input.reviewsBeforeRated,
+    wheelchairAccessibleOnly: false,
   }
 }

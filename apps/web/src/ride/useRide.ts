@@ -3,7 +3,7 @@ import { createRideService } from '../data/createRideService'
 import type { ActiveTrip, Place, RideService, ServiceSettings, SharedTrip } from '../data/types'
 import { cameras } from '../data/mock/area'
 import type { LngLat } from '../domain/geo'
-import { defaultFilters, listRides, type RideListFilters, type RideOption } from '../domain/match'
+import { defaultFilters, listRides, type RideCandidate, type RideListFilters, type RideOption } from '../domain/match'
 import type { LaunchParams } from '../platform/launch'
 import { watchPosition } from '../platform'
 
@@ -17,7 +17,7 @@ interface RideState {
   draftReady: boolean
   route: LngLat[]
   filters: RideListFilters
-  pool: RideOption[]
+  pool: RideCandidate[]
   selectedId: string | null
   askedCount: number
   standbyEndsAt: number | null
@@ -478,6 +478,9 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
     return state
   }
 
+  if (launch.wheelchairAccessibleOnly) {
+    state.filters = { ...state.filters, wheelchairAccessibleOnly: true }
+  }
   const opened = await service.openRequest({ pickup, dropoff, now })
   const route = await service.route(pickup, dropoff)
   state.dropoff = dropoff

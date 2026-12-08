@@ -33,4 +33,18 @@ describe('driver offer', () => {
     expect(offline).toHaveAttribute('aria-pressed', 'true')
     expect(online).toHaveAttribute('aria-pressed', 'false')
   })
+
+  it('keeps a ramp or lift off until claimed, then shows pending verification', () => {
+    render(
+      <DriverDesk initialView="rates" page="rates" initialOnline reviewsBeforeRated={5} onNavigate={() => undefined} />,
+    )
+    const ramp = screen.getByRole('checkbox', { name: 'My car is wheelchair-accessible (ramp or lift)' })
+    const folding = screen.getByRole('checkbox', { name: 'Carries a folding wheelchair' })
+    expect(ramp).not.toBeChecked()
+    expect(folding).toBeChecked()
+    expect(screen.queryByText(/Pending verification/)).toBeNull()
+    fireEvent.click(ramp)
+    expect(ramp).toBeChecked()
+    expect(screen.getByRole('status')).toHaveTextContent(/Pending verification/)
+  })
 })
