@@ -12,6 +12,7 @@ The cost types are:
 - card processing
 - servers and hosting
 - background checks
+- a regulator pass-through, its own type, billed per trip
 - support
 - other
 
@@ -34,8 +35,8 @@ An operator insurance policy is one cost with as many billing components as the 
 - Per trip.
 - A flat premium for a month or a year. The operator marks it per policy, per vehicle, or per rostered driver.
 - A percentage of a named base. For a gross-receipts insurance component, the base is that driver's trip fares as the bill defines them.
-- A minimum premium.
-- A deposit premium, adjusted later when the audit or the actual bill arrives.
+- A minimum premium. The operator can enter one. The California example preset uses this input when the bill has a minimum.
+- A deposit premium, adjusted later when the audit or the actual bill arrives. The operator can enter one. The same preset uses this input when the bill is a deposit.
 - A per-claim cost, such as a deductible the operator pays.
 - A fixed fee or tax. The operator picks that component's cost driver from the list above.
 - Other. The operator names it and picks its cost driver.
@@ -102,6 +103,12 @@ The recency weights, the cap, the blend schedule, and how many periods a large t
 
 A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded over those rides, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward. How many rides is [open question 40](../OPEN_QUESTIONS.md). The cost stays with that driver.
 
+A regulator pass-through is its own cost type. It is a per-trip amount on the trip the rule names, and it is its own line on the receipt. It is an operator line. It is not driver earnings. The California example preset, if the operator applies it, fills a $0.10 Access for All fee on each completed trip. The commission required that fee in [Decision 19-06-033](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M309/K524/309524812.PDF), under [Public Utilities Code section 5440.5](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5440.5). The preset does not turn itself on.
+
+The same preset also enters two operator costs that are not per driver. A new transportation network company permit is $1,000, a renewal is $100, and the term is three years. Those figures are on the commission's [Basic Information for Transportation Network Companies](https://www.cpuc.ca.gov/-/media/cpuc-website/files/uploadedfiles/cpuc_public_website/content/licensing/transportation_network_companies/basicinformationfortncs.pdf). They are a flat periodic operator cost. The Public Utilities Commission Transportation Reimbursement Account fee is 0.1 percent of gross intrastate revenue, with a minimum of $10 a quarter or $25 a year, effective January 1, 2026. The source is the commission's [PUCTRA page](https://www.cpuc.ca.gov/puctra), citing Resolution M-4878. The percentage names that revenue as its base. This is not legal advice.
+
+A check that the California preset keeps while a driver is still authorized stays on that driver when the driver is dormant. That includes the annual criminal screen, the quarterly driving-record pull, and the Employer Pull Notice fees. Dormancy can still take the driver off an insurance roster where the policy allows. It does not stop these authorization costs. They are that driver's per-driver costs, and the per-ride cap still applies. See [Compliance modules](COMPLIANCE_MODULES.md).
+
 If a period ends with part of a driver's attributed cost uncollected, that amount rolls onto that driver's later rides. The onboarding remainder is included. The cap on the carry-forward is [open question 43](../OPEN_QUESTIONS.md). While the driver is still on the network, it does not move to another driver.
 
 Leaving with an unpaid balance is discouraged. The balance stays attached to that driver's verified identity, so a new account does not clear it. See [Driver flow](DRIVER_FLOW.md). If the driver leaves with a balance anyway, that amount becomes an operator cost. A cost that cannot be attributed to a driver is the same kind of operator cost. The operator can apply it to rides through this engine as its own labeled cost line. That line is a deliberate, bounded exception to no redistribution. There is still no fee to join, no fee to be online, and no direct bill to the driver. See [open question 44](../OPEN_QUESTIONS.md).
@@ -110,7 +117,7 @@ Leaving with an unpaid balance is discouraged. The balance stays attached to tha
 
 After a stretch with no rides, a driver becomes dormant. The operator sets the stretch. No default length is given. See [open question 42](../OPEN_QUESTIONS.md) and [Driver flow](DRIVER_FLOW.md).
 
-Where the operator's policy allows it, a dormant driver is taken off per-driver costs, such as an insurance roster or a per-driver premium. If the policy does not allow that, the cost stays attributed to that driver. Dormant is not standby. Standby is the opt-in offline state for demand notices.
+Where the operator's policy allows it, a dormant driver is taken off per-driver insurance costs, such as an insurance roster or a per-driver premium. If the policy does not allow that, the cost stays attributed to that driver. An authorization check the California preset keeps, including the annual criminal screen, the quarterly driving-record pull, and the Employer Pull Notice fees, stays on that driver while the driver is authorized. Dormant is not standby. Standby is the opt-in offline state for demand notices.
 
 Coming back is a quick reactivation. It may ask again for insurance proof and for the license. It is not a penalty. It does not require a minimum number of hours. An uncovered balance from before dormancy still rolls onto that driver's later rides.
 

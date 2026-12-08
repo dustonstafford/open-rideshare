@@ -68,7 +68,9 @@ After the ride, a receipt is always available. This is a core rule. It is not on
 
 The receipt shows any return-hold release as a discount the rider received. It then shows where every cent of the amount charged went. The driver lines are the driver's own parts, such as the per-minute part, the per-mile part, the pickup drive, and the return charge that was earned. A wait line appears only if [open question 25](../OPEN_QUESTIONS.md) resolves into a charged wait. Until then the receipt has no wait line. The operator lines are each operator fee and each cost pass-through, labeled by cost type. Those lines add up to the amount charged, to the cent. Nothing is left over, and nothing is added to force a round number.
 
-That receipt is also the place for any California fare disclosure. What the law requires is still open. See [open question 29](../OPEN_QUESTIONS.md) and [Return hold](RETURN_HOLD.md). This is not legal advice.
+Which extra notices the receipt carries is an operator setting. The cent breakdown above is always on. If the operator applies the California preset, the receipt also includes the zero-tolerance notice and how to report. An optional list from NIST Handbook 44 section 5.60 stays off until the operator turns it on. Other fare-disclosure contents stay [open question 29](../OPEN_QUESTIONS.md). See [Regional rules](REGIONAL_RULES.md). This is not legal advice.
+
+When the rider is matched and that California preset is on, the match screen shows the driver's first name and photo, an image of the vehicle's make and model, and the license plate. The list before booking does not show those. See [Public Utilities Code section 5445.1](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5445.1).
 
 ## Pickup area
 

@@ -1,6 +1,6 @@
 # Driver records
 
-This is the record of each driver: the money ledger, the identity fingerprint, and the documents. The shapes below are ordinary records. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Questions 2 and 6 stay open. The hosted prices are not a claim that a hosted plan is free. See [Self-hosting](SELF_HOSTING.md). Example paths are given where the mapping matters. This is not legal advice.
+This is the record of each driver: the money ledger, the identity fingerprint, and the documents. The shapes below are ordinary records. The default path is Supabase: Postgres, Auth, and Storage, which an operator can run. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. That choice does not say the service is free. Questions 2 and 6 stay open. Question 7 is decided for this data path. The web app in `apps/web` is the current client. An example deployment still uses Firebase Auth, Firestore, Cloud Storage, and Secret Manager. That example is not the default. On the Spark plan, Cloud Storage and Secret Manager are not available. Both need the Blaze plan, and Blaze asks for a billing account with a card on file. Phone SMS authentication also needs Blaze. The sources are the [Firebase pricing page](https://firebase.google.com/pricing), the [Cloud Storage FAQ](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024), and the [Auth limits](https://firebase.google.com/docs/auth/limits). The example does not say any of those services is free. Example paths below are the Firebase names. The same fields fit the default path. See [Self-hosting](SELF_HOSTING.md). This is not legal advice.
 
 Insurance records and insurance text in this note apply only while the insurance module is on. While it is off, the software does not ask for a policy, does not store a coverage map, and does not store an operator policy.
 
@@ -55,8 +55,11 @@ Supabase Auth holds the login. The driver's Auth uid is `authUid` on the driver 
 | `coverage` | map or null | While the insurance module is on, each period maps to each coverage type, and each type is `driver_primary`, `operator_primary`, or `blocked`. Absent while the module is off |
 | `expectedRidesPerPeriod` | int or null | Optional signup guess of rides in a period. Empty uses the network average |
 | `windDown` | map or null | `noticeAt`, `intendedRides`, `nonRenewalAt`, and `status` of `scheduled`, `ended`, or `withdrawn`. Empty when there is no notice. Not kept after deletion |
+| `checks` | map or null | Present when the operator applied the California background preset. Each entry has `checkedAt` and `dueAt`. The entries are `criminal`, `dmvRecord`, and `epn`. `continuousMonitoring` is a boolean and defaults to false. Absent while that preset is off |
 
-The license plate, the license number, and the policy number are not fields on this record. They live on document records, so a support role that can read the driver record does not receive them. The booking API returns the total fare, the make and model, and the timeline. After booking, when the rider is meeting the car, the server can add the plate. The rider's client has no read on these records.
+The license plate, the license number, and the policy number are not fields on this record. They live on document records, so a support role that can read the driver record does not receive them. The booking API returns the total fare, the make and model, and the timeline. After booking, when the rider is meeting the car, the server can add the plate. When the California preset is on, the match response also returns the driver's first name and photo, an image of the vehicle, and the plate. The rider's client has no read on these records.
+
+`checks` stores the last date and the due date for the criminal screen, the quarterly driving-record pull, and Employer Pull Notice enrollment. Those dates exist only when the operator applied the preset. The costs of those checks continue while the driver is authorized, including while dormant. They are that driver's per-driver costs. See [Compliance modules](COMPLIANCE_MODULES.md).
 
 The driver record does not store the fingerprint. The fingerprint record is server-only. A client that can read the driver record does not receive the hash.
 
@@ -364,7 +367,7 @@ Other lookups:
 
 ## Rough storage cost
 
-These figures are an order-of-magnitude sketch, not a quote, and not the chosen host's price list. They use published Firestore and Cloud Storage list prices only to show that stored bytes are small. List prices move. The sketch uses about $0.18 per GiB-month for stored document data and about $0.02 per GB-month for standard object storage, and it assumes one active driver with:
+These figures are a sketch of the Firebase example, not a quote, and not the Supabase price list. They use published Firestore and Cloud Storage list prices only to show that stored bytes are small. The Spark plan cannot run this sketch, because Cloud Storage and Secret Manager need Blaze. List prices move. The sketch uses about $0.18 per GiB-month for stored document data and about $0.02 per GB-month for standard object storage, and it assumes one active driver with:
 
 - About 20 KB for the driver record, document rows, and fingerprint
 - About 100 KB of ledger for a year of rides

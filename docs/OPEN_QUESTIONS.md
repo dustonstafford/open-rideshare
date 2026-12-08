@@ -32,7 +32,7 @@ iOS, Android, and the web are all candidates. The first platform is undecided.
 
 ## 7. What is the tech stack?
 
-Partly decided. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. See [Self-hosting](design/SELF_HOSTING.md). The client platform is still question 6. Whether the service is decentralized is still question 2. This repository still has no application dependencies.
+Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md) and [Driver records](design/DRIVER_DATA.md). The client platform is still question 6. Whether the service is decentralized is still question 2. The web app in `apps/web` is the current client.
 
 ## 8. What is the final name?
 
@@ -168,11 +168,11 @@ In California, a charge taken from a driver whose earnings are at or below the f
 
 ## 29. Do California rules require specific fare disclosure or receipt contents for riders?
 
-Not decided. It needs a check of the California Public Utilities Commission rules, and of any other California rule on fare disclosure or receipts. This is not legal advice.
+Partly decided. Extra notices on the receipt are an operator setting. If the operator applies the California preset, the receipt includes the zero-tolerance notice and how to report, from General Order 157-E part 11.04. The NIST Handbook 44 section 5.60 field list is optional and off until the operator turns it on. Other fare-disclosure contents are still not decided. This is not legal advice.
 
 The booking view is a core rule. Each option shows only the total fare, the car's make and model, and the time timeline. It does not show a driver line or an operator line. There is no setting to add that split. See [Rider flow](design/RIDER_FLOW.md) and [Pricing](design/PRICING.md).
 
-A receipt is always available after the ride. It shows any return-hold release as a discount, and a cent-by-cent breakdown of the amount charged. That receipt is where a required disclosure would go. What the law requires on it is not decided. Do not put that disclosure on the booking view.
+A receipt is always available after the ride. It shows any return-hold release as a discount, and a cent-by-cent breakdown of the amount charged. Extra notices are an operator setting. The California preset adds the zero-tolerance notice. Do not put that notice on the booking view. Other contents the law might require are still not decided.
 
 ## 30. What data estimates the expected return-hold release for Best Match?
 
