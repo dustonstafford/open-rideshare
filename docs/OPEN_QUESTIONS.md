@@ -186,7 +186,7 @@ Not decided. Offline standby can have the app open and the driver opted into dem
 
 ## 33. How many standby drivers are notified, and in what order?
 
-Not decided. A standby driver is notified when the rider chooses Send request to offline drivers and that driver would be a top candidate if online, under the rider's settings and Best Match. How many of those drivers are notified, and in what order, is not chosen. That is the fairness question. See [Driver flow](design/DRIVER_FLOW.md) and [Rider flow](design/RIDER_FLOW.md).
+Not decided. During the rider's standby window, a standby driver is notified when that driver would be a top candidate if online, under the rider's settings and Best Match. The window defaults to 30 seconds. How many of those drivers are notified, and in what order, is not chosen. That is the fairness question. See [Driver flow](design/DRIVER_FLOW.md) and [Rider flow](design/RIDER_FLOW.md).
 
 ## 34. What is the default idle time before suggesting standby?
 
@@ -194,15 +194,15 @@ Not decided. The operator sets how long a driver is online with no requests befo
 
 ## 35. May the booking list show a driver who is coming online?
 
-Decided. The booking list does not show a driver who is still offline. There is no separate option for a driver who is coming online. After the rider sets the pickup and the drop-off, a short prompt offers Wait for more drivers or Send request to offline drivers. Sending asks standby drivers who would be top candidates. A driver who taps the notice comes online and then appears as a normal option: the total fare, the make and model, and the timeline. The time until pickup includes the time to come online. The rider still chooses, or Best Match does. Nothing is booked by the prompt or the notice. The rider does not see an offline driver's name, car, or location. How many are notified, and in what order, is question 33. How long the open request lasts is question 36. Whether the prompt is suggested only when online options are few or expensive is question 37. See [Rider flow](design/RIDER_FLOW.md) and [Driver flow](design/DRIVER_FLOW.md).
+Decided. The booking list does not show a driver who is still offline. There is no separate option for a driver who is coming online. After the rider sets the pickup and the drop-off, the rider waits a standby window. The default is 30 seconds, and the operator can change it. That length is question 36. During the window, standby drivers who would be top candidates are notified. One tap puts the driver online and shows that rider's request, with no extra screen. The driver then appears as a normal option: the total fare, the make and model, and the timeline. The time until pickup includes the time to come online. When the window ends, the rider chooses from whoever is available, or Best Match does. Nothing is booked by the window or the notice. The rider does not see an offline driver's name, car, or location. How many are notified, and in what order, is question 33. Whether the prompt is suggested only when online options are few or expensive is question 37. See [Rider flow](design/RIDER_FLOW.md) and [Driver flow](design/DRIVER_FLOW.md).
 
 ## 36. How long does an open rider request last?
 
-Not decided. Wait for more drivers, and a request sent to offline drivers, stay open with no charge until the rider books or cancels. Canceling before booking has no fee. No default length is given for how long the request stays open if the rider does neither. See [Rider flow](design/RIDER_FLOW.md).
+Decided. The open request is a standby window. The default is 30 seconds. The operator can set a different length. That setting is in [Operator settings](OPERATOR_SETTINGS.md). At the default, the prompt says "Wait 30 seconds for more drivers." During the window, standby drivers who would be top candidates are notified. There is no charge. When the window ends, the list shows whoever is available, and the rider picks or Best Match picks. Nothing books automatically. The rider can start another window of the same length, or cancel with no fee. See [Rider flow](design/RIDER_FLOW.md).
 
 ## 37. Should the offline-driver prompt be suggested only when online options are few or expensive?
 
-Not decided. The prompt is shown with the list after the pickup and the drop-off are set. It can stand in place of the list when online options are missing or few. Whether the app should suggest that prompt only when the online options are few or expensive is open. See [Rider flow](design/RIDER_FLOW.md).
+Not decided. The standby window is shown with the list after the pickup and the drop-off are set. It can stand in place of the list when online options are missing or few. The default window is 30 seconds. Whether the app should suggest that prompt only when the online options are few or expensive is open. See [Rider flow](design/RIDER_FLOW.md).
 
 ## Later
 

@@ -10,25 +10,25 @@ A later Best Match is planned. It is not this rule yet. It ranks the ride option
 
 The list and Best Match include drivers who are online. A driver on offline standby is not listed and cannot be booked until that driver comes online. See [Driver flow](DRIVER_FLOW.md).
 
-After the rider sets the pickup and the drop-off, the rider sees a short prompt with two choices. The prompt sits with the list. When there are no online drivers, or only a few, the prompt can stand in place of the list. The prompt is plain. It has no price breakdown.
+After the rider sets the pickup and the drop-off, the rider sees a short prompt for a standby window. The default length is 30 seconds. The operator can set a different length. See [Operator settings](../OPERATOR_SETTINGS.md). The prompt sits with the list. When there are no online drivers, or only a few, the prompt can stand in place of the list. The prompt is plain. It has no price breakdown.
 
-The choices are:
+At the default, the prompt says:
 
-> Wait for more drivers
+> Wait 30 seconds for more drivers
 
-> Send request to offline drivers
+The words use the length the operator set. During that window, standby drivers who would be top candidates for this request are notified. There is no separate button to send the request. There is no charge during the window.
 
-Wait for more drivers keeps the request open. The rider watches for drivers who are already online to appear. There is no charge until a ride is booked.
+The notice is one tap. Tapping it immediately puts that driver online and shows this rider's request. There is no extra screen. The driver then appears in the list like any other option: the total fare, the make and model, and the timeline. The time until pickup includes the time for that driver to come online. See [Driver flow](DRIVER_FLOW.md).
 
-Send request to offline drivers sends a standby notice for this request. It goes to standby drivers who would be top candidates if they were online. A driver who taps that notice goes online, and then appears in the list like any other option: the total fare, the make and model, and the timeline. The time until pickup includes the time for that driver to come online. The rider still picks, or Best Match picks. The prompt does not book a ride, and the notice does not book a ride.
+When the window ends, the list shows whoever is available: drivers who were already online, and drivers who came online from standby. The rider picks, or Best Match picks. Nothing books automatically.
 
-Before that driver is online, the rider does not see the driver's name, car, or location. The rider sees an aggregate status, such as:
+Before a standby driver is online, the rider does not see that driver's name, car, or location. The rider sees an aggregate status, such as:
 
 > Asked N nearby drivers
 
 N is a count of nearby drivers who were asked. When an exact count would point at one driver, the count is shown as a bucket. See [Privacy](PRIVACY.md).
 
-The rider can cancel the open request at any time before booking. There is no fee. The request stays open with no charge until the rider books or cancels. How long it stays open if the rider does neither is [open question 36](../OPEN_QUESTIONS.md). Whether the prompt should be suggested only when the online options are few or expensive is [open question 37](../OPEN_QUESTIONS.md). How many standby drivers are notified, and in what order, is [open question 33](../OPEN_QUESTIONS.md).
+When the window ends, the rider can start another window of the same length, or cancel. Canceling before booking has no fee. Whether the prompt should be suggested only when the online options are few or expensive is [open question 37](../OPEN_QUESTIONS.md). How many standby drivers are notified, and in what order, is [open question 33](../OPEN_QUESTIONS.md).
 
 Tapping a driver, in Best Match or in the list, re-checks that driver's current price. If the price changed, the rider sees the new price before confirming, and the price locks on confirm. If the price did not change, the tap books the fare the rider was shown. See [Driver flow](DRIVER_FLOW.md) and [Pricing](PRICING.md).
 
