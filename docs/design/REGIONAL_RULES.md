@@ -77,6 +77,8 @@ The ride period runs from accept until the ride is complete, or until the transa
 
 The waiting period has two slices. The first is from log on until the driver accepts a ride. The second is from the end of the ride period until the driver accepts another ride or logs off. Primary coverage for that period is at least $50,000 per person and $100,000 per incident for death and personal injury, and at least $30,000 for property damage.
 
+Offline standby is a different state. The app may be open, and the driver may have opted into demand notices, but the driver is offline. The driver cannot be dispatched and cannot accept a request. The design intends that standby is not this waiting period, because the driver is not available to receive or accept requests. Whether California, or an insurer, treats standby as logged on and available is open. This paragraph is not a coverage opinion. See [open question 32](../OPEN_QUESTIONS.md) and [Driver flow](DRIVER_FLOW.md). This is not legal advice.
+
 When the operator uses the California amounts, two coverages stay with the operator for every driver. The per-period choice cannot move them. A custom setting can use different amounts. Off does not apply these California figures.
 
 - Excess coverage of at least $200,000 per occurrence for the waiting period. It insures the operator and the driver for liability above the waiting-period primary limits.
@@ -109,6 +111,7 @@ A receipt is always available after the ride. It is the place for any California
 - [Operator settings](../OPERATOR_SETTINGS.md) — the rate floors, the earnings period, the tracker, and the insurance split
 - [Open questions](../OPEN_QUESTIONS.md) — the cost of operator transportation network company policies
 - [Privacy](PRIVACY.md) — the tracker stores ride and period aggregates, not a location trail
+- [Driver flow](DRIVER_FLOW.md) — offline standby, which the design keeps outside the waiting period until that is confirmed
 - [Pricing](PRICING.md) — drivers set the rates; a floor can refuse a rate below the operator's number
 - [Cancellation](CANCELLATION.md) — who is charged when a rider or a driver cancels
 - [Decisions](../DECISIONS.md)

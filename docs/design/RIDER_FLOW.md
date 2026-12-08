@@ -8,6 +8,8 @@ A later Best Match is planned. It is not this rule yet. It ranks the ride option
 
 **The list** is the other way. The rider's saved preferences are already applied. The rider can change the sort and the filter. The list auto-refreshes every 30 seconds or less.
 
+The list and Best Match include drivers who are online. A driver on offline standby is not listed and cannot be booked. Whether the list may also show a driver who is coming online, with a longer pickup time, is [open question 35](../OPEN_QUESTIONS.md). See [Driver flow](DRIVER_FLOW.md).
+
 Tapping a driver, in Best Match or in the list, re-checks that driver's current price. If the price changed, the rider sees the new price before confirming, and the price locks on confirm. If the price did not change, the tap books the fare the rider was shown. See [Driver flow](DRIVER_FLOW.md) and [Pricing](PRICING.md).
 
 ## What each listing shows

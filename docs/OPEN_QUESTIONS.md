@@ -180,6 +180,22 @@ The price shown stays the total fare, the maximum that can be charged. The booki
 
 Not decided. Today a rider can use one-tap Best Match or the list. The planned rank in question 30 does not say which of those is the default. See [Rider flow](design/RIDER_FLOW.md).
 
+## 32. Does offline standby count as the California waiting period for insurance?
+
+Not decided. Offline standby can have the app open and the driver opted into demand notices, while the driver stays offline. The driver cannot be dispatched and cannot accept a request. The project's waiting period is while the app is on with no accepted ride, and after a ride until the next accept or log off. The design intends that standby is outside that period, because the driver is not available to receive or accept requests. The open point is whether California treats standby as logged on and available, and whether an insurer does. This note is not a coverage opinion. Counsel and the insurer have to confirm it. This is not legal advice. See [Driver flow](design/DRIVER_FLOW.md) and [Regional rules](design/REGIONAL_RULES.md).
+
+## 33. In what order are standby drivers notified when several qualify?
+
+Not decided. A standby driver is notified when a rider is looking and that driver would be a top candidate if online, under the rider's settings and Best Match. When more than one standby driver qualifies, who is notified, and in what order, is not chosen. See [Driver flow](design/DRIVER_FLOW.md).
+
+## 34. What is the default idle time before suggesting standby?
+
+Not decided. The operator sets how long a driver is online with no requests before the app suggests offline standby. No default length is given. The suggestion does not take the driver offline. See [Operator settings](OPERATOR_SETTINGS.md) and [Driver flow](design/DRIVER_FLOW.md).
+
+## 35. May the booking list show a driver who is coming online?
+
+Not decided. A driver on offline standby is not on the booking list and cannot be booked until they are online. Whether the list may also offer a driver who is coming online, with a longer pickup time, is open. See [Rider flow](design/RIDER_FLOW.md) and [Driver flow](design/DRIVER_FLOW.md).
+
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
@@ -202,10 +218,10 @@ When that design is done, revisit the weighting of a return's distance part and 
 
 ## To work on later
 
-Driver-facing demand information is parked. It would tell a driver where and when riders request rides, as a non-monetary reason to be online. It is not designed now.
+Driver-facing demand information now points at offline standby. See [Driver flow](design/DRIVER_FLOW.md). That design covers this part of the parked idea: an opted-in offline driver is notified when a rider is looking and the driver would be a top candidate, and the app can send an aggregate notice that riders are looking nearby. A separate display of where and when riders request, beyond those notices, is not part of the design.
 
-The same later entry records two ideas that were raised and not adopted. One is a reliability badge a rider can see. The other is giving drivers a say in the operator's settings. Neither is part of the current design.
+The same later entry still records two ideas that were raised and not adopted. One is a reliability badge a rider can see. The other is giving drivers a say in the operator's settings. Neither is part of the current design.
 
-An incentive in this later work must not require a minimum number of hours. It must not penalize a driver for going offline. That constraint follows Proposition 22. This is not legal advice.
+An incentive must not require a minimum number of hours, and it must not penalize a driver for going offline. Offline standby follows that constraint. It is a nudge. This follows Proposition 22. This is not legal advice.
 
-See [Operator signals](design/OPERATOR_SIGNALS.md). The dashboard signals there are the current design. This entry is parked for later.
+See [Operator signals](design/OPERATOR_SIGNALS.md). The dashboard signals there are the operator's view. The driver notices are in driver flow.
