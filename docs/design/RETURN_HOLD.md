@@ -8,33 +8,33 @@ Whether the return is charged per mile only, or per mile plus per minute, is ope
 
 If the return has a mile part and a time part, those amounts lock in the quote. Partial pay scales them. It does not build a new fare from the miles actually driven.
 
-## Start distance
+## Booking distance
 
-At booking, record the driver's route distance to the nearest edge of the zone. That is the start distance. A driver inside the zone has a start distance of 0.
+At booking, record the driver's route distance to the nearest edge of the zone. That is the booking distance. A driver inside the zone has a booking distance of 0.
 
-At the dropoff, measure the route distance to the nearest edge again. The return distance is that dropoff distance minus the start distance. It is never below zero. The quote holds that extra distance, not the whole drive to the zone. See [Pricing](PRICING.md).
+At the dropoff, measure the route distance to the nearest edge again. The return distance is that dropoff distance minus the booking distance. It is never below zero. The quote holds that extra distance, not the whole drive to the zone. See [Pricing](PRICING.md).
 
-The driver earns the return by getting back to the start distance. That is a point whose route distance to the nearest edge is the start distance. The driver does not have to reach the zone when the start distance is above zero. When the start distance is 0, getting back to it is reaching the zone.
+The driver earns the return by getting back to the booking distance. That is a point whose route distance to the nearest edge is the booking distance. The driver does not have to reach the zone when the booking distance is above zero. When the booking distance is 0, getting back to it is reaching the zone.
 
-Heading home uses the saved home address instead of the zone edge. The start distance and the dropoff distance are both measured to home. The driver earns the return by getting back to that start distance from home, not all the way home. See [Driver flow](DRIVER_FLOW.md).
+Heading home uses the saved home address instead of the zone edge. The booking distance and the dropoff distance are both measured to home. The driver earns the return by getting back to that booking distance from home, not all the way home. See [Driver flow](DRIVER_FLOW.md).
 
 ## How long the hold lasts
 
-The length is automatic. It is the predicted drive time for the extra distance, from the dropoff back to the start distance, plus a traffic cushion.
+The length is automatic. It is the predicted drive time for the extra distance, from the dropoff back to the booking distance, plus a traffic cushion.
 
-The predicted drive time is the [routing](ROUTING.md) engine's duration for that extra drive. It is not the full drive to the zone, unless the start distance is 0. The cushion is a percentage of that predicted time. The percentage is not set. The cushion sets the deadline only. It does not change the amount held, and it is not added to the quoted minutes. The amount held is the driver's rates times that extra return.
+The predicted drive time is the [routing](ROUTING.md) engine's duration for that extra drive. It is not the full drive to the zone, unless the booking distance is 0. The cushion is a percentage of that predicted time. The percentage is not set. The cushion sets the deadline only. It does not change the amount held, and it is not added to the quoted minutes. The amount held is the driver's rates times that extra return.
 
 The cushion is a market-tuning setting. Auto-tuning picks the smallest percentage that does not make out-of-zone dropoffs get canceled more often than other rides. The hard limits are not set. See [Operator settings](../OPERATOR_SETTINGS.md) and [Auto-tuning](AUTO_TUNING.md).
 
 ## Earning the return
 
-The driver earns the full return charge by getting back to the start distance within the hold.
+The driver earns the full return charge by getting back to the booking distance within the hold.
 
-If the driver does not get back to the start distance in time, the driver is paid only for progress. The part that is not earned is released to the rider.
+If the driver does not get back to the booking distance in time, the driver is paid only for progress. The part that is not earned is released to the rider.
 
 The mile part and the time part are measured separately.
 
-- The mile part uses miles closer to the start distance.
+- The mile part uses miles closer to the booking distance.
 - The time part, if it is charged, uses predicted remaining drive time from the routing engine, for the extra distance only.
 
 ## Progress
@@ -45,11 +45,11 @@ Driving closer, and then away, does not erase that progress. A stop on the way, 
 
 For the mile part:
 
-p = (starting distance - distance left) / starting distance
+p = (return distance - distance left) / return distance
 
-Starting distance here is the extra distance, the same distance the return charge used. Distance left is the route distance from the closest point to the target, minus the start distance recorded at booking, and never below zero.
+Return distance here is the extra distance, the same distance the return charge used. Distance left is the route distance from the closest point to the target, minus the booking distance recorded at booking, and never below zero.
 
-p is clamped to the range 0 to 1. If the driver never gets closer than the dropoff, p is 0. Driving in circles, or driving away, earns nothing. When distance left is 0, the driver is back at the start distance and p is 1.
+p is clamped to the range 0 to 1. If the driver never gets closer than the dropoff, p is 0. Driving in circles, or driving away, earns nothing. When distance left is 0, the driver is back at the booking distance and p is 1.
 
 Those route distances come from the routing engine. They are not a straight line. Toward the zone, the route is to the nearest edge, not the center.
 
@@ -57,7 +57,7 @@ Those route distances come from the routing engine. They are not a straight line
 
 Whether a return time part is charged at all is [open question 16](../OPEN_QUESTIONS.md). When it is charged, time progress is predicted remaining drive time from the routing engine. It is the prediction at the closest point, compared with the prediction at the dropoff. It is not the minutes the driver has spent.
 
-Starting time is the engine's predicted drive for the extra distance, from the dropoff back to the start distance. Time left is the predicted drive from the closest point back to the start distance. The closest point is the same point the mile part uses.
+Starting time is the engine's predicted drive for the extra distance, from the dropoff back to the booking distance. Time left is the predicted drive from the closest point back to the booking distance. The closest point is the same point the mile part uses.
 
 p = (starting time - time left) / starting time
 
@@ -71,7 +71,7 @@ Each part pays:
 
 part charge × p^k
 
-k is greater than 1. The final stretch counts the most. Getting back to the start distance is full pay. The last of that extra drive is worth more than the first. When the start distance is 0, that drive is the drive to the zone.
+k is greater than 1. The final stretch counts the most. Getting back to the booking distance is full pay. The last of that extra drive is worth more than the first. When the booking distance is 0, that drive is the drive to the zone.
 
 The default k is 2. Halfway back, p is 0.5, and 0.5 to the power 2 is 0.25, so the driver earns 25% of that part's charge.
 

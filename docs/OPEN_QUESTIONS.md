@@ -6,7 +6,7 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. No redistribution of costs, with one bounded exception. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. A balance a driver leaves behind, or a cost that cannot be attributed to a driver, becomes an operator cost. The operator can apply that cost to rides as a labeled line. That exception is question 44. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects every pass-through on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline, and does not show the split. The receipt after the ride shows where the amount charged went. A fixed monthly cost is allocated by usage share and collected on fares. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. No redistribution of costs, with one bounded exception. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. A balance a driver leaves behind, or a cost that cannot be attributed to a driver, becomes an operator cost. The operator can apply that cost to rides as a labeled line. That exception is question 44. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects every pass-through on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline, and does not show the split. The receipt after the ride shows where the amount charged went. A shared cost is split by the usage that matches what it covers, and each driver's share is collected on that driver's fares. A percentage uses the base the bill names. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
@@ -24,7 +24,7 @@ No payment approach is chosen yet. Still open: who pays whom, when money moves, 
 
 ## 5. How do trust and safety work on a decentralized network?
 
-Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check, a background check, or a vehicle check is a switch the operator sets. See [Driver flow](design/DRIVER_FLOW.md). Which way each of those switches starts is question 10. Insurance can be the California amounts, custom amounts, or off. When it is on, each driver's split follows that driver's verified policy. See [Regional rules](design/REGIONAL_RULES.md). What operator policies cost is question 26. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
+Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check, a background check, or a vehicle check is a switch the operator sets. See [Driver flow](design/DRIVER_FLOW.md). The background check module and the insurance requirements module start off. Which way the license and vehicle switches start is question 10. When the insurance module is on, each driver's split follows that driver's verified policy. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md). What operator policies cost is question 26. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
 
 ## 6. Which platform comes first?
 
@@ -32,7 +32,7 @@ iOS, Android, and the web are all candidates. The first platform is undecided.
 
 ## 7. What is the tech stack?
 
-The tech stack is undecided. This repository has no application dependencies yet. The founder has explored Firebase and Firestore, including authentication, while looking at free tiers. That exploration is background for the zero-budget constraint. The stack is still an open question.
+The tech stack is undecided. This repository has no application dependencies yet. The founder has looked at hosted databases, including Firebase and Firestore, as background. That look does not choose a stack, and it does not establish that any service is free. The stack is still an open question.
 
 ## 8. What is the final name?
 
@@ -46,9 +46,9 @@ A rating or a written review of a driver can come from a rider who completed a t
 
 License, background check, vehicle checks, and any other driver check are built into the software. Each one is optional. The local operator switches it on or off, because requirements differ by place. See [Driver flow](design/DRIVER_FLOW.md).
 
-No on or off default is recorded for those switches. They are legal and local settings. [Operator settings](OPERATOR_SETTINGS.md) marks each one TBD.
+The background check is decided. It is a compliance module, and it starts off. The operator turns it on only after researching the place they operate. License checks, vehicle checks, and any other driver check still have no on or off default. [Operator settings](OPERATOR_SETTINGS.md) marks those TBD.
 
-Insurance is not one of those switches. The operator can use the California amounts, set custom amounts, or turn the requirements off. Off and custom amounts are for a place where the California requirements do not apply. When the requirements are on, the operator chooses, for each configurable period, whether to accept driver coverage, require it, or always provide it. Each driver's effective split follows that driver's verified policy. No recommended default is recorded for the requirements or for those choices. See [Regional rules](design/REGIONAL_RULES.md).
+Insurance requirements are a module too. The module starts off. When the operator turns it on, they define policies by attributes and the required types and limits for each period, or they apply the California section 5433 example preset. The preset is not a default. The fallback chain is the driver's verified policy, then the operator's policy, then a block for that period. The older accept, require, or always-provide choice is a shortcut for that chain. No default is recorded for the shortcut. Unknown verification counts as not covered. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md).
 
 ## 11. Do riders get a cancel grace window?
 
@@ -142,7 +142,7 @@ The free wait before a rider no-show defaults to 5 minutes. The operator sets th
 
 Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
 
-One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For a California operator who wants no top-up, the free wait still counts as engaged time. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). This is not legal advice.
+One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For an operator who applied a wage preset and wants no top-up, the free wait still counts as engaged time while the wage module is on. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). Unpaid engaged time on a cancel, a no-show, and this free wait is question 49. A wait line appears on the receipt only if this question resolves into a charged wait. This is not legal advice.
 
 ## 26. What do operator transportation network company policies cost?
 
@@ -160,7 +160,7 @@ Decided, as a conservative default. This is not legal advice. Operators should c
 
 [Business and Professions Code section 7453(d)(3)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7453) defines net earnings as all earnings received by an app-based driver. Section 7453(a) says the net earnings floor cannot be reduced. The statute says nothing explicit about fees the network charges drivers.
 
-By default, for rides picked up in California, the driver line is the driver's earnings and the operator line is excluded. There is no monthly subscription to subtract. An operator charge taken from the driver line would still be subtracted before the comparison with the floor. The design has no such charge. Operator costs are rider-paid fare lines. The earnings period is at most 14 consecutive calendar days. The operator line is not driver earnings and is not taken out of the driver line. That is the same kind of exclusion as the customer pass-throughs in section 7453(d)(3)(A).
+While the driver wage module is on, the driver line is the driver's earnings and the operator line is excluded. The California figures are an example preset, not a module that turns itself on. The comparison below is the conservative reading when that module is on, including when the operator applied the California preset. There is no monthly subscription to subtract. An operator charge taken from the driver line would still be subtracted before the comparison with the floor. The design has no such charge. Operator costs are rider-paid fare lines. The earnings period is at most 14 consecutive calendar days. The operator line is not driver earnings and is not taken out of the driver line. That is the same kind of exclusion as the customer pass-throughs in section 7453(d)(3)(A).
 
 In California, a charge taken from a driver whose earnings are at or below the floor recovers nothing, because the top-up rises by the same amount. The operator line does not reduce the driver's earnings. Outside California, no Proposition 22 adjustment applies. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md).
 
@@ -208,7 +208,7 @@ Not decided. The standby window is shown with the list after the pickup and the 
 
 ## 38. Should a mismatched fee unit block saving?
 
-Not decided. Cost-matched fees are a core rule. Each operator fee is tagged with the real cost it recovers, and the unit matches how that cost scales. A mismatch, such as a percentage tagged to insurance, shows a warning on the operator settings screen and in the published cost report. Saving is still allowed. The warning does not change the fee. Whether some mismatches should block saving, because a warning is not enough, is open. On the default path the cost engine picks the unit, so this warning is for manual fee entry. See [Pricing](design/PRICING.md), [Cost engine](design/COST_ENGINE.md), and [Operator settings](OPERATOR_SETTINGS.md).
+Not decided, for whether a mismatch blocks saving. A percentage is allowed when the bill itself is a percentage of something, and the operator names that base. Card processing names the total charged. A gross-receipts insurance component names that driver's trip fares as the insurer defines them. That insurance percentage is not a mismatch. A percentage on a cost the bill does not state as a percentage, such as a per-mile premium, is a mismatch. The warning shows on the operator settings screen and in the published cost report. Saving is still allowed. The warning does not change the fee. Whether some mismatches should block saving is open. On the default path the cost engine picks the unit, so this warning is for manual fee entry. See [Pricing](design/PRICING.md), [Cost engine](design/COST_ENGINE.md), and [Operator settings](OPERATOR_SETTINGS.md).
 
 ## 39. How fast do derived cost rates move from one period to the next?
 
@@ -216,7 +216,7 @@ Not decided. Each period the cost engine compares what was collected in a catego
 
 ## 40. Over how many rides is a one-time onboarding cost recovered?
 
-Not decided. A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward onto that driver's later rides. How many rides is not chosen. The cap is question 43. See [Cost engine](design/COST_ENGINE.md).
+Not decided. A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward onto that driver's later rides. How many rides is not chosen. Each of those rides collects no more than the per-ride cap in question 53. The amount of that cap is not chosen. How much uncovered cost can roll forward is question 43. See [Cost engine](design/COST_ENGINE.md).
 
 ## 41. How much measured usage replaces a new operator's usage estimate?
 
@@ -233,6 +233,42 @@ Not decided. A driver's attributed cost that was not collected in a period rolls
 ## 44. Who absorbs a residual cost a driver does not cover?
 
 Decided. Leaving with an unpaid balance is discouraged. The balance stays on the driver's verified identity, so a new account with the same identity still owes it. If the driver leaves with a balance anyway, that amount becomes an operator cost. A cost that cannot be attributed to a driver is the same kind of operator cost. The operator can apply that cost to rides through the cost engine as a labeled cost line. That line is a deliberate, bounded exception to no redistribution. There is still no fee to join, no fee to be online, and no direct bill to the driver. See [Cost engine](design/COST_ENGINE.md), [Driver flow](design/DRIVER_FLOW.md), and [Privacy](design/PRIVACY.md).
+
+## 45. How do compliance modules work for an operator who covers more than one jurisdiction?
+
+Not decided. Driver wage rules, insurance requirements, and background checks are modules. Each one is off until the operator turns it on. The platform does not turn a module on from a location, and selecting a region does not fill it. One set of values per operator is what the setup does today. Whether an operator who spans more than one place needs a separate copy of a module per region is open. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+
+## 46. What audit trail is kept when an operator changes a compliance module?
+
+Not decided. Turning a module on asks the operator to acknowledge that they researched the rules for their place. That acknowledgement is stored with the setup. The insurance module does keep an append-only trail of verification, lapse, fallback, block, and re-verification. A record of later setting edits, such as who changed a floor, a limit, or a preset, and when, is not designed. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+
+## 47. May stacked policies meet a coverage requirement, and which one is primary to the insurer?
+
+Not decided. This needs confirmation from counsel and from the insurer. The software treats a period as met when one verified policy, or a combination of verified policies, meets the operator's required types and minimum limits. It charges only the policy that is primary for each type, on that driver's fares. Whether a statute allows the limits to be added, and whether the insurer treats that same policy as primary, is not answered. A policy with an unknown verification status does not count. This is not a coverage opinion. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md).
+
+## 48. How often is a policy re-verified while it is still in force?
+
+Not decided. A new upload and a lapse run verification again. A status that is unknown is treated as not covered. How often a policy that is still inside its effective and expiry dates must be re-checked, and what proof that check needs, is not chosen. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+
+## 49. How is unpaid engaged time paid on a cancel, a no-show, and the free wait when the wage module is on?
+
+Not decided. This needs a lawyer. While the driver wage module is on, engaged time can include a cancel, a no-show drive, and the free pickup wait. Question 25 is the free wait. How that unpaid time is handled under a wage floor is not chosen. The California figures are an example preset. They do not answer this. This is not legal advice. See [Cancellation](design/CANCELLATION.md) and [Regional rules](design/REGIONAL_RULES.md).
+
+## 50. How does identity-key rotation work?
+
+Not decided. The identity key is a keyed hash (HMAC). A secret key acts as the salt. A rotation keeps old key versions so the next login or lookup can re-hash the normalized license number, or look the fingerprint up under both the old key and the new key. Which of those the software does, and how long old keys are kept, is not chosen. See [Driver flow](design/DRIVER_FLOW.md) and [Privacy](design/PRIVACY.md).
+
+## 51. How is a license number normalized before the identity hash?
+
+Not decided. The hash input includes the license number and the state code. The number is put into one form before hashing, so the same license produces the same fingerprint. Uppercase, stripping spaces, and stripping punctuation are the parameters still open. The state code is included. The exact character set is not chosen. See [Driver flow](design/DRIVER_FLOW.md).
+
+## 52. How is app-on or waiting-period per-minute insurance measured and charged?
+
+Decided. An insurance bill for app-on time or waiting-period time, priced per minute or per hour, is converted into a per-engaged-mile rate and a per-engaged-minute rate. Those rates are collected on that driver's rides through the cost engine, and the true-up moves later rides. The software does not track online idle time. Engaged minutes, from accept through drop-off, stay recorded. This is a deliberate simplification of the cost-matching rule, so idle time is not stored. See [Cost engine](design/COST_ENGINE.md) and [Privacy](design/PRIVACY.md).
+
+## 53. What should be done about the casual-driver price spiral from per-driver fixed costs?
+
+Decided, except the cap amount. A per-driver fixed cost stays on that driver's own fares. The amount applied to any one ride is capped. The cap amount is an open parameter. The remainder carries forward onto that driver's later rides. The existing carry-forward and dormancy rules still apply. Front-loaded onboarding recovery uses the same per-ride cap. The rider sees the total and chooses. See [Cost engine](design/COST_ENGINE.md) and [Driver flow](design/DRIVER_FLOW.md).
 
 ## Later
 

@@ -16,7 +16,7 @@ This is not legal advice.
 
 ## Status
 
-Early planning. Contributions are welcome. This repository has no application code yet. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
 
 ## License
 
@@ -32,6 +32,7 @@ Early planning. Contributions are welcome. This repository has no application co
 - [Return hold](docs/design/RETURN_HOLD.md) — the pending return charge and partial pay
 - [Ride chaining](docs/design/RIDE_CHAINING.md) — an opt-in next pickup near the dropoff
 - [Regional rules](docs/design/REGIONAL_RULES.md) — local law as settings an operator fills in
+- [Compliance modules](docs/design/COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks, off until the operator turns them on
 - [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules
 - [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator
 - [Auto-tuning](docs/design/AUTO_TUNING.md) — one goal per market-tuning setting, from real paid trips
