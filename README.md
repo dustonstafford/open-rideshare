@@ -16,7 +16,7 @@ This is not legal advice.
 
 ## Status
 
-Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The rider and driver app shell is in `apps/web`. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The rider and driver app shell is in `apps/web`. The operator dashboard is in `apps/operator`. The pricing and cost library is [`packages/engine`](packages/engine/README.md). It is a standalone TypeScript package with no UI and no network calls. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
 
 ## Rider app
 
@@ -40,6 +40,15 @@ npm install
 npm run dev
 npm test
 npm run build
+```
+
+## Pricing engine
+
+```bash
+cd packages/engine
+npm install
+npm test
+npm run typecheck
 ```
 
 ## License
