@@ -6,7 +6,7 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. No redistribution of costs, with one bounded exception. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. A balance a driver leaves behind, or a cost that cannot be attributed to a driver, becomes an operator cost. The operator can apply that cost to rides as a labeled line. That exception is question 44. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects every pass-through on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline, and does not show the split. The receipt after the ride shows where the amount charged went. A fixed monthly cost is allocated by usage share and collected on fares. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. No redistribution of costs, with one bounded exception. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. A balance a driver leaves behind, or a cost that cannot be attributed to a driver, becomes an operator cost. The operator can apply that cost to rides as a labeled line. That exception is question 44. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects every pass-through on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline, and does not show the split. The receipt after the ride shows where the amount charged went. A shared cost is split by the usage that matches what it covers, and each driver's share is collected on that driver's fares. A percentage uses the base the bill names. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
@@ -32,7 +32,7 @@ iOS, Android, and the web are all candidates. The first platform is undecided.
 
 ## 7. What is the tech stack?
 
-The tech stack is undecided. This repository has no application dependencies yet. The founder has explored Firebase and Firestore, including authentication, while looking at free tiers. That exploration is background for the zero-budget constraint. The stack is still an open question.
+The tech stack is undecided. This repository has no application dependencies yet. The founder has looked at hosted databases, including Firebase and Firestore, as background. That look does not choose a stack, and it does not establish that any service is free. The stack is still an open question.
 
 ## 8. What is the final name?
 
@@ -142,7 +142,7 @@ The free wait before a rider no-show defaults to 5 minutes. The operator sets th
 
 Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
 
-One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For a California operator who wants no top-up, the free wait still counts as engaged time. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). This is not legal advice.
+One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For an operator who applied a wage preset and wants no top-up, the free wait still counts as engaged time while the wage module is on. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). Unpaid engaged time on a cancel, a no-show, and this free wait is question 49. A wait line appears on the receipt only if this question resolves into a charged wait. This is not legal advice.
 
 ## 26. What do operator transportation network company policies cost?
 
@@ -208,7 +208,7 @@ Not decided. The standby window is shown with the list after the pickup and the 
 
 ## 38. Should a mismatched fee unit block saving?
 
-Not decided. Cost-matched fees are a core rule. Each operator fee is tagged with the real cost it recovers, and the unit matches how that cost scales. A mismatch, such as a percentage tagged to insurance, shows a warning on the operator settings screen and in the published cost report. Saving is still allowed. The warning does not change the fee. Whether some mismatches should block saving, because a warning is not enough, is open. On the default path the cost engine picks the unit, so this warning is for manual fee entry. See [Pricing](design/PRICING.md), [Cost engine](design/COST_ENGINE.md), and [Operator settings](OPERATOR_SETTINGS.md).
+Not decided, for whether a mismatch blocks saving. A percentage is allowed when the bill itself is a percentage of something, and the operator names that base. Card processing names the total charged. A gross-receipts insurance component names that driver's trip fares as the insurer defines them. That insurance percentage is not a mismatch. A percentage on a cost the bill does not state as a percentage, such as a per-mile premium, is a mismatch. The warning shows on the operator settings screen and in the published cost report. Saving is still allowed. The warning does not change the fee. Whether some mismatches should block saving is open. On the default path the cost engine picks the unit, so this warning is for manual fee entry. See [Pricing](design/PRICING.md), [Cost engine](design/COST_ENGINE.md), and [Operator settings](OPERATOR_SETTINGS.md).
 
 ## 39. How fast do derived cost rates move from one period to the next?
 
@@ -249,6 +249,26 @@ Not decided. This needs confirmation from counsel and from the insurer. The soft
 ## 48. How often is a policy re-verified while it is still in force?
 
 Not decided. A new upload and a lapse run verification again. A status that is unknown is treated as not covered. How often a policy that is still inside its effective and expiry dates must be re-checked, and what proof that check needs, is not chosen. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+
+## 49. How is unpaid engaged time paid on a cancel, a no-show, and the free wait when the wage module is on?
+
+Not decided. This needs a lawyer. While the driver wage module is on, engaged time can include a cancel, a no-show drive, and the free pickup wait. Question 25 is the free wait. How that unpaid time is handled under a wage floor is not chosen. The California figures are an example preset. They do not answer this. This is not legal advice. See [Cancellation](design/CANCELLATION.md) and [Regional rules](design/REGIONAL_RULES.md).
+
+## 50. How does identity-key rotation work?
+
+Not decided. The identity key is a keyed hash (HMAC). A secret key acts as the salt. A rotation keeps old key versions so the next login or lookup can re-hash the normalized license number, or look the fingerprint up under both the old key and the new key. Which of those the software does, and how long old keys are kept, is not chosen. See [Driver flow](design/DRIVER_FLOW.md) and [Privacy](design/PRIVACY.md).
+
+## 51. How is a license number normalized before the identity hash?
+
+Not decided. The hash input includes the license number and the state code. The number is put into one form before hashing, so the same license produces the same fingerprint. Uppercase, stripping spaces, and stripping punctuation are the parameters still open. The state code is included. The exact character set is not chosen. See [Driver flow](design/DRIVER_FLOW.md).
+
+## 52. How is app-on or waiting-period per-minute insurance measured and charged?
+
+Not decided. A per-minute insurance component can name app-on time or waiting-period time. The engaged-time record stores engaged minutes, from accept through drop-off. It does not by itself store app-on minutes or online-waiting minutes. How those minutes are measured, and how a per-minute charge uses them, is not chosen. See [Cost engine](design/COST_ENGINE.md).
+
+## 53. What should be done about the casual-driver price spiral from per-driver fixed costs?
+
+Not decided. A per-driver fixed cost stays on that driver's own fares, so a driver who takes very few rides has a higher total on those rides. The rider sees the total and chooses. Dormancy can take the driver off a roster where the policy allows. No further remedy is chosen. Whether that higher fare is the rule to keep is an owner decision still open. See [Cost engine](design/COST_ENGINE.md) and [Driver flow](design/DRIVER_FLOW.md).
 
 ## Later
 

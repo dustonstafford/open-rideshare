@@ -31,14 +31,14 @@ An operator insurance policy is one cost with as many billing components as the 
 - Per minute, or per hour. Optional period, such as app-on time. An hourly amount is divided by 60. The minutes are that period's minutes.
 - Per trip.
 - A flat premium for a month or a year. The operator marks it per policy, per vehicle, or per rostered driver.
-- A percentage of that driver's fare revenue, the gross receipts of that driver's trips.
+- A percentage of a named base. For a gross-receipts insurance component, the base is that driver's trip fares as the bill defines them.
 - A minimum premium.
 - A deposit premium, adjusted later when the audit or the actual bill arrives.
 - A per-claim cost, such as a deductible the operator pays.
 - A fixed fee or tax. The operator picks that component's cost driver from the list above.
 - Other. The operator names it and picks its cost driver.
 
-A per-mile component is charged on the miles it names. A per-minute component is charged on the minutes it names. A per-trip component is a per-ride fee. A percentage is set so that percentage of the total charged on that driver's trip matches the bill. A flat component uses the per-driver fixed-cost recovery: a per-rostered-driver or per-vehicle amount stays on that driver, and a per-policy amount is allocated by usage share among the drivers that policy covers, then collected on each of those drivers' fares. It is not spread to a driver the policy does not cover.
+A per-mile component is charged on the miles it names. A per-minute component is charged on the minutes it names. A per-trip component is a per-ride fee. A percentage uses the base the bill names. The operator records that base with the component. Card processing uses the total charged, so the percentage of the total charged matches the card bill. A gross-receipts insurance component uses that driver's trip fares as the insurer's bill defines them. A percentage is a match when the bill itself is a percentage of that named base. A flat component uses the per-driver fixed-cost recovery: a per-rostered-driver or per-vehicle amount stays on that driver, and a per-policy amount is allocated by usage share among the drivers that policy covers, then collected on each of those drivers' fares. It is not spread to a driver the policy does not cover.
 
 A minimum premium is a floor under the other components for that policy. A shortfall is recovered the same way as a flat component, from the drivers that policy covers. A deposit is the amount used until the audit arrives. The difference moves the next rates forward. Money already collected is not moved. A per-claim cost is that driver's cost and is recovered on that driver's later rides. No component moves money from one driver to another.
 
@@ -56,21 +56,21 @@ A time-rated cost becomes a per-minute fee. Waiting-period insurance uses the ti
 
 A per-transaction cost becomes a per-ride fee. The fixed part of card processing is this kind of cost.
 
-A percentage cost is a percentage of the amount charged. Card processing is the example. The engine sets the fee so that percentage of the total charged matches the percentage on the bill. A percentage added only to the amount before the fee would collect less than the bill.
+A percentage cost uses the base the bill names. Card processing names the total charged. The engine sets that fee so the percentage of the total charged matches the bill. A percentage added only to the amount before the fee would collect less than the card bill. A gross-receipts insurance component names that driver's trip fares, as the insurer defines them. That insurance percentage is not a mismatch. A percentage on a cost the bill does not state as a percentage is a mismatch.
 
 Every operator cost is collected on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. That is a core rule. The operator does not choose a collection method.
 
-A flat monthly cost is shared. It is allocated by each driver's usage share from the engaged-time tracker. That share uses the same engaged miles and engaged minutes already used for shared costs. It is not split as an equal amount per driver. The driver's share is then collected on that driver's fares as a per-mile rate and a per-minute rate. Those two rates together collect the share once. The screen shows the split. After the period, the true-up moves the next rates forward so later fares collect the share. No money moves between drivers.
+A shared cost is split by the usage that matches what the cost covers. It is not split as an equal amount per driver, and it is not split by one blanket pool of engaged miles and engaged minutes. Uninsured-motorist coverage and other passenger coverage use on-trip miles and minutes, from passenger pickup through drop-off. Waiting-period coverage uses online-waiting exposure. How that exposure is measured is [open question 52](../OPEN_QUESTIONS.md). Servers use rides. The operator names the usage when a shared cost is none of those. Each driver's share is collected on that driver's fares in the unit of that usage. A share in miles is a per-mile rate on those miles. A share in minutes is a per-minute rate on those minutes. A share in rides is a per-ride rate. The rates collect the share once. The screen shows the split. After the period, the true-up moves the next rates forward so later fares collect the share. No money moves between drivers.
 
 A cost billed per driver per month, including a driver-attributable insurance gap, belongs to that driver. It is not spread across other drivers. It is collected on that driver's fares by that driver's usage, in the unit the cost uses: per mile, per minute, or per ride when the cost is per transaction. It is not a monthly charge to the driver.
 
-A per-driver fixed cost works the same way. A driver who takes very few rides, such as one ride in a month, still carries that driver's own fixed cost. Each of those rides costs more. The rider sees the total fare and chooses. The booking view does not add a breakdown. The receipt still labels the operator lines by cost type.
+A per-driver fixed cost works the same way. A driver who takes very few rides, such as one ride in a month, still carries that driver's own fixed cost. Each of those rides costs more. The rider sees the total fare and chooses. Whether that higher fare needs a further rule is [open question 53](../OPEN_QUESTIONS.md). No further rule is chosen. The booking view does not add a breakdown. The receipt still labels the operator lines by cost type.
 
 Prefer a usage-rated policy when one is available. That keeps the per-driver fixed cost small. A per-driver premium is still that driver's cost when the policy charges one.
 
 A per-transaction cost stays a per-ride fee.
 
-For California pickups, these fare lines are the operator line. They are not taken from the driver line. There is no subscription to subtract from the Proposition 22 comparison. An operator charge taken from the driver line would still be subtracted. The design has none. See [question 28](../OPEN_QUESTIONS.md). This is not legal advice.
+While the driver wage module is on, these fare lines are the operator line. They are not taken from the driver line. There is no subscription to subtract from the wage comparison. An operator charge taken from the driver line would still be subtracted. The design has none. The comparison uses the service area the operator assigned to the wage module. The app does not look up a jurisdiction. A California wage floor is an example preset. It is not a module that turns itself on. While the wage module is off, there is no wage comparison. See [question 28](../OPEN_QUESTIONS.md). This is not legal advice.
 
 ## The rate
 
@@ -129,7 +129,7 @@ One operator policy covers driver A. This trip has 10 on-trip miles and 20 app-o
 | Insurance, 1% of the total charged | $0.10 |
 | Total the rider sees | $10.00 |
 
-The percentage line is $0.10 because 1% of $10.00 is $0.10. The booking list shows $10.00, the car, and the timeline. The lines are the receipt.
+The percentage line is $0.10 because this illustration's bill names the total charged as its base, and 1% of $10.00 is $0.10. A bill that names a narrower base uses that base instead. The booking list shows $10.00, the car, and the timeline. The lines are the receipt.
 
 A minimum premium is not a seventh line on this trip. If the month's usage components collect less than the minimum the operator entered, the shortfall is added to later fares of the drivers that policy covers. A deposit works the same way as any other true-up: when the audit arrives, the next rates move by the difference. A deductible the operator pays on driver A's claim is recovered on driver A's later rides. None of those amounts is charged to another driver.
 

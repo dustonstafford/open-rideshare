@@ -14,7 +14,7 @@ The per-minute rate is there so a driver does not have to pad the per-mile rate 
 
 The cost calculator suggests the per-mile rate. That suggestion is the cost basis for the driver's rate: the true cost of the vehicle per mile, plus the earnings the driver wants. It is not an arbitrary number. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those. See [True cost per mile](#true-cost-per-mile) below.
 
-The driver wage module is off until the operator turns it on. While it is off, there is no per-minute floor and no per-mile floor. The app does not look up a floor from the pickup point, and it does not turn the module on from a location. When the module is on, the operator sets both floors in that module's setup. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The California Proposition 22 text is an example preset the operator may apply. It describes the duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. An engaged-time tracker is always on for cost allocation. The shortfall report runs only while the wage module is on. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [Regional rules](REGIONAL_RULES.md).
+The driver wage module is off until the operator turns it on. While it is off, there is no per-minute floor and no per-mile floor. The app does not look up a floor from the pickup point, and it does not turn the module on from a location. When the module is on, the operator sets both floors in that module's setup. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The California Proposition 22 text is an example preset the operator may apply. It describes the duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. Engaged minutes and miles stay on for cost allocation. The shortfall report, and the service-area tag, run only while the wage module is on. The operator assigns service areas to that module. The app does not look up a jurisdiction. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [Regional rules](REGIONAL_RULES.md).
 
 When the module is on, the floors stay manual so the operator can set them high enough to avoid a top-up. The app does not set them.
 
@@ -73,7 +73,7 @@ Usage-based insurance costs go through those fare lines, on the trips of the dri
 
 A usage-rated cost is allocated by each driver's engaged miles and engaged minutes. Those totals come from the engaged-time tracker. The allocation is trued up each earnings period.
 
-Shared fixed costs that are not per driver are allocated by each driver's usage share. That share uses the same engaged miles and engaged minutes. The shared costs include the California uninsured and underinsured motorist coverage, the waiting-period excess of at least $200,000, and servers. The operator documents the allocation method and publishes it.
+Shared fixed costs that are not per driver are split by the usage that matches what the cost covers. Uninsured-motorist coverage and other passenger coverage use on-trip miles and minutes, from passenger pickup through drop-off. Waiting-period coverage uses online-waiting exposure. Servers use rides. There is no blanket split by engaged miles and engaged minutes. Each driver's share stays on that driver's own fares. The operator documents the allocation method and publishes it. The California amounts are an example preset. They are not the default.
 
 ## Cost-matched fees
 
@@ -84,10 +84,10 @@ The fees collected are the per-mile amount, the per-minute amount, the per-ride 
 - A per-mile amount is for a cost rated by miles, such as insurance rated per insured mile.
 - A per-minute amount is for a cost rated by time, such as insurance rated by online time or by engaged time.
 - A per-ride amount is for a cost that is truly once per transaction, such as the fixed part of card processing.
-- A percentage is only for a cost that is itself a percentage, such as the percentage part of card processing.
+- A percentage is for a cost the bill states as a percentage of a named base. Card processing names the total charged. A gross-receipts insurance component names that driver's trip fares, as the insurer defines them.
 - A fixed monthly bill is tagged as a fixed monthly cost, then collected on fares by usage. It is not a monthly fee to the driver.
 
-A mismatch is a fee whose unit does not match the cost it is tagged to. A percentage tagged to insurance is a mismatch. The operator settings screen shows a warning. The published cost report shows the same warning. Saving is still allowed. The warning does not change the fee. Whether a mismatch should block saving, because a warning is not enough, is [open question 38](../OPEN_QUESTIONS.md).
+A mismatch is a fee whose unit does not match the cost it is tagged to. A percentage on a cost the bill does not state as a percentage, such as a per-mile premium, is a mismatch. A percentage insurance component is a match when the bill itself is a percentage and the base is named. The operator settings screen shows a warning. The published cost report shows the same warning. Saving is still allowed. The warning does not change the fee. Whether a mismatch should block saving, because a warning is not enough, is [open question 38](../OPEN_QUESTIONS.md).
 
 Each earnings period, and each cost-report period, the cost engine compares what was collected in each category with the actual cost of that category. The next period's rate changes automatically from that comparison. How far the rate moves in one period is [open question 39](../OPEN_QUESTIONS.md). Money collected above the cost, or below it, is corrected on later fees. It is not corrected by moving money from one driver to another. That would break no redistribution of costs. The published cost report shows the comparison, the derived rate, and the reason for it.
 
@@ -136,17 +136,17 @@ Whether the return drive also charges per minute is still open. See [open questi
 
 The driver sets a dropoff/idle geofence. It is a personal setting. It only affects the return charge. It is not an operator limit on where a rider may be dropped off. See [Operator settings](../OPERATOR_SETTINGS.md). The usual target is the nearest edge of that zone, not the center.
 
-At booking, record the driver's route distance to that edge. That is the start distance. A driver who is already inside the zone has a start distance of 0.
+At booking, record the driver's route distance to that edge. That is the booking distance. A driver who is already inside the zone has a booking distance of 0.
 
 At the dropoff, measure the route distance to the nearest edge again. That is the dropoff distance.
 
-The rider pays the return only for the dropoff distance minus the start distance. That result is never below zero. A ride that ends closer to the zone, or at the same distance, has no return charge.
+The rider pays the return only for the dropoff distance minus the booking distance. That result is never below zero. A ride that ends closer to the zone, or at the same distance, has no return charge.
 
 Example: the driver starts 8 miles out, and the dropoff is 10 miles out. The rider pays for 2 miles back, not 10.
 
-A driver who started inside the zone is unchanged. The start distance is 0, so a dropoff outside the zone is the whole drive back to the nearest edge. A dropoff inside the zone has no return charge.
+A driver who started inside the zone is unchanged. The booking distance is 0, so a dropoff outside the zone is the whole drive back to the nearest edge. A dropoff inside the zone has no return charge.
 
-Whether the return is charged per mile only, or per mile plus per minute, is open. The pickup drive is already both. See [open question 16](../OPEN_QUESTIONS.md). If a time part is charged, it uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the start distance, not the full drive to the zone.
+Whether the return is charged per mile only, or per mile plus per minute, is open. The pickup drive is already both. See [open question 16](../OPEN_QUESTIONS.md). If a time part is charged, it uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the booking distance, not the full drive to the zone.
 
 [Return hold](RETURN_HOLD.md) assumes a time part exists, so partial pay has a minute side to measure. That assumption is not confirmed.
 

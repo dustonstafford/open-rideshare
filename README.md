@@ -16,7 +16,7 @@ This is not legal advice.
 
 ## Status
 
-Early planning. Contributions are welcome. This repository has no application code yet. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
 
 ## License
 
