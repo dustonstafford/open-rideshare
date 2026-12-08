@@ -16,7 +16,7 @@ The driver cannot opt out of a service animal. There is no extra charge for one.
 
 Onboarding collects the profile, the vehicle, the documents, and the checks the modules that are on actually ask for. It does not ask the operator to set a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. Those fields do not exist.
 
-If the operator has not applied a state preset, the software does not block a driver for age or for the kind of car. If the operator applies a preset, that preset's legal minimums apply, and the operator cannot change them. The California example is in [Regional rules](REGIONAL_RULES.md).
+If the operator has not applied a state preset, the software does not block a driver for age or for the kind of car. If the operator applies a preset, that preset's legal minimums apply, and the operator cannot change them. The California documents and checks are in [Driver onboarding](DRIVER_ONBOARDING.md). The age, the driving history, the inspection, and the seat count are the numbers in `apps/web/src/domain/eligibility.ts`.
 
 An insurer may require an age or a vehicle limit on the policy. The driver and the operator handle that with the insurer. The software does not turn it into a setting.
 
