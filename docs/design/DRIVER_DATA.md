@@ -44,6 +44,7 @@ Supabase Auth holds the login. The driver's Auth uid is `authUid` on the driver 
 | `operatorId` | string | The local operator |
 | `authUid` | string | Login uid in the example deployment |
 | `status` | string | `active`, `dormant`, `departed`, or `deleted` |
+| `safetyHold` | string | `none`, `flagged`, or `suspended`. A safety report sets `flagged` and leaves the account active. The California zero-tolerance preset sets `suspended` when that complaint is filed. `suspended` blocks going online. It does not close the account |
 | `createdAt` | timestamp | When the record was created |
 | `dormantAt` | timestamp or null | When the driver became dormant |
 | `departedAt` | timestamp or null | When the account was closed |

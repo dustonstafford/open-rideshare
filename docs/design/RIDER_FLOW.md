@@ -130,7 +130,15 @@ After a cancel outside the grace window, or a no-show, the affected person can l
 
 ## Names and contact
 
-After booking, the rider sees the driver's first name. The driver sees the rider's first name. A last name is not shown. Calls and chat stay in the app, and the numbers are masked. A direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. See [Cancellation](CANCELLATION.md).
+After booking, the rider sees the driver's first name. The driver sees the rider's first name. A last name is not shown. Calls and chat stay in the app, and the numbers are masked. A direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. When the California preset is on, the match screen also shows the driver's photo, an image of the vehicle, and the plate. See [Cancellation](CANCELLATION.md) and [Regional rules](REGIONAL_RULES.md).
+
+## Safety report and emergency
+
+A safety problem uses a safety report, not a star rating. The network default flags the report for the operator and leaves the account active. The person who was reported can appeal, and the operator reviews the appeal. See [Operator signals](OPERATOR_SIGNALS.md).
+
+If the operator applied the California preset, a zero-tolerance complaint suspends the driver when it is filed, pending the operator's investigation. That complaint is drugs or alcohol during the ride. [Decision 13-09-045](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M077/K192/77192335.PDF), Safety Requirement D, part 3, and [General Order 157-E, part 11.04](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M322/K150/322150628.pdf), require the company to suspend the driver promptly for further investigation. The orders use the word promptly. This preset suspends at filing, before the investigation. This is not legal advice.
+
+During a trip, an emergency button calls 911 and shares the live trip with a contact the rider chose. The share is the live location, the pickup and drop-off, and the driver and vehicle already on that trip. It lasts while the emergency is open. With no contact saved, the button still calls 911.
 
 ## License plate
 

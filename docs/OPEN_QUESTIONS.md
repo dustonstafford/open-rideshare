@@ -130,7 +130,7 @@ The driver sees the rider's pickup pin and the rider's live location, and choose
 
 ## 23. How does a safety report work?
 
-A cancel in the middle of a ride that is about safety uses a safety report. It is not a star rating. See [Cancellation](design/CANCELLATION.md). How that report works is open.
+Partly decided. A cancel in the middle of a ride that is about safety uses a safety report. It is not a star rating. The network default flags the report for operator review and leaves the account active. The person who was reported can appeal, and the operator reviews the appeal. If the operator applied the California preset, a zero-tolerance complaint suspends the driver when it is filed, pending investigation. Decision 13-09-045, Safety Requirement D, part 3, and General Order 157-E part 11.04 say the company shall promptly suspend the driver for further investigation. An emergency button calls 911 and shares the live trip with a contact the rider chose. See [Operator signals](design/OPERATOR_SIGNALS.md). This is not legal advice.
 
 After a mutual cancel, either person can report that the cancel was pressured. That report is not a review. How it is sent is open.
 

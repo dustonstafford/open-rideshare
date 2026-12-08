@@ -213,6 +213,12 @@ Account deletion keeps the identity key, the outstanding balance, and the onboar
 
 Onboarding tells the driver that a ride arranged off the app is not covered by the operator's policy or by a transportation network company policy, and that a personal auto policy usually excludes a paid ride. Calls and chat stay in the app on masked numbers. The driver sees the rider's first name. The patterns that flag an off-app cancel, and the optional fee that stays off, are in [Cancellation](CANCELLATION.md). This is not legal advice.
 
+## Safety hold
+
+A safety report flags the driver for operator review. The account stays active, and the driver can keep going online. The reported person can appeal, and the operator reviews the appeal.
+
+If the operator applied the California preset, a zero-tolerance complaint sets `safetyHold` to `suspended` when it is filed. The driver cannot go online until the operator finishes the investigation. The account stays open. See [Operator signals](OPERATOR_SIGNALS.md) and [Driver records](DRIVER_DATA.md). This is not legal advice.
+
 ## Deferred
 
 A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md).

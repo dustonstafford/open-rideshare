@@ -16,7 +16,13 @@ Those fees are cost-matched. The cost engine derives them from the bills, so the
 
 A decline figure on this dashboard is an aggregate for the operator. It is not an acceptance rate on a profile, and it is not a rider filter. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-Ratings, written reports, and comments still exist. They are not the main way the operator hears from riders and drivers. A safety report is always handled directly. It is not left inside an aggregate. How a safety report works is [open question 23](../OPEN_QUESTIONS.md).
+Ratings, written reports, and comments still exist. They are not the main way the operator hears from riders and drivers. A safety report is always handled directly. It is not left inside an aggregate.
+
+The network default for a safety report is flag for operator review. The account stays active. The driver can keep going online while the operator reviews the report. The person who was reported can appeal, and the operator reviews that appeal.
+
+If the operator applied the California preset, a zero-tolerance complaint is the exception. That complaint is a report that the driver was under the influence of drugs or alcohol during the ride. When it is filed, the preset suspends the driver before the investigation. The driver cannot go online while that suspension lasts. [Decision 13-09-045](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M077/K192/77192335.PDF), Safety Requirement D, part 3, and [General Order 157-E, part 11.04](https://docs.cpuc.ca.gov/PublishedDocs/SupDoc/I2112001/6012/508069584.pdf), say the company shall promptly suspend the driver for further investigation. The preset treats that as suspension at the moment the complaint is filed. Other safety reports on that network still use the default. A location does not apply the preset. This is not legal advice.
+
+During a trip, the rider has an emergency button. It calls 911. It also shares the live trip with a contact the rider chose: the live location, the pickup and drop-off, and the driver and vehicle already on that trip. The share lasts while the emergency is open. If the rider has not chosen a contact, the button still calls 911. See [Rider flow](RIDER_FLOW.md) and [Privacy](PRIVACY.md).
 
 The dashboard follows [Privacy](PRIVACY.md). It shows aggregates. It has no live network map. It does not show an individual location trail. It does not show one rider's path or one driver's path. An area on the dashboard is a bucket of many trips, not a street-by-street history. How those areas are drawn is open.
 
