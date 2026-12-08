@@ -364,9 +364,21 @@ Not decided. This needs a lawyer. It is the same retention problem as question 5
 
 Not decided. Section 11.07 requires a training program filed with the permit application, and an annual count of drivers who finished it. It does not name a per-driver document. The recommendation is a completion flag on the driver, with no extra vendor and no fee to join. Whether the commission expects a certificate is not answered. See [Driver onboarding](design/DRIVER_ONBOARDING.md). This is not legal advice.
 
+## 77. How does a rider see more than one operator?
+
+Not decided. This choice is for Duston. The four options are separate apps, an optional public directory of links and cost reports, one rider app that quotes several operators, and a driver who signs up with more than one operator. The recommendation is separate apps, plus the directory when someone publishes it. The directory does not dispatch, hold money, or charge a fee. A shared quote protocol stays later, because it would copy the rider's trip to operators the rider does not book and might itself need a permit. See [More than one operator](design/MULTI_OPERATOR.md). Whether a protocol holder needs a permit needs a lawyer. This is not legal advice.
+
+## 78. May a driver be online for two operators at once?
+
+Not decided. This needs a lawyer. A driver may finish onboarding with each operator separately. Each trip is booked with one operator. Being online for two at once raises which insurance applies and which company's engaged time the minutes belong to. The recommendation is one operator at a time while the driver is online, until counsel answers. See [More than one operator](design/MULTI_OPERATOR.md). This is not legal advice.
+
+## 79. May a directory of operators charge a fee?
+
+Not decided. The recommendation is no. The list is optional, it takes no rider data, and it is not a ride. A fee would be a cost with nothing to pass through. Who publishes the list is whoever opens the page or the file. An operator joins by adding a row and leaves by deleting it. See [More than one operator](design/MULTI_OPERATOR.md).
+
 ## Later
 
-How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
+How a rider sees many operators is [open question 77](#77-how-does-a-rider-see-more-than-one-operator). Many local services are how prices stay low. See the [vision note](VISION.md).
 
 ## Future review responses
 
