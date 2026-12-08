@@ -8,13 +8,15 @@ A driver's home address, used for clock-off and for heading home, is personal da
 
 Offline standby shares only what a candidacy check needs, and only while standby is on. That is a coarse area, or a home or base point the driver saved, the driver's published rates, and optional notice hours. It is not a location trail. The coarse area is not a street-by-street history. A saved home or base used for this check is not shown to the rider. An aggregate notice that riders are looking nearby does not name a rider and does not show a rider's pin. When standby is off, that coarse location is not shared for this check. See [Driver flow](DRIVER_FLOW.md).
 
+A rider who chooses Send request to offline drivers does not see those drivers' names, cars, or locations until a driver comes online and appears as a normal listing. The rider sees an aggregate count, such as how many nearby drivers were asked. When an exact count would point at one driver, the screen shows a bucket instead of that count. See [Rider flow](RIDER_FLOW.md).
+
 The engaged-time tracker is a different record. It is always on. For each ride it stores the engaged minutes, the engaged miles, a tag for the pickup jurisdiction, and the net earnings. For each earnings period it stores the sums of those ride records. The tag names the jurisdiction whose wage applies. It is not a street address. The record does not store the route, and it does not store any other location history. The operator's reference report uses those aggregates. A driver can see their own totals. See [Regional rules](REGIONAL_RULES.md).
 
 ## See also
 
 - [Driver flow](DRIVER_FLOW.md) — the share window, clock-off, and offline standby
 - [Regional rules](REGIONAL_RULES.md) — the engaged-time tracker and the operator's reference report
-- [Rider flow](RIDER_FLOW.md) — what the rider sees before pickup
+- [Rider flow](RIDER_FLOW.md) — what the rider sees before pickup, and the count of drivers asked
 - [Open questions](../OPEN_QUESTIONS.md) — a private clock-off check
 - [Operator signals](OPERATOR_SIGNALS.md) — dashboard aggregates, with no individual location trail
 - [Decisions](../DECISIONS.md)

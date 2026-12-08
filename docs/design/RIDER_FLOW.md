@@ -8,7 +8,27 @@ A later Best Match is planned. It is not this rule yet. It ranks the ride option
 
 **The list** is the other way. The rider's saved preferences are already applied. The rider can change the sort and the filter. The list auto-refreshes every 30 seconds or less.
 
-The list and Best Match include drivers who are online. A driver on offline standby is not listed and cannot be booked. Whether the list may also show a driver who is coming online, with a longer pickup time, is [open question 35](../OPEN_QUESTIONS.md). See [Driver flow](DRIVER_FLOW.md).
+The list and Best Match include drivers who are online. A driver on offline standby is not listed and cannot be booked until that driver comes online. See [Driver flow](DRIVER_FLOW.md).
+
+After the rider sets the pickup and the drop-off, the rider sees a short prompt with two choices. The prompt sits with the list. When there are no online drivers, or only a few, the prompt can stand in place of the list. The prompt is plain. It has no price breakdown.
+
+The choices are:
+
+> Wait for more drivers
+
+> Send request to offline drivers
+
+Wait for more drivers keeps the request open. The rider watches for drivers who are already online to appear. There is no charge until a ride is booked.
+
+Send request to offline drivers sends a standby notice for this request. It goes to standby drivers who would be top candidates if they were online. A driver who taps that notice goes online, and then appears in the list like any other option: the total fare, the make and model, and the timeline. The time until pickup includes the time for that driver to come online. The rider still picks, or Best Match picks. The prompt does not book a ride, and the notice does not book a ride.
+
+Before that driver is online, the rider does not see the driver's name, car, or location. The rider sees an aggregate status, such as:
+
+> Asked N nearby drivers
+
+N is a count of nearby drivers who were asked. When an exact count would point at one driver, the count is shown as a bucket. See [Privacy](PRIVACY.md).
+
+The rider can cancel the open request at any time before booking. There is no fee. The request stays open with no charge until the rider books or cancels. How long it stays open if the rider does neither is [open question 36](../OPEN_QUESTIONS.md). Whether the prompt should be suggested only when the online options are few or expensive is [open question 37](../OPEN_QUESTIONS.md). How many standby drivers are notified, and in what order, is [open question 33](../OPEN_QUESTIONS.md).
 
 Tapping a driver, in Best Match or in the list, re-checks that driver's current price. If the price changed, the rider sees the new price before confirming, and the price locks on confirm. If the price did not change, the tap books the fare the rider was shown. See [Driver flow](DRIVER_FLOW.md) and [Pricing](PRICING.md).
 
@@ -93,7 +113,7 @@ The license plate is shown after booking, when the rider is meeting the car. It 
 ## See also
 
 - [Driver flow](DRIVER_FLOW.md) — the list refresh, the price check when the rider taps, and a driver who does not come
-- [Privacy](PRIVACY.md) — live location until pickup
+- [Privacy](PRIVACY.md) — live location until pickup, and the aggregate count of drivers asked
 - [Cancellation](CANCELLATION.md) — a rider no-show, and what that charges
 - [Pricing](PRICING.md) — the upfront quote, and a driver's dropoff zone
 - [Operator settings](../OPERATOR_SETTINGS.md) — the optional pickup area
