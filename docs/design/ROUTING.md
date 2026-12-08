@@ -40,23 +40,23 @@ The app is a progressive web app. Its backend is Supabase. Routing does not run 
 
 ## Speeds from drivers
 
-By default, the service map-matches GPS from two periods only: the drive to the pickup, and the trip itself. Online time with no ride is not part of this. That matches the choice not to track online idle time. The return drive is not a traffic trace. Riders' locations are not used.
+By default, the service map-matches GPS from two periods only: the drive to the pickup, and the trip itself. Online time with no ride is not part of this. That matches the choice not to track online idle time. The return drive is not a traffic trace. Riders' locations are not used for these speeds. Once the rider is picked up, the rider's phone stops sharing its location. From then on, the driver's GPS is the location record for the trip.
 
-Valhalla map-matches the trace onto the road graph. The matched points are aggregated into a speed per road segment, in time-of-day and day-of-week buckets, for Valhalla's historical profiles. Live speeds from drivers who are on a ride now are written into Valhalla's live traffic on a short refresh. How often that refresh runs is [open question 84](../OPEN_QUESTIONS.md).
+Valhalla map-matches the trace onto the road graph. The matched points are aggregated into a speed per road segment, in time-of-day and day-of-week buckets, for Valhalla's historical profiles. Live speeds from drivers who are on a ride now are written into Valhalla's live traffic every 5 minutes.
 
-A segment speed is published only when enough distinct trips contribute. That count is the k-threshold. No count is recorded. It is not the partial-pay exponent k. The same threshold applies to a historical bucket and to a live speed. See [open question 83](../OPEN_QUESTIONS.md). There is no per-driver speed profile.
+A segment speed is used only after enough distinct trips contribute. That count is an operator setting. The default is 5. It is not the partial-pay exponent k. The same count applies to a historical bucket and to a live speed. A live speed below that count is not written. The segment keeps its historical speed, or the OpenStreetMap speed when no historical speed is in use. There is no per-driver speed profile. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-Raw traces are deleted after they have been aggregated and after receipt and dispute needs are met. How long that window lasts is [open question 82](../OPEN_QUESTIONS.md). Drivers are told this in onboarding, before they go online.
+Raw traces are aggregated into those speeds and deleted within 7 days at most. A trace that has not been aggregated when 7 days pass is deleted and is not used as a speed. A receipt or a dispute does not keep the raw trace longer. The receipt keeps the miles, the minutes, and the trimmed map below. Drivers are told this in onboarding, before they go online.
 
-An operator may allow probes while a driver is online and idle. That setting is off by default. When it is on, the driver can opt in. The driver's own switch stays off until the driver turns it on. Those probes follow the same deletion, the same threshold, and the same ban on a per-driver profile. The cost engine still does not record idle minutes. See [Operator settings](../OPERATOR_SETTINGS.md).
+An operator may allow probes while a driver is online and idle. That setting is off by default. When it is on, the driver can opt in. The driver's own switch stays off until the driver turns it on. Those probes follow the same deletion, the same trip count, and the same ban on a per-driver profile. The cost engine still does not record idle minutes. See [Operator settings](../OPERATOR_SETTINGS.md).
 
 A route-filled gap, described below, is not a trace. It is left out of this aggregation.
 
-Until a segment has a published speed, the estimate uses the OpenStreetMap speed. Valhalla's order already does that: a live speed if one is present, otherwise the historical or base speed. There is no live traffic until enough trips exist. Early estimates fall back to OpenStreetMap default speeds, and the timeline shows them as estimates. A small or sparse network stays on those defaults for most roads. That is a limitation of using this service's own drives.
+Until a driver speed is in use, the estimate uses the OpenStreetMap speed. Valhalla's order for those driver speeds is a live speed if one is present, otherwise the historical speed, otherwise the base speed. There is no live driver speed on a segment until the trip count is met. Early estimates fall back to OpenStreetMap default speeds, and the timeline shows them as estimates. A small or sparse network stays on those defaults for most roads. That is a limitation of using this service's own drives.
 
-Whether a third-party feed the operator has the rights to use may be added is [open question 85](../OPEN_QUESTIONS.md). No outside feed is the default.
+A third-party traffic feed is an optional plug-in. It is off by default. Driver speeds stay the base. When the plug-in is on, it may supply a speed only where a driver speed is not yet in use, in place of the OpenStreetMap speed, and only from a feed the operator has the rights to store. It does not replace a driver speed. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-A raw trace is personal data. Whether the California Consumer Privacy Act or the California Privacy Rights Act treats that trace differently from the aggregate speed needs legal review. This note does not assert a result. This is not legal advice. See [open question 86](../OPEN_QUESTIONS.md) and [Privacy](PRIVACY.md).
+A raw trace is personal data. How the California Consumer Privacy Act or the California Privacy Rights Act treats that trace, or the aggregate speed, is not a product decision. It is [open question 86](../OPEN_QUESTIONS.md), on the [lawyer questions](../OPEN_QUESTIONS.md#lawyer-questions) list. The 7-day deletion is what the software does. This note does not assert what the law requires. This is not legal advice. See [Privacy](PRIVACY.md).
 
 ## When the app is in the background
 
@@ -66,7 +66,7 @@ This app does not draw turn-by-turn directions. The driver opens Google Maps or 
 
 Ride state lives on the server. The server holds the status, the planned route, the last good fix, and the segments already closed as measured or route-filled. When the driver opens the app again, it reads that state and resumes. A fix recorded while the app is open is a good fix.
 
-A gap is a stretch with no good fix. Between the last good fix and the next one, the gap is filled with the planned Valhalla route's distance and time between those fixes, and the segment is marked route-filled. For the occupied trip and the drive to the pickup, the fare uses measured distance and measured time on the stretches the good fixes recorded, and the route-filled distance and route-filled time in the gap. The engaged miles and engaged minutes for the trip use those same figures. The engaged-time record still does not store the path. The receipt marks the route-filled part. It does not have to draw a map of the route. Whether a map is needed is [open question 87](../OPEN_QUESTIONS.md). The NIST Handbook 44 field list, which includes the start and end locations, stays off until the operator turns it on. The quoted total remains the maximum that can be charged.
+A gap is a stretch with no good fix. Between the last good fix and the next one, the gap is filled with the planned Valhalla route's distance and time between those fixes, and the segment is marked route-filled. For the occupied trip and the drive to the pickup, the fare uses measured distance and measured time on the stretches the good fixes recorded, and the route-filled distance and route-filled time in the gap. The engaged miles and engaged minutes for the trip use those same figures. The engaged-time record still does not store the path. The receipt marks the route-filled part and shows the map in the next section. The NIST Handbook 44 field list, which includes the start and end locations, stays off until the operator turns it on. The quoted total remains the maximum that can be charged.
 
 A route-filled segment is not fed into the speeds above. The clock time across a gap is not turned into a speed either.
 
@@ -79,6 +79,18 @@ If the driver never comes back to the app before the dropoff, the maps app does 
 Opening the maps app is stored with the ride state. A GPS gap after that handoff is not, by itself, a driver no-show. The no-show thresholds stay [open question 19](../OPEN_QUESTIONS.md).
 
 On a return, progress uses good fixes. A route-filled gap does not count as a closer point the driver reached. See [Return hold](RETURN_HOLD.md).
+
+## Receipt map
+
+The receipt shows a map of the occupied trip, from pickup to dropoff. The drive to the pickup is not on that map. It stays a mile and minute figure, so the map does not show where the driver was before the rider got in.
+
+The exact start and the exact end are trimmed. The drawn path stops short of the pickup and short of the dropoff, measured along the path. The default distance is 0.25 miles at each end. The operator sets that distance. It cannot be 0. A quarter mile keeps the line off the door, and a longer trip still shows a path. The pins for the pickup and the dropoff are not drawn.
+
+The path uses measured geometry where GPS recorded the drive, and the route-filled geometry in a gap. When the trip ends with no later fix, the end of the path is the planned route, and the trim still cuts the dropoff off the drawing. The map marks the route-filled part. The trim is only the drawing. The fare still uses the full measured miles and minutes and the full route-filled miles and minutes.
+
+If the occupied trip is shorter than twice the trim, the receipt has no route line. The miles and minutes are still shown.
+
+The map stored with the receipt is that trimmed path. It is not the raw GPS trace. The raw trace is still deleted within 7 days. A map shown to a rider credits OpenStreetMap. This map is not the NIST Handbook 44 field list. That list includes the start and end locations, and it stays off until the operator turns it on. See [Operator settings](../OPERATOR_SETTINGS.md) and [Rider flow](RIDER_FLOW.md).
 
 ## OpenStreetMap
 
@@ -147,7 +159,7 @@ No free feed found in this pass covers live speeds on ordinary streets worldwide
 
 [Fintraffic Digitraffic](https://www.digitraffic.fi/en/road-traffic/) publishes traffic-measurement speeds for Finland. The documented update interval is one minute, and a websocket carries the live values. The [license is CC BY 4.0](https://www.digitraffic.fi/en/terms-of-service/), which allows commercial use if the attribution and the license link stay with the data. It covers Finland.
 
-Cities publish their own sensor feeds. The license is different in each place. None of those feeds is the default for the project. Whether the service should accept a third-party feed at all is [open question 85](../OPEN_QUESTIONS.md). The speeds used by default are this service's own drivers, and OpenStreetMap speeds until a segment has enough trips.
+Cities publish their own sensor feeds. The license is different in each place. None of those feeds is on by default. An operator may turn the third-party plug-in on and load a feed they are allowed to store. Driver speeds stay the base. The speeds used by default are this service's own drivers, and OpenStreetMap speeds until a segment meets the trip count.
 
 ## Driver navigation
 
@@ -191,11 +203,11 @@ Nominatim is GPL. It may run only as a separate process the operator starts. It 
 
 ## See also
 
-- [Operator settings](../OPERATOR_SETTINGS.md) — Valhalla, idle probes, and the traffic-feed question
+- [Operator settings](../OPERATOR_SETTINGS.md) — Valhalla, the trip count, the traffic plug-in, and the receipt trim
 - [Pricing](PRICING.md) — the quote, and the measured fare
 - [Rider flow](RIDER_FLOW.md) — the timeline, shown as estimates, and the receipt
 - [Driver flow](DRIVER_FLOW.md) — onboarding, and the navigation handoff
 - [Return hold](RETURN_HOLD.md) — booking distance, and progress from good fixes
 - [Privacy](PRIVACY.md) — traces, and what is deleted
 - [Decisions](../DECISIONS.md)
-- [Open questions](../OPEN_QUESTIONS.md) — trace retention, the trip count, the live refresh, third-party feeds, trace privacy, and a receipt map
+- [Open questions](../OPEN_QUESTIONS.md) — the lawyer question on how the CCPA and the CPRA treat traces

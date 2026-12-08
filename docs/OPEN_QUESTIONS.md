@@ -423,30 +423,38 @@ Research so far. The memo was checked on 2026-12-07. The sections below were rea
 ## 81. Whose Period 1 coverage applies when a driver is online for several operators at once?
 
 Not decided. This needs a lawyer. A driver may be online and waiting for several operators at the same time. Each of those operators can have the driver marked available. The product does not pick which policy applies during that wait. From acceptance until the trip ends, the driver is busy on every other operator, so that trip's Periods 2 and 3 and engaged time stay with the operator that accepted the ride. See [More than one operator](design/MULTI_OPERATOR.md) and [question 78](#78-may-a-driver-be-online-for-two-operators-at-once). This is not legal advice.
+
 ## 82. How long are raw driver GPS traces kept?
 
-Not decided. Traces used for road speeds are deleted after they have been aggregated and after receipt and dispute needs are met. No retention window is recorded. A route-filled segment is not a trace. See [Routing](design/ROUTING.md) and [Privacy](design/PRIVACY.md).
+Decided. Raw traces are aggregated into road speeds and deleted within 7 days at most. A trace that has not been aggregated when 7 days pass is deleted and is not used as a speed. A route-filled segment is not a trace. The receipt keeps the miles, the minutes, and the trimmed route map. It does not keep the raw points. See [Routing](design/ROUTING.md) and [Privacy](design/PRIVACY.md).
 
-## 83. How many distinct trips must contribute before a segment speed is published?
+## 83. How many distinct trips must contribute before a segment speed is used?
 
-Not decided. A segment speed is published only when enough distinct trips contribute. That count is not the partial-pay exponent k. No count is recorded. The same threshold applies to a historical bucket and to a live speed. See [Routing](design/ROUTING.md).
+Decided. The count is an operator setting. The default is 5 distinct trips. A segment speed is used only after that many distinct trips contribute. The same count applies to a historical bucket and to a live speed. It is not the partial-pay exponent k. See [Routing](design/ROUTING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 ## 84. How often does live traffic refresh?
 
-Not decided. Live speeds from drivers currently on a ride are written into Valhalla's live traffic on a short refresh. How often that refresh runs is not set. See [Routing](design/ROUTING.md).
+Decided. Live speeds refresh every 5 minutes. A live speed is still used only when the trip count in question 83 is met. See [Routing](design/ROUTING.md).
 
 ## 85. Should the service accept third-party traffic data?
 
-Not decided. Default speeds come from this service's own drivers, and from OpenStreetMap defaults until a segment has enough trips. Whether an operator may also load a traffic feed they have the rights to use is open. The commercial feeds already checked do not fit a service anyone can deploy. See [Routing](design/ROUTING.md).
+Decided. A third-party traffic feed is an optional operator plug-in. It is off by default. Driver data stays the base. When the plug-in is on, it may supply a speed only for a segment that does not yet have a driver speed, and only from a feed the operator has the rights to store. It does not replace a driver speed. See [Routing](design/ROUTING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 ## 86. How do the CCPA and the CPRA treat driver GPS traces used for traffic?
 
-Not decided. It needs a lawyer. A raw trace is personal data. Whether a deletion request, or another rule under the California Consumer Privacy Act or the California Privacy Rights Act, changes how long a raw trace is kept, or treats the aggregate segment speed as a different record, is not decided. This design does not assert a result. This is not legal advice. See [Routing](design/ROUTING.md) and [Privacy](design/PRIVACY.md).
+Not decided. This needs a lawyer. It is not a product decision. This design does not assert a result. This is not legal advice. See the [lawyer questions](#lawyer-questions) list.
 
 ## 87. Does the receipt show a map of the route?
 
-Not decided. The receipt uses measured miles and minutes where GPS recorded them, and route-filled miles and minutes in gaps, and it marks the route-filled part. Whether it also shows a map of the occupied trip is open. A route map is location data. What California requires on a receipt is question 29. The NIST Handbook 44 field list, which includes start and end locations, stays off until the operator turns it on. This question is the map of the trip. See [Routing](design/ROUTING.md) and [Rider flow](design/RIDER_FLOW.md).
+Decided. Yes. The receipt shows a map of the occupied trip. The exact start and the exact end are trimmed along the path. The trim distance is an operator setting. The default is 0.25 miles at the pickup and 0.25 miles at the dropoff. The distance cannot be 0. The miles and minutes are not trimmed. The drive to the pickup is not drawn. A trip shorter than twice the trim has no route line. The NIST Handbook 44 field list, which includes the start and end locations, stays off until the operator turns it on. What California requires on a receipt besides this map is question 29. See [Routing](design/ROUTING.md) and [Rider flow](design/RIDER_FLOW.md).
 
+## Lawyer questions
+
+These are for a lawyer. They are not product decisions. This design does not assert a result. This is not legal advice. Questions that already say they need a lawyer stay at their own numbers.
+
+### How do the CCPA and the CPRA treat driver GPS traces used for traffic?
+
+Not decided. A raw trace is personal data. The software aggregates a trace into a road speed and deletes it within 7 days at most. Whether a deletion request, or another rule under the California Consumer Privacy Act or the California Privacy Rights Act, changes that window, or treats the aggregate segment speed as a different record, is not answered. Question 86 points here. See [Routing](design/ROUTING.md) and [Privacy](design/PRIVACY.md).
 
 ## Later
 
