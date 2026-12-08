@@ -22,6 +22,18 @@ export type DemoScreen =
   | 'onboarding'
   | 'pending'
   | 'driver'
+  | 'driver-offline'
+  | 'driver-offer'
+  | 'driver-stop'
+  | 'driver-new'
+  | 'driver-nav'
+  | 'driver-trip'
+  | 'driver-earnings'
+  | 'driver-rates'
+  | 'driver-hotspots'
+  | 'stops'
+  | 'schedule'
+  | 'schedule-due'
 
 export type DriverStatus = 'none' | 'pending' | 'approved'
 
@@ -57,6 +69,18 @@ const screens = new Set<DemoScreen>([
   'onboarding',
   'pending',
   'driver',
+  'driver-offline',
+  'driver-offer',
+  'driver-stop',
+  'driver-new',
+  'driver-nav',
+  'driver-trip',
+  'driver-earnings',
+  'driver-rates',
+  'driver-hotspots',
+  'stops',
+  'schedule',
+  'schedule-due',
 ])
 
 export function parseLaunchUrl(href: string): LaunchParams {

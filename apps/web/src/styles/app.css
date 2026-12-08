@@ -409,10 +409,11 @@ img { max-width: 100%; }
   box-shadow: var(--shadow);
   display: flex;
   justify-content: space-between;
-  gap: 8px;
   align-items: center;
-  overflow-wrap: anywhere;
+  gap: 8px;
 }
+.toast .text-btn, .share-box .text-btn { flex: none; white-space: nowrap; }
+.share-box, .toast { overflow-wrap: anywhere; }
 .alert-text {
   white-space: pre-wrap;
   font: inherit;
@@ -460,6 +461,55 @@ img { max-width: 100%; }
 .map-marker.is-dropoff { background: var(--ink); }
 .map-marker.is-driver { width: 18px; height: 18px; background: var(--accent); border-radius: 4px; }
 .map-marker.is-rider { background: #fff; border-color: var(--accent); }
+
+.wait-stepper {
+  display: grid;
+  grid-template-columns: 1fr 44px auto 44px;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.wait-stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
+  color: var(--ink);
+  font-size: 20px;
+}
+.switch-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-weight: 600; }
+.link-row { display: flex; gap: 8px; justify-content: center; }
+.link-row button, .text-button {
+  background: transparent;
+  border: 0;
+  color: var(--accent-ink);
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.offer-peek {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-handoff { display: flex; gap: 8px; }
+.nav-handoff .btn-secondary { text-decoration: none; align-items: center; justify-content: center; }
+.compare { display: flex; flex-direction: column; gap: 12px; }
+.compare article { border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+.compare h2 { margin: 0 0 6px; text-align: left; }
+.rate-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 14px; }
+.rate-field input {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+}
 
 .sr-only {
   position: absolute;

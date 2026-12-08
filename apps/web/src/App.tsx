@@ -5,6 +5,7 @@ import type { Session } from './auth/types'
 import { applyBrand } from './brand/applyBrand'
 import { AccountScreen } from './components/AccountScreen'
 import { ChooseSpotSheet } from './components/ChooseSpotSheet'
+import { DriverDesk, type DriverView } from './components/DriverDesk'
 import { DriverGate } from './components/DriverGate'
 import { HelpScreen } from './components/HelpScreen'
 import { HistoryScreen } from './components/HistoryScreen'
@@ -20,11 +21,14 @@ import { ReceiptView } from './components/ReceiptView'
 import { RequestCard } from './components/RequestCard'
 import { SafetyReport } from './components/SafetyReport'
 import { SharedTripView } from './components/SharedTripView'
+import { SchedulePrompt, ScheduleRide } from './components/ScheduleRide'
 import { SignInCard } from './components/SignInCard'
+import { StopsCompare } from './components/StopsCompare'
 import { SosButton, SosSheet } from './components/SosSheet'
 import { TabBar, type TabId } from './components/TabBar'
 import { TipPrompt } from './components/TipPrompt'
 import { TripCard } from './components/TripCard'
+import { ignoreSavedRide, type SavedRide } from './domain/driverWork'
 import { emergencyText } from './domain/emergency'
 import { locationSharing } from './domain/locationSharing'
 import { formatCents } from './domain/money'
@@ -39,8 +43,8 @@ const emergencyKey = 'rideshare-emergency'
 function readDriverStatus(screen: string | null, fromUrl: DriverStatus | null): DriverStatus {
   if (fromUrl) return fromUrl
   if (screen === 'pending') return 'pending'
-  if (screen === 'driver') return 'approved'
   if (screen === 'onboarding') return 'none'
+  if (screen?.startsWith('driver')) return 'approved'
   const saved = localStorage.getItem(driverKey)
   if (saved === 'pending' || saved === 'approved' || saved === 'none') return saved
   return 'none'
@@ -68,7 +72,7 @@ export function App() {
   const [theme, setTheme] = useState<ThemeChoice>(launch.theme ?? storedTheme())
   const [tab, setTab] = useState<TabId>(initialTab(launch.screen))
   const [mode, setMode] = useState<'rider' | 'driver'>(
-    launch.screen === 'onboarding' || launch.screen === 'pending' || launch.screen === 'driver' ? 'driver' : 'rider',
+    launch.screen === 'onboarding' || launch.screen === 'pending' || launch.screen?.startsWith('driver') ? 'driver' : 'rider',
   )
   const [driverStatus, setDriverStatus] = useState<DriverStatus>(readDriverStatus(launch.screen, launch.driver))
   const [accountView, setAccountView] = useState<'main' | 'payment' | 'help'>(
@@ -92,6 +96,10 @@ export function App() {
   const [authError, setAuthError] = useState('')
   const [busy, setBusy] = useState(false)
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [planner, setPlanner] = useState<'stops' | 'schedule' | 'due' | null>(
+    launch.screen === 'stops' ? 'stops' : launch.screen === 'schedule' ? 'schedule' : launch.screen === 'schedule-due' ? 'due' : null,
+  )
+  const [savedRides, setSavedRides] = useState<SavedRide[]>([])
 
   useEffect(() => {
     let cancel = false
@@ -332,7 +340,7 @@ export function App() {
             }}
           />
         )}
-        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'driver' && (
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'driver' && driverStatus !== 'approved' && (
           <DriverGate
             appName={operator.appName}
             status={driverStatus}
@@ -343,7 +351,51 @@ export function App() {
             onBackToRider={() => setMode('rider')}
           />
         )}
-        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && ride.phase === 'home' && (
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'driver' && driverStatus === 'approved' && (
+          <DriverDesk
+            initialView={driverView(launch.screen)}
+            initialOnline={launch.screen !== 'driver-offline'}
+            focusRequestId={launch.screen === 'driver-new' ? 'jamie' : launch.screen === 'driver-stop' ? 'sam' : undefined}
+            acceptStops={launch.screen === 'driver-stop'}
+            reviewsBeforeRated={operator.service.reviewsBeforeRated}
+            onBackToRider={() => setMode('rider')}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && ride.phase === 'home' && planner === 'stops' && (
+          <StopsCompare
+            onWait={() => {
+              setPlanner(null)
+              void ride.requestFromHome()
+            }}
+            onTwoRides={() => {
+              setPlanner(null)
+              void ride.requestFromHome()
+            }}
+            onClose={() => setPlanner(null)}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && ride.phase === 'home' && planner === 'schedule' && (
+          <ScheduleRide
+            saved={savedRides}
+            onSave={(saved) => setSavedRides((current) => [...current, saved])}
+            onClose={() => setPlanner(null)}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && planner === 'due' && (
+          <SchedulePrompt
+            pickupLabel="Little Italy"
+            dropoffLabel="Balboa Park"
+            onOpen={() => {
+              setPlanner(null)
+              void ride.prefillSavedRide('Little Italy', 'Balboa Park')
+            }}
+            onIgnore={() => {
+              setSavedRides((current) => ignoreSavedRide(current, 'due'))
+              setPlanner(null)
+            }}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && ride.phase === 'home' && !planner && (
           <HomeCard
             pickup={ride.pickup}
             dropoff={ride.dropoff}
@@ -351,6 +403,8 @@ export function App() {
             onChangePickup={ride.openPickup}
             onChooseDropoff={ride.openDropoff}
             onRequest={() => void ride.requestFromHome()}
+            onAddStops={() => setPlanner('stops')}
+            onSchedule={() => setPlanner('schedule')}
           />
         )}
         {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && pinMode && (
@@ -517,6 +571,16 @@ function storedTheme(): ThemeChoice {
   const saved = localStorage.getItem('ui-theme')
   if (saved === 'light' || saved === 'dark' || saved === 'system') return saved
   return 'system'
+}
+
+function driverView(screen: string | null): DriverView {
+  if (screen === 'driver-offer' || screen === 'driver-new' || screen === 'driver-stop') return 'offer'
+  if (screen === 'driver-nav') return 'navigate'
+  if (screen === 'driver-trip') return 'trip'
+  if (screen === 'driver-earnings') return 'earnings'
+  if (screen === 'driver-rates') return 'rates'
+  if (screen === 'driver-hotspots') return 'hotspots'
+  return 'home'
 }
 
 function initialTab(screen: string | null): TabId {
