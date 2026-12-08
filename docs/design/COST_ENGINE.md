@@ -68,6 +68,8 @@ A per-driver fixed cost works the same way. A driver who takes very few rides, s
 
 Prefer a usage-rated policy when one is available. That keeps the per-driver fixed cost small. A per-driver premium is still that driver's cost when the policy charges one.
 
+While the insurance module is on, a driver covered through the operator's policy and a driver with their own verified policy can be on the network at the same time. For each type the chain is the driver's verified policy, then the operator's policy, then a block. Unknown verification is not covered. When the driver's policy is primary for a type, the operator's line for that type is zero. The driver's own premium is not a separate fare line. The driver includes it in their own per-mile and per-minute rates. A per-rostered-driver charge is attributed only to drivers on that roster. A minimum premium is split by the usage that matches the cost, among those drivers only. Shared operator-only coverages are split by the usage that matches them. A worked example is in [Regional rules](REGIONAL_RULES.md).
+
 A per-transaction cost stays a per-ride fee.
 
 While the driver wage module is on, these fare lines are the operator line. They are not taken from the driver line. There is no subscription to subtract from the wage comparison. An operator charge taken from the driver line would still be subtracted. The design has none. The comparison uses the service area the operator assigned to the wage module. The app does not look up a jurisdiction. A California wage floor is an example preset. It is not a module that turns itself on. While the wage module is off, there is no wage comparison. See [question 28](../OPEN_QUESTIONS.md). This is not legal advice.
@@ -140,6 +142,7 @@ A minimum premium is not a seventh line on this trip. If the month's usage compo
 - [Regional rules](REGIONAL_RULES.md) — coverage periods and the per-driver split
 - [Operator signals](OPERATOR_SIGNALS.md) — price signals from these fees
 - [Driver flow](DRIVER_FLOW.md) — dormant status, separate from standby
+- [Driver records](DRIVER_DATA.md) — the append-only ledger and the identity fingerprint
 - [Privacy](PRIVACY.md) — the identity key kept after account deletion
 - [Open questions](../OPEN_QUESTIONS.md) — smoothing, how many first rides, the estimate threshold, the dormant stretch, and the carry-forward cap
 - [Decisions](../DECISIONS.md)

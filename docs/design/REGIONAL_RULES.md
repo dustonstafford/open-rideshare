@@ -99,11 +99,57 @@ An operator-held policy counts from its structured details. The operator also en
 
 The app warns the driver and the operator ahead of expiry. The operator sets how far ahead. No lead time is shipped. Each verification, lapse, fallback, block, and re-verification is kept in an append-only audit entry.
 
-Each driver sees their effective split: which periods they hold, and which the operator holds. They also see which added coverage would change that split, and that covering a gap themselves removes the cost of that gap. The operator sees a breakdown of drivers by coverage tier. A tier is the set of periods that driver's verified policy covers.
+Each driver sees the chain for each required type: their verified policy, the operator's policy, or a block. They also see which added coverage would change that result, and that covering a type themselves removes the operator's cost for that type. Unknown verification is a block.
 
-The operator's cost of the gaps it covers for a driver is passed through to that driver at cost. There is no markup. A driver whose verified policy covers every gap owes nothing for that coverage. A period the operator always provides is the operator's coverage for that driver. If that cost is per driver, it is passed through the same way. If it is a shared cost, it is allocated by usage share. The two operator-only coverages above are not gaps. They are shared costs, allocated by each driver's usage share, along with other shared fixed costs such as servers. See [Pricing](PRICING.md).
+The operator's cost of a type its policy covers as primary is passed through to that driver at cost. There is no markup. A driver whose verified policy is primary for every required type owes nothing for those types. A shared cost, including the example preset's waiting-period excess and uninsured-motorist coverage, is split by the usage that matches it. See [Pricing](PRICING.md).
 
 When a verified policy expires, the chain runs immediately, and that driver's pass-through is recalculated with it. A type the operator policy still meets becomes operator-primary, and the driver can keep the actions that type supports. A type neither policy meets blocks those actions until a renewal is verified. There is no money penalty and no star penalty. While the insurance module is off, that upload is not required and expiry does not take the driver offline. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+## Both kinds of coverage on one network
+
+This section applies only while the insurance module is on. While it is off, the software does not ask for a policy and does not store coverage.
+
+Drivers covered through the operator's policy, and drivers who carry their own verified policy, can be on the network at the same time. For each coverage type the chain is the driver's verified policy, then the operator's policy, then a block. Unknown verification counts as not covered. Each driver's insurance cost is collected on that driver's own fares.
+
+When the driver's policy is primary for a type, the operator's line for that type is zero. The driver's own premium is not a separate fare line. The driver includes it in their own per-mile and per-minute rates. A type neither policy meets is blocked. The driver sees the period, the type, and the reason.
+
+The operator's cost for a type its policy covers as primary comes from that policy's bill components and is charged on that driver's fares. A charge billed per rostered driver is attributed only to the drivers on that roster. A minimum premium is split by the usage that matches the cost, among those same drivers. A driver whose own policy is primary for the type is not in that share.
+
+Shared coverages that stay with the operator, such as uninsured-motorist coverage, are split by the usage that matches them. Passenger coverage uses on-trip miles and minutes from passenger pickup through drop-off. They are not removed because a driver has their own policy for another type.
+
+The policy records are in [Driver records](DRIVER_DATA.md). Whether the California Public Utilities Commission lets a permitted company rely on the driver's own policy, and what proof it requires, is [open question 54](../OPEN_QUESTIONS.md). The California section 5433 text is an example preset. This is not legal advice. The booking view is unchanged: the total fare, the make and model, and the timeline.
+
+### Worked example
+
+The figures are an illustration, not a quote and not a real premium. The trip is the same for both drivers: 10 miles from accept to drop-off, and 20 engaged minutes. Each driver's own rates are $1.00 per mile and $0.30 per minute. The driver distance charge is $10.00. The driver time charge is $6.00.
+
+Driver A's operator policy is primary for the ride-period type. The cost engine has derived $0.20 per insured mile for that component, and $0.05 per mile for A's own per-driver roster charge. A's share of the operator-only uninsured-motorist coverage on this trip is $0.10. That share uses on-trip miles from passenger pickup through drop-off.
+
+| Line | Who receives it | Amount |
+| --- | --- | --- |
+| Driver per mile | Driver A | $10.00 |
+| Driver per minute | Driver A | $6.00 |
+| Operator ride-period insurance | Operator | $2.00 |
+| Operator per-driver roster charge | Operator | $0.50 |
+| Operator uninsured-motorist share | Operator | $0.10 |
+| Total the rider sees | | $18.60 |
+
+Driver B's verified policy is primary for the ride-period type and the waiting-period type. The operator's ride-period line for B is $0. B is not on the operator's roster, so the roster charge is $0. B still pays the $0.10 share of the operator-only uninsured-motorist coverage. B's own premium is inside the $1.00 per mile and the $0.30 per minute. It is not a separate line. The calculator can help B include that premium in those rates. The driver line is those rates.
+
+| Line | Who receives it | Amount |
+| --- | --- | --- |
+| Driver per mile | Driver B | $10.00 |
+| Driver per minute | Driver B | $6.00 |
+| Operator ride-period insurance | Operator | $0.00 |
+| Operator per-driver roster charge | Operator | $0.00 |
+| Operator uninsured-motorist share | Operator | $0.10 |
+| Total the rider sees | | $16.10 |
+
+The booking list shows $18.60 for A and $16.10 for B, each with the car and the timeline. The lines above are the receipt. They add up to the amount charged, to the cent. While the wage module is off, there is no wage comparison.
+
+If B's policy did not cover the waiting-period type, the chain would use the operator policy for that type, or block it. An operator cost for that type would be charged on B's fares only.
+
+A monthly minimum on the operator's policy is split by the matching usage among drivers the operator insures, such as A. B does not pay that minimum.
 
 What those operator policies cost, and whether per-mile or usage-based options exist for small operators, is open. See [open question 26](../OPEN_QUESTIONS.md).
 
@@ -122,6 +168,8 @@ A receipt is always available after the ride. It is the place for any California
 - [Open questions](../OPEN_QUESTIONS.md) — the cost of operator transportation network company policies
 - [Privacy](PRIVACY.md) — the tracker stores ride and period aggregates, not a location trail
 - [Driver flow](DRIVER_FLOW.md) — offline standby, which the design keeps outside the waiting period until that is confirmed
+- [Driver records](DRIVER_DATA.md) — policy proof fields, expiry, and who can read the file
+- [Cost engine](COST_ENGINE.md) — operator insurance bills on the driver's own fares
 - [Pricing](PRICING.md) — drivers set the rates; a floor can refuse a rate below the operator's number
 - [Cancellation](CANCELLATION.md) — who is charged when a rider or a driver cancels
 - [Decisions](../DECISIONS.md)
