@@ -358,11 +358,17 @@ Not decided. This needs a lawyer. Section 5440.5 requires the per-trip fee, allo
 
 ## 68. Is the pet fee a flat amount?
 
-Not decided. The driver sets the pet fee. The default is 0. It is driver money, inside the quoted total, and it locks on booking. It is not charged for a service animal. The recommendation is a flat amount for the ride, because a pet does not add miles. A charge that follows the driver's per-mile and per-minute rates is the other option. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
+Decided. The pet fee is a flat amount for the ride. The driver sets it. The default is 0. It is driver money, inside the quoted total, and it locks on booking. It is never charged for a service animal. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
 
 ## 69. How is a disputed pet cleaning charge handled?
 
-Not decided. The driver's cleaning amount is shown before a pet booking. It is charged after the ride only when the driver reports a mess and the rider confirms. It is not charged for a service animal. What happens when the rider does not confirm, and what proof is required, is not chosen. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
+Decided. The driver sets a per-ride cleaning cap. The default is unset, which means no cleaning charge can be applied. When a cap is set, the rider sees it before booking, next to the locked fare, and it locks with the booking. The most that pet ride can charge is the locked fare plus that cap. The charge, if the photos below are uploaded, is that cap. It cannot be higher than the amount the rider saw.
+
+After dropoff, the charge is applied automatically when the driver uploads photos of a pet mess and those photos were taken within a short window after dropoff. The rider does not confirm the charge first. The length of that window is not set. Photos outside the window do not apply the charge. A ride with no photos does not apply the charge.
+
+The charge is driver money, on the driver line, and it is a cleaning fee, so it stays out of the wage comparison. It is on the receipt. It is never applied for a service animal.
+
+The rider can dispute the charge. The operator reviews the photos and the dispute and decides whether the charge stays. If the operator removes it, that amount goes back to the rider and does not stay with the driver. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
 
 ## 70. Should the app store Access for All response-time minutes?
 
@@ -394,15 +400,17 @@ Not decided. Section 11.07 requires a training program filed with the permit app
 
 ## 77. How does a rider see more than one operator?
 
-Not decided. This choice is for Duston. The four options are separate apps, an optional public directory of links and cost reports, one rider app that quotes several operators, and a driver who signs up with more than one operator. The recommendation is separate apps, plus the directory when someone publishes it. The directory does not dispatch, hold money, or charge a fee. A shared quote protocol stays later, because it would copy the rider's trip to operators the rider does not book and might itself need a permit. See [More than one operator](design/MULTI_OPERATOR.md). Whether a protocol holder needs a permit needs a lawyer. This is not legal advice.
+Decided. A rider sees one operator at a time, in that operator's own white-label app. A public directory was rejected. A shared quote protocol was rejected. A driver may still be online for several operators. That is question 78. See [More than one operator](design/MULTI_OPERATOR.md).
 
 ## 78. May a driver be online for two operators at once?
 
-Not decided. This needs a lawyer. A driver may finish onboarding with each operator separately. Each trip is booked with one operator. Being online for two at once raises which insurance applies and which company's engaged time the minutes belong to. The recommendation is one operator at a time while the driver is online, until counsel answers. See [More than one operator](design/MULTI_OPERATOR.md). This is not legal advice.
+Decided, except Period 1 coverage while the driver is online and waiting for more than one operator. That overlap needs a lawyer. It is [question 81](#81-whose-period-1-coverage-applies-when-a-driver-is-online-for-several-operators-at-once).
+
+A driver may be online for several operators at the same time. Each operator is a separate deployment. There is no shared server. The driver app holds a session with each operator the driver is online for. The moment the driver accepts a ride on one operator, that app signals busy, or unavailable, to every other operator session. The driver stays busy on those other operators until the trip ends. The app then signals that the driver is available again. For that trip, only the operator that accepted the ride has Periods 2 and 3 and Proposition 22 engaged time. See [More than one operator](design/MULTI_OPERATOR.md). This is not legal advice on Period 1.
 
 ## 79. May a directory of operators charge a fee?
 
-Not decided. The recommendation is no. The list is optional, it takes no rider data, and it is not a ride. A fee would be a cost with nothing to pass through. Who publishes the list is whoever opens the page or the file. An operator joins by adding a row and leaves by deleting it. See [More than one operator](design/MULTI_OPERATOR.md).
+Decided. Moot. There is no directory, so there is no directory fee. See [question 77](#77-how-does-a-rider-see-more-than-one-operator).
 
 ## 80. Does a personal vehicle seat eight people including the driver, or seven including the driver?
 
@@ -412,9 +420,13 @@ Research so far. The memo was checked on 2026-12-07. The sections below were rea
 
 [Public Utilities Code section 5431(b)(1)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5431) defines a personal vehicle as having a passenger capacity of eight persons or less, including the driver. [General Order 157-E](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M322/K150/322150628.pdf) section 2.14 repeats that sentence. Section 11.10 says a driver shall not transport more than 7 passengers on a ride. Those match. The [CPUC basics PDF](https://www.cpuc.ca.gov/-/media/cpuc-website/files/uploadedfiles/cpuc_public_website/content/licensing/transportation_network_companies/basicinformationfortncs.pdf) says the maximum seating capacity is seven passengers, including the driver. That sentence does not match the statute or the order. It reads as loose drafting. The preset is not changed.
 
+## 81. Whose Period 1 coverage applies when a driver is online for several operators at once?
+
+Not decided. This needs a lawyer. A driver may be online and waiting for several operators at the same time. Each of those operators can have the driver marked available. The product does not pick which policy applies during that wait. From acceptance until the trip ends, the driver is busy on every other operator, so that trip's Periods 2 and 3 and engaged time stay with the operator that accepted the ride. See [More than one operator](design/MULTI_OPERATOR.md) and [question 78](#78-may-a-driver-be-online-for-two-operators-at-once). This is not legal advice.
+
 ## Later
 
-How a rider sees many operators is [open question 77](#77-how-does-a-rider-see-more-than-one-operator). Many local services are how prices stay low. See the [vision note](VISION.md).
+How a rider sees many operators is decided in [question 77](#77-how-does-a-rider-see-more-than-one-operator). Each operator ships its own app. Many local services are how prices stay low. See the [vision note](VISION.md).
 
 ## Future review responses
 

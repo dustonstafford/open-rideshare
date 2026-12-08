@@ -24,11 +24,17 @@ An emotional support animal is not given a service-animal flag in this design. U
 
 Accepting pets is a driver setting. The default is no. A ride with a pet is offered only to a driver who accepts pets. The operator cannot turn that filter off or on for the driver.
 
-The driver may set a pet fee. The default is 0. It is driver money, on the driver line. It is inside the total the rider sees. It locks when the rider books. It is not an operator fee and it does not appear on the operator cost report as operator revenue. A service animal does not trigger it. Whether the amount is flat for the ride, or follows the driver's per-mile and per-minute rates, is [open question 68](../OPEN_QUESTIONS.md). The recommendation is a flat amount, because a pet does not add miles.
+The driver sets a pet fee as a flat amount for the ride. The default is 0. It is driver money, on the driver line. It is inside the total the rider sees. It locks when the rider books. It is not an operator fee and it does not appear on the operator cost report as operator revenue. A service animal never triggers it. That is [question 68](../OPEN_QUESTIONS.md).
 
-The driver may set a cleaning amount. The default is unset, which means none. The amount is shown before the rider books a pet ride. It is charged after the ride only when the driver reports a mess and the rider confirms the charge. It is the cleaning fee already excluded from the wage comparison. It is driver money. It is not charged for a service animal. How a dispute is handled if the rider does not confirm is [open question 69](../OPEN_QUESTIONS.md).
+The driver may set a per-ride cleaning cap. The default is unset, which means no cleaning charge can be applied. When the driver sets a cap, the rider sees it before booking a pet ride, next to the locked fare, and it locks with the booking. The most that pet ride can charge is the locked fare plus that cap. The cap is not added to the fare until the photos below apply it.
 
-No pet fee and no cleaning amount is attached to a saved ride. A saved ride is not a booking. See [Rider flow](RIDER_FLOW.md).
+After dropoff, the cap is charged automatically when the driver uploads photos of a pet mess and those photos were taken within a short window after dropoff. The rider does not confirm the charge first. The charge is the cap the rider already saw. It cannot be higher. The length of the window is not set. Photos taken outside that window do not apply the charge. A ride with no photos does not apply the charge.
+
+The charge is driver money, on the driver line. It is the cleaning fee already excluded from the wage comparison. It is on the receipt. It is never applied for a service animal.
+
+The rider can dispute the charge. The operator reviews the photos and the dispute and decides whether the charge stays. If the operator removes it, that amount goes back to the rider and does not stay with the driver. That is [question 69](../OPEN_QUESTIONS.md).
+
+No pet fee and no cleaning cap is attached to a saved ride. A saved ride is not a booking. See [Rider flow](RIDER_FLOW.md).
 
 ## Wheelchair-accessible vehicles
 

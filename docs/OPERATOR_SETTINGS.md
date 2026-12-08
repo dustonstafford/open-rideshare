@@ -126,8 +126,8 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 | Standby place | Unset | Driver | A coarse area, or a saved home or base point, used only to judge candidacy while standby is on. It is not a location trail, and the rider does not see it. |
 | Standby notice hours | Unset | Driver | Optional. When set, demand notices go only inside these hours. |
 | Accepts pets | No | Driver | Off until the driver turns it on. A pet ride is offered only when this is yes. A service animal is not a pet and is not filtered. |
-| Pet fee | 0 | Driver | Driver money, inside the quoted total. It locks on booking. It is not charged for a service animal. Whether it is flat or follows the driver's rates is open. See [question 68](OPEN_QUESTIONS.md). |
-| Pet cleaning amount | Unset | Driver | Shown before a pet booking. Charged after the ride only when the driver reports a mess and the rider confirms. Not charged for a service animal. |
+| Pet fee | 0 | Driver | A flat amount for the ride. Driver money, inside the quoted total. It locks on booking. It is never charged for a service animal. See [question 68](OPEN_QUESTIONS.md). |
+| Pet cleaning cap | Unset | Driver | Shown before a pet booking. Unset means no cleaning charge. Photos of a pet mess, taken in a short window after dropoff, charge this cap automatically. The rider can dispute, and the operator reviews it. Never charged for a service animal. See [question 69](OPEN_QUESTIONS.md). |
 | Carries a folding wheelchair | Yes | Driver | On until the driver turns it off. A folding wheelchair is not a wheelchair-accessible vehicle. |
 | Wheelchair-accessible vehicle | No | Driver | A fact about this vehicle. The operator cannot require it or forbid it. |
 
