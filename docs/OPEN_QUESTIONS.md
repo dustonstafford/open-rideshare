@@ -150,7 +150,9 @@ An operator who holds the coverage, or who keeps backup coverage because a drive
 
 ## 27. Which miles and minutes do the per-mile and per-minute pass-throughs count?
 
-Decided. The operator chooses the span for the per-mile pass-through and the span for the per-minute pass-through. The suggested default for each is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return. That choice covers miles after drop-off: the billed return miles are included only when the operator selects that wider span, and the per-minute component then includes the minutes of that return. See [Pricing](design/PRICING.md).
+Decided, for manual fee entry. The operator chooses the span for the per-mile pass-through and the span for the per-minute pass-through. The suggested default for each is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return. That choice covers miles after drop-off: the billed return miles are included only when the operator selects that wider span, and the per-minute component then includes the minutes of that return.
+
+On the default path, the cost engine supersedes that choice. It counts the miles or minutes that incur the cost. Ride-period insurance uses the miles from accept to drop-off. Waiting-period insurance uses the time in the waiting period. The span choice above applies only while manual fee entry is on. See [Cost engine](design/COST_ENGINE.md) and [Pricing](design/PRICING.md).
 
 ## 28. Do operator charges to the driver reduce net earnings for the Proposition 22 guarantee?
 
@@ -206,7 +208,19 @@ Not decided. The standby window is shown with the list after the pickup and the 
 
 ## 38. Should a mismatched fee unit block saving?
 
-Not decided. Cost-matched fees are a core rule. Each operator fee is tagged with the real cost it recovers, and the unit matches how that cost scales. A mismatch, such as a percentage tagged to insurance, shows a warning on the operator settings screen and in the published cost report. Saving is still allowed. The warning does not change the fee. Whether some mismatches should block saving, because a warning is not enough, is open. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Not decided. Cost-matched fees are a core rule. Each operator fee is tagged with the real cost it recovers, and the unit matches how that cost scales. A mismatch, such as a percentage tagged to insurance, shows a warning on the operator settings screen and in the published cost report. Saving is still allowed. The warning does not change the fee. Whether some mismatches should block saving, because a warning is not enough, is open. On the default path the cost engine picks the unit, so this warning is for manual fee entry. See [Pricing](design/PRICING.md), [Cost engine](design/COST_ENGINE.md), and [Operator settings](OPERATOR_SETTINGS.md).
+
+## 39. How fast do derived cost rates move from one period to the next?
+
+Not decided. Each period the cost engine compares what was collected in a category with the actual cost, and the next period's rate changes automatically. How far that rate moves in one period is not chosen. The change is forward only. No money moves between drivers. See [Cost engine](design/COST_ENGINE.md).
+
+## 40. Over what period is a one-time cost spread?
+
+Not decided. A one-time cost is entered as the amount on the bill. The engine does not spread it across periods until an amortization period is chosen. No period is given. See [Cost engine](design/COST_ENGINE.md).
+
+## 41. How much measured usage replaces a new operator's usage estimate?
+
+Not decided. A new operator with no history enters an expected usage. The derived rate uses that figure and is labeled an estimate. How much measured usage is required before the rate stops using the estimate is not chosen. See [Cost engine](design/COST_ENGINE.md).
 
 ## Later
 

@@ -54,7 +54,9 @@ The operator chooses how each driver's pass-through is collected. The choices ar
 - a monthly subscription
 - both
 
-When the pass-through is built into the fare, the operator may use any combination of these components:
+On the default path, the [cost engine](COST_ENGINE.md) builds the fare lines from the bills. The operator enters each cost as it is billed and does not pick the fee unit. Manual entry of the amounts below is an advanced override. It is off by default.
+
+When the pass-through is built into the fare, the lines are:
 
 - a per-mile amount
 - a per-minute amount
@@ -65,9 +67,9 @@ Each component above 0 is charged to the rider. Together they are the operator l
 
 The booking view shows the list of options, and for each one only the total fare, the make and model, and the timeline. It does not show the two lines. There is no setting to show them. The total the rider sees locks when the rider books. A later change applies to a new quote. A booked trip keeps the total it locked.
 
-After the ride, the receipt is always available. It shows any return-hold release as a discount. It shows the driver lines and the operator lines for the amount charged. Those lines add up to the amount charged, to the cent, with no rounding slack. The breakdown is only on the receipt. Whether California requires particular fare disclosure is open. This receipt is where that disclosure goes if the law requires it. See [question 29](../OPEN_QUESTIONS.md). This is not legal advice.
+After the ride, the receipt is always available. It shows any return-hold release as a discount. It shows the driver lines and the operator lines for the amount charged. Each operator line is labeled with its cost type. Those lines add up to the amount charged, to the cent, with no rounding slack. The breakdown is only on the receipt. Whether California requires particular fare disclosure is open. This receipt is where that disclosure goes if the law requires it. See [question 29](../OPEN_QUESTIONS.md). This is not legal advice.
 
-For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return as well. That wider span adds the billed return miles to the per-mile amount, and the minutes of that return to the per-minute amount. See [question 27](../OPEN_QUESTIONS.md).
+On the default path, the cost engine counts the miles or minutes that incur the cost. Ride-period insurance uses the miles from accept to drop-off. Waiting-period insurance uses the time in the waiting period. The older span choice, from accept to drop-off or through the billed return, applies only when manual fee entry is on. See [question 27](../OPEN_QUESTIONS.md) and [Cost engine](COST_ENGINE.md).
 
 Usage-based insurance costs should go through those fare components. The monthly subscription is for a truly fixed monthly cost, such as a base or minimum premium. A flat subscription split evenly across drivers is not allowed when the premium is usage-rated. Part-time drivers would then subsidize full-time drivers, and that breaks this rule.
 
@@ -89,13 +91,13 @@ The fees are the per-mile amount, the per-minute amount, the per-ride amount, th
 
 A mismatch is a fee whose unit does not match the cost it is tagged to. A percentage tagged to insurance is a mismatch. The operator settings screen shows a warning. The published cost report shows the same warning. Saving is still allowed. The warning does not change the fee. Whether a mismatch should block saving, because a warning is not enough, is [open question 38](../OPEN_QUESTIONS.md).
 
-Each earnings period, and each cost-report period, the cost report compares what was collected in each category with the actual cost of that category. It recommends a change to the later fee so the fee moves toward that cost. Money collected above the cost, or below it, is corrected on later fees. It is not corrected by moving money from one driver to another. That would break no redistribution of costs.
+Each earnings period, and each cost-report period, the cost engine compares what was collected in each category with the actual cost of that category. The next period's rate changes automatically from that comparison. How far the rate moves in one period is [open question 39](../OPEN_QUESTIONS.md). Money collected above the cost, or below it, is corrected on later fees. It is not corrected by moving money from one driver to another. That would break no redistribution of costs. The published cost report shows the comparison, the derived rate, and the reason for it.
 
 The report is still optional. The warning on the settings screen is shown whether or not the report is on. The report's period is not set.
 
 A default that sets a price or a cost is a starting point. Where measured data exists, the default comes from that data, and the docs say it is a starting point. Examples are the expected release of a return hold, the 30-second rider standby window, and the idle time before a standby suggestion. The 30 seconds is the default until measured data replaces it. The idle-time default is not set. The data behind a return-hold estimate is still open. See [question 30](../OPEN_QUESTIONS.md), [question 34](../OPEN_QUESTIONS.md), and [question 36](../OPEN_QUESTIONS.md).
 
-An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set. When it is on, it is the comparison and the forward recommendation above, and it shows any unit mismatch.
+An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set. When it is on, it shows the comparison and the forward rate change above, and it shows any unit mismatch. The engine's rate change does not wait on that report being published.
 
 For California pickups, the driver line is the driver's earnings. The operator line is excluded. It is not added to earnings, and it is not taken out of the driver line. The tracker and the top-up report still subtract a monthly subscription, prorated into the earnings period, before comparing earnings with the Proposition 22 floor. The earnings period is at most 14 consecutive calendar days.
 

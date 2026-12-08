@@ -16,7 +16,7 @@ Riders still pay for the ride. The booking view shows each option's total fare, 
 
 **No redistribution of costs.** The fare should mostly be the cost of the ride. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The connecting software matches people and vehicles.
 
-**Accurate price signals.** Prices and costs are not arbitrary. A driver's per-mile rate starts from the vehicle-cost calculator. An operator fee is tagged to the real cost it recovers, in the unit that cost uses. A default that sets a price or a cost is a starting point, taken from measured data where that data exists. See [Pricing](design/PRICING.md).
+**Accurate price signals.** Prices and costs are not arbitrary. A driver's per-mile rate starts from the vehicle-cost calculator. An operator enters each cost as the bill states it, and the cost engine turns that amount into the fee line, in the unit that cost uses. A default that sets a price or a cost is a starting point, taken from measured data where that data exists. See [Pricing](design/PRICING.md) and [Cost engine](design/COST_ENGINE.md).
 
 **Open, in whatever form works.** The project is open source. It may become an app, a program, a protocol, or a mix of those. The right form is whichever one lets a local service actually run. The license is Apache 2.0 so the largest number of people and businesses, including commercial operators, can build their own platforms on it.
 

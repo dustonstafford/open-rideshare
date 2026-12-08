@@ -46,7 +46,7 @@ Nothing else about the price is on that view. There is no driver line, no operat
 
 After the ride, a receipt is always available. This is a core rule. It is not on the booking view.
 
-The receipt shows any return-hold release as a discount the rider received. It then shows where every cent of the amount charged went. The driver lines are the driver's own parts, such as the per-minute part, the per-mile part, the pickup drive, any wait that was charged, and the return charge that was earned. The operator lines are each operator fee and each cost pass-through. Those lines add up to the amount charged, to the cent. Nothing is left over, and nothing is added to force a round number.
+The receipt shows any return-hold release as a discount the rider received. It then shows where every cent of the amount charged went. The driver lines are the driver's own parts, such as the per-minute part, the per-mile part, the pickup drive, any wait that was charged, and the return charge that was earned. The operator lines are each operator fee and each cost pass-through, labeled by cost type. Those lines add up to the amount charged, to the cent. Nothing is left over, and nothing is added to force a round number.
 
 That receipt is also the place for any California fare disclosure. What the law requires is still open. See [open question 29](../OPEN_QUESTIONS.md) and [Return hold](RETURN_HOLD.md). This is not legal advice.
 
