@@ -108,7 +108,7 @@ Each verification, lapse, fallback, block, and re-verification is an append-only
 
 How often a policy that is still inside its dates must be re-checked, besides a new upload or a lapse, is [open question 48](../OPEN_QUESTIONS.md).
 
-The California section 5433 example is an optional preset, labeled as an example. If the operator applies it, the module fills the waiting period and the ride period, the limits already written in [Regional rules](REGIONAL_RULES.md), and the two operator-held coverages in that preset: the waiting-period excess of at least $200,000, and uninsured and underinsured motorist coverage of $60,000 per person and $300,000 per incident. The operator can rename periods, add types, and change amounts before saving.
+The California section 5433 example is an optional preset, labeled as an example. If the operator applies it, the module fills the waiting period and the ride period, the limits already written in [Regional rules](REGIONAL_RULES.md), and the two operator-held coverages in that preset: the waiting-period excess of at least $200,000, and uninsured and underinsured motorist coverage of $60,000 per person and $300,000 per incident. The operator can rename periods, add types, and change amounts before saving. The period map, the recommended fleet arrangement, and the cost estimates are in [Insurance](INSURANCE.md).
 
 Whether standby is logged on and available stays [open question 32](../OPEN_QUESTIONS.md). This page is not a coverage opinion.
 
@@ -130,6 +130,7 @@ Modules do not replace the operator's duty to follow the law where they carry pa
 
 - [Operator settings](../OPERATOR_SETTINGS.md) — the module switches and the values they ask for
 - [Regional rules](REGIONAL_RULES.md) — the California wage and insurance text, used when an example preset is applied
+- [Insurance](INSURANCE.md) — California periods, the recommended fleet arrangement, and cost estimates
 - [Cost engine](COST_ENGINE.md) — billing components on one operator policy, and the worked example
 - [Pricing](PRICING.md) — floors, the two fare lines, and the zero top-up checklist
 - [Driver flow](DRIVER_FLOW.md) — what a driver is asked for before going online

@@ -146,7 +146,7 @@ One candidate is a per-minute wait charge to the rider. Another is that the oper
 
 ## 26. What do operator transportation network company policies cost?
 
-An operator who holds the coverage, or who keeps backup coverage because a driver policy can lapse, has to buy that insurance. What those policies cost for a small operator is not recorded. Whether per-mile or other usage-based options exist for small operators is not recorded either. Both are to be researched. The coverage amounts and the per-period choice are already decided. See [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
+An operator who holds the coverage, or who keeps backup coverage because a driver policy can lapse, has to buy that insurance. Published minimum premiums and other estimates are in [Insurance](design/INSURANCE.md). They are estimates, not quotes. A price a broker would actually charge a small operator is still open. Getting quotes from two or three brokers is question 63. The coverage amounts and the per-period choice are already decided. See [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
 
 ## 27. Which miles and minutes do the per-mile and per-minute pass-throughs count?
 
@@ -272,7 +272,7 @@ Decided, except the cap amount. A per-driver fixed cost stays on that driver's o
 
 ## 54. May a transportation network company rely on a driver's own policy?
 
-Not decided. While the insurance module is on, a driver covered through the operator's policy and a driver with their own verified policy can be on the same network. For each coverage type the chain is the driver's verified policy, then the operator's policy, then a block. Unknown verification counts as not covered. Whether the California Public Utilities Commission lets a permitted company rely on the driver's own policy, and what proof it requires, is not answered. The California section 5433 text is an example preset. See [Regional rules](design/REGIONAL_RULES.md) and [Driver records](design/DRIVER_DATA.md). This is not legal advice.
+Not decided. While the insurance module is on, a driver covered through the operator's policy and a driver with their own verified policy can be on the same network. For each coverage type the chain is the driver's verified policy, then the operator's policy, then a block. Unknown verification counts as not covered. Whether the California Public Utilities Commission lets a permitted company rely on the driver's own policy, and what proof it requires, is not answered. The $1,000,000 ride-period case, and the words "specifically written to cover," are question 61. The California section 5433 text is an example preset. See [Insurance](design/INSURANCE.md), [Regional rules](design/REGIONAL_RULES.md), and [Driver records](design/DRIVER_DATA.md). This is not legal advice.
 
 ## 55. How long are driver documents and the deletion record kept under privacy and background-check law?
 
@@ -293,6 +293,22 @@ Not decided. At signup a driver may state how many rides they expect in a period
 ## 59. If the operator holds rider funds and pays drivers itself, is that money transmission?
 
 Not decided. This needs a lawyer. The design uses Stripe Connect. The operator's account is the platform account. Each driver is a connected account. The processor collects the rider's payment and pays the driver. Whether an operator who instead holds those funds and pays drivers from the operator's own account is a money transmitter, and whether that needs state licenses, is not answered. This design does not assert a result. This is not legal advice. See question 4.
+
+## 60. May drivers pay the occupational accident premium?
+
+Not decided. This needs a lawyer. [Business and Professions Code section 7455](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7455) says the network company carries, provides, or otherwise makes available the occupational accident coverage. Whether a driver may pay that premium, or whether the operator has to pay it, is not answered. This design does not assert a result. See [Insurance](design/INSURANCE.md). This is not legal advice.
+
+## 61. Does the CPUC accept a verified driver policy at $1,000,000, and what does "specifically written to cover" mean?
+
+Not decided. This needs a lawyer, and it needs the commission's own reading. Section 5433(b)(1) allows a driver policy, a company policy, or a mix for the $1,000,000 primary coverage from accept through the end of the ride. Section 5433(b)(4) says a driver policy counts only when the company verifies that it is maintained and is specifically written to cover the driver's use of a vehicle on the company's platform. What proof the commission accepts, and which policy forms meet those words, is not answered. See [Insurance](design/INSURANCE.md) and question 54. This is not legal advice.
+
+## 62. Is a risk retention group or a captive viable for a small transportation network company permit holder?
+
+Not decided. This needs a lawyer and a broker. A captive is one way the cost note says a larger operation might insure later. Whether a risk retention group or a captive can be used by a small permit holder is not answered. This design does not assert a result. See [Insurance](design/INSURANCE.md). This is not legal advice.
+
+## 63. What do two or three transportation network company brokers quote, for all periods and for Periods 2 and 3 only?
+
+Not decided. This needs a broker. The next step is quotes from two or three brokers who write transportation network company coverage. One quote is for coverage of every period. The other is for Periods 2 and 3 only, with the driver holding a verified Period 1 endorsement. The figures in [Insurance](design/INSURANCE.md) stay estimates until those quotes exist. This is not legal advice.
 
 ## Later
 

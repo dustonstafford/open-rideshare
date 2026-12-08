@@ -60,7 +60,7 @@ A driver can see their own totals for the period: engaged minutes, engaged miles
 
 The insurance requirements module is off until the operator turns it on. While it is off, drivers do not upload a policy, and an expired policy does not take a driver offline. The screen does not ask for limits.
 
-California Public Utilities Code section 5433, as amended by SB 371, effective January 1, 2026, is the text of an example preset. The operator applies it only by choosing it. It is not a default. The text is at [section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433).
+California Public Utilities Code section 5433, as amended by SB 371, effective January 1, 2026, is the text of an example preset. The operator applies it only by choosing it. It is not a default. The text is at [section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433). The periods, the recommended arrangement, and the cost estimates are in [Insurance](INSURANCE.md).
 
 Most US states have their own transportation network company insurance laws. The operator must check the law where they operate. Operating without adequate coverage exposes the operator and the drivers to personal liability. This is not legal advice. The platform does not decide which insurance rule applies.
 
@@ -163,6 +163,7 @@ A receipt is always available after the ride. It is the place for any California
 
 ## See also
 
+- [Insurance](INSURANCE.md) — California periods, the recommended fleet arrangement, and cost estimates
 - [Compliance modules](COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks start off
 - [Operator settings](../OPERATOR_SETTINGS.md) — the rate floors, the earnings period, the tracker, and the insurance split
 - [Open questions](../OPEN_QUESTIONS.md) — the cost of operator transportation network company policies
