@@ -20,7 +20,7 @@ A mutual cancel leaves no review, automatic or from a person.
 
 Before pickup, nobody pays. During the ride, the rider pays the distance and time driven so far, at the driver's rates. There is no return charge.
 
-Afterward, either person can report that the mutual cancel was pressured. That report is not a review. A safety problem in the middle of a ride uses a safety report, not a rating. How those reports work is [open question 23](../OPEN_QUESTIONS.md).
+Afterward, either person can report that the mutual cancel was pressured. That report is not a review. How that pressured-cancel report is sent is [open question 23](../OPEN_QUESTIONS.md). A safety problem in the middle of a ride uses a safety report, not a rating. The default flags the report for the operator and leaves the account active. The California preset suspends the driver when a zero-tolerance complaint is filed. See [Operator signals](OPERATOR_SIGNALS.md).
 
 ## Driver no-show
 
@@ -70,7 +70,7 @@ A cancel fee for these patterns is an operator setting. It is off. A normal canc
 
 ## Deferred
 
-The fare and the automatic review above already cover a rider who cancels, including before the rider is in the car. A rider no-show is decided above. A mutual cancel is decided above. Neither is one of these waiting cases. A safety report for a mid-ride cancel is [open question 23](../OPEN_QUESTIONS.md). It is not a rating, and it is not the deferred abandon case. These cases still wait until later layers of the product are built.
+The fare and the automatic review above already cover a rider who cancels, including before the rider is in the car. A rider no-show is decided above. A mutual cancel is decided above. Neither is one of these waiting cases. A safety report for a mid-ride cancel is a safety report. It is not a rating, and it is not the deferred abandon case. The default and the California zero-tolerance suspension are in [Operator signals](OPERATOR_SIGNALS.md). These cases still wait until later layers of the product are built.
 
 - A rider cancels before pickup, after the driver has already driven toward them. The rider is not charged the fare, and the automatic review above still applies. The rest of this case waits.
 - A driver abandons a rider mid-ride.

@@ -164,7 +164,7 @@ Dormant is a cost status. It is not standby. Standby is the opt-in offline state
 
 After a stretch with no rides, the driver becomes dormant. The operator sets the stretch. No default length is given. See [open question 42](../OPEN_QUESTIONS.md).
 
-Where the operator's policy allows it, a dormant driver is removed from per-driver costs, such as an insurance roster or a per-driver premium. If the policy does not allow removal, that cost stays with the driver. California transportation network company coverage applies when a driver is logged on and available, or on a ride. A registered driver who is offline is outside that requirement. Some policies still charge per rostered driver, or charge a minimum premium. That is why dormancy takes an inactive driver off the roster where the policy allows. See [Regional rules](REGIONAL_RULES.md) and [Cost engine](COST_ENGINE.md). This is not legal advice.
+Where the operator's policy allows it, a dormant driver is removed from per-driver insurance costs, such as an insurance roster or a per-driver premium. If the policy does not allow removal, that cost stays with the driver. A check the California preset keeps while the driver is still authorized does not stop at dormancy. The annual criminal screen, the quarterly driving-record pull, and the Employer Pull Notice fees stay on that driver. See [Compliance modules](COMPLIANCE_MODULES.md). California transportation network company coverage applies when a driver is logged on and available, or on a ride. A registered driver who is offline is outside that requirement. Some policies still charge per rostered driver, or charge a minimum premium. That is why dormancy takes an inactive driver off the roster where the policy allows. See [Regional rules](REGIONAL_RULES.md) and [Cost engine](COST_ENGINE.md). This is not legal advice.
 
 Reactivation is quick. It may require insurance proof and the license again. It is not a penalty. There is no lockout and no minimum number of hours. In California, Proposition 22 is the reason a platform does not require hours. This is not legal advice.
 
@@ -212,6 +212,12 @@ Account deletion keeps the identity key, the outstanding balance, and the onboar
 ## Off-app rides
 
 Onboarding tells the driver that a ride arranged off the app is not covered by the operator's policy or by a transportation network company policy, and that a personal auto policy usually excludes a paid ride. Calls and chat stay in the app on masked numbers. The driver sees the rider's first name. The patterns that flag an off-app cancel, and the optional fee that stays off, are in [Cancellation](CANCELLATION.md). This is not legal advice.
+
+## Safety hold
+
+A safety report flags the driver for operator review. The account stays active, and the driver can keep going online. The reported person can appeal, and the operator reviews the appeal.
+
+If the operator applied the California preset, a zero-tolerance complaint sets `safetyHold` to `suspended` when it is filed. The driver cannot go online until the operator finishes the investigation. The account stays open. See [Operator signals](OPERATOR_SIGNALS.md) and [Driver records](DRIVER_DATA.md). This is not legal advice.
 
 ## Deferred
 
