@@ -214,13 +214,31 @@ Not decided. Cost-matched fees are a core rule. Each operator fee is tagged with
 
 Not decided. Each period the cost engine compares what was collected in a category with the actual cost, and the next period's rate changes automatically. How far that rate moves in one period is not chosen. The change is forward only. No money moves between drivers. See [Cost engine](design/COST_ENGINE.md).
 
-## 40. Over what period is a one-time cost spread?
+## 40. Over how many rides is a one-time onboarding cost recovered?
 
-Not decided. A one-time cost is entered as the amount on the bill. The engine does not spread it across periods until an amortization period is chosen. No period is given. See [Cost engine](design/COST_ENGINE.md).
+Not decided. A one-time onboarding cost, such as a background check, is recovered from that driver's first rides. It stays with that driver. How many rides, and the amortization, are not chosen. See [Cost engine](design/COST_ENGINE.md).
 
 ## 41. How much measured usage replaces a new operator's usage estimate?
 
 Not decided. A new operator with no history enters an expected usage. The derived rate uses that figure and is labeled an estimate. How much measured usage is required before the rate stops using the estimate is not chosen. See [Cost engine](design/COST_ENGINE.md).
+
+## 42. How long with no rides before a driver is dormant?
+
+Not decided. The operator sets the stretch with no rides after which a driver becomes dormant. No default length is given. Where the policy allows, a dormant driver is removed from per-driver costs such as an insurance roster or a per-driver premium. Reactivation is quick and may require insurance proof and the license. It is not a penalty and it does not require a minimum number of hours. Dormant is not standby. See [Driver flow](design/DRIVER_FLOW.md) and [Cost engine](design/COST_ENGINE.md).
+
+## 43. What cap applies when a driver's uncovered cost rolls forward?
+
+Not decided. A driver's attributed cost that was not collected in a period rolls onto that driver's later rides. It does not move to another driver. No cap is given. See [Cost engine](design/COST_ENGINE.md).
+
+## 44. Who absorbs a residual cost a driver does not cover?
+
+Not decided. This is for a driver who leaves with an uncovered balance, and for a cost that cannot be attributed to a driver. Two options are recorded. Neither is chosen.
+
+One option is that the operator absorbs the residual.
+
+The other option is a small labeled shared-cost line on all rides. That line would be redistribution. The current rule is no redistribution of costs. Choosing this option would change that rule.
+
+See [Cost engine](design/COST_ENGINE.md) and [Pricing](design/PRICING.md).
 
 ## Later
 
@@ -251,3 +269,5 @@ The same later entry still records two ideas that were raised and not adopted. O
 An incentive must not require a minimum number of hours, and it must not penalize a driver for going offline. Offline standby follows that constraint. It is a nudge. This follows Proposition 22. This is not legal advice.
 
 See [Operator signals](design/OPERATOR_SIGNALS.md). The dashboard signals there are the operator's view. The driver notices are in driver flow.
+
+Online drivers getting no rides is parked. The aim would be that a driver who is online is not left with zero rides, for example by balancing supply and demand, by the standby nudges, or by a fair distribution of rides. It is not designed now. It is not a minimum-hours rule.

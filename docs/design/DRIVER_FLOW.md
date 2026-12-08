@@ -134,6 +134,20 @@ Heading home does not filter rides. When clock-off is also on, clock-off still w
 
 The home address stays on the device where possible. The return charge to home needs a distance the rider can be charged without learning where the driver lives. How to do that is open. See [open question 20](../OPEN_QUESTIONS.md).
 
+## Dormant
+
+Dormant is a cost status. It is not standby. Standby is the opt-in offline state for demand notices. A driver on standby is not dormant because of that choice.
+
+After a stretch with no rides, the driver becomes dormant. The operator sets the stretch. No default length is given. See [open question 42](../OPEN_QUESTIONS.md).
+
+Where the operator's policy allows it, a dormant driver is removed from per-driver costs, such as an insurance roster or a per-driver premium. If the policy does not allow removal, that cost stays with the driver. See [Cost engine](COST_ENGINE.md).
+
+Reactivation is quick. It may require insurance proof and the license again. It is not a penalty. There is no lockout and no minimum number of hours. In California, Proposition 22 is the reason a platform does not require hours. This is not legal advice.
+
+A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. The rider sees that total and chooses. An uncovered amount from a period rolls onto that driver's later rides. The cap is open. See [open question 43](../OPEN_QUESTIONS.md).
+
+The operator should prefer a usage-rated policy when one is available, so the per-driver fixed cost stays small.
+
 ## Deferred
 
 A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md).
@@ -151,5 +165,6 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
 - [Privacy](PRIVACY.md) — live location, the home address, standby, and the engaged-time aggregates
 - [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
-- [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, how many drivers are notified and in what order, the idle threshold, when to suggest the prompt, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
+- [Cost engine](COST_ENGINE.md) — per-driver fixed costs, onboarding costs, and carry-forward
+- [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, how many drivers are notified and in what order, the idle threshold, the dormant stretch, the carry-forward cap, when to suggest the prompt, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
 - [Decisions](../DECISIONS.md)
