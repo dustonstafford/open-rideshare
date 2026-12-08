@@ -172,7 +172,7 @@ A receipt is always available after the ride. It shows any return-hold release a
 
 ## 30. What data estimates the expected return-hold release for Best Match?
 
-Not decided. A planned Best Match ranks ride options by the upfront total minus the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. The source of that estimate is not chosen. It is not a location trail of one rider. See [Rider flow](design/RIDER_FLOW.md) and [Return hold](design/RETURN_HOLD.md).
+Not decided. A planned Best Match ranks ride options by the upfront total minus the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. The source of that estimate is not chosen. The estimate is not an arbitrary number. It should come from measured demand, and it is a starting point. It is not a location trail of one rider. See [Rider flow](design/RIDER_FLOW.md) and [Return hold](design/RETURN_HOLD.md).
 
 The price shown stays the total fare, the maximum that can be charged. The booking view is that total, the make and model, and the time timeline. Best Match changes order and selection only. Whether a small "likely lower" hint fits that view is also open.
 
@@ -190,7 +190,7 @@ Not decided. During the rider's standby window, a standby driver is notified whe
 
 ## 34. What is the default idle time before suggesting standby?
 
-Not decided. The operator sets how long a driver is online with no requests before the app suggests offline standby. No default length is given. The suggestion does not take the driver offline. See [Operator settings](OPERATOR_SETTINGS.md) and [Driver flow](design/DRIVER_FLOW.md).
+Not decided. The operator sets how long a driver is online with no requests before the app suggests offline standby. No default length is given. When a default is chosen, it comes from measured time online with no requests, and it is a starting point. The suggestion does not take the driver offline. See [Operator settings](OPERATOR_SETTINGS.md) and [Driver flow](design/DRIVER_FLOW.md).
 
 ## 35. May the booking list show a driver who is coming online?
 
@@ -198,11 +198,15 @@ Decided. The booking list does not show a driver who is still offline. There is 
 
 ## 36. How long does an open rider request last?
 
-Decided. The open request is a standby window. The default is 30 seconds. The operator can set a different length. That setting is in [Operator settings](OPERATOR_SETTINGS.md). At the default, the prompt says "Wait 30 seconds for more drivers." During the window, standby drivers who would be top candidates are notified. There is no charge. When the window ends, the list shows whoever is available, and the rider picks or Best Match picks. Nothing books automatically. The rider can start another window of the same length, or cancel with no fee. See [Rider flow](design/RIDER_FLOW.md).
+Decided. The open request is a standby window. The default is 30 seconds, and that number is a starting point until measured data replaces it. The operator can set a different length. That setting is in [Operator settings](OPERATOR_SETTINGS.md). At the default, the prompt says "Wait 30 seconds for more drivers." During the window, standby drivers who would be top candidates are notified. There is no charge. When the window ends, the list shows whoever is available, and the rider picks or Best Match picks. Nothing books automatically. The rider can start another window of the same length, or cancel with no fee. See [Rider flow](design/RIDER_FLOW.md).
 
 ## 37. Should the offline-driver prompt be suggested only when online options are few or expensive?
 
-Not decided. The standby window is shown with the list after the pickup and the drop-off are set. It can stand in place of the list when online options are missing or few. The default window is 30 seconds. Whether the app should suggest that prompt only when the online options are few or expensive is open. See [Rider flow](design/RIDER_FLOW.md).
+Not decided. The standby window is shown with the list after the pickup and the drop-off are set. It can stand in place of the list when online options are missing or few. The default window is 30 seconds, and that number is a starting point. Whether the app should suggest that prompt only when the online options are few or expensive is open. See [Rider flow](design/RIDER_FLOW.md).
+
+## 38. Should a mismatched fee unit block saving?
+
+Not decided. Cost-matched fees are a core rule. Each operator fee is tagged with the real cost it recovers, and the unit matches how that cost scales. A mismatch, such as a percentage tagged to insurance, shows a warning on the operator settings screen and in the published cost report. Saving is still allowed. The warning does not change the fee. Whether some mismatches should block saving, because a warning is not enough, is open. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 ## Later
 

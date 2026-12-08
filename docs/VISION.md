@@ -16,6 +16,8 @@ Riders still pay for the ride. The booking view shows each option's total fare, 
 
 **No redistribution of costs.** The fare should mostly be the cost of the ride. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The connecting software matches people and vehicles.
 
+**Accurate price signals.** Prices and costs are not arbitrary. A driver's per-mile rate starts from the vehicle-cost calculator. An operator fee is tagged to the real cost it recovers, in the unit that cost uses. A default that sets a price or a cost is a starting point, taken from measured data where that data exists. See [Pricing](design/PRICING.md).
+
 **Open, in whatever form works.** The project is open source. It may become an app, a program, a protocol, or a mix of those. The right form is whichever one lets a local service actually run. The license is Apache 2.0 so the largest number of people and businesses, including commercial operators, can build their own platforms on it.
 
 **Many local services.** Prices come down when many local rideshare services compete. Uber and Lyft are examples of the large national platforms riders use today, and of how large a share of each fare a platform can take. Operators here pass costs through at cost. They compete by keeping those costs low. They do not add a markup. Competition is what protects riders. The license stays permissive so that competition can happen.
