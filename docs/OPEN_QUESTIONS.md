@@ -6,7 +6,7 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects every pass-through on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline, and does not show the split. The receipt after the ride shows where the amount charged went. A fixed monthly cost is allocated by usage share and collected on fares. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. No redistribution of costs, with one bounded exception. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. A balance a driver leaves behind, or a cost that cannot be attributed to a driver, becomes an operator cost. The operator can apply that cost to rides as a labeled line. That exception is question 44. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects every pass-through on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline, and does not show the split. The receipt after the ride shows where the amount charged went. A fixed monthly cost is allocated by usage share and collected on fares. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
@@ -216,7 +216,7 @@ Not decided. Each period the cost engine compares what was collected in a catego
 
 ## 40. Over how many rides is a one-time onboarding cost recovered?
 
-Not decided. A one-time onboarding cost, such as a background check, is recovered from that driver's first rides. It stays with that driver. How many rides, and the amortization, are not chosen. See [Cost engine](design/COST_ENGINE.md).
+Not decided. A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward onto that driver's later rides. How many rides is not chosen. The cap is question 43. See [Cost engine](design/COST_ENGINE.md).
 
 ## 41. How much measured usage replaces a new operator's usage estimate?
 
@@ -228,17 +228,11 @@ Not decided. The operator sets the stretch with no rides after which a driver be
 
 ## 43. What cap applies when a driver's uncovered cost rolls forward?
 
-Not decided. A driver's attributed cost that was not collected in a period rolls onto that driver's later rides. It does not move to another driver. No cap is given. See [Cost engine](design/COST_ENGINE.md).
+Not decided. A driver's attributed cost that was not collected in a period rolls onto that driver's later rides. The unpaid part of an onboarding cost is included. While the driver is still on the network, it does not move to another driver. No cap is given. See [Cost engine](design/COST_ENGINE.md).
 
 ## 44. Who absorbs a residual cost a driver does not cover?
 
-Not decided. This is for a driver who leaves with an uncovered balance, and for a cost that cannot be attributed to a driver. Two options are recorded. Neither is chosen.
-
-One option is that the operator absorbs the residual.
-
-The other option is a small labeled shared-cost line on all rides. That line would be redistribution. The current rule is no redistribution of costs. Choosing this option would change that rule.
-
-See [Cost engine](design/COST_ENGINE.md) and [Pricing](design/PRICING.md).
+Decided. Leaving with an unpaid balance is discouraged. The balance stays on the driver's verified identity, so a new account with the same identity still owes it. If the driver leaves with a balance anyway, that amount becomes an operator cost. A cost that cannot be attributed to a driver is the same kind of operator cost. The operator can apply that cost to rides through the cost engine as a labeled cost line. That line is a deliberate, bounded exception to no redistribution. There is still no fee to join, no fee to be online, and no direct bill to the driver. See [Cost engine](design/COST_ENGINE.md), [Driver flow](design/DRIVER_FLOW.md), and [Privacy](design/PRIVACY.md).
 
 ## Later
 
@@ -271,3 +265,5 @@ An incentive must not require a minimum number of hours, and it must not penaliz
 See [Operator signals](design/OPERATOR_SIGNALS.md). The dashboard signals there are the operator's view. The driver notices are in driver flow.
 
 Online drivers getting no rides is parked. The aim would be that a driver who is online is not left with zero rides, for example by balancing supply and demand, by the standby nudges, or by a fair distribution of rides. It is not designed now. It is not a minimum-hours rule.
+
+The same kind of identity binding for riders is out of scope for now. See [Privacy](design/PRIVACY.md).

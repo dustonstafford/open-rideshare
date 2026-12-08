@@ -8,6 +8,10 @@ A driver who has turned on ride chaining can also be booked during a trip, for a
 
 License, background check, vehicle checks, and the other driver checks are built into the software. Each one is optional. The local operator switches each one on or off, because requirements differ by place. Whether each of those switches starts on or off is still open. See [Operator settings](../OPERATOR_SETTINGS.md) and [open question 10](../OPEN_QUESTIONS.md).
 
+Each driver is bound to a verified identity key. The key is a salted, keyed hash of the license number and the issuing state. The raw license number is not the key. Signing up again with the same identity restores the prior balance, the onboarding status, and the history. A background check or other verification that is still valid is reused. It is not run again. Re-onboarding is rate-limited, so opening and closing accounts does not buy the same check again or drop a balance. On account deletion, only that key, any outstanding balance, and the onboarding-cost record are kept. See [Privacy](PRIVACY.md). The same binding for riders is out of scope for now.
+
+Leaving with an unpaid balance is discouraged. The balance follows the identity key. There is no fee to join, no fee to be online, and no direct bill to the driver. If the driver leaves with a balance anyway, that amount becomes an operator cost. The operator can apply it to rides through the cost engine as a labeled line. That is a deliberate, bounded exception to no redistribution. See [Cost engine](COST_ENGINE.md).
+
 Insurance requirements can be the California amounts, custom amounts, or off. Off and custom amounts are for a place where the California requirements do not apply. When they are off, the driver does not upload a policy, and an expired policy does not take the driver offline. When they are on, the driver's split follows that driver's verified, unexpired, transportation network company policy. The driver sees which periods they hold, which the operator holds, and which added coverage would change the split. If the operator requires a period the policy does not cover, the driver cannot go online. If a verified policy expires, the split is recalculated, and so is what that driver owes. The driver is put offline only when the operator will not cover the gap. There is no penalty. The operator's cost of a gap it covers is passed through to that driver at cost. A driver whose verified policy covers every gap owes nothing for that coverage. See [Regional rules](REGIONAL_RULES.md).
 
 ## Minimum rating
@@ -140,11 +144,11 @@ Dormant is a cost status. It is not standby. Standby is the opt-in offline state
 
 After a stretch with no rides, the driver becomes dormant. The operator sets the stretch. No default length is given. See [open question 42](../OPEN_QUESTIONS.md).
 
-Where the operator's policy allows it, a dormant driver is removed from per-driver costs, such as an insurance roster or a per-driver premium. If the policy does not allow removal, that cost stays with the driver. See [Cost engine](COST_ENGINE.md).
+Where the operator's policy allows it, a dormant driver is removed from per-driver costs, such as an insurance roster or a per-driver premium. If the policy does not allow removal, that cost stays with the driver. California transportation network company coverage applies when a driver is logged on and available, or on a ride. A registered driver who is offline is outside that requirement. Some policies still charge per rostered driver, or charge a minimum premium. That is why dormancy takes an inactive driver off the roster where the policy allows. See [Regional rules](REGIONAL_RULES.md) and [Cost engine](COST_ENGINE.md). This is not legal advice.
 
 Reactivation is quick. It may require insurance proof and the license again. It is not a penalty. There is no lockout and no minimum number of hours. In California, Proposition 22 is the reason a platform does not require hours. This is not legal advice.
 
-A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. The rider sees that total and chooses. An uncovered amount from a period rolls onto that driver's later rides. The cap is open. See [open question 43](../OPEN_QUESTIONS.md).
+A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. The rider sees that total and chooses. A one-time onboarding cost is recovered on that driver's first rides, front-loaded so the balance is paid down quickly. Any uncovered amount, including the rest of that onboarding cost, rolls onto that driver's later rides. How many rides, and the cap, stay open. See [open question 40](../OPEN_QUESTIONS.md) and [open question 43](../OPEN_QUESTIONS.md).
 
 The operator should prefer a usage-rated policy when one is available, so the per-driver fixed cost stays small.
 
@@ -163,7 +167,7 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Return hold](RETURN_HOLD.md) — going offline during a return, and what that forfeits
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
-- [Privacy](PRIVACY.md) — live location, the home address, standby, and the engaged-time aggregates
+- [Privacy](PRIVACY.md) — live location, the home address, standby, the identity key kept after deletion, and the engaged-time aggregates
 - [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
 - [Cost engine](COST_ENGINE.md) — per-driver fixed costs, onboarding costs, and carry-forward
 - [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, how many drivers are notified and in what order, the idle threshold, the dormant stretch, the carry-forward cap, when to suggest the prompt, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin

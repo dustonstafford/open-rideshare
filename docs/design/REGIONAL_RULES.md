@@ -79,6 +79,8 @@ The waiting period has two slices. The first is from log on until the driver acc
 
 Offline standby is a different state. The app may be open, and the driver may have opted into demand notices, but the driver is offline. The driver cannot be dispatched and cannot accept a request. The design intends that standby is not this waiting period, because the driver is not available to receive or accept requests. Whether California, or an insurer, treats standby as logged on and available is open. This paragraph is not a coverage opinion. See [open question 32](../OPEN_QUESTIONS.md) and [Driver flow](DRIVER_FLOW.md). This is not legal advice.
 
+California transportation network company coverage applies when the driver is logged on and available, or when the driver is on a ride. A driver who is registered and offline is outside that requirement. The design reads that as no transportation network company coverage for that offline driver under this statute. Some policies still charge per rostered driver, or charge a minimum premium. That is why a dormant driver is removed from the roster where the policy allows. Whether standby counts as logged on and available stays open, above. This paragraph is not a coverage opinion. See [Driver flow](DRIVER_FLOW.md). This is not legal advice.
+
 When the operator uses the California amounts, two coverages stay with the operator for every driver. The per-period choice cannot move them. A custom setting can use different amounts. Off does not apply these California figures.
 
 - Excess coverage of at least $200,000 per occurrence for the waiting period. It insures the operator and the driver for liability above the waiting-period primary limits.

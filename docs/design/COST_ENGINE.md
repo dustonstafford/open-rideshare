@@ -67,11 +67,11 @@ A new operator has no history. That operator enters an expected usage. The rate 
 
 Each period, the engine compares what was collected in each category with the actual cost. The next period's rate changes automatically from that comparison. How far the rate moves in one period is [open question 39](../OPEN_QUESTIONS.md). The change is forward only. Money already collected is not moved from one driver to another.
 
-A one-time onboarding cost, such as a background check, is recovered from that driver's first rides. How many rides, and the amortization, are [open question 40](../OPEN_QUESTIONS.md). The cost stays with that driver.
+A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded over those rides, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward. How many rides is [open question 40](../OPEN_QUESTIONS.md). The cost stays with that driver.
 
-If a period ends with part of a driver's attributed cost uncollected, that amount rolls onto that driver's later rides. The cap on the carry-forward is [open question 43](../OPEN_QUESTIONS.md). It does not move to another driver.
+If a period ends with part of a driver's attributed cost uncollected, that amount rolls onto that driver's later rides. The onboarding remainder is included. The cap on the carry-forward is [open question 43](../OPEN_QUESTIONS.md). While the driver is still on the network, it does not move to another driver.
 
-Who pays a balance left when a driver leaves, or a cost that cannot be attributed to a driver, is [open question 44](../OPEN_QUESTIONS.md). Neither answer is chosen.
+Leaving with an unpaid balance is discouraged. The balance stays attached to that driver's verified identity, so a new account does not clear it. See [Driver flow](DRIVER_FLOW.md). If the driver leaves with a balance anyway, that amount becomes an operator cost. A cost that cannot be attributed to a driver is the same kind of operator cost. The operator can apply it to rides through this engine as its own labeled cost line. That line is a deliberate, bounded exception to no redistribution. There is still no fee to join, no fee to be online, and no direct bill to the driver. See [open question 44](../OPEN_QUESTIONS.md).
 
 ## Dormant drivers
 
@@ -91,7 +91,7 @@ When it is on, the operator types the fee amounts. The span choices for per-mile
 
 The driver line and the operator line stay separate. The booking view stays the total fare, the make and model, and the timeline. It does not show these lines.
 
-The receipt still lists every cent. Each operator line is labeled with its cost type, such as ride-period insurance or card processing. The lines still add up to the amount charged, to the cent.
+The receipt still lists every cent. Each operator line is labeled with its cost type, such as ride-period insurance, card processing, or a residual operator cost. The lines still add up to the amount charged, to the cent. The booking view does not show that label.
 
 ## See also
 
@@ -100,5 +100,6 @@ The receipt still lists every cent. Each operator line is labeled with its cost 
 - [Regional rules](REGIONAL_RULES.md) — coverage periods and the per-driver split
 - [Operator signals](OPERATOR_SIGNALS.md) — price signals from these fees
 - [Driver flow](DRIVER_FLOW.md) — dormant status, separate from standby
-- [Open questions](../OPEN_QUESTIONS.md) — smoothing, the first rides for an onboarding cost, the estimate threshold, the dormant stretch, the carry-forward cap, and a residual balance
+- [Privacy](PRIVACY.md) — the identity key kept after account deletion
+- [Open questions](../OPEN_QUESTIONS.md) — smoothing, how many first rides, the estimate threshold, the dormant stretch, and the carry-forward cap
 - [Decisions](../DECISIONS.md)

@@ -12,9 +12,16 @@ During the rider's standby window, the rider does not see the names, cars, or lo
 
 The engaged-time tracker is a different record. It is always on. For each ride it stores the engaged minutes, the engaged miles, a tag for the pickup jurisdiction, and the net earnings. For each earnings period it stores the sums of those ride records. The tag names the jurisdiction whose wage applies. It is not a street address. The record does not store the route, and it does not store any other location history. The operator's reference report uses those aggregates. A driver can see their own totals. See [Regional rules](REGIONAL_RULES.md).
 
+A driver is bound to a verified identity key so that opening and closing accounts does not shed a balance or buy the same onboarding check again. The key is a salted, keyed hash of the license number and the issuing state. The raw license number is not the key. See [Driver flow](DRIVER_FLOW.md).
+
+When a driver deletes the account, the software keeps only three things: that hashed identity key, any outstanding balance, and the onboarding-cost record. That is the minimum retention. The raw license number is not kept. The privacy notice discloses this record, and it states the basis as fraud and security prevention. Whether a California Consumer Privacy Act or California Privacy Rights Act deletion exception covers the record needs legal review. This is not legal advice.
+
+The same kind of binding for riders is out of scope for now.
+
 ## See also
 
-- [Driver flow](DRIVER_FLOW.md) — the share window, clock-off, and offline standby
+- [Driver flow](DRIVER_FLOW.md) — the share window, clock-off, offline standby, and the identity key
+- [Cost engine](COST_ENGINE.md) — a balance left when a driver leaves, which the operator can apply as a labeled cost line
 - [Regional rules](REGIONAL_RULES.md) — the engaged-time tracker and the operator's reference report
 - [Rider flow](RIDER_FLOW.md) — what the rider sees before pickup, and the count of drivers asked
 - [Open questions](../OPEN_QUESTIONS.md) — a private clock-off check
