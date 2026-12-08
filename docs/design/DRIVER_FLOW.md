@@ -1,6 +1,6 @@
 # Driver flow
 
-A driver taps to go online. Online means the driver is ready to take a ride now. Once the driver is online, rides auto-accept.
+A driver taps to go online. Online means the driver is ready to take a ride now. Once the driver is online, rides auto-accept. A driver can instead choose offline standby, which is offline and cannot be booked. See below.
 
 A driver who has turned on ride chaining can also be booked during a trip, for a next pickup near the coming dropoff. See [Ride chaining](RIDE_CHAINING.md).
 
@@ -51,6 +51,26 @@ The driver has a quick-offline toggle. Going offline takes effect after the 30-s
 In hybrid mode, the driver finishes the current ride and is hidden from new riders while editing their price.
 
 Tapping offline during a return hold shows a warning with the return amount at stake. That manual tap forfeits the return charge. A lost signal does not. See [Return hold](RETURN_HOLD.md).
+
+## Offline standby
+
+Online time with no accepted ride is the waiting period, and that period carries insurance cost. The app discourages sitting online while no one is requesting a ride. It nudges the driver to go offline then, and it notifies the driver to come online when riders are looking. See [Regional rules](REGIONAL_RULES.md). Whether standby itself counts as that waiting period is [open question 32](../OPEN_QUESTIONS.md). This is not legal advice.
+
+Offline standby is opt-in. The driver chooses it. On standby the driver is offline. The driver is not available, cannot be dispatched, and cannot accept a request. The driver has opted into demand notices.
+
+Standby shares only what the candidacy check needs. That is a coarse area, or a home or base point the driver saved, the driver's published rates, and optional hours for notices. When the driver sets those hours, notices go only inside them. The share runs only while standby is on. It is not a location trail. The rider does not see the home or the base. See [Privacy](PRIVACY.md).
+
+When a rider is looking, and a standby driver would be a top candidate if that driver were online, the app sends a notice. Top candidate means the rank that driver would have under the rider's settings and under Best Match. Tapping the notice puts the driver online and shows that request. The notice does not book the ride. The app can also send an aggregate nudge that riders are looking nearby. That nudge does not name a rider and does not show a rider's pin. When several standby drivers qualify, who is notified, and in what order, is [open question 33](../OPEN_QUESTIONS.md).
+
+When the driver has been online with no requests for a while, the app suggests going offline into standby. The operator sets that length of time. No default length is given. See [open question 34](../OPEN_QUESTIONS.md). The suggestion tells the driver they will not miss out: they will be notified when someone is looking and they would be a top candidate. The same screen says a notice is not guaranteed, because the rider may match a driver who is already online. It does not promise a ride.
+
+The screen says:
+
+> No requests for a while. You can go offline and turn on standby. We'll notify you when a rider is looking and you would be a top candidate. That notice is not guaranteed. The rider may match a driver who is already online. This does not promise you a ride.
+
+Going offline still waits 30 seconds, including when the driver chooses standby. The suggestion does not take the driver offline. There is no minimum number of hours, no lockout, and no forced offline for being idle. Cancels in a row still put the driver offline, on the rule already set. These are nudges. In California, Proposition 22 is the reason a platform does not require hours or punish going offline. This is not legal advice.
+
+A standby driver does not appear on the rider's booking list. The rider cannot book that driver until the driver is online. Whether the list may show a driver who is coming online, with a longer pickup time, is [open question 35](../OPEN_QUESTIONS.md).
 
 ## Dropoff zone
 
@@ -129,7 +149,7 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Return hold](RETURN_HOLD.md) — going offline during a return, and what that forfeits
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
-- [Privacy](PRIVACY.md) — live location, the home address, and the engaged-time aggregates
+- [Privacy](PRIVACY.md) — live location, the home address, standby, and the engaged-time aggregates
 - [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
-- [Open questions](../OPEN_QUESTIONS.md) — no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
+- [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, notice order, the idle threshold, a driver coming online, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
 - [Decisions](../DECISIONS.md)

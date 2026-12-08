@@ -6,11 +6,13 @@ From the moment a ride is booked until pickup, the driver's live location is sha
 
 A driver's home address, used for clock-off and for heading home, is personal data too. The aim is to keep it on the driver's device. A clock-off check should send only the travel-time estimate it needs. A return charge to home needs a distance computation that does not show the rider where the driver lives. How to do either one is open. See [Driver flow](DRIVER_FLOW.md) and [open question 20](../OPEN_QUESTIONS.md).
 
+Offline standby shares only what a candidacy check needs, and only while standby is on. That is a coarse area, or a home or base point the driver saved, the driver's published rates, and optional notice hours. It is not a location trail. The coarse area is not a street-by-street history. A saved home or base used for this check is not shown to the rider. An aggregate notice that riders are looking nearby does not name a rider and does not show a rider's pin. When standby is off, that coarse location is not shared for this check. See [Driver flow](DRIVER_FLOW.md).
+
 The engaged-time tracker is a different record. It is always on. For each ride it stores the engaged minutes, the engaged miles, a tag for the pickup jurisdiction, and the net earnings. For each earnings period it stores the sums of those ride records. The tag names the jurisdiction whose wage applies. It is not a street address. The record does not store the route, and it does not store any other location history. The operator's reference report uses those aggregates. A driver can see their own totals. See [Regional rules](REGIONAL_RULES.md).
 
 ## See also
 
-- [Driver flow](DRIVER_FLOW.md) — the share window, and clock-off
+- [Driver flow](DRIVER_FLOW.md) — the share window, clock-off, and offline standby
 - [Regional rules](REGIONAL_RULES.md) — the engaged-time tracker and the operator's reference report
 - [Rider flow](RIDER_FLOW.md) — what the rider sees before pickup
 - [Open questions](../OPEN_QUESTIONS.md) — a private clock-off check

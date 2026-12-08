@@ -18,7 +18,7 @@ Ratings, written reports, and comments still exist. They are not the main way th
 
 The dashboard follows [Privacy](PRIVACY.md). It shows aggregates. It does not show an individual location trail. It does not show one rider's path or one driver's path. An area on the dashboard is a bucket of many trips, not a street-by-street history. How those areas are drawn is open.
 
-Driver-facing demand information, a reliability badge a rider can see, and drivers having a say in operator settings are not part of this design. They are parked. See [open questions](../OPEN_QUESTIONS.md).
+A driver hears that riders are looking through offline standby. See [Driver flow](DRIVER_FLOW.md). A reliability badge a rider can see, and drivers having a say in operator settings, are not part of this design. They are parked. See [open questions](../OPEN_QUESTIONS.md).
 
 This is not legal advice.
 

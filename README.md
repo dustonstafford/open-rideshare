@@ -35,7 +35,7 @@ Early planning. Contributions are welcome. This repository has no application co
 - [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator
 - [Auto-tuning](docs/design/AUTO_TUNING.md) — one goal per market-tuning setting, from real paid trips
 - [Rider flow](docs/design/RIDER_FLOW.md) — Best Match, the driver list, and what each listing shows
-- [Driver flow](docs/design/DRIVER_FLOW.md) — going online, auto-accept, the grace window, and price changes
+- [Driver flow](docs/design/DRIVER_FLOW.md) — going online, offline standby, auto-accept, the grace window, and price changes
 - [Reviews](docs/design/REVIEWS.md) — who can rate a driver
 - [Cancellation](docs/design/CANCELLATION.md) — who is charged when a trip is cancelled
 - [Routing](docs/design/ROUTING.md) — open routing engines, traffic data, and driver navigation
