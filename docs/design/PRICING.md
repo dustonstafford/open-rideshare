@@ -36,7 +36,7 @@ The pickup empty drive is added. The return empty drive is added when the trip l
 
 If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from the operator's rate floors. See [Regional rules](REGIONAL_RULES.md). Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. See [open questions](../OPEN_QUESTIONS.md).
 
-The rider's main ride view shows each option's total cost. It does not show the driver line or the operator line. There is no setting to add that split. The total locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
+The booking view shows each option's total fare, the car's make and model, and the time timeline. The total fare is the only price, and it is the maximum that can be charged. It does not show the driver line or the operator line. There is no setting to add that split. The total locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
 
 A later booking can take the return charge off a quote that already locked, or cut the return back to the progress the driver has made. The rest of the quote stays. See [Ride chaining](RIDE_CHAINING.md).
 
@@ -63,9 +63,9 @@ When the pass-through is built into the fare, the operator may use any combinati
 
 Each component above 0 is charged to the rider. Together they are the operator line. The driver line is the driver's charge from the driver's own rates, at or above the floors. On the driver app, in earnings and trip details, and on the operator dashboard and reports, those two lines are always separate. Operator money is never taken from the driver line or added into it. Driver money is never in the operator line. That split is a core rule. The percentage is a percentage of the driver's fare, added on the operator line for the rider to pay. It is not part of the driver's net earnings.
 
-The rider's main ride view shows the list of planned ride options and each option's total cost. It does not show the two lines. There is no setting to show them. The total the rider sees, and the two lines kept for the driver and the operator, lock when the rider books. A later change applies to a new quote. A booked trip keeps what it locked.
+The booking view shows the list of options, and for each one only the total fare, the make and model, and the timeline. It does not show the two lines. There is no setting to show them. The total the rider sees locks when the rider books. A later change applies to a new quote. A booked trip keeps the total it locked.
 
-Whether the California Public Utilities Commission, or another California rule, requires specific fare disclosure or receipt contents for riders is open. If it does, meet it with a minimal receipt available after the ride, not on the main ride view. See [question 29](../OPEN_QUESTIONS.md). This is not legal advice.
+After the ride, the receipt is always available. It shows any return-hold release as a discount. It shows the driver lines and the operator lines for the amount charged. Those lines add up to the amount charged, to the cent, with no rounding slack. The breakdown is only on the receipt. Whether California requires particular fare disclosure is open. This receipt is where that disclosure goes if the law requires it. See [question 29](../OPEN_QUESTIONS.md). This is not legal advice.
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return as well. That wider span adds the billed return miles to the per-mile amount, and the minutes of that return to the per-minute amount. See [question 27](../OPEN_QUESTIONS.md).
 

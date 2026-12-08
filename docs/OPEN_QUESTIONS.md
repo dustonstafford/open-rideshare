@@ -6,7 +6,7 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects the pass-through in the fare, as a monthly subscription, or both. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The rider's main ride view shows each option's total cost and does not show the split. The subscription is only for a truly fixed monthly cost. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. No redistribution of costs. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects the pass-through in the fare, as a monthly subscription, or both. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline, and does not show the split. The receipt after the ride shows where the amount charged went. The subscription is only for a truly fixed monthly cost. A usage-rated cost is allocated by engaged miles and minutes and trued up each earnings period. Shared fixed costs are allocated by usage share. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
@@ -166,15 +166,15 @@ In California, a subscription charged to a driver whose earnings are at or below
 
 Not decided. It needs a check of the California Public Utilities Commission rules, and of any other California rule on fare disclosure or receipts. This is not legal advice.
 
-The rider's main ride view is a core rule. It shows the list of planned ride options and each option's total cost. It does not show a driver line or an operator line. There is no setting to add that split. The two lines stay on the driver and operator views. See [Rider flow](design/RIDER_FLOW.md) and [Pricing](design/PRICING.md).
+The booking view is a core rule. Each option shows only the total fare, the car's make and model, and the time timeline. It does not show a driver line or an operator line. There is no setting to add that split. See [Rider flow](design/RIDER_FLOW.md) and [Pricing](design/PRICING.md).
 
-If a rule requires specific disclosure or receipt contents, meet it with a minimal receipt available after the ride. Do not put that disclosure on the main ride view. What that receipt must contain is not recorded until the check is done.
+A receipt is always available after the ride. It shows any return-hold release as a discount, and a cent-by-cent breakdown of the amount charged. That receipt is where a required disclosure would go. What the law requires on it is not decided. Do not put that disclosure on the booking view.
 
 ## 30. What data estimates the expected return-hold release for Best Match?
 
 Not decided. A planned Best Match ranks ride options by the upfront total minus the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. The source of that estimate is not chosen. It is not a location trail of one rider. See [Rider flow](design/RIDER_FLOW.md) and [Return hold](design/RETURN_HOLD.md).
 
-The price shown stays the upfront total, the maximum that can be charged. Best Match changes order and selection only. Whether a small "likely lower" hint fits the minimal rider view is also open.
+The price shown stays the total fare, the maximum that can be charged. The booking view is that total, the make and model, and the time timeline. Best Match changes order and selection only. Whether a small "likely lower" hint fits that view is also open.
 
 ## 31. Should Best Match be the default way a rider picks?
 

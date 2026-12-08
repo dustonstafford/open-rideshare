@@ -2,9 +2,9 @@
 
 A rider has two ways to pick a driver.
 
-**Best Match** is one tap when the price on screen is still current. It balances the fare and the wait, and it shows both: the fare, and the time until pickup.
+**Best Match** is one tap when the price on screen is still current. It balances the fare and the wait. The result uses the same booking view as every other option.
 
-A later Best Match is planned. It is not this rule yet. It ranks the ride options by the estimated cost after the return hold settles. See [Return hold](RETURN_HOLD.md). For each option, estimate the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. Rank by the upfront total minus that expected release. The price on the list stays the upfront total. That total is the maximum that can be charged. There is no surprise charge. Best Match changes the order and the selection only. The rider view stays the list and each option's price. Whether a small hint such as "likely lower" fits that minimal view is open. What data the estimate uses, and whether this Best Match is the default way a rider picks, are open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
+A later Best Match is planned. It is not this rule yet. It ranks the ride options by the estimated cost after the return hold settles. See [Return hold](RETURN_HOLD.md). For each option, estimate the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. Rank by the upfront total minus that expected release. The price on the list stays the total fare. That total is the maximum that can be charged. There is no surprise charge. Best Match changes the order and the selection only. The booking view stays the same. Whether a small hint such as "likely lower" fits that minimal view is open. What data the estimate uses, and whether this Best Match is the default way a rider picks, are open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
 
 **The list** is the other way. The rider's saved preferences are already applied. The rider can change the sort and the filter. The list auto-refreshes every 30 seconds or less.
 
@@ -12,20 +12,21 @@ Tapping a driver, in Best Match or in the list, re-checks that driver's current 
 
 ## What each listing shows
 
-The rider's main ride view is minimalist. This is a core rule. It shows the list of planned ride options and each option's total cost. It does not show the driver's charge and the operator's charge as separate lines. There is no setting to show that split.
+The booking view is minimalist. This is a core rule. Each driver option, including Best Match, shows only three things.
 
-Every driver in the list, and the Best Match result, shows:
+- The total fare. That is the only price. It is the maximum that can be charged.
+- The car's make and model.
+- A progress line, drawn as a timeline, in this order: the time until pickup, the pickup clock time, the ride length in time, and the drop-off clock time.
 
-- the driver's rating
-- written reviews
-- the car's make and model
-- the total cost
-- the estimated pickup time
-- the estimated dropoff time
+Nothing else about the price is on that view. There is no driver line, no operator line, and no setting to add them. The times come from the [routing](ROUTING.md) estimate. Whether a small "likely lower" hint fits this view is open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
 
-The total is the only price on that view. Whether a California rule requires more fare disclosure, or a receipt, is open. If it does, that disclosure is a minimal receipt after the ride, not on this view. See [open question 29](../OPEN_QUESTIONS.md).
+## Receipt
 
-Pickup time and dropoff time come from the [routing](ROUTING.md) estimate.
+After the ride, a receipt is always available. This is a core rule. It is not on the booking view.
+
+The receipt shows any return-hold release as a discount the rider received. It then shows where every cent of the amount charged went. The driver lines are the driver's own parts, such as the per-minute part, the per-mile part, the pickup drive, any wait that was charged, and the return charge that was earned. The operator lines are each operator fee and each cost pass-through. Those lines add up to the amount charged, to the cent. Nothing is left over, and nothing is added to force a round number.
+
+That receipt is also the place for any California fare disclosure. What the law requires is still open. See [open question 29](../OPEN_QUESTIONS.md) and [Return hold](RETURN_HOLD.md). This is not legal advice.
 
 ## Pickup area
 
@@ -85,7 +86,7 @@ After a cancel outside the grace window, or a no-show, the affected person can l
 
 ## License plate
 
-The listing shows the license plate. That is a safety suggestion so the rider gets in the right car. It is not a check that the plate is real, and it is not a verification of the make or model.
+The license plate is shown after booking, when the rider is meeting the car. It is not on the booking list. It is a safety suggestion so the rider gets in the right car. It is not a check that the plate is real, and it is not a verification of the make or model.
 
 ## See also
 
