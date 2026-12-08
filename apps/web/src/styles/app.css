@@ -478,6 +478,24 @@ img { max-width: 100%; }
   font-size: 20px;
 }
 .switch-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-weight: 600; }
+.presence {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 8px 0 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
+}
+.presence button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 650;
+}
+.presence button.is-on { background: var(--accent); color: #fff; }
 .link-row { display: flex; gap: 8px; justify-content: center; }
 .link-row button, .text-button {
   background: transparent;

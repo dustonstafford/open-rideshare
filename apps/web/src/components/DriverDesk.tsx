@@ -68,14 +68,14 @@ export function DriverDesk({
       {view === 'home' && (
         <section className="sheet tall" aria-labelledby="driver-home-title">
           <h1 id="driver-home-title">{online ? 'You are online' : 'You are offline'}</h1>
-          <label className="switch-row">
-            <input
-              type="checkbox"
-              checked={online}
-              onChange={(event) => setOnline(event.target.checked)}
-            />
-            <span>{online ? 'Go offline' : 'Go online'}</span>
-          </label>
+          <div className="presence" role="group" aria-label="Online or offline">
+            <button type="button" aria-pressed={online} className={online ? 'is-on' : ''} onClick={() => setOnline(true)}>
+              Online
+            </button>
+            <button type="button" aria-pressed={!online} className={online ? '' : 'is-on'} onClick={() => setOnline(false)}>
+              Offline
+            </button>
+          </div>
           <DriverFiltersForm filters={filters} onChange={setFilters} />
           {online && offer && (
             <button type="button" className="offer-peek" onClick={() => setView('offer')}>
