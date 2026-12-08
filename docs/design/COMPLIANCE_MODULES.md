@@ -6,7 +6,7 @@ Three compliance tools are separate modules. Each one is off until the operator 
 - Insurance requirements. Transportation network company coverage per period, the required limits, proof documents, and expiry monitoring.
 - Background checks. A check before a driver can go online, when the operator turns this module on.
 
-License checks and vehicle checks stay their own switches. Their on or off default is still open. See [open question 10](../OPEN_QUESTIONS.md).
+License checks stay their own switch. Whether that switch starts on or off is still open. There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. See [open question 10](../OPEN_QUESTIONS.md).
 
 The platform does not determine the legal requirements for a service. The operator researches the place where they carry passengers. This is not legal advice.
 
@@ -30,7 +30,7 @@ The operator confirms they have researched those rules. The confirmation is an a
 
 An example preset is offered by name. The operator applies it only by choosing it. A preset is not a default. Leaving the preset unused means the operator types the values themselves.
 
-Applying a preset copies that preset's figures into the module. The operator can change any copied figure before saving. The note above stays on screen. The acknowledgement is still required.
+Applying a preset copies that preset's figures into the module. The operator can change copied wage and insurance figures before saving. Driver age, driving history, vehicle type, seat count, and a vehicle inspection interval copied from a preset cannot be changed. The note above stays on screen. The acknowledgement is still required.
 
 How an operator who covers more than one jurisdiction would use a module per region is [open question 45](../OPEN_QUESTIONS.md). A record of later module changes, beyond the acknowledgement at setup, is [open question 46](../OPEN_QUESTIONS.md).
 

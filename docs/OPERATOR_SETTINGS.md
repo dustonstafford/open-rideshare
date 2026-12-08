@@ -46,7 +46,7 @@ Driver wage rules, insurance requirements, and background checks are compliance 
 | Driver insurance disclosure | Off | On or off | Off by default. When on, the driver agreement states the coverage and limits the operator provides, that a personal auto policy does not cover platform use, and that the personal policy does not provide collision or comprehensive from log-on to log-off. That text is Public Utilities Code section 5432. Medical payments coverage is not a required limit in section 5433. The California example preset includes this disclosure when the operator applies the preset. The operator can turn it off before saving. See [Insurance](design/INSURANCE.md). |
 | Fallback for each coverage type | Driver policy, then operator policy, then block | That chain, or a shortcut: accept driver coverage, require driver coverage, or always provide | Driver policy is primary when it meets the limit. Otherwise the operator policy is the fallback. Otherwise that period is blocked, with a reason. Require means no operator policy is attached. Always provide marks the operator policy primary. Only the primary policy's cost for that type is charged, on that driver's fares. Unknown verification counts as not covered. |
 | Background check module | Off | On or off | Off until the operator turns it on. While it is off, a driver is not asked for a check. Setup asks how long a completed check stays valid. No length is shipped. |
-| Vehicle checks | TBD | On or off | Requirements differ by place, so the local operator switches these checks on or off. |
+| Vehicle year, vehicle age, make, model, door count, or driver age | None | Not a setting | An operator cannot set these. There is no screen for them. The only eligibility limits are the legal minimums in a state preset, and those minimums cannot be edited. See [Not configurable](#not-configurable). |
 | Other built-in driver checks | TBD | On or off, for each check | Requirements differ by place, so any further check built into the software is its own switch. |
 | Routing engine | Valhalla | Valhalla, OSRM, GraphHopper, or another OpenStreetMap engine the operator runs | The operator runs the engine for their service. The routing note recommends Valhalla, and names OSRM and GraphHopper as fit alternatives. This is local setup, not a fare knob. |
 | Traffic feed | None | A feed the operator has the rights to use, or none | No outside feed is the default. An operator can load one for a region when they have the rights. The feed is a source of speeds, not a fare multiplier. |
@@ -136,6 +136,24 @@ The operator may adjust these only inside tight bounds around a tested default. 
 | Decline grace window | 45 seconds | TBD | The driver gets a short chance to decline a ride that auto-accepted. Auto-tuning sets the length just past how long drivers take to decline. The percentile is TBD. The operator may move the length only inside tight bounds around 45 seconds. Those bounds are not set. |
 | Reviews before a user is no longer new | TBD | TBD | A user counts as new until they reach this count. No count is given, and no bounds are given. Auto-tuning of this count is deferred. |
 
+## Not configurable
+
+These are not settings. The software has no field for them, and an operator cannot add one.
+
+- Vehicle year
+- Vehicle age
+- Make
+- Model
+- Door count
+- Driver age
+- Any other limit of the same kind, including a minimum or a maximum on those facts
+
+The only eligibility limits are legal minimums built into a state preset. They are not operator-adjustable. The operator can choose to apply a preset. The operator cannot change the age, the driving history, the vehicle types, the seat count, or the inspection interval inside it. With no preset applied, the software does not impose a driver age or a vehicle limit.
+
+An insurer may still require an age or a vehicle limit in the policy. That requirement is handled with the insurer, outside this software. The app does not collect it as an operator setting.
+
+The California example is in [Regional rules](design/REGIONAL_RULES.md). This is not legal advice.
+
 ## Core rules
 
 These are fixed in the software. An operator cannot change them, and they are not a rider's or a driver's setting.
@@ -148,6 +166,7 @@ These are fixed in the software. An operator cannot change them, and they are no
 | Return pay follows real progress | A return charge is paid only for progress the driver made, using the closest point reached during the hold. The unearned part is released to the rider. | Driving in circles, or driving away, earns nothing. See [Return hold](design/RETURN_HOLD.md). |
 | Automatic reviews are labeled | An automatic review is clearly marked as automatic. The label cannot be turned off. | The label keeps it distinct from a review a person wrote. The operator can still turn the review itself off. That switch is above. |
 | Driver-set base rates | Drivers set their own per-mile and per-minute rates. When live booking requests outnumber available drivers, a high-demand adjustment follows that ratio, stops at the operator's cap, and goes entirely to the driver. The default cap is 50% of the driver's fare before the adjustment. The quote falls as more drivers become available. The total locks on booking. Saved rides do not count. | The base price stays the driver's. The adjustment is only for a live shortage of drivers, and the driver receives it. |
+| No operator vehicle or driver-age limits | There is no setting for vehicle year, vehicle age, make, model, door count, or driver age. A state preset may include legal minimums. Those minimums cannot be edited. An insurer's own age or vehicle limit is handled with the insurer, outside the software. | An operator does not get to narrow who can drive by the car's year or the driver's age. The law in a preset can. A policy the insurer writes is not a software setting. |
 | Compliance modules stay off | Driver wage rules, insurance requirements, and background checks stay off until the operator turns that module on. The platform does not enable a module, choose a preset, or change a floor or a limit from where the operator is, where a driver is, or where a ride is picked up. Selecting a region does not do that either. Setup asks the operator to acknowledge that they researched the rules. A note says the platform does not determine legal requirements. | A place with none of these rules can run with no extra fields. A place that has them gets a short setup for that module only. The software does not decide the law. |
 | Return tests leave the rider's price | A test may change only how a driver earns the return charge, and only during the drive back toward the booking distance, to the zone or toward home. It never changes the rider's quoted price, before the ride or during it. The hold never exceeds the quoted return charge. Testing is disclosed in public. | The return is where a test can learn. The price the rider locked is not a test. |
 | No in-grace money or star penalty | A cancel inside the grace window has no money penalty and no star penalty. There is no automatic review and no rating from the other person. The operator cannot add one. | Drivers set their own trade-offs. A charge or a star hit for declining would push them to take a specific ride. |
