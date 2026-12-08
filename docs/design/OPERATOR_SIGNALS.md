@@ -12,7 +12,7 @@ The operator dashboard shows these signals in aggregate. The list below is examp
 - Drivers and riders joining, and drivers and riders leaving.
 - How the operator's fees and cost pass-throughs relate to how often riders book.
 
-Those fees are cost-matched. Each one is tagged to the real cost it recovers, in the unit that cost uses. A mismatch shows a warning. Each period, the cost report compares what was collected in a category with the actual cost and recommends a forward change to the fee. The signal riders and drivers see is then closer to the cost, rather than an unmarked add-on. See [Pricing](PRICING.md).
+Those fees are cost-matched. The cost engine derives them from the bills, so the operator does not pick the unit. A mismatch shows a warning, and that warning belongs to the manual override. Each period, what was collected is compared with the actual cost, and the next rate changes automatically. How fast it moves is open. The signal riders and drivers see is then closer to the cost, rather than an unmarked add-on. See [Pricing](PRICING.md) and [Cost engine](COST_ENGINE.md).
 
 A decline figure on this dashboard is an aggregate for the operator. It is not an acceptance rate on a profile, and it is not a rider filter. See [Operator settings](../OPERATOR_SETTINGS.md).
 

@@ -28,6 +28,7 @@ Early planning. Contributions are welcome. This repository has no application co
 - [Decisions](docs/DECISIONS.md) — choices already made, and why
 - [Open questions](docs/OPEN_QUESTIONS.md) — what is still unresolved
 - [Pricing](docs/design/PRICING.md) — per-mile and per-minute rates, an upfront quote, and empty drives
+- [Cost engine](docs/design/COST_ENGINE.md) — operator bills become fee lines automatically
 - [Return hold](docs/design/RETURN_HOLD.md) — the pending return charge and partial pay
 - [Ride chaining](docs/design/RIDE_CHAINING.md) — an opt-in next pickup near the dropoff
 - [Regional rules](docs/design/REGIONAL_RULES.md) — local law as settings an operator fills in
