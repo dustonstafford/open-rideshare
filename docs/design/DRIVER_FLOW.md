@@ -116,7 +116,7 @@ Cancels in a row also put the driver offline. The default is 2. The operator set
 
 ## Live location
 
-From booking until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops the moment the ride starts. Sharing also stops the moment the ride is canceled. Live location is the most sensitive data this software handles. It must be minimized. See [Privacy](PRIVACY.md).
+From booking until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops once the rider is picked up. Sharing also stops the moment the ride is canceled. Once the rider is picked up, the rider's phone stops sharing its location. The driver's GPS covers the trip. Live location is the most sensitive data this software handles. It must be minimized. See [Privacy](PRIVACY.md).
 
 Driver background GPS is web-only for now. Where that build cannot read a background position, the route estimate fills the miles and minutes. The app stays ready to wrap with Capacitor so an operator can publish their own store apps. See [Self-hosting](SELF_HOSTING.md).
 
@@ -219,6 +219,12 @@ A safety report flags the driver for operator review. The account stays active, 
 
 If the operator applied the California preset, a zero-tolerance complaint sets `safetyHold` to `suspended` when it is filed. The driver cannot go online until the operator finishes the investigation. The account stays open. See [Operator signals](OPERATOR_SIGNALS.md) and [Driver records](DRIVER_DATA.md). This is not legal advice.
 
+## Traffic traces and navigation
+
+Onboarding tells the driver that locations from the drive to the pickup and from the trip can be used to build road speeds. Those traces are map-matched and then aggregated. A speed is stored for a road segment, not as a profile of that driver. A segment speed is used only after enough distinct trips contribute. The default is 5. Raw traces are deleted within 7 days at most. Online time with no ride is not part of this by default. If the operator turns idle location probes on, the driver can opt in. That operator setting is off unless the operator turns it on, and the driver's own switch stays off until the driver turns it on. The rider's location is not used. Once the rider is picked up, the rider's phone stops sharing its location.
+
+The current driver app is a web page. An operator can wrap that build with Capacitor. Turn-by-turn is handed off to Google Maps, Waze, or Apple Maps. While the web page is in the background, GPS stops. Where the running build cannot read a background position, the gap is filled from the route. The ride's state is on the server, so opening this app again resumes the trip. See [Routing](ROUTING.md).
+
 ## Deferred
 
 A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md).
@@ -235,7 +241,8 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
 - [Compliance modules](COMPLIANCE_MODULES.md) — background checks and insurance requirements start off
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
-- [Privacy](PRIVACY.md) — live location, the home address, standby, the identity key kept after deletion, and the engaged-time aggregates
+- [Privacy](PRIVACY.md) — live location, the home address, standby, traffic traces, the identity key kept after deletion, and the engaged-time aggregates
+- [Routing](ROUTING.md) — the navigation handoff, and GPS gaps while the app is backgrounded
 - [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
 - [Cost engine](COST_ENGINE.md) — per-driver fixed costs, expected usage, onboarding costs, and carry-forward
 - [Driver records](DRIVER_DATA.md) — ledger, identity fingerprint, and documents

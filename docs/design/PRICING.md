@@ -28,9 +28,9 @@ An optional warning when a floor is below the checklist amounts the operator ent
 
 ## The quote
 
-The quote is built from the [route estimate](ROUTING.md): the miles, and the predicted minutes.
+The quote is built from the [route estimate](ROUTING.md): the expected miles, and the expected minutes. Those times are estimates.
 
-The occupied trip is the per-mile rate times the miles from pickup to dropoff, plus the per-minute rate times the predicted minutes of that same route.
+The occupied trip on the quote is the per-mile rate times the expected miles from pickup to dropoff, plus the per-minute rate times the expected minutes of that same route. The final fare uses measured miles and measured minutes where GPS recorded the drive, and route-filled miles and minutes in the gaps. The quoted total remains the maximum that can be charged. See [Routing](ROUTING.md).
 
 The pickup empty drive is added. The return empty drive is added when the trip leaves the driver farther from the target than they started. Both are described below.
 
@@ -76,7 +76,7 @@ Each component above 0 is charged to the rider. Together they are the operator l
 
 The booking view shows the list of options, and for each one only the total fare, the make and model, and the timeline. It does not show the two lines. There is no setting to show them. The total the rider sees locks when the rider books. A later change applies to a new quote. A booked trip keeps the total it locked, unless the rider confirms a stop change. That confirmation replaces the locked total.
 
-After the ride, the receipt is always available. It shows any return-hold release as a discount. It shows the driver lines and the operator lines for the amount charged. Each operator line is labeled with its cost type. Those lines add up to the amount charged, to the cent, with no rounding slack. The breakdown is only on the receipt. Extra notices on the receipt are an operator setting. The California preset adds the zero-tolerance notice. Other fare-disclosure contents stay [open question 29](../OPEN_QUESTIONS.md). This is not legal advice.
+After the ride, the receipt is always available. It shows any return-hold release as a discount. It shows the driver lines and the operator lines for the amount charged. Each operator line is labeled with its cost type. Those lines add up to the amount charged, to the cent, with no rounding slack. The breakdown is only on the receipt. The receipt also shows a map of the occupied trip, with the exact start and end trimmed. See [Routing](ROUTING.md). Extra notices on the receipt are an operator setting. The California preset adds the zero-tolerance notice. The NIST Handbook 44 field list stays off until the operator turns it on. Other fare-disclosure contents stay [open question 29](../OPEN_QUESTIONS.md). This is not legal advice.
 
 On the default path, the cost engine counts the miles or minutes that incur the cost. Ride-period insurance uses the miles from accept to drop-off. Waiting-period insurance uses the time in the waiting period. The older span choice, from accept to drop-off or through the billed return, applies only when manual fee entry is on. See [question 27](../OPEN_QUESTIONS.md) and [Cost engine](COST_ENGINE.md).
 

@@ -28,11 +28,11 @@ Verified identity, proof of insurance, and ratings are already in scope, as reco
 
 ## 6. Which platform comes first?
 
-iOS, Android, and the web are all candidates. The first platform is undecided.
+Not decided. The current client is the web app in `apps/web`. An operator can wrap that same build with Capacitor and publish it to the Apple App Store or Google Play. Driver background GPS is web-only for now. A separate native codebase is not part of this design. See [Operator app](OPERATOR_APP.md) and [Routing](design/ROUTING.md).
 
 ## 7. What is the tech stack?
 
-Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md) and [Driver records](design/DRIVER_DATA.md). The client platform is still question 6. Whether the service is decentralized is still question 2. The web app in `apps/web` is the current client.
+Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Routing is a separate service the operator runs. It does not run inside Supabase. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md), [Driver records](design/DRIVER_DATA.md), and [Routing](design/ROUTING.md). The client platform is still question 6. Whether the service is decentralized is still question 2. The web app in `apps/web` is the current client.
 
 ## 8. What is the final name?
 
@@ -423,6 +423,38 @@ Research so far. The memo was checked on 2026-12-07. The sections below were rea
 ## 81. Whose Period 1 coverage applies when a driver is online for several operators at once?
 
 Not decided. This needs a lawyer. A driver may be online and waiting for several operators at the same time. Each of those operators can have the driver marked available. The product does not pick which policy applies during that wait. From acceptance until the trip ends, the driver is busy on every other operator, so that trip's Periods 2 and 3 and engaged time stay with the operator that accepted the ride. See [More than one operator](design/MULTI_OPERATOR.md) and [question 78](#78-may-a-driver-be-online-for-two-operators-at-once). This is not legal advice.
+
+## 82. How long are raw driver GPS traces kept?
+
+Decided. Raw traces are aggregated into road speeds and deleted within 7 days at most. A trace that has not been aggregated when 7 days pass is deleted and is not used as a speed. A route-filled segment is not a trace. The receipt keeps the miles, the minutes, and the trimmed route map. It does not keep the raw points. See [Routing](design/ROUTING.md) and [Privacy](design/PRIVACY.md).
+
+## 83. How many distinct trips must contribute before a segment speed is used?
+
+Decided. The count is an operator setting. The default is 5 distinct trips. A segment speed is used only after that many distinct trips contribute. The same count applies to a historical bucket and to a live speed. It is not the partial-pay exponent k. See [Routing](design/ROUTING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+
+## 84. How often does live traffic refresh?
+
+Decided. Live speeds refresh every 5 minutes. A live speed is still used only when the trip count in question 83 is met. See [Routing](design/ROUTING.md).
+
+## 85. Should the service accept third-party traffic data?
+
+Decided. A third-party traffic feed is an optional operator plug-in. It is off by default. Driver data stays the base. When the plug-in is on, it may supply a speed only for a segment that does not yet have a driver speed, and only from a feed the operator has the rights to store. It does not replace a driver speed. See [Routing](design/ROUTING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+
+## 86. How do the CCPA and the CPRA treat driver GPS traces used for traffic?
+
+Not decided. This needs a lawyer. It is not a product decision. This design does not assert a result. This is not legal advice. See the [lawyer questions](#lawyer-questions) list.
+
+## 87. Does the receipt show a map of the route?
+
+Decided. Yes. The receipt shows a map of the occupied trip. The exact start and the exact end are trimmed along the path. The trim distance is an operator setting. The default is 0.25 miles at the pickup and 0.25 miles at the dropoff. The distance cannot be 0. The miles and minutes are not trimmed. The drive to the pickup is not drawn. A trip shorter than twice the trim has no route line. The NIST Handbook 44 field list, which includes the start and end locations, stays off until the operator turns it on. What California requires on a receipt besides this map is question 29. See [Routing](design/ROUTING.md) and [Rider flow](design/RIDER_FLOW.md).
+
+## Lawyer questions
+
+These are for a lawyer. They are not product decisions. This design does not assert a result. This is not legal advice. Questions that already say they need a lawyer stay at their own numbers.
+
+### How do the CCPA and the CPRA treat driver GPS traces used for traffic?
+
+Not decided. A raw trace is personal data. The software aggregates a trace into a road speed and deletes it within 7 days at most. Whether a deletion request, or another rule under the California Consumer Privacy Act or the California Privacy Rights Act, changes that window, or treats the aggregate segment speed as a different record, is not answered. Question 86 points here. See [Routing](design/ROUTING.md) and [Privacy](design/PRIVACY.md).
 
 ## Later
 

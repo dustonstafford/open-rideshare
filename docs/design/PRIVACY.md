@@ -2,11 +2,11 @@
 
 Live location is the most sensitive data this software handles. It must be minimized.
 
-From the moment a ride is booked until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops the moment the ride starts. Sharing also stops the moment the ride is canceled. It is not shared before booking, and it is not shared after that stop. See [Driver flow](DRIVER_FLOW.md) and [Rider flow](RIDER_FLOW.md).
+From the moment a ride is booked until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops once the rider is picked up. Sharing also stops the moment the ride is canceled. It is not shared before booking, and it is not shared after that stop. Once the rider is picked up, the rider's phone stops sharing its location. The driver's GPS covers the trip. See [Driver flow](DRIVER_FLOW.md) and [Rider flow](RIDER_FLOW.md).
 
 An off-app flag can use location the app already collected while the driver stayed online, for a short window after a cancel that came after arrival or after pickup. That check is for the operator's issues queue. It is not shared with the rider. It does not run after the driver goes offline. The points used for it are deleted within 7 days. They are not an idle-time record. See [Cancellation](CANCELLATION.md).
 
-When the operator has applied the California preset, the match screen also shows the matched rider the driver's first name and photo, an image of the vehicle, and the plate. That is the matched rider only. The list before booking does not show them. A route map on the receipt is a separate optional notice, and it stays off until the operator turns that list on. See [Regional rules](REGIONAL_RULES.md).
+When the operator has applied the California preset, the match screen also shows the matched rider the driver's first name and photo, an image of the vehicle, and the plate. That is the matched rider only. The list before booking does not show them. The receipt draws a trimmed map of the occupied trip. The NIST Handbook 44 field list, which includes the start and end locations, stays off until the operator turns that list on. See [Regional rules](REGIONAL_RULES.md) and [Routing](ROUTING.md).
 
 The rider's emergency button is a separate share. While it is open, the live trip goes to the contact the rider chose: the live location, the pickup and drop-off, and the driver and vehicle already on that trip. That share can run after the ride has started. It stops when the emergency ends. It does not reopen the ordinary location share between the rider and the driver. The button also calls 911. See [Rider flow](RIDER_FLOW.md).
 
@@ -24,6 +24,18 @@ When a driver deletes the account, the software keeps the identity key, one bala
 
 The same kind of binding for riders is out of scope for now.
 
+## Traffic speeds
+
+Road speeds come from drivers' locations. By default the service keeps a GPS trace only while the driver is on the way to the pickup and while the trip is underway. Online idle time is not part of that trace. The return drive is not a traffic trace. Riders' locations are not used. Once the rider is picked up, the rider's phone stops sharing its location, and the driver's GPS covers the trip.
+
+The trace is map-matched and aggregated into a speed on a road segment. It is not a per-driver speed profile. A segment speed is used only after enough distinct trips contribute. That count is an operator setting, and the default is 5. Raw traces are deleted within 7 days at most, whether or not they have been aggregated. Drivers are told this in onboarding. The receipt keeps a trimmed map of the occupied trip, not the raw points. The default trim is 0.25 miles at each end.
+
+The driver app is a web page. While it is backgrounded, GPS stops. A gap is filled from the planned route and marked route-filled. That filled segment is not a trace and is not used as a speed. See [Routing](ROUTING.md).
+
+An operator may allow a driver to opt in to probes while online and idle. That setting is off by default, and the driver's switch is off until the driver turns it on. Those probes follow the same deletion and the same trip count. They are not an idle-time log for the cost engine. A third-party traffic feed is an optional plug-in, off by default, and it does not replace a driver speed.
+
+How the California Consumer Privacy Act or the California Privacy Rights Act treats a raw trace, or the aggregate speed, is not a product decision. This is not legal advice. See [open question 86](../OPEN_QUESTIONS.md) and the [lawyer questions](../OPEN_QUESTIONS.md#lawyer-questions) list.
+
 ## See also
 
 - [Driver flow](DRIVER_FLOW.md) — the share window, clock-off, offline standby, and the identity key
@@ -31,6 +43,7 @@ The same kind of binding for riders is out of scope for now.
 - [Driver records](DRIVER_DATA.md) — the fields that remain after deletion, and who can read documents
 - [Regional rules](REGIONAL_RULES.md) — the engaged-time tracker and the operator's reference report
 - [Rider flow](RIDER_FLOW.md) — what the rider sees before pickup, and the count of drivers asked
-- [Open questions](../OPEN_QUESTIONS.md) — a private clock-off check
+- [Routing](ROUTING.md) — segment speeds, trace deletion, and route-filled gaps
+- [Open questions](../OPEN_QUESTIONS.md) — a private clock-off check, and the lawyer question on how the CCPA and the CPRA treat traces
 - [Operator signals](OPERATOR_SIGNALS.md) — dashboard aggregates, with no individual location trail
 - [Decisions](../DECISIONS.md)

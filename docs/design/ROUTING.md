@@ -1,10 +1,96 @@
 # Routing
 
-Routes, distances, and the times a rider sees come from an OpenStreetMap routing engine that an operator runs. The driver navigates in Google Maps, Waze, or Apple Maps, opened with a deep link. When a time estimate takes traffic into account, the speeds should come from this service's own drivers.
+The operator runs its own routing service on open-source mapping. Time estimates use speeds from this service's drivers. The current driver app is a web page, and an operator can wrap that build with Capacitor. Driver background GPS is web-only for now. Turn-by-turn navigation is handed off to Google Maps, Waze, or Apple Maps. This note specifies the earlier choice of an OpenStreetMap engine and of speeds from drivers. See the [decisions log](../DECISIONS.md).
 
-Valhalla is the engine to design against. It is maintained, its license is MIT, and it already has a place for historical speeds and live speeds once this service has them. OSRM and GraphHopper are fit alternatives for an operator who wants one of those instead. The app's tech stack is still an [open question](../OPEN_QUESTIONS.md). This note does not choose it.
+The commercial pages below were read on 2026-12-07. The historical-traffic page, the live-traffic discussion, and the map and geocoder license pages were read on 2026-12-08. Allowances and licenses change. Read the linked page before relying on a figure.
 
-The pages below were read on 2026-12-07. Allowances and licenses change. Read the linked page before relying on a figure.
+## What the estimates are for
+
+The routing service supplies expected miles and expected minutes.
+
+The quote is that estimate. It covers the occupied trip, the drive from the driver to the pickup, and a return when the trip leaves the driver farther from the zone than they started. See [Pricing](PRICING.md).
+
+The booking timeline uses the same durations: the time until pickup, the pickup clock time, the ride length, and the drop-off clock time. The timeline shows them as estimates. See [Rider flow](RIDER_FLOW.md).
+
+Matching uses those times. Best Match balances the fare against the expected wait. The list can sort by wait or by drop-off. When a driver is finishing another trip, the time until pickup includes the time left on that trip. See [Ride chaining](RIDE_CHAINING.md).
+
+The return hold and the distance to the zone use this service. The booking distance is the route distance to the nearest edge of the zone, or to home when heading home is on. The predicted drive for the extra return is this service's duration. Those are route distances, not straight lines. See [Return hold](RETURN_HOLD.md). Clock-off uses the same kind of predicted drive from the dropoff to the driver's home. See [Driver flow](DRIVER_FLOW.md).
+
+The final fare for the occupied trip and for the drive to the pickup uses measured miles and measured minutes where GPS recorded the drive. A gap with no GPS uses the route-filled distance and the route-filled time below. The quote's expected miles and minutes are not copied onto the receipt in place of a measurement. The quoted total remains the maximum that can be charged. The return charge stays the amount quoted. It is earned by progress from good fixes. It is not rebuilt from miles driven on the way back. See [Return hold](RETURN_HOLD.md).
+
+The navigation app computes its own arrival time and does not send it back. The time on the rider's screen and the time on the driver's navigation screen can differ. The project does not scrape Google, Waze, or Apple to copy their number.
+
+## The service the operator runs
+
+The operator hosts this stack. The pieces are open source.
+
+The road network is an OpenStreetMap extract for the operator's region. The operator loads it. The license and the attribution rule are under OpenStreetMap below.
+
+The routing engine is Valhalla. It was chosen because it stores historical speeds by time of day and day of week, and because live speeds can be updated without rebuilding the graph. The historical profile is a speed for each five-minute slice of the week, loaded with `valhalla_add_predicted_traffic`. The [historical traffic](https://github.com/valhalla/valhalla/blob/3.9.3/docs/docs/concepts/historical-traffic.md) page at release 3.9.3 describes that file. Live speeds sit in a `traffic.tar` overlay. [Valhalla issue 3414](https://github.com/valhalla/valhalla/issues/3414) records the update: the server memory-maps that file, and another process writes new speeds into the same map. The graph is not rebuilt to pick up a change.
+
+OSRM and GraphHopper were considered. OSRM can apply a CSV of speeds with `osrm-customize` and reload them while the server stays up. That CSV is one speed per segment, and each update rebuilds the metric. It is not a stored profile across the week. GraphHopper's open-source engine can take traffic the operator supplies. A [custom model](https://docs.graphhopper.com/guides/custom-model) changes speeds by rules. It does not store a speed for each segment at each time of day. GraphHopper's hosted historical and live traffic is a separate commercial product. The engine notes below have the licenses and the dates.
+
+Map display is [MapLibre GL](https://github.com/maplibre/maplibre-gl-js), under the [BSD 3-Clause license](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt). Tiles are files the operator can host. Protomaps PMTiles is one such file. The PMTiles specification is public domain, or CC0 where that applies, and the reference code is [BSD 3-Clause](https://github.com/protomaps/PMTiles/blob/main/LICENSE). A map shown to a rider still credits OpenStreetMap. The booking map uses this display.
+
+Geocoding uses Photon. It is [Apache 2.0](https://github.com/komoot/photon/blob/master/LICENSE). Nominatim's Python source is GPL-3.0 or later, as its [readme](https://github.com/osm-search/Nominatim) states, so it may run only as a separate process the operator starts. It is not linked into the app. A public demo geocoder is not the production service, for the same reason a public routing demo is not. The sizes and the import commands are under Geocoding and tiles below.
+
+A large region needs a server with several GB of RAM. The routing service may need a cheap VPS rather than a free tier. This note states no RAM figure and no price.
+
+The app is a progressive web app. Its backend is Supabase. Routing does not run inside Supabase, and it does not run in the browser. The operator runs it as its own service. The app asks that service for a route. An example of driver-record fields uses Firebase. That example is not this backend. How decentralized the rest of the network is stays [question 2](../OPEN_QUESTIONS.md).
+
+## Speeds from drivers
+
+By default, the service map-matches GPS from two periods only: the drive to the pickup, and the trip itself. Online time with no ride is not part of this. That matches the choice not to track online idle time. The return drive is not a traffic trace. Riders' locations are not used for these speeds. Once the rider is picked up, the rider's phone stops sharing its location. From then on, the driver's GPS is the location record for the trip.
+
+Valhalla map-matches the trace onto the road graph. The matched points are aggregated into a speed per road segment, in time-of-day and day-of-week buckets, for Valhalla's historical profiles. Live speeds from drivers who are on a ride now are written into Valhalla's live traffic every 5 minutes.
+
+A segment speed is used only after enough distinct trips contribute. That count is an operator setting. The default is 5. It is not the partial-pay exponent k. The same count applies to a historical bucket and to a live speed. A live speed below that count is not written. The segment keeps its historical speed, or the OpenStreetMap speed when no historical speed is in use. There is no per-driver speed profile. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+Raw traces are aggregated into those speeds and deleted within 7 days at most. A trace that has not been aggregated when 7 days pass is deleted and is not used as a speed. A receipt or a dispute does not keep the raw trace longer. The receipt keeps the miles, the minutes, and the trimmed map below. Drivers are told this in onboarding, before they go online.
+
+An operator may allow probes while a driver is online and idle. That setting is off by default. When it is on, the driver can opt in. The driver's own switch stays off until the driver turns it on. Those probes follow the same deletion, the same trip count, and the same ban on a per-driver profile. The cost engine still does not record idle minutes. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+A route-filled gap, described below, is not a trace. It is left out of this aggregation.
+
+Until a driver speed is in use, the estimate uses the OpenStreetMap speed. Valhalla's order for those driver speeds is a live speed if one is present, otherwise the historical speed, otherwise the base speed. There is no live driver speed on a segment until the trip count is met. Early estimates fall back to OpenStreetMap default speeds, and the timeline shows them as estimates. A small or sparse network stays on those defaults for most roads. That is a limitation of using this service's own drives.
+
+A third-party traffic feed is an optional plug-in. It is off by default. Driver speeds stay the base. When the plug-in is on, it may supply a speed only where a driver speed is not yet in use, in place of the OpenStreetMap speed, and only from a feed the operator has the rights to store. It does not replace a driver speed. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+A raw trace is personal data. How the California Consumer Privacy Act or the California Privacy Rights Act treats that trace, or the aggregate speed, is not a product decision. It is [open question 86](../OPEN_QUESTIONS.md), on the [lawyer questions](../OPEN_QUESTIONS.md#lawyer-questions) list. The 7-day deletion is what the software does. This note does not assert what the law requires. This is not legal advice. See [Privacy](PRIVACY.md).
+
+## When the app is in the background
+
+Driver background GPS is web-only for now. A backgrounded web page does not keep a location watch. GPS runs while the driver has that page open. It stops when the page is backgrounded. An operator can wrap the same build with Capacitor. Where that build cannot read a background position, the gap is filled as described below.
+
+This app does not draw turn-by-turn directions. The driver opens Google Maps or Apple Maps with a free URL scheme. The links are under Driver navigation below. Opening one backgrounds this app, and GPS stops. Waze, from the earlier navigation choice, uses the same kind of link and causes the same stop. None of those apps send a route or an arrival time back.
+
+Ride state lives on the server. The server holds the status, the planned route, the last good fix, and the segments already closed as measured or route-filled. When the driver opens the app again, it reads that state and resumes. A fix recorded while the app is open is a good fix.
+
+A gap is a stretch with no good fix. Between the last good fix and the next one, the gap is filled with the planned Valhalla route's distance and time between those fixes, and the segment is marked route-filled. For the occupied trip and the drive to the pickup, the fare uses measured distance and measured time on the stretches the good fixes recorded, and the route-filled distance and route-filled time in the gap. The engaged miles and engaged minutes for the trip use those same figures. The engaged-time record still does not store the path. The receipt marks the route-filled part and shows the map in the next section. The NIST Handbook 44 field list, which includes the start and end locations, stays off until the operator turns it on. The quoted total remains the maximum that can be charged.
+
+A route-filled segment is not fed into the speeds above. The clock time across a gap is not turned into a speed either.
+
+A long gap uses that same fill. There is no separate cutoff. The minutes charged for that segment are the planned duration, not the time the app stayed in the background. More of the fare then rests on the plan, and the receipt still marks those miles and minutes as route-filled.
+
+A detour is a next fix that does not lie on the planned route. The fill is then a Valhalla route from the last good fix to that fix, marked route-filled. The original plan is not used for a stretch the fixes show the driver left. That new route is still not a measured trace, and it is still left out of the speeds.
+
+If the driver never comes back to the app before the dropoff, the maps app does not end the trip. The server keeps the ride in progress. Silence is not arrival. When the driver opens the app, the new fix closes the gap under the rules above. If the trip is ended with no new fix, the remainder from the last good fix to the dropoff is filled from the planned route and marked route-filled.
+
+Opening the maps app is stored with the ride state. A GPS gap after that handoff is not, by itself, a driver no-show. The no-show thresholds stay [open question 19](../OPEN_QUESTIONS.md).
+
+On a return, progress uses good fixes. A route-filled gap does not count as a closer point the driver reached. See [Return hold](RETURN_HOLD.md).
+
+## Receipt map
+
+The receipt shows a map of the occupied trip, from pickup to dropoff. The drive to the pickup is not on that map. It stays a mile and minute figure, so the map does not show where the driver was before the rider got in.
+
+The exact start and the exact end are trimmed. The drawn path stops short of the pickup and short of the dropoff, measured along the path. The default distance is 0.25 miles at each end. The operator sets that distance. It cannot be 0. A quarter mile keeps the line off the door, and a longer trip still shows a path. The pins for the pickup and the dropoff are not drawn.
+
+The path uses measured geometry where GPS recorded the drive, and the route-filled geometry in a gap. When the trip ends with no later fix, the end of the path is the planned route, and the trim still cuts the dropoff off the drawing. The map marks the route-filled part. The trim is only the drawing. The fare still uses the full measured miles and minutes and the full route-filled miles and minutes.
+
+If the occupied trip is shorter than twice the trim, the receipt has no route line. The miles and minutes are still shown.
+
+The map stored with the receipt is that trimmed path. It is not the raw GPS trace. The raw trace is still deleted within 7 days. A map shown to a rider credits OpenStreetMap. This map is not the NIST Handbook 44 field list. That list includes the start and end locations, and it stays off until the operator turns it on. See [Operator settings](../OPERATOR_SETTINGS.md) and [Rider flow](RIDER_FLOW.md).
 
 ## OpenStreetMap
 
@@ -16,7 +102,7 @@ The public demo servers are for trying the software. [OSRM's demo](https://githu
 
 ## Engines
 
-All three projects below were active when this note was written. None of them ships a worldwide live-traffic feed. Each can route on OpenStreetMap speeds today, and each can accept speeds from somewhere else.
+Valhalla is the engine this software integrates with. An operator may still run OSRM or GraphHopper. Those engines do not store the weekly historical profile this design uses. All three projects below were active when this note was written. None of them ships a worldwide live-traffic feed. Each can route on OpenStreetMap speeds today, and each can accept speeds from somewhere else.
 
 **OSRM** ([osrm-backend](https://github.com/Project-OSRM/osrm-backend)) is a C++ engine under the [BSD 2-Clause license](https://github.com/Project-OSRM/osrm-backend/blob/master/LICENSE.TXT). Release [v26.11.0](https://github.com/Project-OSRM/osrm-backend/releases/tag/v26.11.0) was published on 2026-11-01, and master had commits through at least 2026-11-29. The HTTP API returns a duration in seconds. That duration is whatever speed is loaded. Current [tool docs](https://github.com/Project-OSRM/osrm-backend/blob/v26.11.0/docs/tools.md) describe `osrm-customize` applying a CSV of speeds to a Multi-Level Dijkstra graph, and `osrm-datastore --only-metric` reloading those weights while the server stays up. The project [wiki](https://github.com/Project-OSRM/osrm-backend/wiki/Traffic) still introduces traffic updates as experimental support added in 4.9.0 and still documents the older contraction-hierarchy loop. Use the versioned tool docs for the current mechanism. The speeds themselves have to come from outside OSRM.
 
@@ -73,19 +159,11 @@ No free feed found in this pass covers live speeds on ordinary streets worldwide
 
 [Fintraffic Digitraffic](https://www.digitraffic.fi/en/road-traffic/) publishes traffic-measurement speeds for Finland. The documented update interval is one minute, and a websocket carries the live values. The [license is CC BY 4.0](https://www.digitraffic.fi/en/terms-of-service/), which allows commercial use if the attribution and the license link stay with the data. It covers Finland.
 
-Cities publish their own sensor feeds. The license is different in each place. An operator who has the rights to one can load it for that region, the same way [regional rules](REGIONAL_RULES.md) are per place. None of those feeds is the default for the project.
-
-## Speeds from this service's drivers
-
-Drivers are already moving through the city with a phone. With their agreement, positions from a trip can be map-matched onto the road graph. OSRM and Valhalla both include map matching, and GraphHopper can snap a trace to the road. The matched points become a speed on a segment. That speed is this service's data. It has no monthly cap and no vendor map to draw it on.
-
-Coverage is thin until many trips have been driven, and it is thickest on the roads the service actually uses. Until a segment has a speed of its own, the estimate uses the OpenStreetMap speed. Valhalla's documented order already does that: live speed if present, otherwise the predicted or base speed.
-
-A raw GPS trail is personal data. The driver agrees before a trail is kept. What the routing engine needs is a speed on a road segment, not a trail that identifies a person. Where those aggregates live in a decentralized network is the same kind of problem as [how decentralized the network should be](../OPEN_QUESTIONS.md). This note does not settle the storage.
+Cities publish their own sensor feeds. The license is different in each place. None of those feeds is on by default. An operator may turn the third-party plug-in on and load a feed they are allowed to store. Driver speeds stay the base. The speeds used by default are this service's own drivers, and OpenStreetMap speeds until a segment meets the trip count.
 
 ## Driver navigation
 
-The app does not give turn-by-turn directions. The driver taps navigate, and the phone opens an app they already use. The link carries the destination. It does not call a routing API, and it does not return an arrival time.
+The app does not give turn-by-turn directions. The driver taps navigate, and the phone opens Google Maps or Apple Maps with a free URL scheme. Waze remains available from the earlier choice, by the same kind of link. The link carries the destination. It does not call a routing API, and it does not return an arrival time. Opening the link backgrounds the progressive web app, and GPS stops. See [When the app is in the background](#when-the-app-is-in-the-background).
 
 **Google Maps.** The [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) directions link, last updated 2026-12-02:
 
@@ -107,21 +185,9 @@ The destination can be a coordinate, an address, or a place name. These URLs are
 
 The driver chooses which app. The project does not require an account with any of them.
 
-## Estimated ride time
-
-The [rider flow](RIDER_FLOW.md) shows two times.
-
-Pickup time is the engine's duration from the driver to the rider. Dropoff time is that pickup time plus the engine's duration from the rider to the destination. The upfront quote uses these routes. The occupied trip is the route from pickup to dropoff. The pickup empty drive is the route from the driver to the pickup. A return empty drive is the extra distance past where the driver started, toward the nearest edge of the zone, or toward home when heading home is on. See [Pricing](PRICING.md).
-
-With only OpenStreetMap speeds, both times are a free-flow estimate: the posted speed, or a default for the kind of road. When segment speeds from this service's drivers are loaded, or a public feed the operator has the rights to use, the same request is traffic-aware. On Valhalla that is the speed order above. On OSRM it is the speed file last applied with `osrm-customize`.
-
-Best Match balances the fare against this pickup time. A planned rank uses the expected cost after the return hold settles. The price shown is still the upfront total. See [Rider flow](RIDER_FLOW.md).
-
-The navigation app computes its own arrival time and does not send it back. The time on the rider's screen and the time on the driver's navigation screen can differ. The project does not scrape Google, Waze, or Apple to copy their number.
-
 ## Geocoding and tiles
 
-Geocoding uses [Photon](https://github.com/komoot/photon). Map display uses [PMTiles](https://github.com/protomaps/PMTiles) from a [Protomaps](https://protomaps.com/) basemap. Both are built from OpenStreetMap, so the [Open Database License](https://www.openstreetmap.org/copyright) applies. A map or a search result shown to a rider credits OpenStreetMap and its contributors. The project does not use a non-commercial tile set.
+Geocoding uses [Photon](https://github.com/komoot/photon). Map display uses [MapLibre GL](https://github.com/maplibre/maplibre-gl-js) with [PMTiles](https://github.com/protomaps/PMTiles) from a [Protomaps](https://protomaps.com/) basemap. Both the geocoder and the tiles are built from OpenStreetMap, so the [Open Database License](https://www.openstreetmap.org/copyright) applies. A map or a search result shown to a rider credits OpenStreetMap and its contributors. The project does not use a non-commercial tile set.
 
 Load a region, not the planet, unless the operator means to serve the planet. On the Photon download page checked 2026-12-08, the planet database dump for Photon 1.x was 63.5 GB compressed and the planet JSON dump was 27.2 GB. Continent and country extracts are on the same site, under each region: [https://download1.graphhopper.com/public/](https://download1.graphhopper.com/public/). A JSON extract imports with:
 
@@ -137,8 +203,11 @@ Nominatim is GPL. It may run only as a separate process the operator starts. It 
 
 ## See also
 
-- [Operator settings](../OPERATOR_SETTINGS.md) — the engine and an optional traffic feed
-- [Pricing](PRICING.md) — the quote, and the pickup and return drives
-- [Rider flow](RIDER_FLOW.md) — pickup time, dropoff time, and Best Match
+- [Operator settings](../OPERATOR_SETTINGS.md) — Valhalla, the trip count, the traffic plug-in, and the receipt trim
+- [Pricing](PRICING.md) — the quote, and the measured fare
+- [Rider flow](RIDER_FLOW.md) — the timeline, shown as estimates, and the receipt
+- [Driver flow](DRIVER_FLOW.md) — onboarding, and the navigation handoff
+- [Return hold](RETURN_HOLD.md) — booking distance, and progress from good fixes
+- [Privacy](PRIVACY.md) — traces, and what is deleted
 - [Decisions](../DECISIONS.md)
-- [Open questions](../OPEN_QUESTIONS.md) — the tech stack, and how decentralized storage should be
+- [Open questions](../OPEN_QUESTIONS.md) — the lawyer question on how the CCPA and the CPRA treat traces

@@ -108,14 +108,16 @@ A new booking during the return can end the hold at the booking point. For that 
 
 Only a manual go-offline tap during the hold forfeits the return charge. The tap shows a warning with the amount at stake. The driver does not earn the return charge, and the pending amount is released to the rider.
 
-A lost signal does not forfeit the charge. A dead zone does not forfeit it. The phone records location on the device and syncs later. Progress is taken from that record, including points saved while the phone had no signal.
+A lost signal does not forfeit the charge. A dead zone does not forfeit it. While the driver app is open, fixes already recorded sync when the server can be reached. Progress is taken from those fixes.
+
+The driver app is a web page. While it is backgrounded, GPS stops, so the phone does not add fixes during that gap. A route-filled gap does not count as a closer point. See [Routing](ROUTING.md).
 
 ## See also
 
 - [Pricing](PRICING.md) — when a return charge exists, and the open charge basis
 - [Ride chaining](RIDE_CHAINING.md) — a next booking drops the hold, or ends it at the booking point
 - [Driver flow](DRIVER_FLOW.md) — the go-offline control, and the 30-second delay
-- [Routing](ROUTING.md) — the route for the extra distance
+- [Routing](ROUTING.md) — the route for the extra distance, and GPS gaps while the app is backgrounded
 - [Operator settings](../OPERATOR_SETTINGS.md) — k, and the traffic cushion
 - [Open questions](../OPEN_QUESTIONS.md) — payments, whether a time part is charged, the later revisit of this weighting, and auto-tuning
 - [Rider flow](RIDER_FLOW.md) — a planned Best Match rank by the expected release of this hold
