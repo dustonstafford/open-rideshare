@@ -32,6 +32,7 @@ Early planning. Contributions are welcome. The design docs are the source of the
 - [Return hold](docs/design/RETURN_HOLD.md) — the pending return charge and partial pay
 - [Ride chaining](docs/design/RIDE_CHAINING.md) — an opt-in next pickup near the dropoff
 - [Regional rules](docs/design/REGIONAL_RULES.md) — local law as settings an operator fills in
+- [Insurance](docs/design/INSURANCE.md) — California coverage periods, a recommended fleet arrangement, and cost estimates
 - [Compliance modules](docs/design/COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks, off until the operator turns them on
 - [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules
 - [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator
