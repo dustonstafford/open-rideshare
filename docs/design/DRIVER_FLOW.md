@@ -8,6 +8,10 @@ A driver who has turned on ride chaining can also be booked during a trip, for a
 
 License, background check, and the other driver checks are built into the software. The background check is a compliance module. It is off until the operator turns it on. While it is off, the driver is not asked for a check. License checks stay a separate switch. Whether that switch starts on or off is still open. There is no operator setting for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [open question 10](../OPEN_QUESTIONS.md).
 
+## Animals and wheelchairs
+
+The driver cannot opt out of a service animal. There is no extra charge for one. Accepting pets defaults to no. A pet fee defaults to 0 and is a flat driver charge for the ride. A cleaning amount is shown before a pet booking and is charged only after a reported mess the rider confirms. A folding wheelchair defaults to yes. A wheelchair-accessible vehicle defaults to no and is a fact about that vehicle, not an operator limit. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
+
 ## Onboarding
 
 Onboarding collects the profile, the vehicle, the documents, and the checks the modules that are on actually ask for. It does not ask the operator to set a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. Those fields do not exist.
