@@ -48,7 +48,7 @@ License, background check, vehicle checks, and any other driver check are built 
 
 The background check is decided. It is a compliance module, and it starts off. The operator turns it on only after researching the place they operate. License checks, vehicle checks, and any other driver check still have no on or off default. [Operator settings](OPERATOR_SETTINGS.md) marks those TBD.
 
-Insurance requirements are a module too. The module starts off. When the operator turns it on, they enter limits or apply the California section 5433 example preset. The preset is not a default. For each configurable period they choose whether to accept driver coverage, require it, or always provide it. Each driver's effective split follows that driver's verified policy. No default is recorded for those per-period choices. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md).
+Insurance requirements are a module too. The module starts off. When the operator turns it on, they define policies by attributes and the required types and limits for each period, or they apply the California section 5433 example preset. The preset is not a default. The fallback chain is the driver's verified policy, then the operator's policy, then a block for that period. The older accept, require, or always-provide choice is a shortcut for that chain. No default is recorded for the shortcut. Unknown verification counts as not covered. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md).
 
 ## 11. Do riders get a cancel grace window?
 
@@ -240,7 +240,15 @@ Not decided. Driver wage rules, insurance requirements, and background checks ar
 
 ## 46. What audit trail is kept when an operator changes a compliance module?
 
-Not decided. Turning a module on asks the operator to acknowledge that they researched the rules for their place. That acknowledgement is stored with the setup. A record of later changes, such as who changed a floor, a limit, or a preset, and when, is not designed. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+Not decided. Turning a module on asks the operator to acknowledge that they researched the rules for their place. That acknowledgement is stored with the setup. The insurance module does keep an append-only trail of verification, lapse, fallback, block, and re-verification. A record of later setting edits, such as who changed a floor, a limit, or a preset, and when, is not designed. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+
+## 47. May stacked policies meet a coverage requirement, and which one is primary to the insurer?
+
+Not decided. This needs confirmation from counsel and from the insurer. The software treats a period as met when one verified policy, or a combination of verified policies, meets the operator's required types and minimum limits. It charges only the policy that is primary for each type, on that driver's fares. Whether a statute allows the limits to be added, and whether the insurer treats that same policy as primary, is not answered. A policy with an unknown verification status does not count. This is not a coverage opinion. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md).
+
+## 48. How often is a policy re-verified while it is still in force?
+
+Not decided. A new upload and a lapse run verification again. A status that is unknown is treated as not covered. How often a policy that is still inside its effective and expiry dates must be re-checked, and what proof that check needs, is not chosen. See [Compliance modules](design/COMPLIANCE_MODULES.md).
 
 ## Later
 

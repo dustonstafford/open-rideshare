@@ -56,15 +56,56 @@ The engaged-time tracker does not start or stop with this module. Cost allocatio
 
 ## Insurance requirements module
 
+The module does not ship a fixed list of policy types. The operator defines each policy by its attributes, and defines what each period requires. The California Public Utilities Code section 5433 text is one example preset. It is not the list.
+
 When this module is off, drivers do not upload a policy. An expired policy does not take a driver offline. The screen does not ask for coverage limits.
 
-When the operator turns it on, the setup asks for the limits for each period they configure, and for each period whether to accept driver coverage, require it, or always provide it. Proof and expiry monitoring start with the module. The driver uploads the insurer, the policy number, the limits for each period, the transportation network company endorsement, and the expiry. The operator verifies the upload. An unverified upload does not count. The app tracks the expiry and reminds the driver and the operator before it.
+### A policy
 
-The per-driver split is unchanged, and it runs only while this module is on. A period the driver's verified policy covers is driver-held when the operator accepts or requires driver coverage. A gap is operator-held when the operator accepts driver coverage, and the driver can stay online. A gap keeps the driver offline when the operator requires driver coverage. A period the operator always provides is operator-held for every driver. The operator's cost of a gap it covers is passed through to that driver at cost, on that driver's fares. A driver whose verified policy covers a period has an operator insurance line of zero for that period.
+Each policy the operator or a driver adds has:
 
-If a verified policy expires, the split is recalculated. The same lapse rules apply: operator-held and still online when the operator accepts driver coverage, or offline until renewal when the operator requires it. There is no money penalty and no star penalty.
+- Holder. Operator or driver.
+- Periods it covers. The operator names the periods. Examples they can start from are app-on and waiting, en route, and on trip. They can add their own period names.
+- Coverage types and limits for each of those periods. The type is the operator's words, such as liability or uninsured motorist. A type does not have to come from a built-in list. The limit is the amount they enter for that type.
+- Deductible.
+- Proof document.
+- Effective date and expiry date.
 
-The California Public Utilities Code section 5433 example is an optional preset, labeled as an example. If the operator applies it, the module fills the ride-period and waiting-period limits, the ride-period and waiting-period definitions, and the two operator-held coverages already written in [Regional rules](REGIONAL_RULES.md): the waiting-period excess of at least $200,000, and uninsured and underinsured motorist coverage of $60,000 per person and $300,000 per incident. The operator can change those amounts before saving. Applying the preset does not decide the per-period choice of accept, require, or always provide. The setup still asks for that choice.
+A policy with an unknown verification status does not cover anything. A pending upload, a failed check, and a missing proof are unknown. Unknown is treated as not covered.
+
+### What a period requires
+
+For each period, the operator sets the coverage types that period requires and the minimum limit for each type. The operator also sets which actions need that period: being online, accepting a trip, or both.
+
+A period's requirement is met when one verified policy, or a combination of verified policies, meets every required type at or above its minimum limit. Whether a statute or an insurer allows limits to be added across policies is [open question 47](../OPEN_QUESTIONS.md). This page is not a coverage opinion.
+
+The driver can be online only when every period required for being online is met. The driver can accept a trip only when every period required for accepting is met. A period that is not met is blocked. The driver sees the reason: the period name, the type or limit that is short, and that a verified driver policy or an operator policy covering it would clear the block. There is no money penalty and no star penalty.
+
+### Fallback
+
+For each required coverage type on a period, the chain is:
+
+1. The driver's own verified policy, when it meets that type's minimum limit.
+2. The operator's policy, when the operator has one that meets that type's minimum limit for that period.
+3. Otherwise the type is unmet, and the period is blocked.
+
+When both policies meet the type, the driver's policy is primary unless the operator marked the operator policy primary for that type. Only the primary policy's cost for that type is charged, and it is charged on that driver's fares. The backup policy is not charged for that type. That keeps the same coverage from being billed twice.
+
+The older three choices are shortcuts for this chain. Accept driver coverage uses the chain as written. Require driver coverage means the operator attaches no operator policy for that period, so a gap blocks it. Always provide means the operator policy is marked primary. The California example preset does not pick the shortcut. The setup still asks.
+
+If the driver's policy lapses, the chain runs again. The operator policy becomes primary for a type it still meets. A type neither policy meets is blocked, with the reason. A replacement proof starts as unknown, so it does not cover the type until the operator verifies it again.
+
+The operator's cost of a type its policy covers as primary is passed through to that driver at cost. A type the driver's policy covers as primary does not add an operator insurance charge for that type.
+
+### Monitoring
+
+The operator sets how far ahead of expiry the warning is sent. No lead time is shipped. The warning goes to the driver and the operator. On the expiry date the chain runs as a lapse.
+
+Each verification, lapse, fallback, block, and re-verification is an append-only audit entry: who acted, when, which policy, which period, and the reason. A later change to the module's settings, such as editing a limit, is still [open question 46](../OPEN_QUESTIONS.md).
+
+How often a policy that is still inside its dates must be re-checked, besides a new upload or a lapse, is [open question 48](../OPEN_QUESTIONS.md).
+
+The California section 5433 example is an optional preset, labeled as an example. If the operator applies it, the module fills the waiting period and the ride period, the limits already written in [Regional rules](REGIONAL_RULES.md), and the two operator-held coverages in that preset: the waiting-period excess of at least $200,000, and uninsured and underinsured motorist coverage of $60,000 per person and $300,000 per incident. The operator can rename periods, add types, and change amounts before saving.
 
 Whether standby is logged on and available stays [open question 32](../OPEN_QUESTIONS.md). This page is not a coverage opinion.
 

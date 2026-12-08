@@ -64,16 +64,15 @@ California Public Utilities Code section 5433, as amended by SB 371, effective J
 
 Most US states have their own transportation network company insurance laws. The operator must check the law where they operate. Operating without adequate coverage exposes the operator and the drivers to personal liability. This is not legal advice. The platform does not decide which insurance rule applies.
 
-When the module is on, the operator enters the limits for their own place, or applies the California example and then edits it. The per-driver split below applies to those amounts, and to any other coverage period the operator configures.
+When the module is on, the operator defines policies and period requirements. A policy is not chosen from a fixed list. It has a holder, the periods it covers, coverage types and limits for each period, a deductible, a proof document, and effective and expiry dates. Coverage types are the operator's own words. See [Compliance modules](COMPLIANCE_MODULES.md).
 
-The split is not one choice for every driver. When the module is on, the operator chooses, for each configurable period, whether to accept driver coverage, require it, or always provide it. The configurable periods are the waiting-period primary, the ride-period primary, and any other period the operator adds. No recommended default is set for those choices.
+For each required type on a period, a verified driver policy that meets the minimum limit is primary. If it does not, a verified operator policy that meets the limit is the fallback. If neither does, that period is blocked for the actions the operator attached to it, and the driver sees the reason. When both meet the limit, the driver policy stays primary unless the operator marked the operator policy primary. Only the primary policy's cost for that type is charged, on that driver's fares.
 
-The app then computes an effective split for each driver from that driver's verified, unexpired policies that are written for transportation network company use.
+A policy whose verification status is unknown does not count. A combination of verified policies can meet a period's required types. Whether a statute or an insurer allows those limits to be added is [open question 47](../OPEN_QUESTIONS.md). This is not a coverage opinion.
 
-- A period the driver's verified policy covers is driver-held, when the operator accepts or requires driver coverage for that period.
-- A gap is operator-held when the operator accepts driver coverage for that period. The driver can still go online.
-- A gap keeps the driver offline when the operator requires driver coverage for that period. The driver cannot go online until a verified policy covers it.
-- A period the operator always provides is operator-held for every driver. The driver's policy does not change it.
+The older choice to accept driver coverage, require it, or always provide it is a shortcut for that chain. Accept uses the chain. Require means no operator policy is attached, so a gap blocks the period. Always provide marks the operator policy primary. No recommended default is set for that shortcut.
+
+The paragraphs below are the California example preset's periods and amounts. They are filled only when the operator applies that preset. The operator can edit them.
 
 The ride period runs from accept until the ride is complete, or until the transaction on the app is complete, whichever is later. Primary coverage for that period is $1,000,000 for death, personal injury, and property damage.
 
@@ -90,15 +89,15 @@ When the operator applies the California example preset, two coverages stay with
 
 A driver policy counts toward a period only when the operator verifies two things. The policy is maintained. It is written to cover the driver's use of the vehicle on the operator's platform. A personal auto policy does not qualify. Coverage under the transportation network company policy does not wait on a personal auto policy denying the claim.
 
-If a driver policy that was counted toward this section lapses or ceases, the operator provides the coverage this section requires, beginning with the first dollar of a claim. An operator who accepts driver coverage still needs backup coverage for the gaps.
+If a driver policy that was counted toward this section lapses or ceases, the fallback chain runs again. Where the California example's own wording says the operator provides the coverage from the first dollar, that wording is part of the preset, and it is not a coverage opinion for every other policy the operator defines. An operator who wants a backup still adds an operator policy that meets the period.
 
-When the insurance module is on, the driver may upload proof: the insurer, the policy number, the coverage limits for each period, the transportation network company endorsement, and the expiry. The operator verifies the upload. An unverified upload does not count. The app tracks the expiry and reminds the driver and the operator before it.
+When the insurance module is on, the driver may upload proof: the insurer, the policy number, the coverage limits for each period, the transportation network company endorsement when the operator's requirement asks for one, the deductible, and the effective and expiry dates. The operator verifies the upload. An unverified upload is unknown, and unknown is not covered. The app warns the driver and the operator ahead of expiry. The operator sets how far ahead. No lead time is shipped. Each verification, lapse, fallback, block, and re-verification is kept in an append-only audit entry.
 
 Each driver sees their effective split: which periods they hold, and which the operator holds. They also see which added coverage would change that split, and that covering a gap themselves removes the cost of that gap. The operator sees a breakdown of drivers by coverage tier. A tier is the set of periods that driver's verified policy covers.
 
 The operator's cost of the gaps it covers for a driver is passed through to that driver at cost. There is no markup. A driver whose verified policy covers every gap owes nothing for that coverage. A period the operator always provides is the operator's coverage for that driver. If that cost is per driver, it is passed through the same way. If it is a shared cost, it is allocated by usage share. The two operator-only coverages above are not gaps. They are shared costs, allocated by each driver's usage share, along with other shared fixed costs such as servers. See [Pricing](PRICING.md).
 
-When a verified policy expires, the app recalculates that driver's split immediately, and it recalculates that driver's pass-through with it. A period that policy no longer covers becomes operator-held when the operator accepts driver coverage, and the driver stays online. That same period takes the driver offline when the operator requires it, until a renewal is verified. There is no money penalty and no star penalty. A period the operator always provides does not change. While the insurance module is off, that upload is not required and expiry does not take the driver offline. See [Operator settings](../OPERATOR_SETTINGS.md).
+When a verified policy expires, the chain runs immediately, and that driver's pass-through is recalculated with it. A type the operator policy still meets becomes operator-primary, and the driver can keep the actions that type supports. A type neither policy meets blocks those actions until a renewal is verified. There is no money penalty and no star penalty. While the insurance module is off, that upload is not required and expiry does not take the driver offline. See [Operator settings](../OPERATOR_SETTINGS.md).
 
 What those operator policies cost, and whether per-mile or usage-based options exist for small operators, is open. See [open question 26](../OPEN_QUESTIONS.md).
 
