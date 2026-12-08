@@ -216,7 +216,7 @@ Not decided. Each period the cost engine compares what was collected in a catego
 
 ## 40. Over how many rides is a one-time onboarding cost recovered?
 
-Not decided. A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward onto that driver's later rides. How many rides is not chosen. The cap is question 43. See [Cost engine](design/COST_ENGINE.md).
+Not decided. A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward onto that driver's later rides. How many rides is not chosen. Each of those rides collects no more than the per-ride cap in question 53. The amount of that cap is not chosen. How much uncovered cost can roll forward is question 43. See [Cost engine](design/COST_ENGINE.md).
 
 ## 41. How much measured usage replaces a new operator's usage estimate?
 
@@ -264,11 +264,11 @@ Not decided. The hash input includes the license number and the state code. The 
 
 ## 52. How is app-on or waiting-period per-minute insurance measured and charged?
 
-Not decided. A per-minute insurance component can name app-on time or waiting-period time. The engaged-time record stores engaged minutes, from accept through drop-off. It does not by itself store app-on minutes or online-waiting minutes. How those minutes are measured, and how a per-minute charge uses them, is not chosen. See [Cost engine](design/COST_ENGINE.md).
+Decided. An insurance bill for app-on time or waiting-period time, priced per minute or per hour, is converted into a per-engaged-mile rate and a per-engaged-minute rate. Those rates are collected on that driver's rides through the cost engine, and the true-up moves later rides. The software does not track online idle time. Engaged minutes, from accept through drop-off, stay recorded. This is a deliberate simplification of the cost-matching rule, so idle time is not stored. See [Cost engine](design/COST_ENGINE.md) and [Privacy](design/PRIVACY.md).
 
 ## 53. What should be done about the casual-driver price spiral from per-driver fixed costs?
 
-Not decided. A per-driver fixed cost stays on that driver's own fares, so a driver who takes very few rides has a higher total on those rides. The rider sees the total and chooses. Dormancy can take the driver off a roster where the policy allows. No further remedy is chosen. Whether that higher fare is the rule to keep is an owner decision still open. See [Cost engine](design/COST_ENGINE.md) and [Driver flow](design/DRIVER_FLOW.md).
+Decided, except the cap amount. A per-driver fixed cost stays on that driver's own fares. The amount applied to any one ride is capped. The cap amount is an open parameter. The remainder carries forward onto that driver's later rides. The existing carry-forward and dormancy rules still apply. Front-loaded onboarding recovery uses the same per-ride cap. The rider sees the total and chooses. See [Cost engine](design/COST_ENGINE.md) and [Driver flow](design/DRIVER_FLOW.md).
 
 ## Later
 

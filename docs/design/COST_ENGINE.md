@@ -28,7 +28,7 @@ The billing basis is how that bill is stated:
 An operator insurance policy is one cost with as many billing components as the bill has. The operator can turn on any combination of the components below. Each component keeps its own amount and its own cost driver. The engine does not collapse them into one unit.
 
 - Per mile. Optional period, such as on-trip miles only. The miles are that period's miles.
-- Per minute, or per hour. Optional period, such as app-on time. An hourly amount is divided by 60. The minutes are that period's minutes.
+- Per minute, or per hour, for engaged time. An hourly amount is divided by 60. The minutes are engaged minutes. A bill for app-on time or waiting-period time is not charged by counting those minutes. It is converted into a per-engaged-mile rate and a per-engaged-minute rate. Online idle time is not tracked.
 - Per trip.
 - A flat premium for a month or a year. The operator marks it per policy, per vehicle, or per rostered driver.
 - A percentage of a named base. For a gross-receipts insurance component, the base is that driver's trip fares as the bill defines them.
@@ -52,7 +52,7 @@ The engine picks the fee unit from the cost-matched rule.
 
 A mileage-rated cost becomes a per-mile fee on the miles that incur it. Ride-period insurance uses the miles from accept to drop-off. Those miles are the drive to the pickup plus the occupied ride. An insurance component that names a narrower period, such as on-trip miles only, uses that period's miles instead.
 
-A time-rated cost becomes a per-minute fee. Waiting-period insurance uses the time in the waiting period. A bill stated per hour is charged per minute. The per-minute amount is the hourly amount divided by 60. The minutes are the online minutes or the engaged minutes, whichever the bill names. An insurance component that names a period, such as app-on time, uses that period's minutes.
+A time-rated cost that names engaged time becomes a per-minute fee on engaged minutes. A bill stated per hour is divided by 60. An insurance bill for app-on time or waiting-period time, per minute or per hour, is not charged by counting those minutes. It is converted into a per-engaged-mile rate and a per-engaged-minute rate on that driver's rides. The true-up moves later rides. The software does not track online idle time. That is a deliberate simplification of the cost-matching rule, for privacy.
 
 A per-transaction cost becomes a per-ride fee. The fixed part of card processing is this kind of cost.
 
@@ -60,11 +60,11 @@ A percentage cost uses the base the bill names. Card processing names the total 
 
 Every operator cost is collected on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. That is a core rule. The operator does not choose a collection method.
 
-A shared cost is split by the usage that matches what the cost covers. It is not split as an equal amount per driver, and it is not split by one blanket pool of engaged miles and engaged minutes. Uninsured-motorist coverage and other passenger coverage use on-trip miles and minutes, from passenger pickup through drop-off. Waiting-period coverage uses online-waiting exposure. How that exposure is measured is [open question 52](../OPEN_QUESTIONS.md). Servers use rides. The operator names the usage when a shared cost is none of those. Each driver's share is collected on that driver's fares in the unit of that usage. A share in miles is a per-mile rate on those miles. A share in minutes is a per-minute rate on those minutes. A share in rides is a per-ride rate. The rates collect the share once. The screen shows the split. After the period, the true-up moves the next rates forward so later fares collect the share. No money moves between drivers.
+A shared cost is split by the usage that matches what the cost covers. It is not split as an equal amount per driver, and it is not split by one blanket pool of engaged miles and engaged minutes. Uninsured-motorist coverage and other passenger coverage use on-trip miles and minutes, from passenger pickup through drop-off. A waiting-period or app-on insurance bill that is per minute or per hour is converted into a per-engaged-mile rate and a per-engaged-minute rate on that driver's rides. Online idle time is not tracked. See [open question 52](../OPEN_QUESTIONS.md). Servers use rides. The operator names the usage when a shared cost is none of those. Each driver's share is collected on that driver's fares in the unit of that usage. A share in miles is a per-mile rate on those miles. A share in minutes is a per-minute rate on those minutes. A share in rides is a per-ride rate. The rates collect the share once. The screen shows the split. After the period, the true-up moves the next rates forward so later fares collect the share. No money moves between drivers.
 
 A cost billed per driver per month, including a driver-attributable insurance gap, belongs to that driver. It is not spread across other drivers. It is collected on that driver's fares by that driver's usage, in the unit the cost uses: per mile, per minute, or per ride when the cost is per transaction. It is not a monthly charge to the driver.
 
-A per-driver fixed cost works the same way. A driver who takes very few rides, such as one ride in a month, still carries that driver's own fixed cost. Each of those rides costs more. The rider sees the total fare and chooses. Whether that higher fare needs a further rule is [open question 53](../OPEN_QUESTIONS.md). No further rule is chosen. The booking view does not add a breakdown. The receipt still labels the operator lines by cost type.
+A per-driver fixed cost works the same way. A driver who takes very few rides, such as one ride in a month, still carries that driver's own fixed cost. The amount applied to any one ride is capped. The cap amount is an open parameter. See [open question 53](../OPEN_QUESTIONS.md). The remainder carries forward onto that driver's later rides. Front-loaded onboarding recovery uses the same cap. The rider sees the total fare and chooses. The booking view does not add a breakdown. The receipt still labels the operator lines by cost type.
 
 Prefer a usage-rated policy when one is available. That keeps the per-driver fixed cost small. A per-driver premium is still that driver's cost when the policy charges one.
 
@@ -116,20 +116,20 @@ The receipt still lists every cent. Each operator line is labeled with its cost 
 
 The figures are an illustration. They are not a premium, not a quote, and not a market price. No insurer is named.
 
-One operator policy covers driver A. This trip has 10 on-trip miles and 20 app-on minutes. The policy's bill has six components. The engine has already turned the flat premium into this trip's share.
+One operator policy covers driver A. This trip has 10 on-trip miles and 20 engaged minutes. The policy's bill has six components. The engine has already turned the flat premium into this trip's share.
 
 | Line | Amount |
 | --- | --- |
 | Driver distance and time | $8.00 |
 | Insurance, per on-trip mile, $0.10 × 10 | $1.00 |
-| Insurance, per app-on minute, $0.02 × 20 | $0.40 |
+| Insurance, app-on bill converted to engaged miles and engaged minutes | $0.40 |
 | Insurance, per trip | $0.20 |
 | Insurance, this trip's share of the roster premium | $0.20 |
 | Insurance, policy fee | $0.10 |
 | Insurance, 1% of the total charged | $0.10 |
 | Total the rider sees | $10.00 |
 
-The percentage line is $0.10 because this illustration's bill names the total charged as its base, and 1% of $10.00 is $0.10. A bill that names a narrower base uses that base instead. The booking list shows $10.00, the car, and the timeline. The lines are the receipt.
+The $0.40 line is a bill priced per app-on minute. The software does not count those minutes and does not track online idle time. It converts that bill into a per-engaged-mile rate and a per-engaged-minute rate. This trip's share of both rates together is $0.40. The true-up moves later rides for this driver. Not storing idle time is a deliberate simplification of the cost-matching rule. The percentage line is $0.10 because this illustration's bill names the total charged as its base, and 1% of $10.00 is $0.10. A bill that names a narrower base uses that base instead. The booking list shows $10.00, the car, and the timeline. The lines are the receipt.
 
 A minimum premium is not a seventh line on this trip. If the month's usage components collect less than the minimum the operator entered, the shortfall is added to later fares of the drivers that policy covers. A deposit works the same way as any other true-up: when the audit arrives, the next rates move by the difference. A deductible the operator pays on driver A's claim is recovered on driver A's later rides. None of those amounts is charged to another driver.
 

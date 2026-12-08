@@ -73,7 +73,7 @@ Usage-based insurance costs go through those fare lines, on the trips of the dri
 
 A usage-rated cost is allocated by each driver's engaged miles and engaged minutes. Those totals come from the engaged-time tracker. The allocation is trued up each earnings period.
 
-Shared fixed costs that are not per driver are split by the usage that matches what the cost covers. Uninsured-motorist coverage and other passenger coverage use on-trip miles and minutes, from passenger pickup through drop-off. Waiting-period coverage uses online-waiting exposure. Servers use rides. There is no blanket split by engaged miles and engaged minutes. Each driver's share stays on that driver's own fares. The operator documents the allocation method and publishes it. The California amounts are an example preset. They are not the default.
+Shared fixed costs that are not per driver are split by the usage that matches what the cost covers. Uninsured-motorist coverage and other passenger coverage use on-trip miles and minutes, from passenger pickup through drop-off. A waiting-period or app-on insurance bill that is per minute or per hour is converted into a per-engaged-mile rate and a per-engaged-minute rate on that driver's rides. Online idle time is not tracked. Servers use rides. There is no blanket split by engaged miles and engaged minutes. Each driver's share stays on that driver's own fares. The operator documents the allocation method and publishes it. The California amounts are an example preset. They are not the default.
 
 ## Cost-matched fees
 

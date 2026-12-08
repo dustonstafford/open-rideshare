@@ -148,7 +148,7 @@ Where the operator's policy allows it, a dormant driver is removed from per-driv
 
 Reactivation is quick. It may require insurance proof and the license again. It is not a penalty. There is no lockout and no minimum number of hours. In California, Proposition 22 is the reason a platform does not require hours. This is not legal advice.
 
-A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. The rider sees that total and chooses. A one-time onboarding cost is recovered on that driver's first rides, front-loaded so the balance is paid down quickly. Any uncovered amount, including the rest of that onboarding cost, rolls onto that driver's later rides. How many rides, and the cap, stay open. See [open question 40](../OPEN_QUESTIONS.md) and [open question 43](../OPEN_QUESTIONS.md).
+A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. The amount applied to any one ride is capped. The cap amount is open. The remainder carries forward onto that driver's later rides. A one-time onboarding cost is recovered on that driver's first rides, front-loaded, and that front-loading uses the same per-ride cap. Any uncovered amount rolls onto that driver's later rides. Dormancy rules are unchanged. How many rides, and the carry-forward cap, stay open. See [open question 40](../OPEN_QUESTIONS.md), [open question 43](../OPEN_QUESTIONS.md), and [open question 53](../OPEN_QUESTIONS.md).
 
 The operator should prefer a usage-rated policy when one is available, so the per-driver fixed cost stays small.
 
