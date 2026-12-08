@@ -91,7 +91,13 @@ A driver policy counts toward a period only when the operator verifies two thing
 
 If a driver policy that was counted toward this section lapses or ceases, the fallback chain runs again. Where the California example's own wording says the operator provides the coverage from the first dollar, that wording is part of the preset, and it is not a coverage opinion for every other policy the operator defines. An operator who wants a backup still adds an operator policy that meets the period.
 
-When the insurance module is on, the driver may upload proof: the insurer, the policy number, the coverage limits for each period, the transportation network company endorsement when the operator's requirement asks for one, the deductible, and the effective and expiry dates. The operator verifies the upload. An unverified upload is unknown, and unknown is not covered. The app warns the driver and the operator ahead of expiry. The operator sets how far ahead. No lead time is shipped. Each verification, lapse, fallback, block, and re-verification is kept in an append-only audit entry.
+While the insurance module is off, nothing is asked. No document, no structured details, and no bill.
+
+When the module is on, a driver-held policy counts only after the driver uploads the policy document, the structured details are saved, and the operator verifies them. The details are the periods, the limits, and the dates. Until that verification, the policy is unknown, and unknown is not covered.
+
+An operator-held policy counts from its structured details. The operator also enters the bill components for the cost engine. Uploading the operator's policy document is optional. It is recommended for a claim or an audit. A missing document does not by itself block that policy. See [Cost engine](COST_ENGINE.md).
+
+The app warns the driver and the operator ahead of expiry. The operator sets how far ahead. No lead time is shipped. Each verification, lapse, fallback, block, and re-verification is kept in an append-only audit entry.
 
 Each driver sees their effective split: which periods they hold, and which the operator holds. They also see which added coverage would change that split, and that covering a gap themselves removes the cost of that gap. The operator sees a breakdown of drivers by coverage tier. A tier is the set of periods that driver's verified policy covers.
 

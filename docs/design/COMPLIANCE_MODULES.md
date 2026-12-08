@@ -58,20 +58,23 @@ The engaged-time tracker does not start or stop with this module. Cost allocatio
 
 The module does not ship a fixed list of policy types. The operator defines each policy by its attributes, and defines what each period requires. The California Public Utilities Code section 5433 text is one example preset. It is not the list.
 
-When this module is off, drivers do not upload a policy. An expired policy does not take a driver offline. The screen does not ask for coverage limits.
+When this module is off, nothing is asked. Drivers do not upload a policy, and the operator is not asked for policy details or bills. An expired policy does not take a driver offline.
 
 ### A policy
 
-Each policy the operator or a driver adds has:
+Each policy has:
 
 - Holder. Operator or driver.
 - Periods it covers. The operator names the periods. Examples they can start from are app-on and waiting, en route, and on trip. They can add their own period names.
 - Coverage types and limits for each of those periods. The type is the operator's words, such as liability or uninsured motorist. A type does not have to come from a built-in list. The limit is the amount they enter for that type.
 - Deductible.
-- Proof document.
 - Effective date and expiry date.
 
-A policy with an unknown verification status does not cover anything. A pending upload, a failed check, and a missing proof are unknown. Unknown is treated as not covered.
+What must be on file depends on the holder.
+
+A driver-held policy counts for the coverage gate only after three things are done. The driver uploads the policy document. The structured details are saved: the periods, the limits, and the dates. The operator verifies it. Until then it is unknown, and unknown is not covered. A pending upload, a failed check, and a missing document are unknown.
+
+An operator-held policy counts from its structured details. The operator also enters the bill components the cost engine uses. Uploading the policy document is optional. It is recommended for a claim or an audit. A missing document does not by itself keep the policy out of the gate. See [Cost engine](COST_ENGINE.md) for how those bill components become fare lines.
 
 ### What a period requires
 
@@ -95,7 +98,7 @@ The older three choices are shortcuts for this chain. Accept driver coverage use
 
 If the driver's policy lapses, the chain runs again. The operator policy becomes primary for a type it still meets. A type neither policy meets is blocked, with the reason. A replacement proof starts as unknown, so it does not cover the type until the operator verifies it again.
 
-The operator's cost of a type its policy covers as primary is passed through to that driver at cost. A type the driver's policy covers as primary does not add an operator insurance charge for that type.
+The operator's cost of a type its policy covers as primary is passed through to that driver at cost. One operator policy can carry several billing components at once. Each component is charged by its own cost driver, on that driver's fares. A type the driver's policy covers as primary does not add an operator insurance charge for that type. A worked example is in [Cost engine](COST_ENGINE.md).
 
 ### Monitoring
 
@@ -127,6 +130,7 @@ Modules do not replace the operator's duty to follow the law where they carry pa
 
 - [Operator settings](../OPERATOR_SETTINGS.md) — the module switches and the values they ask for
 - [Regional rules](REGIONAL_RULES.md) — the California wage and insurance text, used when an example preset is applied
+- [Cost engine](COST_ENGINE.md) — billing components on one operator policy, and the worked example
 - [Pricing](PRICING.md) — floors, the two fare lines, and the zero top-up checklist
 - [Driver flow](DRIVER_FLOW.md) — what a driver is asked for before going online
 - [Open questions](../OPEN_QUESTIONS.md) — modules across jurisdictions, and a change record
