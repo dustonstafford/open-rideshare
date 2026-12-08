@@ -6,7 +6,15 @@ A driver who has turned on ride chaining can also be booked during a trip, for a
 
 ## Driver checks
 
-License, background check, vehicle checks, and the other driver checks are built into the software. Each one is optional. The background check is a compliance module. It is off until the operator turns it on. While it is off, the driver is not asked for a check. License checks and vehicle checks stay separate switches. Whether each of those starts on or off is still open. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [open question 10](../OPEN_QUESTIONS.md).
+License, background check, and the other driver checks are built into the software. The background check is a compliance module. It is off until the operator turns it on. While it is off, the driver is not asked for a check. License checks stay a separate switch. Whether that switch starts on or off is still open. There is no operator setting for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [open question 10](../OPEN_QUESTIONS.md).
+
+## Onboarding
+
+Onboarding collects the profile, the vehicle, the documents, and the checks the modules that are on actually ask for. It does not ask the operator to set a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. Those fields do not exist.
+
+If the operator has not applied a state preset, the software does not block a driver for age or for the kind of car. If the operator applies a preset, that preset's legal minimums apply, and the operator cannot change them. The California example is in [Regional rules](REGIONAL_RULES.md).
+
+An insurer may require an age or a vehicle limit on the policy. The driver and the operator handle that with the insurer. The software does not turn it into a setting.
 
 Each driver is bound to a verified identity key. The key is a keyed hash (HMAC) of the license number and the issuing state. A secret key acts as the salt. The raw license number is not the key. The license number is normalized before the hash, and the state code is part of the input. That normalization is [open question 51](../OPEN_QUESTIONS.md). Signing up again with the same identity restores the prior balance and the onboarding status. It does not restore trip history. A background check or other verification that is still valid is reused. It is not run again. Re-onboarding is rate-limited, so opening and closing accounts does not buy the same check again or drop a balance. On account deletion, the identity key, one balance-carried entry, and the onboarding-cost record are kept. The other ledger rows are erased. A wind-down notice is deleted with the profile. How an old key is kept for a later login is [open question 50](../OPEN_QUESTIONS.md). See [Privacy](PRIVACY.md). The same binding for riders is out of scope for now.
 

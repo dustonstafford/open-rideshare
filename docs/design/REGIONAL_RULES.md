@@ -33,6 +33,24 @@ The guarantee is checked per earnings period. Section 7453(d)(2) says the earnin
 
 Section 7453(d)(3) defines net earnings as all earnings received by an app-based driver in an earnings period. Tips, tolls, cleaning fees, airport fees, and other customer pass-throughs do not count. Section 7453(d)(3)(A) is the exclusion. The amount may include incentives or other bonuses. Section 7453(a) says the net earnings floor cannot be reduced. The statute does not say how a fee the network charges the driver is treated. The tracker's conservative default is below.
 
+## Driver and vehicle eligibility
+
+The California example preset includes these eligibility limits. The operator applies the preset only by choosing it. It is not a default, and a location does not turn it on. The limits below are not operator settings. The operator cannot raise them, lower them, or replace them with a vehicle year, a make, a model, or a door count. With the preset unused, the software does not apply them.
+
+The text is General Order 157-E, sections 4.05, 11.08, 11.09, and 11.10, and the Commission's [basic information for transportation network companies](https://www.cpuc.ca.gov/-/media/cpuc-website/files/uploadedfiles/cpuc_public_website/content/licensing/transportation_network_companies/basicinformationfortncs.pdf). The order is at [General Order 157-E](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M322/K150/322150628.pdf). This is not legal advice.
+
+A driver is at least 21, with at least one year of driving history, before providing service. Section 11.08 also requires a valid California driver license, or, for a nonresident active military member or that member's nonresident dependent, a valid license from the other United States state or territory where the person resides. The basics PDF states the same age and the same year of driving history.
+
+The vehicle is a street-legal personal vehicle. Section 11.09 allows a coupe, a sedan, a hatchback, a convertible, a van, a minivan, a sport utility vehicle, or a pickup. It does not allow a taxi or a limousine. The basics PDF says a transportation network company may not operate as a taxi. Section 11.12 says a vehicle cannot be modified from factory specifications, and it gives a stretch vehicle as the example.
+
+The vehicle has 8 or fewer seats, including the driver. That is the driver plus at most 7 passengers. Section 11.10 prohibits transporting more than 7 passengers on a ride. The basics PDF says the maximum seating capacity is seven passengers, including the driver. The preset uses 8 seats including the driver, matching the passenger cap in section 11.10.
+
+Before the vehicle is first used, and every 12 months or 50,000 miles, whichever comes first, it passes the 19-point inspection in section 4.05 at a facility licensed by the California Bureau of Automotive Repair. The basics PDF states the same inspection. The checklist is the 19 items in section 4.05. The operator does not substitute a different list.
+
+General Order 157-E and the basics PDF do not set a vehicle age or a model year. A company's own rule, such as Lyft requiring a 2013 or newer vehicle, is that company's rule. It is not the Commission's, and it is not a setting in this software.
+
+An insurer may still require an age or a vehicle limit. That requirement stays with the insurer. It is not an operator setting.
+
 ## Engaged-time tracker
 
 The software keeps an engaged-time and engaged-mile record. The cost engine uses the minutes and miles whether or not the driver wage module is on. The operator cannot turn that record off. The wage comparison below, and the service-area tag, run only while the wage module is on.
@@ -153,7 +171,7 @@ A monthly minimum on the operator's policy is split by the matching usage among 
 
 What those operator policies cost, and whether per-mile or usage-based options exist for small operators, is open. See [open question 26](../OPEN_QUESTIONS.md).
 
-Sources, checked 2026-12-07: [Business and Professions Code section 7453](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7453), the [California Treasurer's per-mile table](https://www.treasurer.ca.gov/prop-22), the [state minimum wage](https://www.dir.ca.gov/dlse/Minimum_Wage.htm), the [City of San Diego minimum wage schedule](https://www.sandiego.gov/olse/minimum-wage/earned-sick-leave), and [Public Utilities Code section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433).
+Sources, checked 2026-12-07: [Business and Professions Code section 7453](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7453), the [California Treasurer's per-mile table](https://www.treasurer.ca.gov/prop-22), the [state minimum wage](https://www.dir.ca.gov/dlse/Minimum_Wage.htm), the [City of San Diego minimum wage schedule](https://www.sandiego.gov/olse/minimum-wage/earned-sick-leave), and [Public Utilities Code section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433). The driver and vehicle limits were checked 2026-12-08 against [General Order 157-E](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M322/K150/322150628.pdf) and the [basics PDF](https://www.cpuc.ca.gov/-/media/cpuc-website/files/uploadedfiles/cpuc_public_website/content/licensing/transportation_network_companies/basicinformationfortncs.pdf).
 
 Other places are the same kind of setting. A contributor describes the duty and leaves the values for the operator.
 
