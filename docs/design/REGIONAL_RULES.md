@@ -33,6 +33,14 @@ The guarantee is checked per earnings period. Section 7453(d)(2) says the earnin
 
 Section 7453(d)(3) defines net earnings as all earnings received by an app-based driver in an earnings period. Tips, tolls, cleaning fees, airport fees, and other customer pass-throughs do not count. Section 7453(d)(3)(A) is the exclusion. The amount may include incentives or other bonuses. Section 7453(a) says the net earnings floor cannot be reduced. The statute does not say how a fee the network charges the driver is treated. The tracker's conservative default is below.
 
+## Access for All
+
+The California example preset includes the TNC Access for All fee. The operator applies the preset only by choosing it. The fee is ten cents on each completed trip that originates in a California county. It is not editable. The sources, the offset, the exemption, and the wheelchair-accessible flag are in [Accessibility and pets](ACCESSIBILITY_AND_PETS.md). This is not legal advice.
+
+## Driver onboarding
+
+The California example preset's documents and checks are in [Driver onboarding](DRIVER_ONBOARDING.md). The operator cannot add a driver-age or vehicle limit on top of them. The numbers the software checks are in `apps/web/src/domain/eligibility.ts`.
+
 ## Driver and vehicle eligibility
 
 The California example preset includes these eligibility limits. The operator applies the preset only by choosing it. It is not a default, and a location does not turn it on. The limits below are not operator settings. The operator cannot raise them, lower them, or replace them with a vehicle year, a make, a model, or a door count. With the preset unused, the software does not apply them.
