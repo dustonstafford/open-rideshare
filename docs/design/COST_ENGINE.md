@@ -45,6 +45,10 @@ A flat monthly cost is shared. It is allocated by each driver's usage share from
 
 A cost billed per driver per month, including a driver-attributable insurance gap, belongs to that driver. It is not spread across other drivers. It is collected on that driver's fares by that driver's usage, in the unit the cost uses: per mile, per minute, or per ride when the cost is per transaction. It is not a monthly charge to the driver.
 
+A per-driver fixed cost works the same way. A driver who takes very few rides, such as one ride in a month, still carries that driver's own fixed cost. Each of those rides costs more. The rider sees the total fare and chooses. The booking view does not add a breakdown. The receipt still labels the operator lines by cost type.
+
+Prefer a usage-rated policy when one is available. That keeps the per-driver fixed cost small. A per-driver premium is still that driver's cost when the policy charges one.
+
 A per-transaction cost stays a per-ride fee.
 
 For California pickups, these fare lines are the operator line. They are not taken from the driver line. There is no subscription to subtract from the Proposition 22 comparison. An operator charge taken from the driver line would still be subtracted. The design has none. See [question 28](../OPEN_QUESTIONS.md). This is not legal advice.
@@ -63,7 +67,19 @@ A new operator has no history. That operator enters an expected usage. The rate 
 
 Each period, the engine compares what was collected in each category with the actual cost. The next period's rate changes automatically from that comparison. How far the rate moves in one period is [open question 39](../OPEN_QUESTIONS.md). The change is forward only. Money already collected is not moved from one driver to another.
 
-A one-time cost is recorded as the amount on the bill. The engine does not spread it across periods until an amortization period is chosen. That period is [open question 40](../OPEN_QUESTIONS.md).
+A one-time onboarding cost, such as a background check, is recovered from that driver's first rides. How many rides, and the amortization, are [open question 40](../OPEN_QUESTIONS.md). The cost stays with that driver.
+
+If a period ends with part of a driver's attributed cost uncollected, that amount rolls onto that driver's later rides. The cap on the carry-forward is [open question 43](../OPEN_QUESTIONS.md). It does not move to another driver.
+
+Who pays a balance left when a driver leaves, or a cost that cannot be attributed to a driver, is [open question 44](../OPEN_QUESTIONS.md). Neither answer is chosen.
+
+## Dormant drivers
+
+After a stretch with no rides, a driver becomes dormant. The operator sets the stretch. No default length is given. See [open question 42](../OPEN_QUESTIONS.md) and [Driver flow](DRIVER_FLOW.md).
+
+Where the operator's policy allows it, a dormant driver is taken off per-driver costs, such as an insurance roster or a per-driver premium. If the policy does not allow that, the cost stays attributed to that driver. Dormant is not standby. Standby is the opt-in offline state for demand notices.
+
+Coming back is a quick reactivation. It may ask again for insurance proof and for the license. It is not a penalty. It does not require a minimum number of hours. An uncovered balance from before dormancy still rolls onto that driver's later rides.
 
 ## Manual fee entry
 
@@ -83,5 +99,6 @@ The receipt still lists every cent. Each operator line is labeled with its cost 
 - [Operator settings](../OPERATOR_SETTINGS.md) — collection method, the override, and the core rules
 - [Regional rules](REGIONAL_RULES.md) — coverage periods and the per-driver split
 - [Operator signals](OPERATOR_SIGNALS.md) — price signals from these fees
-- [Open questions](../OPEN_QUESTIONS.md) — smoothing, one-time costs, and the estimate threshold
+- [Driver flow](DRIVER_FLOW.md) — dormant status, separate from standby
+- [Open questions](../OPEN_QUESTIONS.md) — smoothing, the first rides for an onboarding cost, the estimate threshold, the dormant stretch, the carry-forward cap, and a residual balance
 - [Decisions](../DECISIONS.md)
