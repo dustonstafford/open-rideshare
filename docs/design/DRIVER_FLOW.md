@@ -8,7 +8,7 @@ A driver who has turned on ride chaining can also be booked during a trip, for a
 
 License, background check, vehicle checks, and the other driver checks are built into the software. Each one is optional. The background check is a compliance module. It is off until the operator turns it on. While it is off, the driver is not asked for a check. License checks and vehicle checks stay separate switches. Whether each of those starts on or off is still open. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [open question 10](../OPEN_QUESTIONS.md).
 
-Each driver is bound to a verified identity key. The key is a keyed hash (HMAC) of the license number and the issuing state. A secret key acts as the salt. The raw license number is not the key. The license number is normalized before the hash, and the state code is part of the input. That normalization is [open question 51](../OPEN_QUESTIONS.md). Signing up again with the same identity restores the prior balance and the onboarding status. It does not restore trip history. A background check or other verification that is still valid is reused. It is not run again. Re-onboarding is rate-limited, so opening and closing accounts does not buy the same check again or drop a balance. On account deletion, only that key, any outstanding balance, and the onboarding-cost record are kept. How an old key is kept for a later login is [open question 50](../OPEN_QUESTIONS.md). See [Privacy](PRIVACY.md). The same binding for riders is out of scope for now.
+Each driver is bound to a verified identity key. The key is a keyed hash (HMAC) of the license number and the issuing state. A secret key acts as the salt. The raw license number is not the key. The license number is normalized before the hash, and the state code is part of the input. That normalization is [open question 51](../OPEN_QUESTIONS.md). Signing up again with the same identity restores the prior balance and the onboarding status. It does not restore trip history. A background check or other verification that is still valid is reused. It is not run again. Re-onboarding is rate-limited, so opening and closing accounts does not buy the same check again or drop a balance. On account deletion, the identity key, one balance-carried entry, and the onboarding-cost record are kept. The other ledger rows are erased. A wind-down notice is deleted with the profile. How an old key is kept for a later login is [open question 50](../OPEN_QUESTIONS.md). See [Privacy](PRIVACY.md). The same binding for riders is out of scope for now.
 
 Leaving with an unpaid balance is discouraged. The balance follows the identity key. There is no fee to join, no fee to be online, and no direct bill to the driver. If the driver leaves with a balance anyway, that amount becomes an operator cost. The operator can apply it to rides through the cost engine as a labeled line. That is a deliberate, bounded exception to no redistribution. See [Cost engine](COST_ENGINE.md).
 
@@ -152,6 +152,43 @@ A per-driver fixed cost is recovered on that driver's own rides. A driver who ta
 
 The operator should prefer a usage-rated policy when one is available, so the per-driver fixed cost stays small.
 
+## Expected rides
+
+At signup a driver may state how many rides they expect to do in a period. The field is optional. When it is filled, it seeds that driver's usage estimate in place of the network average. When it is left blank, the network average is used. See [Cost engine](COST_ENGINE.md).
+
+A higher stated count makes the early share of a per-driver fixed cost smaller, so early fares are lower. Any shortfall stays with that driver. The forward true-up and the carry-forward collect it on that driver's later rides.
+
+As actual rides accrue, the stated count loses weight and the measured rides take its place. Whether the statement is also weighted by how accurate that driver has been before is [open question 58](../OPEN_QUESTIONS.md). A driver with no past rides has no accuracy to use. Signing up again with the same identity keeps the prior balance. A new statement does not clear a shortfall from an earlier count.
+
+The field on the driver record is `expectedRidesPerPeriod`. It is an integer, or empty. Timestamps elsewhere on these records are UTC.
+
+## Ride-count nudge
+
+The driver sees how many more rides in the current period would spread that driver's per-driver fixed costs enough to lower the per-ride cost by a stated amount. The line reads like: N more rides this month lowers your fare by about $X. The period name follows the bill.
+
+The line is information. It does not change the fare. It does not require the rides. There is no penalty for ignoring it, and no penalty for going offline. It is the same kind of notice as the standby suggestion. N and X are estimates from that driver's own costs. The booking view stays the total fare, the make and model, and the timeline.
+
+## Wind-down notice
+
+A driver who plans to stop can give notice. The driver states how many more rides they intend, to cover the remaining balance. The app also shows how many more rides would collect that balance at the recovery already on that driver's fares. The two counts can differ. The shown count is an estimate. It changes when the balance changes. It is computed. It is not a stored field.
+
+The notice is not a quota. Stopping with rides still intended leaves no penalty and no bill to the driver. The driver owes nothing for those rides they do not take. Any balance still uncollected follows the residual already decided. It becomes an operator cost. The operator can apply it to rides as a labeled cost line. The balance stays on the driver's verified identity. See [open question 44](../OPEN_QUESTIONS.md) and [Cost engine](COST_ENGINE.md).
+
+The notice asks the operator to set a non-renewal date for that driver's per-driver costs. A per-rostered-driver insurance roster and a per-seat service are examples. On that date those costs stop accruing. Until that date they stay on that driver. A cost the policy does not allow ending stays attributed, as with dormancy. The notice does not take the driver offline and does not block a ride. If the driver is still taking rides after the date, coverage follows the usual chain, and any operator cost that still applies is charged on that driver's fares.
+
+The notice is a map named `windDown` on the driver record. It is empty when the driver has not given notice. Timestamps are UTC. This status is its own field. It does not replace dormant, and it does not close the account.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `noticeAt` | timestamp | When the driver gave notice |
+| `intendedRides` | int | How many more rides the driver says they intend |
+| `nonRenewalAt` | timestamp | When those per-driver costs stop accruing. The operator sets this date |
+| `status` | string | `scheduled`, `ended`, or `withdrawn` |
+
+`scheduled` means the date is set and the per-driver costs still accrue until then. `ended` means that date has passed and those costs have stopped accruing. `withdrawn` means the driver took the notice back before the date, so the non-renewal does not happen. Taking it back is allowed. It is not a penalty.
+
+Account deletion keeps the identity key, the outstanding balance, and the onboarding-cost record. The notice is not part of that kept set. See [Privacy](PRIVACY.md). The fields use the same record shape as the other driver fields: a string status, integer counts, and UTC timestamps.
+
 ## Deferred
 
 A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md).
@@ -170,7 +207,7 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
 - [Privacy](PRIVACY.md) — live location, the home address, standby, the identity key kept after deletion, and the engaged-time aggregates
 - [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
-- [Cost engine](COST_ENGINE.md) — per-driver fixed costs, onboarding costs, and carry-forward
+- [Cost engine](COST_ENGINE.md) — per-driver fixed costs, expected usage, onboarding costs, and carry-forward
 - [Driver records](DRIVER_DATA.md) — ledger, identity fingerprint, and documents
 - [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, how many drivers are notified and in what order, the idle threshold, the dormant stretch, the carry-forward cap, when to suggest the prompt, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
 - [Decisions](../DECISIONS.md)

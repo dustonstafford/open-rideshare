@@ -38,21 +38,23 @@ An operator insurance policy is one cost with as many billing components as the 
 - A fixed fee or tax. The operator picks that component's cost driver from the list above.
 - Other. The operator names it and picks its cost driver.
 
-A per-mile component is charged on the miles it names. A per-minute component is charged on the minutes it names. A per-trip component is a per-ride fee. A percentage uses the base the bill names. The operator records that base with the component. Card processing uses the total charged, so the percentage of the total charged matches the card bill. A gross-receipts insurance component uses that driver's trip fares as the insurer's bill defines them. A percentage is a match when the bill itself is a percentage of that named base. A flat component uses the per-driver fixed-cost recovery: a per-rostered-driver or per-vehicle amount stays on that driver, and a per-policy amount is allocated by usage share among the drivers that policy covers, then collected on each of those drivers' fares. It is not spread to a driver the policy does not cover.
+A per-mile component is charged on each mile where it applies. Each of those miles pays that component's rate. The miles are the miles in the coverage period or condition the component names, such as on-trip miles only. A mile outside that period or condition pays nothing for that component. Those miles are left out of the usage that sets the rate, so the rate is not averaged across miles the component does not cover. A per-minute component for engaged time follows the same rule. Each engaged minute pays that minute's rate. Minutes outside engaged time are left out of the charge and left out of the usage that sets the rate. An app-on or waiting-period bill is not charged by counting those minutes.
+
+A per-trip component is a per-ride fee. A percentage uses the base the bill names. The operator records that base with the component. Card processing uses the total charged, so the percentage of the total charged matches the card bill. A gross-receipts insurance component uses that driver's trip fares as the insurer's bill defines them. A percentage is a match when the bill itself is a percentage of that named base. A flat component uses the per-driver fixed-cost recovery: a per-rostered-driver or per-vehicle amount stays on that driver, and a per-policy amount is split by the usage that matches the cost among the drivers that policy covers, then collected on each of those drivers' fares. It is not spread to a driver the policy does not cover.
 
 A minimum premium is a floor under the other components for that policy. A shortfall is recovered the same way as a flat component, from the drivers that policy covers. A deposit is the amount used until the audit arrives. The difference moves the next rates forward. Money already collected is not moved. A per-claim cost is that driver's cost and is recovered on that driver's later rides. No component moves money from one driver to another.
 
 A driver whose own policy is primary for a type does not also pay the operator's component for that type. See [Compliance modules](COMPLIANCE_MODULES.md).
 
-Other cost types still use one billing basis: per insured mile, per online or engaged hour, per transaction, a percentage plus a fixed amount per transaction, flat monthly, per driver per month, or one-time. A gap that belongs to one driver follows the per-driver split. Shared coverages that stay with the operator, including uninsured and underinsured motorist coverage and the waiting-period excess, stay shared. See [Regional rules](REGIONAL_RULES.md).
+Other cost types still use one billing basis: per insured mile, per engaged hour, per transaction, a percentage plus a fixed amount per transaction, flat monthly, per driver per month, or one-time. An app-on or waiting-period insurance bill is the conversion above, not a count of online minutes. A gap that belongs to one driver follows the per-driver split. Shared coverages that stay with the operator, including uninsured and underinsured motorist coverage and the waiting-period excess, stay shared. See [Regional rules](REGIONAL_RULES.md).
 
 ## How a bill becomes a fee
 
 The engine picks the fee unit from the cost-matched rule.
 
-A mileage-rated cost becomes a per-mile fee on the miles that incur it. Ride-period insurance uses the miles from accept to drop-off. Those miles are the drive to the pickup plus the occupied ride. An insurance component that names a narrower period, such as on-trip miles only, uses that period's miles instead.
+A mileage-rated cost becomes a per-mile fee on each mile that incurs it. Ride-period insurance charges each mile from accept to drop-off. Those miles are the drive to the pickup plus the occupied ride. An insurance component that names a narrower period, such as on-trip miles only, charges each mile in that period. Miles outside it are not charged, and they are not used to average the rate.
 
-A time-rated cost that names engaged time becomes a per-minute fee on engaged minutes. A bill stated per hour is divided by 60. An insurance bill for app-on time or waiting-period time, per minute or per hour, is not charged by counting those minutes. It is converted into a per-engaged-mile rate and a per-engaged-minute rate on that driver's rides. The true-up moves later rides. The software does not track online idle time. That is a deliberate simplification of the cost-matching rule, for privacy.
+A time-rated cost that names engaged time becomes a per-minute fee on each engaged minute. A minute outside that engaged time pays nothing for that component and is left out of the usage that sets the rate. A bill stated per hour is divided by 60. An insurance bill for app-on time or waiting-period time, per minute or per hour, is not charged by counting those minutes. It is converted into a per-engaged-mile rate and a per-engaged-minute rate on that driver's rides. The true-up moves later rides. The software does not track online idle time. That is a deliberate simplification of the cost-matching rule, for privacy.
 
 A per-transaction cost becomes a per-ride fee. The fixed part of card processing is this kind of cost.
 
@@ -76,7 +78,7 @@ While the driver wage module is on, these fare lines are the operator line. They
 
 ## The rate
 
-A rate per unit is the cost divided by the measured usage of that unit.
+A rate per unit is the cost divided by the usage of that unit. The unit is only the miles or minutes that component charges. When the rate is still an estimate, the divisor is the expected usage of that same unit.
 
 The operator sees the derived rate and the reason. A monthly insurance bill divided by insured miles is shown as:
 
@@ -84,9 +86,17 @@ The operator sees the derived rate and the reason. A monthly insurance bill divi
 
 X, Y, and Z are that period's figures. The same shape is used for the other units. An hourly bill shows the conversion into a per-minute amount.
 
-A new operator has no history. That operator enters an expected usage. The rate uses that figure and is labeled an estimate. How much measured usage is required before the rate stops using the estimate is [open question 41](../OPEN_QUESTIONS.md).
+## Expected usage
 
-Each period, the engine compares what was collected in each category with the actual cost. The next period's rate changes automatically from that comparison. How far the rate moves in one period is [open question 39](../OPEN_QUESTIONS.md). The change is forward only. Money already collected is not moved from one driver to another.
+Each rate's expected usage is a recency-weighted rolling average of the actual usage of that same unit over recent periods. Recent periods count more than older ones. A per-mile rate that applies only on trip uses on-trip miles. A per-minute rate uses the minutes of its own period. Usage outside that period is not part of the average.
+
+A new operator has no history. At setup that operator enters a starting guess. The rate uses that guess and is labeled an estimate. As periods accrue, the guess is blended toward the measured usage. Each new period gives the measured usage a larger share of the blend.
+
+A new driver starts from the average driver on that operator's network, for the same unit. That average is blended toward the driver's own history as the driver takes rides. When the network has no other drivers yet, the driver uses the operator's starting guess. A driver who states an expected ride count at signup uses that count in place of the network average. See [Driver flow](DRIVER_FLOW.md).
+
+Each period, the engine compares what was collected in each category with the actual cost. The next period's rate changes from that comparison, and the change is capped. A true-up larger than what the cap allows in one period is spread over the following periods. The difference stays on that driver's own fares. An estimate that was high or low shifts cost between periods for that driver. It does not move money onto another driver, and it does not change a fare already charged.
+
+The recency weights, the cap, the blend schedule, and how many periods a large true-up is spread across are open. See [open question 39](../OPEN_QUESTIONS.md), [open question 41](../OPEN_QUESTIONS.md), and [open question 57](../OPEN_QUESTIONS.md).
 
 A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded over those rides, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward. How many rides is [open question 40](../OPEN_QUESTIONS.md). The cost stays with that driver.
 
@@ -101,6 +111,16 @@ After a stretch with no rides, a driver becomes dormant. The operator sets the s
 Where the operator's policy allows it, a dormant driver is taken off per-driver costs, such as an insurance roster or a per-driver premium. If the policy does not allow that, the cost stays attributed to that driver. Dormant is not standby. Standby is the opt-in offline state for demand notices.
 
 Coming back is a quick reactivation. It may ask again for insurance proof and for the license. It is not a penalty. It does not require a minimum number of hours. An uncovered balance from before dormancy still rolls onto that driver's later rides.
+
+## Ride-count nudge
+
+A driver can see how many more rides in the current period would spread that driver's per-driver fixed costs enough to lower the per-ride cost by a stated amount. The line reads like: N more rides this month lowers your fare by about $X. The period name follows the bill. Month is the wording when the fixed cost is monthly.
+
+The line is information. It does not change the fare by itself. It does not require the rides. There is no penalty for ignoring it, and no penalty for going offline. It is the same kind of notice as the standby suggestion. N and X come from that driver's own fixed costs and that driver's own rides. The booking view stays the total fare, the make and model, and the timeline. See [Driver flow](DRIVER_FLOW.md).
+
+## Wind-down notice
+
+A driver who plans to stop can give notice and state how many more rides they intend, to cover the remaining balance. The app shows how many more rides would collect that balance at the recovery already on that driver's fares. The notice asks the operator to set a date when that driver's per-driver costs stop accruing, such as removal from a per-rostered-driver insurance roster or a per-seat service. On that date those costs stop. Any balance still uncollected becomes an operator cost and can be applied to rides as a labeled line. The driver owes nothing for stopping sooner. There is no penalty and no bill to the driver. The fields and the statuses are in [Driver flow](DRIVER_FLOW.md).
 
 ## Manual fee entry
 
@@ -131,7 +151,7 @@ One operator policy covers driver A. This trip has 10 on-trip miles and 20 engag
 | Insurance, 1% of the total charged | $0.10 |
 | Total the rider sees | $10.00 |
 
-The $0.40 line is a bill priced per app-on minute. The software does not count those minutes and does not track online idle time. It converts that bill into a per-engaged-mile rate and a per-engaged-minute rate. This trip's share of both rates together is $0.40. The true-up moves later rides for this driver. Not storing idle time is a deliberate simplification of the cost-matching rule. The percentage line is $0.10 because this illustration's bill names the total charged as its base, and 1% of $10.00 is $0.10. A bill that names a narrower base uses that base instead. The booking list shows $10.00, the car, and the timeline. The lines are the receipt.
+The $0.40 line is a bill priced per app-on minute. The software does not count those minutes and does not track online idle time. It converts that bill into a per-engaged-mile rate and a per-engaged-minute rate. This trip's share of both rates together is $0.40. The true-up moves later rides for this driver. Not storing idle time is a deliberate simplification of the cost-matching rule. The percentage line is $0.10 because this illustration's bill names the total charged as its base, and 1% of $10.00 is $0.10. A bill that names a narrower base uses that base instead. The on-trip line is $0.10 on each of the 10 on-trip miles. Miles outside that period, such as the drive to the pickup, add nothing to that line, and they are not used to average the $0.10 down. The booking list shows $10.00, the car, and the timeline. The lines are the receipt.
 
 A minimum premium is not a seventh line on this trip. If the month's usage components collect less than the minimum the operator entered, the shortfall is added to later fares of the drivers that policy covers. A deposit works the same way as any other true-up: when the audit arrives, the next rates move by the difference. A deductible the operator pays on driver A's claim is recovered on driver A's later rides. None of those amounts is charged to another driver.
 
@@ -141,8 +161,8 @@ A minimum premium is not a seventh line on this trip. If the month's usage compo
 - [Operator settings](../OPERATOR_SETTINGS.md) — collection method, the override, and the core rules
 - [Regional rules](REGIONAL_RULES.md) — coverage periods and the per-driver split
 - [Operator signals](OPERATOR_SIGNALS.md) — price signals from these fees
-- [Driver flow](DRIVER_FLOW.md) — dormant status, separate from standby
+- [Driver flow](DRIVER_FLOW.md) — the ride-count nudge, the signup ride estimate, the wind-down notice, and dormant status
 - [Driver records](DRIVER_DATA.md) — the append-only ledger and the identity fingerprint
 - [Privacy](PRIVACY.md) — the identity key kept after account deletion
-- [Open questions](../OPEN_QUESTIONS.md) — smoothing, how many first rides, the estimate threshold, the dormant stretch, and the carry-forward cap
+- [Open questions](../OPEN_QUESTIONS.md) — the rate cap, the usage blend, how many first rides, the dormant stretch, and the carry-forward cap
 - [Decisions](../DECISIONS.md)

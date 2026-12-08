@@ -152,7 +152,7 @@ An operator who holds the coverage, or who keeps backup coverage because a drive
 
 Decided, for manual fee entry. The operator chooses the span for the per-mile pass-through and the span for the per-minute pass-through. The suggested default for each is from booking, when the ride is accepted, through drop-off. That span is the pickup deadhead plus the occupied ride. The operator may instead include the billed return. That choice covers miles after drop-off: the billed return miles are included only when the operator selects that wider span, and the per-minute component then includes the minutes of that return.
 
-On the default path, the cost engine supersedes that choice. It counts the miles or minutes that incur the cost. Ride-period insurance uses the miles from accept to drop-off. Waiting-period insurance uses the time in the waiting period. The span choice above applies only while manual fee entry is on. See [Cost engine](design/COST_ENGINE.md) and [Pricing](design/PRICING.md).
+On the default path, the cost engine supersedes that choice. It counts the miles or minutes that incur the cost. Ride-period insurance uses the miles from accept to drop-off. A per-mile component is charged on each mile in the period or condition it covers, such as on-trip miles only. Miles outside that condition are not charged and are not used to average the rate. A per-minute component for engaged time follows the same rule for each engaged minute. An app-on or waiting-period bill is converted into engaged-mile and engaged-minute rates. Online idle time is not tracked. The span choice above applies only while manual fee entry is on. See [Cost engine](design/COST_ENGINE.md) and [Pricing](design/PRICING.md).
 
 ## 28. Do operator charges to the driver reduce net earnings for the Proposition 22 guarantee?
 
@@ -212,7 +212,7 @@ Not decided, for whether a mismatch blocks saving. A percentage is allowed when 
 
 ## 39. How fast do derived cost rates move from one period to the next?
 
-Not decided. Each period the cost engine compares what was collected in a category with the actual cost, and the next period's rate changes automatically. How far that rate moves in one period is not chosen. The change is forward only. No money moves between drivers. See [Cost engine](design/COST_ENGINE.md).
+Partly decided. Each period the cost engine compares what was collected in a category with the actual cost, and the next period's rate changes automatically. The move is capped. A true-up larger than what the cap allows in one period is spread over later periods on that driver's own fares. The change is forward only. No money moves between drivers, and a fare already charged is left as it was. The size of the cap, and how many periods a large true-up is spread across, are not chosen. That is question 57. See [Cost engine](design/COST_ENGINE.md).
 
 ## 40. Over how many rides is a one-time onboarding cost recovered?
 
@@ -220,7 +220,7 @@ Not decided. A one-time onboarding cost, such as a background check, is recovere
 
 ## 41. How much measured usage replaces a new operator's usage estimate?
 
-Not decided. A new operator with no history enters an expected usage. The derived rate uses that figure and is labeled an estimate. How much measured usage is required before the rate stops using the estimate is not chosen. See [Cost engine](design/COST_ENGINE.md).
+Partly decided. Expected usage for a rate is a recency-weighted rolling average of actual usage of that same unit. Recent periods count more than older ones. A new operator enters a starting guess at setup. That guess is blended toward measured usage as periods accrue. A new driver starts from the network's average driver and is blended toward their own history. A stated ride count, when the driver enters one, takes the place of that average. The weights and the blend schedule are not chosen. That is question 57. See [Cost engine](design/COST_ENGINE.md).
 
 ## 42. How long with no rides before a driver is dormant?
 
@@ -281,6 +281,14 @@ Not decided. This needs legal review. Account deletion keeps the identity finger
 ## 56. Is the driver's own premium a separate line or part of the driver's rates?
 
 Decided. The driver's own insurance premium is not a separate fare line. The driver includes it in their own per-mile and per-minute rates. The driver line is those rates. The calculator can help the driver include the premium. When the driver's verified policy is primary for a type, the operator line carries no cost for that type for that driver. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md).
+
+## 57. What are the weights, the cap, and the blend schedule for expected usage?
+
+Not decided. The method is decided. Expected usage is a recency-weighted rolling average of the actual usage of that rate's own unit. A new operator's starting guess, and a new driver's network average, are blended toward actuals as periods accrue. The rate change from one period to the next is capped, and a large true-up is spread over more than one period on that driver's own fares. The weights, the cap, how the blend shifts, and how many periods a large true-up covers are not chosen. See [Cost engine](design/COST_ENGINE.md).
+
+## 58. Is a driver's stated ride count weighted by past accuracy?
+
+Not decided. At signup a driver may state how many rides they expect in a period. The field is optional. It seeds that driver's usage estimate in place of the network average. As actual rides accrue, the statement loses weight. Whether it is also weighted by how accurate that driver has been before is not chosen. A driver with no past rides has no accuracy to use. Overstating the count lowers early fares. The shortfall stays on that driver's later rides. See [Driver flow](design/DRIVER_FLOW.md).
 
 ## Later
 

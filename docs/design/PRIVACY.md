@@ -14,7 +14,7 @@ The engaged-time record used by the cost engine stores engaged minutes and engag
 
 A driver is bound to a verified identity key so that opening and closing accounts does not shed a balance or buy the same onboarding check again. The key is a keyed hash (HMAC) of the license number and the issuing state. A secret key acts as the salt. The raw license number is not the key. See [Driver flow](DRIVER_FLOW.md).
 
-When a driver deletes the account, the software keeps the identity key, one balance-carried ledger entry whose amount is the remaining balance, and the onboarding-cost record. The other ledger rows are erased. That is the minimum retention. The raw license number is not kept. The privacy notice discloses this record, and it states the basis as fraud and security prevention. Whether a California Consumer Privacy Act or California Privacy Rights Act deletion exception covers the record needs legal review. This is not legal advice.
+When a driver deletes the account, the software keeps the identity key, one balance-carried ledger entry whose amount is the remaining balance, and the onboarding-cost record. The other ledger rows are erased. A wind-down notice is deleted with the profile. It is not part of the kept set. That is the minimum retention. The raw license number is not kept. The privacy notice discloses this record, and it states the basis as fraud and security prevention. Whether a California Consumer Privacy Act or California Privacy Rights Act deletion exception covers the record needs legal review. This is not legal advice.
 
 The same kind of binding for riders is out of scope for now.
 
