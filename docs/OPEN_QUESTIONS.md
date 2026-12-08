@@ -340,6 +340,30 @@ Not decided. The driver's cleaning amount is shown before a pet booking. It is c
 
 Not decided. Decision 20-03-007 sets Level 1 and Level 2 response times by county, and later decisions changed the reporting. This note does not copy that table. The recommendation is to leave the minutes out of the software until a current commission table is copied on purpose. Filing the report stays the operator's own work for now. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
 
+## 71. Is the driving-record check quarterly or annual?
+
+Not decided. This needs a lawyer. General Order 157-E section 11.06 says the company obtains the driving record before the driver starts and quarterly after that. Section 11.17 also requires the DMV Employer Pull Notice program. The CPUC basics PDF says the record is obtained before service and annually after that. Which text the commission enforces is not answered. The recommendation is to follow the order: before service, quarterly, and the pull-notice enrollment. The operator cannot change the cadence. See [Driver onboarding](design/DRIVER_ONBOARDING.md). This is not legal advice.
+
+## 72. Which background-check package meets section 5445.2 at the lowest published price?
+
+Not decided. Checkr publishes starting prices of $29.99, $59.99, and $94.99 per report, plus pass-through fees, and $9.50 for an MVR before the state fee. Those prices do not say that a package includes a validated nationwide criminal search and a National Association of Professional Background Screeners accreditation. Other vendors' public package prices were not found. The 19-point inspection price was not found. The recommendation is not to name a vendor in the software until a package is matched to the statute. See [Driver onboarding](design/DRIVER_ONBOARDING.md).
+
+## 73. May the operator add disqualifying offenses beyond section 5445.2?
+
+Not decided. This needs a lawyer. Section 5445.2(a)(5) says the section does not stop a company from imposing additional standards. The product recommendation is that the California preset uses only the offenses in that section and in General Order 157-E section 11.03, and that the operator cannot add more. Extra standards would be an operator eligibility rule, and this project does not give the operator a way to narrow who may drive beyond the preset. See [Driver onboarding](design/DRIVER_ONBOARDING.md). This is not legal advice.
+
+## 74. Does the permit require the vehicle registration card?
+
+Not decided. This needs a lawyer. The order requires a street-legal personal vehicle. A sentence that names the registration card was not found. The recommendation is to collect the card so the operator can see the plate, the owner, and the expiration, and to drop it if counsel says it is not required. See [Driver onboarding](design/DRIVER_ONBOARDING.md). This is not legal advice.
+
+## 75. What may the operator store from a background check and an inspection?
+
+Not decided. This needs a lawyer. It is the same retention problem as question 55. The recommendation is to store pass or fail, the date, the vendor, and the statutory category on a failure, and to leave the narrative with the vendor. Section 4.06 says the inspection record is kept three years. Stripe's identity documents are not copied. See [Driver onboarding](design/DRIVER_ONBOARDING.md) and [Driver records](design/DRIVER_DATA.md). This is not legal advice.
+
+## 76. Does each driver need a stored training certificate?
+
+Not decided. Section 11.07 requires a training program filed with the permit application, and an annual count of drivers who finished it. It does not name a per-driver document. The recommendation is a completion flag on the driver, with no extra vendor and no fee to join. Whether the commission expects a certificate is not answered. See [Driver onboarding](design/DRIVER_ONBOARDING.md). This is not legal advice.
+
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.
