@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>__APP_NAME__</title>
+    <meta name="description" content="__APP_DESCRIPTION__" />
+    <meta name="theme-color" content="__THEME_COLOR__" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="__APP_SHORT_NAME__" />
+    <link rel="icon" href="__FAVICON__" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="__APPLE_TOUCH__" />
+    <style>__BRAND_STYLE__</style>
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var fromUrl = params.get('theme');
+        var saved = localStorage.getItem('ui-theme');
+        var choice = fromUrl || saved || 'system';
+        var dark =
+          choice === 'dark' ||
+          (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.themeChoice = choice === 'light' || choice === 'dark' ? choice : 'system';
+        document.documentElement.style.setProperty(
+          '--accent-ink',
+          dark ? '__ACCENT_INK_DARK__' : '__ACCENT_INK_LIGHT__',
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

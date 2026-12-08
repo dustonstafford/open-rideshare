@@ -1,0 +1,487 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createRideService } from '../data/createRideService'
+import type { ActiveTrip, Place, RideService, ServiceSettings, SharedTrip } from '../data/types'
+import { cameras } from '../data/mock/area'
+import type { LngLat } from '../domain/geo'
+import { defaultFilters, listRides, type RideListFilters, type RideOption } from '../domain/match'
+import type { LaunchParams } from '../platform/launch'
+import { watchPosition } from '../platform'
+
+export type RidePhase = 'home' | 'pickup' | 'dropoff' | 'request' | 'reprice' | 'booked'
+
+interface RideState {
+  phase: RidePhase
+  pickup: Place | null
+  dropoff: Place | null
+  draft: Place | null
+  draftReady: boolean
+  route: LngLat[]
+  filters: RideListFilters
+  pool: RideOption[]
+  selectedId: string | null
+  askedCount: number
+  standbyEndsAt: number | null
+  remainingSeconds: number
+  trip: ActiveTrip | null
+  riderPoint: LngLat | null
+  driverPoint: LngLat | null
+  reprice: RideOption | null
+  notice: string | null
+  query: string
+  results: Place[]
+  shareUrl: string | null
+  shared: SharedTrip | null
+}
+
+function blank(settings: ServiceSettings): RideState {
+  return {
+    phase: 'home',
+    pickup: null,
+    dropoff: null,
+    draft: null,
+    draftReady: false,
+    route: [],
+    filters: defaultFilters({
+      maxPickupMinutes: settings.maxPickupMinutes,
+      reviewsBeforeRated: settings.reviewsBeforeRated,
+    }),
+    pool: [],
+    selectedId: null,
+    askedCount: 0,
+    standbyEndsAt: null,
+    remainingSeconds: 0,
+    trip: null,
+    riderPoint: null,
+    driverPoint: null,
+    reprice: null,
+    notice: null,
+    query: '',
+    results: [],
+    shareUrl: null,
+    shared: null,
+  }
+}
+
+function demoClock(freeze: boolean): Date {
+  return freeze ? new Date('2026-12-08T16:17:00.000Z') : new Date()
+}
+
+export function useRide(launch: LaunchParams) {
+  const service = useRef<RideService>(createRideService()).current
+  const settings = useMemo(() => service.settings(), [service])
+  const [state, setState] = useState<RideState>(() => blank(settings))
+  const [ready, setReady] = useState(false)
+  const stateRef = useRef(state)
+  stateRef.current = state
+  const moveSerial = useRef(0)
+
+  useEffect(() => {
+    let cancel = false
+    void hydrate(service, launch).then((next) => {
+      if (cancel) return
+      setState(next)
+      setReady(true)
+    })
+    return () => {
+      cancel = true
+    }
+  }, [launch, service])
+
+  const filterKey = JSON.stringify(state.filters)
+  useEffect(() => {
+    setState((current) => {
+      if (current.pool.length === 0) return current
+      const top = listRides(current.pool, current.filters)[0]?.id ?? null
+      if (top === current.selectedId) return current
+      return { ...current, selectedId: top }
+    })
+  }, [filterKey])
+
+  useEffect(() => {
+    if (!state.standbyEndsAt || launch.freeze) return
+    const tick = () => {
+      const ends = stateRef.current.standbyEndsAt
+      if (!ends) return
+      const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000))
+      setState((current) => (current.remainingSeconds === left ? current : { ...current, remainingSeconds: left }))
+    }
+    tick()
+    const id = window.setInterval(tick, 250)
+    return () => window.clearInterval(id)
+  }, [state.standbyEndsAt, launch.freeze])
+
+  useEffect(() => {
+    if (state.phase !== 'pickup' && state.phase !== 'dropoff') return
+    if (state.draftReady && state.draft && state.query === state.draft.name) return
+    let cancel = false
+    void service.search(state.query).then((results) => {
+      if (!cancel) setState((current) => ({ ...current, results }))
+    })
+    return () => {
+      cancel = true
+    }
+  }, [service, state.draft, state.draftReady, state.phase, state.query])
+
+  useEffect(() => {
+    if (!ready || state.trip?.leg !== 'to-pickup' || launch.freeze) return
+    return watchPosition((point) => {
+      setState((current) => (current.trip?.leg === 'to-pickup' ? { ...current, riderPoint: point } : current))
+    })
+  }, [launch.freeze, ready, state.trip?.leg])
+
+  useEffect(() => {
+    if (!state.trip || launch.freeze) return
+    const target = state.trip.leg === 'to-pickup' ? state.trip.pickupPoint : state.trip.dropoffPoint
+    const id = window.setInterval(() => {
+      setState((current) => {
+        if (!current.driverPoint) return current
+        return {
+          ...current,
+          driverPoint: {
+            lng: current.driverPoint.lng + (target.lng - current.driverPoint.lng) * 0.08,
+            lat: current.driverPoint.lat + (target.lat - current.driverPoint.lat) * 0.08,
+          },
+        }
+      })
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [launch.freeze, state.trip])
+
+  const list = listRides(state.pool, state.filters)
+  const standbyActive = state.phase === 'request' && state.remainingSeconds > 0
+  const blockedMessage =
+    state.phase === 'pickup' && state.draftReady && state.draft && !service.containsPickup(state.draft)
+      ? 'This pickup is outside the service area. Move the pin inside the highlighted area. Drop-offs can be anywhere.'
+      : null
+
+  const camera = useMemo(() => {
+    if (state.shared) return { center: state.shared.driver, zoom: 13 }
+    if (state.phase === 'dropoff') {
+      const center = state.dropoff ?? { lng: cameras.lakeMurray.lng, lat: cameras.lakeMurray.lat }
+      return { center, zoom: cameras.lakeMurray.zoom }
+    }
+    if (state.phase === 'pickup') {
+      const center = state.pickup ?? { lng: cameras.littleItaly.lng, lat: cameras.littleItaly.lat }
+      return { center, zoom: cameras.littleItaly.zoom }
+    }
+    if (state.pickup) return { center: state.pickup, zoom: 13.2 }
+    return { center: { lng: cameras.city.lng, lat: cameras.city.lat }, zoom: cameras.city.zoom }
+  }, [state.dropoff, state.phase, state.pickup, state.shared])
+
+  async function beginRequest(pickup: Place, dropoff: Place) {
+    const now = new Date()
+    const [opened, route] = await Promise.all([
+      service.openRequest({ pickup, dropoff, now }),
+      service.route(pickup, dropoff),
+    ])
+    const filters = stateRef.current.filters
+    const seconds = settings.standbyWindowSeconds
+    setState((current) => ({
+      ...current,
+      phase: 'request',
+      pickup,
+      dropoff,
+      route: route.points,
+      pool: opened.options,
+      askedCount: opened.askedCount,
+      selectedId: listRides(opened.options, filters)[0]?.id ?? null,
+      standbyEndsAt: Date.now() + seconds * 1000,
+      remainingSeconds: seconds,
+      draft: null,
+      draftReady: false,
+      query: '',
+      results: [],
+      reprice: null,
+      notice: null,
+    }))
+  }
+
+  async function lockIn(id: string) {
+    const trip = await service.book(id, new Date())
+    setState((current) => ({
+      ...current,
+      phase: 'booked',
+      trip,
+      driverPoint: trip.driver,
+      riderPoint: trip.pickupPoint,
+      reprice: null,
+      shareUrl: null,
+      notice: null,
+    }))
+  }
+
+  return {
+    ready,
+    settings,
+    service,
+    ...state,
+    list,
+    standbyActive,
+    blockedMessage,
+    camera,
+    area: service.pickupArea(),
+    outside: Boolean(state.pickup && !service.containsPickup(state.pickup)),
+    setFilters(filters: RideListFilters) {
+      setState((current) => ({ ...current, filters }))
+    },
+    selectFare(id: string) {
+      setState((current) => ({ ...current, selectedId: id }))
+    },
+    setQuery(query: string) {
+      setState((current) => ({ ...current, query }))
+    },
+    selectSearch(place: Place) {
+      setState((current) => ({ ...current, draft: place, draftReady: true, query: place.name, results: [] }))
+    },
+    async onMapMove(point: LngLat) {
+      const serial = ++moveSerial.current
+      const place = await service.reverse(point)
+      if (serial !== moveSerial.current) return
+      setState((current) => {
+        if (current.phase !== 'pickup' && current.phase !== 'dropoff') return current
+        return { ...current, draft: place, draftReady: true }
+      })
+    },
+    openPickup() {
+      setState((current) => ({
+        ...current,
+        phase: 'pickup',
+        draft: null,
+        draftReady: false,
+        query: '',
+        results: [],
+        notice: null,
+      }))
+    },
+    openDropoff() {
+      setState((current) => ({
+        ...current,
+        phase: 'dropoff',
+        draft: null,
+        draftReady: false,
+        query: '',
+        results: [],
+        notice: null,
+      }))
+    },
+    async confirmSpot() {
+      const current = stateRef.current
+      if (!current.draft || !current.draftReady) return
+      if (current.phase === 'pickup') {
+        if (!service.containsPickup(current.draft)) return
+        setState((next) => ({
+          ...next,
+          pickup: current.draft,
+          phase: 'home',
+          draft: null,
+          draftReady: false,
+          query: '',
+          results: [],
+        }))
+        return
+      }
+      if (current.phase === 'dropoff' && current.pickup) {
+        await beginRequest(current.pickup, current.draft)
+      }
+    },
+    async requestFromHome() {
+      const current = stateRef.current
+      if (!current.pickup || !current.dropoff) return
+      if (!service.containsPickup(current.pickup)) return
+      await beginRequest(current.pickup, current.dropoff)
+    },
+    async confirmFare() {
+      const current = stateRef.current
+      if (!current.selectedId) return
+      const result = await service.recheck(current.selectedId, new Date())
+      if (result.changed) {
+        setState((next) => ({
+          ...next,
+          phase: 'reprice',
+          reprice: result.option,
+          pool: next.pool.map((option) => (option.id === result.option.id ? result.option : option)),
+        }))
+        return
+      }
+      await lockIn(result.option.id)
+    },
+    async acceptPrice() {
+      const option = stateRef.current.reprice
+      if (!option) return
+      await lockIn(option.id)
+    },
+    declinePrice() {
+      setState((current) => ({ ...current, phase: 'request', reprice: null }))
+    },
+    waitAgain() {
+      const seconds = settings.standbyWindowSeconds
+      setState((current) => ({
+        ...current,
+        phase: 'request',
+        standbyEndsAt: Date.now() + seconds * 1000,
+        remainingSeconds: seconds,
+        reprice: null,
+      }))
+    },
+    cancelRequest() {
+      setState((current) => ({
+        ...current,
+        phase: 'home',
+        pool: [],
+        selectedId: null,
+        standbyEndsAt: null,
+        remainingSeconds: 0,
+        reprice: null,
+        notice: null,
+      }))
+    },
+    async cancelTrip() {
+      const trip = stateRef.current.trip
+      if (!trip) return
+      const result = await service.cancel(trip.id)
+      setState((current) => ({
+        ...current,
+        phase: 'home',
+        trip: null,
+        driverPoint: null,
+        riderPoint: null,
+        route: [],
+        pool: [],
+        notice: result.chargedCents > 0 ? 'The fare was charged.' : 'Canceled. You were not charged.',
+      }))
+    },
+    async enterCar() {
+      const trip = stateRef.current.trip
+      if (!trip) return
+      const next = await service.enterCar(trip.id)
+      setState((current) => ({ ...current, trip: next, driverPoint: next.driver, riderPoint: null }))
+    },
+    async endTrip() {
+      const trip = stateRef.current.trip
+      if (!trip) return null
+      const receipt = await service.complete(trip.id, new Date())
+      setState((current) => ({
+        ...current,
+        phase: 'home',
+        trip: null,
+        driverPoint: null,
+        riderPoint: null,
+        dropoff: null,
+        route: [],
+        pool: [],
+      }))
+      return { id: receipt.id, car: receipt.car }
+    },
+    async share() {
+      const trip = stateRef.current.trip
+      if (!trip) return null
+      const shared = service.shareTrip(trip.id)
+      setState((current) => ({ ...current, shareUrl: shared.url }))
+      try {
+        await navigator.clipboard.writeText(shared.url)
+      } catch {
+        /* The link stays on screen when the clipboard is blocked. */
+      }
+      return shared.url
+    },
+    clearShare() {
+      setState((current) => ({ ...current, shareUrl: null }))
+    },
+    clearNotice() {
+      setState((current) => ({ ...current, notice: null }))
+    },
+    reportSafety(source: 'trip' | 'receipt', details: string) {
+      const id = stateRef.current.trip?.id ?? 'receipt'
+      service.reportSafety({ id: `${source}-${id}`, source, details })
+      setState((current) => ({ ...current, notice: 'Safety report saved.' }))
+    },
+    applyTip(receiptId: string, tipCents: number) {
+      return service.applyTip(receiptId, tipCents)
+    },
+    backToMap() {
+      setState((current) => ({
+        ...current,
+        phase: current.trip ? 'booked' : 'home',
+        draft: null,
+        draftReady: false,
+        query: '',
+        results: [],
+      }))
+    },
+  }
+}
+
+async function hydrate(service: RideService, launch: LaunchParams): Promise<RideState> {
+  const settings = service.settings()
+  const state = blank(settings)
+  const pickup = service.sampleCurrentLocation()
+  state.pickup = pickup
+
+  if (launch.trip) {
+    const shared = service.tripByToken(launch.trip)
+    state.shared = shared
+    if (shared) {
+      const route = await service.route(shared.pickup, shared.dropoff)
+      state.route = route.points
+      state.driverPoint = shared.driver
+    }
+    return state
+  }
+
+  const screen = launch.screen
+  if (!screen || screen === 'signin' || screen === 'home' || screen === 'account' || screen === 'payment' || screen === 'help' || screen === 'history' || screen === 'receipt' || screen === 'rating' || screen === 'tip' || screen === 'onboarding' || screen === 'pending' || screen === 'driver') {
+    return state
+  }
+
+  const now = demoClock(launch.freeze)
+  const hits = await service.search('Lake Murray')
+  const dropoff = hits[0] ?? pickup
+
+  if (screen === 'pickup') {
+    state.phase = 'pickup'
+    return state
+  }
+  if (screen === 'dropoff') {
+    state.phase = 'dropoff'
+    return state
+  }
+
+  const opened = await service.openRequest({ pickup, dropoff, now })
+  const route = await service.route(pickup, dropoff)
+  state.dropoff = dropoff
+  state.pool = opened.options
+  state.askedCount = opened.askedCount
+  state.route = route.points
+  state.selectedId = listRides(opened.options, state.filters)[0]?.id ?? null
+
+  if (screen === 'standby') {
+    state.phase = 'request'
+    state.remainingSeconds = settings.standbyWindowSeconds
+    state.standbyEndsAt = Date.now() + settings.standbyWindowSeconds * 1000
+    return state
+  }
+  if (screen === 'match') {
+    state.phase = 'request'
+    state.remainingSeconds = 0
+    state.standbyEndsAt = null
+    return state
+  }
+  if (screen === 'reprice') {
+    const result = await service.recheck('camry', now)
+    state.phase = 'reprice'
+    state.reprice = result.option
+    state.pool = opened.options.map((option) => (option.id === result.option.id ? result.option : option))
+    state.selectedId = result.option.id
+    return state
+  }
+
+  const top = state.selectedId
+  if (!top) return state
+  const trip = await service.book(top, now)
+  const active = screen === 'ontrip' ? await service.enterCar(trip.id) : trip
+  state.phase = 'booked'
+  state.trip = active
+  state.driverPoint = active.driver
+  state.riderPoint = active.leg === 'to-pickup' ? active.pickupPoint : null
+  return state
+}

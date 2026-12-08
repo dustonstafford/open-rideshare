@@ -1,0 +1,51 @@
+import type { Place } from '../data/types'
+import { IconSearch } from './Icons'
+import { PrimaryButton } from './PrimaryButton'
+
+export function HomeCard({
+  pickup,
+  dropoff,
+  outside,
+  onChangePickup,
+  onChooseDropoff,
+  onRequest,
+}: {
+  pickup: Place | null
+  dropoff: Place | null
+  outside: boolean
+  onChangePickup: () => void
+  onChooseDropoff: () => void
+  onRequest: () => void
+}) {
+  return (
+    <section className="sheet" aria-labelledby="where-title">
+      <h1 id="where-title">Where to?</h1>
+      <button type="button" className="place-row" onClick={onChangePickup}>
+        <span className="dot" aria-hidden="true" />
+        <span>
+          <strong>{pickup?.name ?? 'Set pickup'}</strong>
+          <small>{pickup?.subtitle ?? 'Current location or a search'}</small>
+        </span>
+        <em>Change</em>
+      </button>
+      <button type="button" className="search search-button" onClick={onChooseDropoff}>
+        <span>{dropoff ? dropoff.name : 'Drop-off'}</span>
+        <IconSearch />
+      </button>
+      {outside && (
+        <p className="note warn" role="alert">
+          This pickup is outside the service area. Move the pin inside the highlighted area. Drop-offs can be
+          anywhere.
+        </p>
+      )}
+      {!outside && (
+        <p className="note">Pickups must be inside the highlighted area. Drop-offs can be anywhere.</p>
+      )}
+      {dropoff && (
+        <PrimaryButton disabled={!pickup || outside} onClick={onRequest}>
+          Request ride
+        </PrimaryButton>
+      )}
+    </section>
+  )
+}

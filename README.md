@@ -16,7 +16,19 @@ This is not legal advice.
 
 ## Status
 
-Early planning. Contributions are welcome. This repository has no application code yet. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+Early planning. Contributions are welcome. The rider and driver app shell is in `apps/web`. Product rules are still being written down alongside it. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+
+## Rider app
+
+The installable app for riders and drivers is in `apps/web`. One operator config file supplies the name, logo, colors, map style, and legal links. [Operator app](docs/OPERATOR_APP.md) covers rebranding, deploying the PWA, and an optional store wrap.
+
+```bash
+cd apps/web
+npm install
+npm run dev
+npm test
+npm run build
+```
 
 ## License
 
@@ -33,6 +45,7 @@ Early planning. Contributions are welcome. This repository has no application co
 - [Ride chaining](docs/design/RIDE_CHAINING.md) — an opt-in next pickup near the dropoff
 - [Regional rules](docs/design/REGIONAL_RULES.md) — local law as settings an operator fills in
 - [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules
+- [Operator app](docs/OPERATOR_APP.md) — rebrand, deploy the PWA, and optionally wrap it for the stores
 - [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator
 - [Auto-tuning](docs/design/AUTO_TUNING.md) — one goal per market-tuning setting, from real paid trips
 - [Rider flow](docs/design/RIDER_FLOW.md) — Best Match, the driver list, the offline-driver prompt, and what each listing shows

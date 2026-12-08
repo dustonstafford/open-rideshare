@@ -1,0 +1,178 @@
+export interface DriverRecord {
+  id: string
+  firstName: string
+  make: string
+  model: string
+  seats: number
+  /** One-decimal star average. Hidden while reviewCount is under the operator threshold. */
+  rating: number
+  reviewCount: number
+  plate: string
+  perMileCents: number
+  perMinuteCents: number
+  /** Included in the total. The booking list does not break it out. */
+  highDemandCents: number
+  lng: number
+  lat: number
+  zoneLng: number
+  zoneLat: number
+  /** Offline until the rider's standby window ends. */
+  standby: boolean
+  /** Added only when the rider confirms, so a changed fare can be accepted. */
+  priceBumpCents: number
+}
+
+export const drivers: DriverRecord[] = [
+  {
+    id: 'civic',
+    firstName: 'Jordan',
+    make: 'Honda',
+    model: 'Civic',
+    seats: 5,
+    rating: 4.9,
+    reviewCount: 42,
+    plate: '8NXR241',
+    perMileCents: 92,
+    perMinuteCents: 30,
+    highDemandCents: 0,
+    lng: -117.171,
+    lat: 32.729,
+    zoneLng: -117.13,
+    zoneLat: 32.75,
+    standby: false,
+    priceBumpCents: 0,
+  },
+  {
+    id: 'corolla',
+    firstName: 'Sam',
+    make: 'Toyota',
+    model: 'Corolla',
+    seats: 5,
+    rating: 4.6,
+    reviewCount: 18,
+    plate: '6KLM902',
+    perMileCents: 110,
+    perMinuteCents: 36,
+    highDemandCents: 0,
+    lng: -117.158,
+    lat: 32.74,
+    zoneLng: -117.14,
+    zoneLat: 32.76,
+    standby: false,
+    priceBumpCents: 0,
+  },
+  {
+    id: 'prius',
+    firstName: 'Riley',
+    make: 'Toyota',
+    model: 'Prius',
+    seats: 5,
+    rating: 4.8,
+    reviewCount: 30,
+    plate: '4PRI018',
+    perMileCents: 68,
+    perMinuteCents: 22,
+    highDemandCents: 0,
+    lng: -117.182,
+    lat: 32.716,
+    zoneLng: -117.15,
+    zoneLat: 32.74,
+    standby: true,
+    priceBumpCents: 0,
+  },
+  {
+    id: 'elantra',
+    firstName: 'Avery',
+    make: 'Hyundai',
+    model: 'Elantra',
+    seats: 5,
+    rating: 4.4,
+    reviewCount: 12,
+    plate: '9HNE334',
+    perMileCents: 118,
+    perMinuteCents: 34,
+    highDemandCents: 175,
+    lng: -117.19,
+    lat: 32.746,
+    zoneLng: -117.12,
+    zoneLat: 32.75,
+    standby: false,
+    priceBumpCents: 0,
+  },
+  {
+    id: 'crosstrek',
+    firstName: 'Quinn',
+    make: 'Subaru',
+    model: 'Crosstrek',
+    seats: 5,
+    rating: 4.2,
+    reviewCount: 3,
+    plate: '2SUB771',
+    perMileCents: 150,
+    perMinuteCents: 44,
+    highDemandCents: 0,
+    lng: -117.161,
+    lat: 32.708,
+    zoneLng: -117.16,
+    zoneLat: 32.76,
+    standby: true,
+    priceBumpCents: 0,
+  },
+  {
+    id: 'camry',
+    firstName: 'Morgan',
+    make: 'Toyota',
+    model: 'Camry',
+    seats: 5,
+    rating: 4.7,
+    reviewCount: 22,
+    plate: '5CMY618',
+    perMileCents: 104,
+    perMinuteCents: 33,
+    highDemandCents: 0,
+    lng: -117.176,
+    lat: 32.719,
+    zoneLng: -117.135,
+    zoneLat: 32.755,
+    standby: false,
+    priceBumpCents: 80,
+  },
+  {
+    id: 'maverick',
+    firstName: 'Casey',
+    make: 'Ford',
+    model: 'Maverick',
+    seats: 4,
+    rating: 4.1,
+    reviewCount: 9,
+    plate: '3FRD440',
+    perMileCents: 40,
+    perMinuteCents: 16,
+    highDemandCents: 0,
+    lng: -116.97,
+    lat: 32.72,
+    zoneLng: -117.0,
+    zoneLat: 32.75,
+    standby: false,
+    priceBumpCents: 0,
+  },
+  {
+    id: 'mx5',
+    firstName: 'Remy',
+    make: 'Mazda',
+    model: 'MX-5',
+    seats: 2,
+    rating: 4.9,
+    reviewCount: 15,
+    plate: '1MX5019',
+    perMileCents: 130,
+    perMinuteCents: 40,
+    highDemandCents: 0,
+    lng: -117.166,
+    lat: 32.715,
+    zoneLng: -117.14,
+    zoneLat: 32.74,
+    standby: false,
+    priceBumpCents: 0,
+  },
+]

@@ -1,0 +1,141 @@
+/**
+ * Operator brand and publish settings for this build.
+ * Change this file, then rebuild. The app reads it at build time.
+ * Do not put a Stripe secret key or a Supabase service-role key here.
+ *
+ * Map styles are MapLibre style JSON. The defaults are OpenFreeMap and need
+ * no API key. To self-host later, point them at a Protomaps style.
+ */
+export interface OperatorConfig {
+  appName: string
+  shortName: string
+  description: string
+  /** Public origin, without a path. Used for links, share URLs, and store listings. */
+  domain: string
+  /** Custom URL scheme for a native wrapper. */
+  urlScheme: string
+  logo: string
+  icons: {
+    favicon: string
+    appleTouch: string
+    pwa192: string
+    pwa512: string
+    maskable512: string
+  }
+  colors: {
+    /** Calm accent for buttons, pins, and the active tab. */
+    accent: string
+    /** Text drawn on top of the accent. */
+    onAccent: string
+    /** Splash and PWA background. */
+    splash: string
+  }
+  map: {
+    lightStyleUrl: string
+    darkStyleUrl: string
+  }
+  support: {
+    /** Help is hidden until this is true. */
+    enabled: boolean
+    email: string
+    phone: string
+    helpUrl: string
+  }
+  legal: {
+    termsUrl: string
+    privacyUrl: string
+  }
+  pwa: {
+    display: 'standalone' | 'fullscreen' | 'minimal-ui' | 'browser'
+    startUrl: string
+    scope: string
+  }
+  appIds: {
+    ios: string
+    android: string
+  }
+  auth: {
+    /** Supabase project URL. Empty keeps the local sign-in stand-in. */
+    supabaseUrl: string
+    /** Supabase anon key only. Never a service-role key. */
+    supabaseAnonKey: string
+    /** Google OAuth client id owned by this operator. */
+    googleClientId: string
+  }
+  payments: {
+    provider: 'stripe'
+    /** Stripe publishable key. Leave empty until Stripe is connected. */
+    stripePublishableKey: string
+  }
+  service: {
+    /** Rider standby window. A starting point until measured data replaces it. */
+    standbyWindowSeconds: number
+    /** Default "pickup under N min" filter. Riders can change it per request. */
+    maxPickupMinutes: number
+    /** Reviews before a star average replaces the New badge. */
+    reviewsBeforeRated: number
+    /** When false, the post-ride tip prompt is hidden. */
+    tipsEnabled: boolean
+    timezone: string
+  }
+}
+
+export const operator: OperatorConfig = {
+  appName: 'Open Rideshare',
+  shortName: 'Rideshare',
+  description: 'Request a ride. The fare is the cost of the trip.',
+  domain: 'rides.example.com',
+  urlScheme: 'openrideshare',
+  logo: '/brand/logo.svg',
+  icons: {
+    favicon: '/brand/favicon.svg',
+    appleTouch: '/brand/icon-192.png',
+    pwa192: '/brand/icon-192.png',
+    pwa512: '/brand/icon-512.png',
+    maskable512: '/brand/icon-maskable-512.png',
+  },
+  colors: {
+    accent: '#1F5FE0',
+    onAccent: '#FFFFFF',
+    splash: '#12151A',
+  },
+  map: {
+    lightStyleUrl: 'https://tiles.openfreemap.org/styles/positron',
+    darkStyleUrl: 'https://tiles.openfreemap.org/styles/dark',
+  },
+  support: {
+    enabled: true,
+    email: 'support@example.com',
+    phone: '',
+    helpUrl: '',
+  },
+  legal: {
+    termsUrl: 'https://example.com/terms',
+    privacyUrl: 'https://example.com/privacy',
+  },
+  pwa: {
+    display: 'standalone',
+    startUrl: '/',
+    scope: '/',
+  },
+  appIds: {
+    ios: 'app.openrideshare.rider',
+    android: 'app.openrideshare.rider',
+  },
+  auth: {
+    supabaseUrl: '',
+    supabaseAnonKey: '',
+    googleClientId: '',
+  },
+  payments: {
+    provider: 'stripe',
+    stripePublishableKey: '',
+  },
+  service: {
+    standbyWindowSeconds: 30,
+    maxPickupMinutes: 15,
+    reviewsBeforeRated: 5,
+    tipsEnabled: true,
+    timezone: 'America/Los_Angeles',
+  },
+}

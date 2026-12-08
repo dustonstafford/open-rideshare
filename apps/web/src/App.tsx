@@ -1,0 +1,551 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { operator } from '../operator.config'
+import { createAuthService } from './auth/MockAuthService'
+import type { Session } from './auth/types'
+import { applyBrand } from './brand/applyBrand'
+import { AccountScreen } from './components/AccountScreen'
+import { ChooseSpotSheet } from './components/ChooseSpotSheet'
+import { DriverGate } from './components/DriverGate'
+import { HelpScreen } from './components/HelpScreen'
+import { HistoryScreen } from './components/HistoryScreen'
+import { HomeCard } from './components/HomeCard'
+import { IconBack, IconLocate } from './components/Icons'
+import { IconButton } from './components/IconButton'
+import { MapView, type MapHandle, type MapMarker } from './components/MapView'
+import { ModeToggle } from './components/ModeToggle'
+import { PaymentScreen } from './components/PaymentScreen'
+import { PrimaryButton } from './components/PrimaryButton'
+import { RatingScreen } from './components/RatingScreen'
+import { ReceiptView } from './components/ReceiptView'
+import { RequestCard } from './components/RequestCard'
+import { SafetyReport } from './components/SafetyReport'
+import { SharedTripView } from './components/SharedTripView'
+import { SignInCard } from './components/SignInCard'
+import { SosButton, SosSheet } from './components/SosSheet'
+import { TabBar, type TabId } from './components/TabBar'
+import { TipPrompt } from './components/TipPrompt'
+import { TripCard } from './components/TripCard'
+import { emergencyText } from './domain/emergency'
+import { locationSharing } from './domain/locationSharing'
+import { formatCents } from './domain/money'
+import type { DriverStatus, ThemeChoice } from './platform/launch'
+import { parseLaunchUrl } from './platform/launch'
+import { notificationPermission, requestNotificationPermission, type NotifyPermission } from './platform'
+import { useRide } from './ride/useRide'
+
+const driverKey = 'rideshare-driver-status'
+const emergencyKey = 'rideshare-emergency'
+
+function readDriverStatus(screen: string | null, fromUrl: DriverStatus | null): DriverStatus {
+  if (fromUrl) return fromUrl
+  if (screen === 'pending') return 'pending'
+  if (screen === 'driver') return 'approved'
+  if (screen === 'onboarding') return 'none'
+  const saved = localStorage.getItem(driverKey)
+  if (saved === 'pending' || saved === 'approved' || saved === 'none') return saved
+  return 'none'
+}
+
+function readEmergency(): { name: string; phone: string } {
+  try {
+    const raw = localStorage.getItem(emergencyKey)
+    if (!raw) return { name: '', phone: '' }
+    const parsed = JSON.parse(raw) as { name?: string; phone?: string }
+    return { name: parsed.name ?? '', phone: parsed.phone ?? '' }
+  } catch {
+    return { name: '', phone: '' }
+  }
+}
+
+export function App() {
+  const launch = useMemo(() => parseLaunchUrl(window.location.href), [])
+  const auth = useRef(createAuthService()).current
+  const ride = useRide(launch)
+  const mapRef = useRef<MapHandle>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const [session, setSession] = useState<Session | null>(null)
+  const [authReady, setAuthReady] = useState(false)
+  const [theme, setTheme] = useState<ThemeChoice>(launch.theme ?? storedTheme())
+  const [tab, setTab] = useState<TabId>(initialTab(launch.screen))
+  const [mode, setMode] = useState<'rider' | 'driver'>(
+    launch.screen === 'onboarding' || launch.screen === 'pending' || launch.screen === 'driver' ? 'driver' : 'rider',
+  )
+  const [driverStatus, setDriverStatus] = useState<DriverStatus>(readDriverStatus(launch.screen, launch.driver))
+  const [accountView, setAccountView] = useState<'main' | 'payment' | 'help'>(
+    launch.screen === 'payment' ? 'payment' : launch.screen === 'help' ? 'help' : 'main',
+  )
+  const [receiptId, setReceiptId] = useState<string | null>(
+    launch.screen === 'receipt' ? (launch.receiptId ?? 'sd-1001') : launch.receiptId,
+  )
+  const [after, setAfter] = useState<null | { stage: 'rate' | 'tip'; receiptId: string; car: string }>(
+    launch.screen === 'rating'
+      ? { stage: 'rate', receiptId: 'sd-1001', car: 'Honda Civic' }
+      : launch.screen === 'tip'
+        ? { stage: 'tip', receiptId: 'sd-1001', car: 'Honda Civic' }
+        : null,
+  )
+  const [sosOpen, setSosOpen] = useState(launch.screen === 'sos')
+  const [safetyOpen, setSafetyOpen] = useState(launch.screen === 'safety')
+  const [safetySource, setSafetySource] = useState<'trip' | 'receipt'>(launch.screen === 'receipt' ? 'receipt' : 'trip')
+  const [emergency, setEmergency] = useState(readEmergency)
+  const [notifyPerm, setNotifyPerm] = useState<NotifyPermission | null>(null)
+  const [authError, setAuthError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+
+  useEffect(() => {
+    let cancel = false
+    void (async () => {
+      if (launch.screen === 'signin') {
+        await auth.signOut()
+        if (!cancel) {
+          setSession(null)
+          setAuthReady(true)
+        }
+        return
+      }
+      const existing = auth.current()
+      if (existing || launch.trip) {
+        if (!cancel) {
+          setSession(existing)
+          setAuthReady(true)
+        }
+        return
+      }
+      if (launch.screen) {
+        const next = await auth.signInWithGoogle()
+        if (!cancel) {
+          setSession(next)
+          setAuthReady(true)
+        }
+        return
+      }
+      if (!cancel) {
+        setSession(null)
+        setAuthReady(true)
+      }
+    })()
+    return () => {
+      cancel = true
+    }
+  }, [auth, launch.screen, launch.trip])
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => setSystemDark(media.matches)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  const dark = theme === 'dark' || (theme === 'system' && systemDark)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    applyBrand(operator)
+    localStorage.setItem('ui-theme', theme)
+  }, [dark, theme])
+
+  useEffect(() => {
+    void notificationPermission().then(setNotifyPerm)
+  }, [])
+
+  useEffect(() => {
+    if (!ride.ready) return
+    mapRef.current?.flyTo(ride.camera.center, ride.camera.zoom)
+  }, [ride.camera, ride.ready])
+
+  useEffect(() => {
+    const node = sheetRef.current
+    if (!node) return
+    const observer = new ResizeObserver(() => {
+      const top = node.getBoundingClientRect().top
+      document.documentElement.style.setProperty('--sheet-space', `${Math.max(96, top)}px`)
+      mapRef.current?.resize()
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [accountView, after, mode, receiptId, ride.phase, ride.ready, tab])
+
+  const styleUrl = dark ? operator.map.darkStyleUrl : operator.map.lightStyleUrl
+  const pinMode = ride.phase === 'pickup' || ride.phase === 'dropoff'
+  const onTrip = Boolean(ride.trip) && ride.phase === 'booked'
+  const showTabs = !pinMode && !ride.shared && !after
+  const markers = markersFor(ride)
+
+  function changeMode(next: 'rider' | 'driver') {
+    setMode(next)
+    setTab('ride')
+  }
+
+  async function enableNotifications() {
+    const next = await requestNotificationPermission()
+    setNotifyPerm(next)
+  }
+
+  function saveEmergency(name: string, phone: string) {
+    const next = { name, phone }
+    setEmergency(next)
+    localStorage.setItem(emergencyKey, JSON.stringify(next))
+  }
+
+  const trip = ride.trip
+  const sosPoint =
+    trip && (trip.leg === 'to-pickup' ? (ride.riderPoint ?? trip.pickupPoint) : (ride.driverPoint ?? trip.driver))
+  const sosText =
+    trip && sosPoint
+      ? emergencyText({
+          driverName: trip.option.firstName,
+          car: `${trip.option.make} ${trip.option.model}`,
+          plate: trip.plate,
+          pickupLabel: trip.pickupLabel,
+          dropoffLabel: trip.dropoffLabel,
+          latitude: sosPoint.lat,
+          longitude: sosPoint.lng,
+          phoneSharing: locationSharing(trip.leg).riderPhone,
+        })
+      : ''
+
+  const openReceipt = receiptId ? ride.service.receipt(receiptId) : null
+  const showSignIn = authReady && !session && !launch.trip
+
+  return (
+    <div
+      className="shell"
+      data-ready={authReady && ride.ready ? 'true' : 'false'}
+      data-screen={launch.screen ?? ride.phase}
+    >
+      {ride.ready && (
+        <MapView
+          ref={mapRef}
+          styleUrl={styleUrl}
+          center={ride.camera.center}
+          zoom={ride.camera.zoom}
+          area={ride.trip || ride.shared ? null : ride.area}
+          route={ride.route}
+          markers={markers}
+          pinMode={pinMode}
+          onUserMove={(point) => void ride.onMapMove(point)}
+        />
+      )}
+      {pinMode && <p className="hint">Drag to select a spot</p>}
+      {pinMode && (
+        <div className="pin-wrap" aria-hidden="true">
+          <div className="pin" />
+          <div className="pin-shadow" />
+        </div>
+      )}
+      {onTrip && <SosButton onClick={() => setSosOpen(true)} />}
+      {!pinMode && !onTrip && (
+        <div className="topbar">
+          {tab === 'ride' && !ride.shared && !showSignIn ? (
+            <ModeToggle mode={mode} onChange={changeMode} />
+          ) : (
+            <span />
+          )}
+          <IconButton label="Recenter" onClick={() => mapRef.current?.flyTo(ride.camera.center, ride.camera.zoom)}>
+            <IconLocate />
+          </IconButton>
+        </div>
+      )}
+      {pinMode && (
+        <div className="topbar">
+          <IconButton label="Back" onClick={ride.backToMap}>
+            <IconBack />
+          </IconButton>
+          <IconButton label="Recenter" onClick={() => mapRef.current?.flyTo(ride.camera.center, ride.camera.zoom)}>
+            <IconLocate />
+          </IconButton>
+        </div>
+      )}
+      {onTrip && (
+        <div className="topbar trip-top">
+          <span />
+          <IconButton label="Recenter" onClick={() => mapRef.current?.flyTo(ride.camera.center, ride.camera.zoom)}>
+            <IconLocate />
+          </IconButton>
+        </div>
+      )}
+      <div className="sheet-slot" ref={sheetRef}>
+        {showSignIn && (
+          <SignInCard
+            appName={operator.appName}
+            logo={operator.logo}
+            description={operator.description}
+            termsUrl={operator.legal.termsUrl}
+            privacyUrl={operator.legal.privacyUrl}
+            busy={busy}
+            error={authError}
+            onGoogle={() => {
+              setBusy(true)
+              setAuthError('')
+              void auth
+                .signInWithGoogle()
+                .then(setSession)
+                .catch(() => setAuthError('Google sign-in is unavailable.'))
+                .finally(() => setBusy(false))
+            }}
+            onEmail={(email) => {
+              setBusy(true)
+              setAuthError('')
+              void auth
+                .signInWithEmail(email)
+                .then(setSession)
+                .catch(() => setAuthError('Check the email and try again.'))
+                .finally(() => setBusy(false))
+            }}
+          />
+        )}
+        {!showSignIn && ride.shared && <SharedTripView trip={ride.shared} />}
+        {!showSignIn && !ride.shared && after?.stage === 'rate' && (
+          <RatingScreen
+            car={after.car}
+            onSubmit={(stars, note) => {
+              ride.service.saveRating({ rideId: after.receiptId, stars, note })
+              if (ride.settings.tipsEnabled) setAfter({ ...after, stage: 'tip' })
+              else {
+                setAfter(null)
+                setReceiptId(after.receiptId)
+                setTab('history')
+              }
+            }}
+            onSkip={() => {
+              if (ride.settings.tipsEnabled) setAfter({ ...after, stage: 'tip' })
+              else {
+                setAfter(null)
+                setTab('history')
+              }
+            }}
+          />
+        )}
+        {!showSignIn && !ride.shared && after?.stage === 'tip' && (
+          <TipPrompt
+            onTip={(cents) => {
+              ride.applyTip(after.receiptId, cents)
+              setReceiptId(after.receiptId)
+              setAfter(null)
+              setTab('history')
+            }}
+            onSkip={() => {
+              setReceiptId(after.receiptId)
+              setAfter(null)
+              setTab('history')
+            }}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'driver' && (
+          <DriverGate
+            appName={operator.appName}
+            status={driverStatus}
+            onRequestApproval={() => {
+              localStorage.setItem(driverKey, 'pending')
+              setDriverStatus('pending')
+            }}
+            onBackToRider={() => setMode('rider')}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && ride.phase === 'home' && (
+          <HomeCard
+            pickup={ride.pickup}
+            dropoff={ride.dropoff}
+            outside={ride.outside}
+            onChangePickup={ride.openPickup}
+            onChooseDropoff={ride.openDropoff}
+            onRequest={() => void ride.requestFromHome()}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && pinMode && (
+          <ChooseSpotSheet
+            title={ride.phase === 'pickup' ? 'Choose a pickup' : 'Choose a dropoff'}
+            confirmLabel={ride.phase === 'pickup' ? 'Confirm pickup' : 'Confirm dropoff'}
+            query={ride.query}
+            onQueryChange={ride.setQuery}
+            results={ride.results}
+            onSelect={ride.selectSearch}
+            selected={ride.draftReady ? ride.draft : null}
+            blockedMessage={ride.blockedMessage}
+            areaNote={
+              ride.phase === 'pickup'
+                ? 'Pickups must be inside the highlighted area. Drop-offs can be anywhere.'
+                : null
+            }
+            onConfirm={() => void ride.confirmSpot()}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && ride.phase === 'request' && (
+          <RequestCard
+            standbySeconds={ride.settings.standbyWindowSeconds}
+            remainingSeconds={ride.remainingSeconds}
+            standbyActive={ride.standbyActive}
+            askedCount={ride.askedCount}
+            filters={ride.filters}
+            onFilters={ride.setFilters}
+            options={ride.standbyActive ? [] : ride.list}
+            selectedId={ride.selectedId}
+            onSelect={ride.selectFare}
+            timeZone={ride.settings.timezone}
+            onConfirm={() => void ride.confirmFare()}
+            onWaitAgain={ride.waitAgain}
+            onCancel={ride.cancelRequest}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && ride.phase === 'reprice' && ride.reprice && (
+          <section className="sheet" aria-labelledby="reprice-title">
+            <h1 id="reprice-title">Price updated</h1>
+            <p className="lede">The fare is now {formatCents(ride.reprice.totalCents)}. It locks when you confirm.</p>
+            <p className="car">
+              {ride.reprice.firstName} · {ride.reprice.make} {ride.reprice.model}
+            </p>
+            <PrimaryButton onClick={() => void ride.acceptPrice()}>
+              Confirm {formatCents(ride.reprice.totalCents)}
+            </PrimaryButton>
+            <button type="button" className="text-btn" onClick={ride.declinePrice}>
+              Back to fares
+            </button>
+          </section>
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && mode === 'rider' && onTrip && trip && (
+          <TripCard
+            trip={trip}
+            timeZone={ride.settings.timezone}
+            onShare={() => void ride.share()}
+            onEnteredCar={() => void ride.enterCar()}
+            onEnd={() => {
+              void ride.endTrip().then((done) => {
+                if (!done) return
+                setAfter({ stage: 'rate', receiptId: done.id, car: done.car })
+              })
+            }}
+            onCancel={() => void ride.cancelTrip()}
+            onReport={() => {
+              setSafetySource('trip')
+              setSafetyOpen(true)
+            }}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'history' && !openReceipt && (
+          <HistoryScreen items={ride.service.history()} timeZone={ride.settings.timezone} onOpen={setReceiptId} />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'history' && openReceipt && (
+          <ReceiptView
+            receipt={openReceipt}
+            timeZone={ride.settings.timezone}
+            onBack={() => setReceiptId(null)}
+            onReport={() => {
+              setSafetySource('receipt')
+              setSafetyOpen(true)
+            }}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'account' && accountView === 'payment' && (
+          <PaymentScreen provider={operator.payments.provider} onBack={() => setAccountView('main')} />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'account' && accountView === 'help' && operator.support.enabled && (
+          <HelpScreen
+            email={operator.support.email}
+            phone={operator.support.phone}
+            helpUrl={operator.support.helpUrl}
+            onBack={() => setAccountView('main')}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'account' && accountView === 'main' && session && (
+          <AccountScreen
+            appName={operator.appName}
+            description={operator.description}
+            session={session}
+            mode={mode}
+            onMode={changeMode}
+            theme={theme}
+            onTheme={setTheme}
+            settings={ride.settings}
+            emergencyName={emergency.name}
+            emergencyPhone={emergency.phone}
+            onEmergency={saveEmergency}
+            supportEnabled={operator.support.enabled}
+            termsUrl={operator.legal.termsUrl}
+            privacyUrl={operator.legal.privacyUrl}
+            notificationPermission={notifyPerm}
+            onEnableNotifications={() => void enableNotifications()}
+            onOpenPayment={() => setAccountView('payment')}
+            onOpenHelp={() => setAccountView('help')}
+            onSignOut={() => {
+              void auth.signOut().then(() => setSession(null))
+            }}
+          />
+        )}
+        {ride.shareUrl && (
+          <p className="share-box">
+            <a href={ride.shareUrl}>{ride.shareUrl}</a>
+            <button type="button" className="text-btn" onClick={ride.clearShare}>
+              Close
+            </button>
+          </p>
+        )}
+        {ride.notice && (
+          <p className="toast" role="status">
+            {ride.notice}
+            <button type="button" className="text-btn" onClick={ride.clearNotice}>
+              Dismiss
+            </button>
+          </p>
+        )}
+        {showTabs && <TabBar tab={tab} onChange={setTab} />}
+      </div>
+      {sosOpen && trip && (
+        <SosSheet
+          text={sosText}
+          contactName={emergency.name}
+          contactPhone={emergency.phone}
+          onClose={() => setSosOpen(false)}
+        />
+      )}
+      {safetyOpen && (
+        <div className="scrim">
+          <SafetyReport
+            onSubmit={(details) => {
+              ride.reportSafety(safetySource, details)
+              setSafetyOpen(false)
+            }}
+            onClose={() => setSafetyOpen(false)}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function storedTheme(): ThemeChoice {
+  const saved = localStorage.getItem('ui-theme')
+  if (saved === 'light' || saved === 'dark' || saved === 'system') return saved
+  return 'system'
+}
+
+function initialTab(screen: string | null): TabId {
+  if (screen === 'history' || screen === 'receipt') return 'history'
+  if (screen === 'account' || screen === 'payment' || screen === 'help') return 'account'
+  return 'ride'
+}
+
+function markersFor(ride: ReturnType<typeof useRide>): MapMarker[] {
+  const markers: MapMarker[] = []
+  if (ride.shared) {
+    markers.push(
+      { id: 'pickup', point: ride.shared.pickup, label: ride.shared.pickupLabel, kind: 'pickup' },
+      { id: 'dropoff', point: ride.shared.dropoff, label: ride.shared.dropoffLabel, kind: 'dropoff' },
+      { id: 'driver', point: ride.shared.driver, label: 'Driver', kind: 'driver' },
+    )
+    return markers
+  }
+  if (ride.phase !== 'pickup' && ride.pickup) {
+    markers.push({ id: 'pickup', point: ride.pickup, label: ride.pickup.name, kind: 'pickup' })
+  }
+  if (ride.phase !== 'dropoff' && ride.dropoff) {
+    markers.push({ id: 'dropoff', point: ride.dropoff, label: ride.dropoff.name, kind: 'dropoff' })
+  }
+  if (ride.trip && ride.driverPoint) {
+    markers.push({ id: 'driver', point: ride.driverPoint, label: 'Driver', kind: 'driver' })
+  }
+  if (ride.trip?.leg === 'to-pickup' && ride.riderPoint) {
+    markers.push({ id: 'rider', point: ride.riderPoint, label: 'You', kind: 'rider' })
+  }
+  return markers
+}
