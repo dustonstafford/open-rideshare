@@ -12,7 +12,7 @@ The driver sets the rates before going online, and can change them at any time. 
 
 The per-minute rate is there so a driver does not have to pad the per-mile rate for the worst traffic. A slow trip has more predicted minutes. A fast trip has fewer. The average fare is lower because the per-mile rate can stay at the cost of a mile.
 
-The cost calculator suggests the per-mile rate. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those.
+The cost calculator suggests the per-mile rate. That suggestion is the cost basis for the driver's rate: the true cost of the vehicle per mile, plus the earnings the driver wants. It is not an arbitrary number. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those. See [True cost per mile](#true-cost-per-mile) below.
 
 The operator sets a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. The app does not look up a floor from the pickup point. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The floor screen describes the Proposition 22 duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. An engaged-time tracker is always on. The operator's reference report uses it to show any shortfall for the earnings period. The report stays as a safety net. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
 
@@ -75,7 +75,27 @@ A usage-rated cost is allocated by each driver's engaged miles and engaged minut
 
 Shared fixed costs that are not per driver are allocated by each driver's usage share. That share uses the same engaged miles and engaged minutes. The shared costs include the California uninsured and underinsured motorist coverage, the waiting-period excess of at least $200,000, and servers. The operator documents the allocation method and publishes it.
 
-An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set.
+## Cost-matched fees
+
+Cost-matched fees are a core rule. Prices and costs are not arbitrary. Every operator fee is tagged with the real cost it recovers, and the unit of the fee matches how that cost scales.
+
+The fees are the per-mile amount, the per-minute amount, the per-ride amount, the percentage of the fare, the driver's monthly subscription, and each per-driver pass-through.
+
+- A per-mile amount is for a cost rated by miles, such as insurance rated per insured mile.
+- A per-minute amount is for a cost rated by time, such as insurance rated by online time or by engaged time.
+- A per-ride amount is for a cost that is truly once per transaction, such as the fixed part of card processing.
+- A percentage is only for a cost that is itself a percentage, such as the percentage part of card processing.
+- A monthly amount is only for a cost that is truly fixed each month.
+
+A mismatch is a fee whose unit does not match the cost it is tagged to. A percentage tagged to insurance is a mismatch. The operator settings screen shows a warning. The published cost report shows the same warning. Saving is still allowed. The warning does not change the fee. Whether a mismatch should block saving, because a warning is not enough, is [open question 38](../OPEN_QUESTIONS.md).
+
+Each earnings period, and each cost-report period, the cost report compares what was collected in each category with the actual cost of that category. It recommends a change to the later fee so the fee moves toward that cost. Money collected above the cost, or below it, is corrected on later fees. It is not corrected by moving money from one driver to another. That would break no redistribution of costs.
+
+The report is still optional. The warning on the settings screen is shown whether or not the report is on. The report's period is not set.
+
+A default that sets a price or a cost is a starting point. Where measured data exists, the default comes from that data, and the docs say it is a starting point. Examples are the expected release of a return hold, the 30-second rider standby window, and the idle time before a standby suggestion. The 30 seconds is the default until measured data replaces it. The idle-time default is not set. The data behind a return-hold estimate is still open. See [question 30](../OPEN_QUESTIONS.md), [question 34](../OPEN_QUESTIONS.md), and [question 36](../OPEN_QUESTIONS.md).
+
+An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set. When it is on, it is the comparison and the forward recommendation above, and it shows any unit mismatch.
 
 For California pickups, the driver line is the driver's earnings. The operator line is excluded. It is not added to earnings, and it is not taken out of the driver line. The tracker and the top-up report still subtract a monthly subscription, prorated into the earnings period, before comparing earnings with the Proposition 22 floor. The earnings period is at most 14 consecutive calendar days.
 
