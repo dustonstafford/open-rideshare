@@ -22,7 +22,7 @@ Zero top-up checklist, for a California operator:
 
 1. Set the per-minute floor at or above 120 percent of the highest applicable minimum wage inside the pickup area, per engaged minute. Set the per-mile floor at or above the current per-engaged-mile rate. For 2026, $21.30 an hour in the City of San Diego is $0.355 a minute, and $20.28 an hour statewide is $0.338 a minute. The per-engaged-mile rate is $0.37. If no pickup area is set, use the highest applicable wage of the places where pickups happen. The operator enters these amounts.
 2. Bill all engaged time at no less than the floor. That includes the drive to the pickup and the free pickup wait. If the wait stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. How the wait is paid is still open. See [question 25](../OPEN_QUESTIONS.md).
-3. Keep cost pass-throughs on the operator line. They are not taken from the driver line. A subscription still reduces net earnings under the conservative reading. To stay top-up free, raise the floors by that subscription so what the driver keeps still meets the amounts in step 1.
+3. Keep cost pass-throughs on the operator line. They are not taken from the driver line. There is no driver subscription and no sign-up fee. A charge taken from the driver line would still reduce net earnings under the conservative reading, and the floors would have to be raised by that amount. The design has no such charge.
 
 An optional warning when a floor is below the checklist amounts the operator entered does not block saving and does not change the floor. This is not legal advice.
 
@@ -48,13 +48,9 @@ That cost is the insurance for that driver's coverage gaps under the per-driver 
 
 The same rule covers the operator's other costs, such as payment processing, support, and state fees. A cost that follows one driver is passed through to that driver. A shared cost is allocated by usage share. There is still no markup.
 
-The operator chooses how each driver's pass-through is collected. The choices are these:
+Every operator cost is collected on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. The operator does not choose another way to collect. See [Cost engine](COST_ENGINE.md).
 
-- built into that driver's fare
-- a monthly subscription
-- both
-
-On the default path, the [cost engine](COST_ENGINE.md) builds the fare lines from the bills. The operator enters each cost as it is billed and does not pick the fee unit. Manual entry of the amounts below is an advanced override. It is off by default.
+On the default path, the cost engine builds the fare lines from the bills. The operator enters each cost as it is billed and does not pick the fee unit. Manual entry of the amounts below is an advanced override. It is off by default.
 
 When the pass-through is built into the fare, the lines are:
 
@@ -71,7 +67,7 @@ After the ride, the receipt is always available. It shows any return-hold releas
 
 On the default path, the cost engine counts the miles or minutes that incur the cost. Ride-period insurance uses the miles from accept to drop-off. Waiting-period insurance uses the time in the waiting period. The older span choice, from accept to drop-off or through the billed return, applies only when manual fee entry is on. See [question 27](../OPEN_QUESTIONS.md) and [Cost engine](COST_ENGINE.md).
 
-Usage-based insurance costs should go through those fare components. The monthly subscription is for a truly fixed monthly cost, such as a base or minimum premium. A flat subscription split evenly across drivers is not allowed when the premium is usage-rated. Part-time drivers would then subsidize full-time drivers, and that breaks this rule.
+Usage-based insurance costs go through those fare lines, on the trips of the driver the cost belongs to. A flat monthly cost is allocated by usage share and then collected as per-mile and per-minute rates that together equal that driver's share. A per-transaction cost is a per-ride rate. The next period true-up moves the rates forward. A flat amount split evenly across drivers is not allowed. Part-time drivers would then subsidize full-time drivers, and that breaks this rule. Nothing is collected as a monthly charge to the driver.
 
 A usage-rated cost is allocated by each driver's engaged miles and engaged minutes. Those totals come from the engaged-time tracker. The allocation is trued up each earnings period.
 
@@ -81,13 +77,13 @@ Shared fixed costs that are not per driver are allocated by each driver's usage 
 
 Cost-matched fees are a core rule. Prices and costs are not arbitrary. Every operator fee is tagged with the real cost it recovers, and the unit of the fee matches how that cost scales.
 
-The fees are the per-mile amount, the per-minute amount, the per-ride amount, the percentage of the fare, the driver's monthly subscription, and each per-driver pass-through.
+The fees collected are the per-mile amount, the per-minute amount, the per-ride amount, the percentage of the fare, and each per-driver pass-through on the fare. A bill that is a fixed monthly amount is still tagged as that fixed cost. It is not collected as a monthly fee.
 
 - A per-mile amount is for a cost rated by miles, such as insurance rated per insured mile.
 - A per-minute amount is for a cost rated by time, such as insurance rated by online time or by engaged time.
 - A per-ride amount is for a cost that is truly once per transaction, such as the fixed part of card processing.
 - A percentage is only for a cost that is itself a percentage, such as the percentage part of card processing.
-- A monthly amount is only for a cost that is truly fixed each month.
+- A fixed monthly bill is tagged as a fixed monthly cost, then collected on fares by usage. It is not a monthly fee to the driver.
 
 A mismatch is a fee whose unit does not match the cost it is tagged to. A percentage tagged to insurance is a mismatch. The operator settings screen shows a warning. The published cost report shows the same warning. Saving is still allowed. The warning does not change the fee. Whether a mismatch should block saving, because a warning is not enough, is [open question 38](../OPEN_QUESTIONS.md).
 
@@ -99,9 +95,9 @@ A default that sets a price or a cost is a starting point. Where measured data e
 
 An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set. When it is on, it shows the comparison and the forward rate change above, and it shows any unit mismatch. The engine's rate change does not wait on that report being published.
 
-For California pickups, the driver line is the driver's earnings. The operator line is excluded. It is not added to earnings, and it is not taken out of the driver line. The tracker and the top-up report still subtract a monthly subscription, prorated into the earnings period, before comparing earnings with the Proposition 22 floor. The earnings period is at most 14 consecutive calendar days.
+For California pickups, the driver line is the driver's earnings. The operator line is excluded. It is not added to earnings, and it is not taken out of the driver line. There is no monthly subscription to subtract. An operator charge taken from the driver line would still be subtracted before the comparison with the Proposition 22 floor. The design has no such charge. The earnings period is at most 14 consecutive calendar days.
 
-In California, a subscription charged to a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. A subscription recovers cost only from a driver whose earnings are above the floor. The operator line does not reduce the driver's earnings. This is a conservative reading of Business and Professions Code section 7453, not legal advice. Operators should confirm it with counsel. Outside California, no Proposition 22 adjustment applies. See [question 28](../OPEN_QUESTIONS.md).
+In California, a charge taken from a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. The operator line does not reduce the driver's earnings. This is a conservative reading of Business and Professions Code section 7453, not legal advice. Operators should confirm it with counsel. Outside California, no Proposition 22 adjustment applies. See [question 28](../OPEN_QUESTIONS.md).
 
 ## True cost per mile
 

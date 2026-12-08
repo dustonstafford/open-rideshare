@@ -10,7 +10,7 @@ Make rideshare as cheap as possible for riders.
 
 A trip already has real costs: a vehicle, a driver or an autonomous system, energy, insurance, and the work of running a lawful local service. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost. There is no markup. Drivers do not subsidize each other. See [Pricing](design/PRICING.md).
 
-Riders still pay for the ride. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. On the driver and operator side, the driver's charge and the operator's charge are separate lines, and neither is mixed into the other. A monthly subscription is allowed only as that driver's own pass-through, and only for a truly fixed monthly cost.
+Riders still pay for the ride. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. On the driver and operator side, the driver's charge and the operator's charge are separate lines, and neither is mixed into the other. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
 
 ## Design principles
 

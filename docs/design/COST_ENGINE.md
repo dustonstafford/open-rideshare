@@ -39,11 +39,15 @@ A per-transaction cost becomes a per-ride fee. The fixed part of card processing
 
 A percentage cost is a percentage of the amount charged. Card processing is the example. The engine sets the fee so that percentage of the total charged matches the percentage on the bill. A percentage added only to the amount before the fee would collect less than the bill.
 
-A flat monthly cost is shared. It is allocated by each driver's usage share from the engaged-time tracker. That share is the same engaged miles and engaged minutes already used for shared costs. It is not split as an equal amount per driver.
+Every operator cost is collected on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. That is a core rule. The operator does not choose a collection method.
 
-A cost billed per driver per month belongs to that driver. It is not spread across other drivers.
+A flat monthly cost is shared. It is allocated by each driver's usage share from the engaged-time tracker. That share uses the same engaged miles and engaged minutes already used for shared costs. It is not split as an equal amount per driver. The driver's share is then collected on that driver's fares as a per-mile rate and a per-minute rate. Those two rates together collect the share once. The screen shows the split. After the period, the true-up moves the next rates forward so later fares collect the share. No money moves between drivers.
 
-The operator still chooses how a driver's own share is collected: a fare line, a monthly subscription, or both. That is the collection choice. The Proposition 22 notes on a subscription and on a rider-paid line are unchanged. See [Operator settings](../OPERATOR_SETTINGS.md). This is not legal advice.
+A cost billed per driver per month, including a driver-attributable insurance gap, belongs to that driver. It is not spread across other drivers. It is collected on that driver's fares by that driver's usage, in the unit the cost uses: per mile, per minute, or per ride when the cost is per transaction. It is not a monthly charge to the driver.
+
+A per-transaction cost stays a per-ride fee.
+
+For California pickups, these fare lines are the operator line. They are not taken from the driver line. There is no subscription to subtract from the Proposition 22 comparison. An operator charge taken from the driver line would still be subtracted. The design has none. See [question 28](../OPEN_QUESTIONS.md). This is not legal advice.
 
 ## The rate
 
