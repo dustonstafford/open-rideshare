@@ -2,23 +2,23 @@
 
 The software has to work anywhere. Matching, pricing, and booking do not assume a country.
 
-Local law is a setting for a region. It is not a rule hardcoded into the software. A region is a place an operator selects, such as a city, a state, or a country. The settings say which duties are on, and they hold the values an operator fills in. The rate floors are two of those values. The operator sets them. The core software reads those settings.
+Local law is a setting the operator turns on. It is not a rule hardcoded into the software. A region is a place an operator selects, such as a city, a state, or a country. Selecting a region does not turn on a compliance module and does not fill its values. Driver wage rules, insurance requirements, and background checks are modules. Each one is off until the operator turns it on. The platform does not turn one on from a location. See [Compliance modules](COMPLIANCE_MODULES.md).
 
-A place with no contributed rules has none. The software does not invent any.
+A place with no contributed rules has none. The software does not invent any. Where a place has none of these duties, the operator runs with the modules off and with no extra fields.
 
 ## Contributing a region
 
 Anyone can contribute a region, the same way they can contribute any other part of the project. A contribution names the place, links the legal source, and lists the settings that place needs.
 
-Numeric values are for the operator to set. A contributed region does not ship a number the contributor has not checked against the current law. The rate floors default to 0. The 2026 California and San Diego figures below are reference examples in the operator notice. They are not the default, and they are not a core rule.
+Numeric values are for the operator to set. A contributed region does not ship a number the contributor has not checked against the current law. While the driver wage module is off, the rate floors are 0. The 2026 California and San Diego figures below are the text of an example preset. They are not the default, and they are not a core rule. The operator applies that preset only by choosing it.
 
 ## California
 
-California is the example. [Business and Professions Code section 7453](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7453) is the earnings guarantee for app-based drivers.
+California is the example preset for the driver wage module, not a default. [Business and Professions Code section 7453](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7453) is the earnings guarantee for app-based drivers. The text below is what that preset fills when the operator chooses to apply it. While the module is off, none of this comparison runs.
 
-The operator sets a per-minute floor and a per-mile floor by hand. The recommended default for each is 0, which means no floor. The app does not look up a city, and there is no jurisdiction dataset. A driver cannot publish a rate below a floor the operator set above 0. A California operator who wants no top-up follows the zero top-up checklist. The floors stay manual. The top-up report stays as a safety net. See [Operator settings](../OPERATOR_SETTINGS.md) and [Pricing](PRICING.md).
+When the module is on, the operator sets a per-minute floor and a per-mile floor by hand. The app does not look up a city, and there is no jurisdiction dataset. A driver cannot publish a rate below a floor the operator set above 0. An operator who wants no top-up follows the zero top-up checklist. The floors stay manual. The top-up report runs only while the module is on. See [Operator settings](../OPERATOR_SETTINGS.md) and [Pricing](PRICING.md).
 
-The floor screen describes the legal duty. These Proposition 22 requirements apply only to rides picked up in California. An operator elsewhere should check that place's own state and local driver pay laws. Where Proposition 22 applies, drivers must earn at least 120 percent of the applicable minimum wage of the pickup location for all engaged time. That time is both the drive to the pickup and the ride itself. The pickup location's wage applies to the whole ride, even when the ride crosses a city line. Only the wage part varies by city. The per-mile amount is $0.37 per engaged mile for 2026, and it is the same statewide across all of California. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts that amount yearly for inflation. If the operator sets the floors below this requirement, the operator must compensate drivers for the difference.
+The preset describes the duty in these words. These Proposition 22 requirements apply only to rides picked up in California. An operator elsewhere should check that place's own state and local driver pay laws. Where Proposition 22 applies, drivers must earn at least 120 percent of the applicable minimum wage of the pickup location for all engaged time. That time is both the drive to the pickup and the ride itself. The pickup location's wage applies to the whole ride, even when the ride crosses a city line. Only the wage part varies by city. The per-mile amount is $0.37 per engaged mile for 2026, and it is the same statewide across all of California. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts that amount yearly for inflation. If the operator sets the floors below this requirement, the operator must compensate drivers for the difference.
 
 Section 7453(d)(1) defines the applicable minimum wage. It is the state minimum wage for all industries. If the passenger is picked up inside a local government that has a higher minimum wage generally applicable to all industries, it is that local wage. The wage is determined at the pickup and applies to all engaged time spent completing that request. A wage that applies only to one industry, such as fast food, is not this wage.
 
@@ -35,43 +35,44 @@ Section 7453(d)(3) defines net earnings as all earnings received by an app-based
 
 ## Engaged-time tracker
 
-The software keeps an engaged-time and engaged-mile tracker. It is always on. An operator cannot turn it off. Operators rely on it when the rate floors are 0, or below the legal minimum. It also runs when the floors are higher.
+The software keeps an engaged-time and engaged-mile record. The cost engine uses the minutes and miles whether or not the driver wage module is on. The operator cannot turn that record off. The wage comparison below, and the service-area tag, run only while the wage module is on.
 
-For each driver, and for each earnings period, the tracker records each ride as aggregates:
+For each driver, and for each earnings period, the record stores each ride as aggregates:
 
 - engaged minutes, from acceptance through drop-off, including the drive to the pickup, any wait at the pickup, and the ride
 - engaged miles over that same span
-- the pickup jurisdiction, as a tag for which minimum wage applies, not a street address
-- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. The driver line is these earnings. The operator line is excluded. It is not added, and it is not taken out of the driver line.
+- while the wage module is on, the service area the operator assigned to that pickup. The operator defines service areas and assigns them to the wage module. The app does not look up a jurisdiction. The tag is the name the operator entered. It is not a street address
+- net earnings for that ride, excluding tips, tolls, airport fees, and cleaning fees. Other customer pass-throughs are excluded. Incentives or other bonuses may be included. The driver line is these earnings. The operator line is excluded. It is not added, and it is not taken out of the driver line. While the wage module is off, net earnings for a wage comparison are not stored
 
 Idle time while the driver is online, with no accepted ride, is not engaged time and is not recorded here. The period total is the sum of those ride records. The record does not keep a route or any other location history. See [Privacy](PRIVACY.md).
 
-The operator has a reference view for the period. For rides picked up in California, it computes a floor for each pickup location: 120 percent of that location's applicable minimum wage times the engaged hours there, plus $0.37 times the engaged miles there. Engaged hours are the recorded minutes divided by 60. For 2026, $0.37 is the statewide amount. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts it yearly for inflation. Only the wage part changes with the city. The driver's floor is the sum of those location floors. Rides picked up outside California are not part of that sum. Before the comparison, the view subtracts any operator charge taken from the driver line. The design takes none. Operator costs are on the operator line. If the earnings that remain are lower than the floor, it shows the shortfall. That is the amount to add to the driver's earnings by the next earnings period. The view does not change the rate floors the operator set.
+While the driver wage module is on, the operator has a reference view for the averaging period. The places in that view are the service areas the operator defined and assigned to the module. If the operator applied the California example and entered wages for those areas, the view computes a floor for each area: 120 percent of that location's applicable minimum wage times the engaged hours there, plus $0.37 times the engaged miles there. Engaged hours are the recorded minutes divided by 60. For 2026, $0.37 is the statewide amount. The [California State Treasurer](https://www.treasurer.ca.gov/prop-22) adjusts it yearly for inflation. Only the wage part changes with the city. The driver's floor is the sum of those location floors. Rides picked up outside California are not part of that sum. Before the comparison, the view subtracts any operator charge taken from the driver line. The design takes none. Operator costs are on the operator line. If the earnings that remain are lower than the floor, it shows the shortfall. That is the amount to add to the driver's earnings by the next earnings period. The view does not change the rate floors the operator set.
 
-The driver line is the driver's earnings. The operator line is excluded, as section 7453(d)(3)(A) leaves out customer pass-throughs. There is no monthly subscription to subtract. For California pickups, an operator charge taken from the driver line would still be subtracted before the floor comparison. The design has no such charge. Operator costs are rider-paid fare lines. The earnings period is at most 14 consecutive calendar days. The operator line is not subtracted from the driver line.
+The driver line is the driver's earnings. The operator line is excluded, as section 7453(d)(3)(A) leaves out customer pass-throughs. There is no monthly subscription to subtract. While the wage module is on, an operator charge taken from the driver line would still be subtracted before the floor comparison. The design has no such charge. Operator costs are rider-paid fare lines. The earnings period is at most 14 consecutive calendar days. The operator line is not subtracted from the driver line.
 
-In California, a charge taken from a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. The operator line does not reduce those earnings. This is a conservative reading, not legal advice. Operators should confirm it with counsel. Outside California, no Proposition 22 adjustment applies. See [question 28](../OPEN_QUESTIONS.md).
+Under that conservative reading, a charge taken from a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. The operator line does not reduce those earnings. This is not legal advice. Operators should confirm it with counsel. The comparison runs only while the driver wage module is on. While it is off, there is no wage adjustment. See [question 28](../OPEN_QUESTIONS.md).
 
-The operator supplies the applicable minimum wage for each California pickup place in that view. The 2026 reference figures above are $16.90 where no higher local wage applies, and $17.75 for a pickup in the City of San Diego. Those wage entries are for this reference report only. They do not change the rate floors, and they are not an automatic jurisdiction dataset.
+When the operator uses the California example, they supply the applicable minimum wage for each pickup place in that view. The 2026 reference figures above are $16.90 where no higher local wage applies, and $17.75 for a pickup in the City of San Diego. Those wage entries are for this reference report only. They do not change the rate floors, and they are not an automatic jurisdiction dataset. The app does not look them up.
 
-A driver can see their own totals for the period: engaged minutes, engaged miles, net earnings, and, for their California pickups, the reference floor and any shortfall. The shortfall is after the driver-side charges above are subtracted. A driver does not see another driver's totals.
+A driver can see their own totals for the period: engaged minutes, engaged miles, and net earnings. While the wage module is on, they also see the reference floor and any shortfall for the rules the operator turned on. The shortfall is after the driver-side charges above are subtracted. A driver does not see another driver's totals.
 
 ## Transportation network company insurance
 
-California Public Utilities Code section 5433, as amended by SB 371, effective January 1, 2026, is the insurance rule for a transportation network company. The settings screen shows these amounts as the requirement for rides picked up in California. The text is at [section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433).
+The insurance requirements module is off until the operator turns it on. While it is off, drivers do not upload a policy, and an expired policy does not take a driver offline. The screen does not ask for limits.
 
-Most US states have their own transportation network company insurance laws. The operator must check the law where they operate. Operating without adequate coverage exposes the operator and the drivers to personal liability. This is not legal advice.
+California Public Utilities Code section 5433, as amended by SB 371, effective January 1, 2026, is the text of an example preset. The operator applies it only by choosing it. It is not a default. The text is at [section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433). The periods, the recommended arrangement, and the cost estimates are in [Insurance](INSURANCE.md).
 
-For a place where the California requirements do not apply, the operator can turn the insurance requirements off or set custom amounts. No recommended default is set. When the requirements are off, drivers do not upload a policy, and an expired policy does not take a driver offline. Custom amounts replace the California figures for that service. The per-driver split below still applies to custom amounts, and to any other coverage period the operator configures.
+Most US states have their own transportation network company insurance laws. The operator must check the law where they operate. Operating without adequate coverage exposes the operator and the drivers to personal liability. This is not legal advice. The platform does not decide which insurance rule applies.
 
-The split is not one choice for every driver. When the requirements are on, the operator chooses, for each configurable period, whether to accept driver coverage, require it, or always provide it. The configurable periods are the waiting-period primary, the ride-period primary, and any other period the operator adds. No recommended default is set for those choices.
+When the module is on, the operator defines policies and period requirements. A policy is not chosen from a fixed list. It has a holder, the periods it covers, coverage types and limits for each period, a deductible, a proof document, and effective and expiry dates. Coverage types are the operator's own words. See [Compliance modules](COMPLIANCE_MODULES.md).
 
-The app then computes an effective split for each driver from that driver's verified, unexpired policies that are written for transportation network company use.
+For each required type on a period, a verified driver policy that meets the minimum limit is primary. If it does not, a verified operator policy that meets the limit is the fallback. If neither does, that period is blocked for the actions the operator attached to it, and the driver sees the reason. When both meet the limit, the driver policy stays primary unless the operator marked the operator policy primary. Only the primary policy's cost for that type is charged, on that driver's fares.
 
-- A period the driver's verified policy covers is driver-held, when the operator accepts or requires driver coverage for that period.
-- A gap is operator-held when the operator accepts driver coverage for that period. The driver can still go online.
-- A gap keeps the driver offline when the operator requires driver coverage for that period. The driver cannot go online until a verified policy covers it.
-- A period the operator always provides is operator-held for every driver. The driver's policy does not change it.
+A policy whose verification status is unknown does not count. A combination of verified policies can meet a period's required types. Whether a statute or an insurer allows those limits to be added is [open question 47](../OPEN_QUESTIONS.md). This is not a coverage opinion.
+
+The older choice to accept driver coverage, require it, or always provide it is a shortcut for that chain. Accept uses the chain. Require means no operator policy is attached, so a gap blocks the period. Always provide marks the operator policy primary. No recommended default is set for that shortcut.
+
+The paragraphs below are the California example preset's periods and amounts. They are filled only when the operator applies that preset. The operator can edit them.
 
 The ride period runs from accept until the ride is complete, or until the transaction on the app is complete, whichever is later. Primary coverage for that period is $1,000,000 for death, personal injury, and property damage.
 
@@ -81,22 +82,74 @@ Offline standby is a different state. The app may be open, and the driver may ha
 
 California transportation network company coverage applies when the driver is logged on and available, or when the driver is on a ride. A driver who is registered and offline is outside that requirement. The design reads that as no transportation network company coverage for that offline driver under this statute. Some policies still charge per rostered driver, or charge a minimum premium. That is why a dormant driver is removed from the roster where the policy allows. Whether standby counts as logged on and available stays open, above. This paragraph is not a coverage opinion. See [Driver flow](DRIVER_FLOW.md). This is not legal advice.
 
-When the operator uses the California amounts, two coverages stay with the operator for every driver. The per-period choice cannot move them. A custom setting can use different amounts. Off does not apply these California figures.
+When the operator applies the California example preset, two coverages stay with the operator for every driver. The per-period choice cannot move them unless the operator edits the preset. Other amounts are whatever the operator entered. While the module is off, these figures are not applied.
 
 - Excess coverage of at least $200,000 per occurrence for the waiting period. It insures the operator and the driver for liability above the waiting-period primary limits.
 - Uninsured and underinsured motorist coverage of $60,000 per person and $300,000 per incident. It runs while a passenger is in the vehicle, from entry until the passenger exits. It is primary over any other uninsured or underinsured motorist coverage.
 
 A driver policy counts toward a period only when the operator verifies two things. The policy is maintained. It is written to cover the driver's use of the vehicle on the operator's platform. A personal auto policy does not qualify. Coverage under the transportation network company policy does not wait on a personal auto policy denying the claim.
 
-If a driver policy that was counted toward this section lapses or ceases, the operator provides the coverage this section requires, beginning with the first dollar of a claim. An operator who accepts driver coverage still needs backup coverage for the gaps.
+If a driver policy that was counted toward this section lapses or ceases, the fallback chain runs again. Where the California example's own wording says the operator provides the coverage from the first dollar, that wording is part of the preset, and it is not a coverage opinion for every other policy the operator defines. An operator who wants a backup still adds an operator policy that meets the period.
 
-When the requirements are on, the driver may upload proof: the insurer, the policy number, the coverage limits for each period, the transportation network company endorsement, and the expiry. The operator verifies the upload. An unverified upload does not count. The app tracks the expiry and reminds the driver and the operator before it.
+While the insurance module is off, nothing is asked. No document, no structured details, and no bill.
 
-Each driver sees their effective split: which periods they hold, and which the operator holds. They also see which added coverage would change that split, and that covering a gap themselves removes the cost of that gap. The operator sees a breakdown of drivers by coverage tier. A tier is the set of periods that driver's verified policy covers.
+When the module is on, a driver-held policy counts only after the driver uploads the policy document, the structured details are saved, and the operator verifies them. The details are the periods, the limits, and the dates. Until that verification, the policy is unknown, and unknown is not covered.
 
-The operator's cost of the gaps it covers for a driver is passed through to that driver at cost. There is no markup. A driver whose verified policy covers every gap owes nothing for that coverage. A period the operator always provides is the operator's coverage for that driver. If that cost is per driver, it is passed through the same way. If it is a shared cost, it is allocated by usage share. The two operator-only coverages above are not gaps. They are shared costs, allocated by each driver's usage share, along with other shared fixed costs such as servers. See [Pricing](PRICING.md).
+An operator-held policy counts from its structured details. The operator also enters the bill components for the cost engine. Uploading the operator's policy document is optional. It is recommended for a claim or an audit. A missing document does not by itself block that policy. See [Cost engine](COST_ENGINE.md).
 
-When a verified policy expires, the app recalculates that driver's split immediately, and it recalculates that driver's pass-through with it. A period that policy no longer covers becomes operator-held when the operator accepts driver coverage, and the driver stays online. That same period takes the driver offline when the operator requires it, until a renewal is verified. There is no money penalty and no star penalty. A period the operator always provides does not change. When the requirements are off, that upload is not required and expiry does not take the driver offline. See [Operator settings](../OPERATOR_SETTINGS.md).
+The app warns the driver and the operator ahead of expiry. The operator sets how far ahead. No lead time is shipped. Each verification, lapse, fallback, block, and re-verification is kept in an append-only audit entry.
+
+Each driver sees the chain for each required type: their verified policy, the operator's policy, or a block. They also see which added coverage would change that result, and that covering a type themselves removes the operator's cost for that type. Unknown verification is a block.
+
+The operator's cost of a type its policy covers as primary is passed through to that driver at cost. There is no markup. A driver whose verified policy is primary for every required type owes nothing for those types. A shared cost, including the example preset's waiting-period excess and uninsured-motorist coverage, is split by the usage that matches it. See [Pricing](PRICING.md).
+
+When a verified policy expires, the chain runs immediately, and that driver's pass-through is recalculated with it. A type the operator policy still meets becomes operator-primary, and the driver can keep the actions that type supports. A type neither policy meets blocks those actions until a renewal is verified. There is no money penalty and no star penalty. While the insurance module is off, that upload is not required and expiry does not take the driver offline. See [Operator settings](../OPERATOR_SETTINGS.md).
+
+## Both kinds of coverage on one network
+
+This section applies only while the insurance module is on. While it is off, the software does not ask for a policy and does not store coverage.
+
+Drivers covered through the operator's policy, and drivers who carry their own verified policy, can be on the network at the same time. For each coverage type the chain is the driver's verified policy, then the operator's policy, then a block. Unknown verification counts as not covered. Each driver's insurance cost is collected on that driver's own fares.
+
+When the driver's policy is primary for a type, the operator's line for that type is zero. The driver's own premium is not a separate fare line. The driver includes it in their own per-mile and per-minute rates. A type neither policy meets is blocked. The driver sees the period, the type, and the reason.
+
+The operator's cost for a type its policy covers as primary comes from that policy's bill components and is charged on that driver's fares. A charge billed per rostered driver is attributed only to the drivers on that roster. A minimum premium is split by the usage that matches the cost, among those same drivers. A driver whose own policy is primary for the type is not in that share.
+
+Shared coverages that stay with the operator, such as uninsured-motorist coverage, are split by the usage that matches them. Passenger coverage uses on-trip miles and minutes from passenger pickup through drop-off. They are not removed because a driver has their own policy for another type.
+
+The policy records are in [Driver records](DRIVER_DATA.md). Whether the California Public Utilities Commission lets a permitted company rely on the driver's own policy, and what proof it requires, is [open question 54](../OPEN_QUESTIONS.md). The California section 5433 text is an example preset. This is not legal advice. The booking view is unchanged: the total fare, the make and model, and the timeline.
+
+### Worked example
+
+The figures are an illustration, not a quote and not a real premium. The trip is the same for both drivers: 10 miles from accept to drop-off, and 20 engaged minutes. Each driver's own rates are $1.00 per mile and $0.30 per minute. The driver distance charge is $10.00. The driver time charge is $6.00.
+
+Driver A's operator policy is primary for the ride-period type. The cost engine has derived $0.20 per insured mile for that component, and $0.05 per mile for A's own per-driver roster charge. A's share of the operator-only uninsured-motorist coverage on this trip is $0.10. That share uses on-trip miles from passenger pickup through drop-off.
+
+| Line | Who receives it | Amount |
+| --- | --- | --- |
+| Driver per mile | Driver A | $10.00 |
+| Driver per minute | Driver A | $6.00 |
+| Operator ride-period insurance | Operator | $2.00 |
+| Operator per-driver roster charge | Operator | $0.50 |
+| Operator uninsured-motorist share | Operator | $0.10 |
+| Total the rider sees | | $18.60 |
+
+Driver B's verified policy is primary for the ride-period type and the waiting-period type. The operator's ride-period line for B is $0. B is not on the operator's roster, so the roster charge is $0. B still pays the $0.10 share of the operator-only uninsured-motorist coverage. B's own premium is inside the $1.00 per mile and the $0.30 per minute. It is not a separate line. The calculator can help B include that premium in those rates. The driver line is those rates.
+
+| Line | Who receives it | Amount |
+| --- | --- | --- |
+| Driver per mile | Driver B | $10.00 |
+| Driver per minute | Driver B | $6.00 |
+| Operator ride-period insurance | Operator | $0.00 |
+| Operator per-driver roster charge | Operator | $0.00 |
+| Operator uninsured-motorist share | Operator | $0.10 |
+| Total the rider sees | | $16.10 |
+
+The booking list shows $18.60 for A and $16.10 for B, each with the car and the timeline. The lines above are the receipt. They add up to the amount charged, to the cent. While the wage module is off, there is no wage comparison.
+
+If B's policy did not cover the waiting-period type, the chain would use the operator policy for that type, or block it. An operator cost for that type would be charged on B's fares only.
+
+A monthly minimum on the operator's policy is split by the matching usage among drivers the operator insures, such as A. B does not pay that minimum.
 
 What those operator policies cost, and whether per-mile or usage-based options exist for small operators, is open. See [open question 26](../OPEN_QUESTIONS.md).
 
@@ -110,10 +163,14 @@ A receipt is always available after the ride. It is the place for any California
 
 ## See also
 
+- [Insurance](INSURANCE.md) — California periods, the recommended fleet arrangement, and cost estimates
+- [Compliance modules](COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks start off
 - [Operator settings](../OPERATOR_SETTINGS.md) — the rate floors, the earnings period, the tracker, and the insurance split
 - [Open questions](../OPEN_QUESTIONS.md) — the cost of operator transportation network company policies
 - [Privacy](PRIVACY.md) — the tracker stores ride and period aggregates, not a location trail
 - [Driver flow](DRIVER_FLOW.md) — offline standby, which the design keeps outside the waiting period until that is confirmed
+- [Driver records](DRIVER_DATA.md) — policy proof fields, expiry, and who can read the file
+- [Cost engine](COST_ENGINE.md) — operator insurance bills on the driver's own fares
 - [Pricing](PRICING.md) — drivers set the rates; a floor can refuse a rate below the operator's number
 - [Cancellation](CANCELLATION.md) — who is charged when a rider or a driver cancels
 - [Decisions](../DECISIONS.md)

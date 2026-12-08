@@ -1,0 +1,15 @@
+Open Rideshare
+Copyright Duston Stafford
+
+This product is licensed under the Apache License, Version 2.0.
+You may obtain a copy of the License in the LICENSE file, or at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Dependencies added to this project use permissive licenses only.
+Non-commercial data and non-commercial tiles are not accepted.
+A GPL program may be used only as a separate process, not linked into the app.
+
+Map and geocoder data derived from OpenStreetMap are under the Open Database License.
+Credit OpenStreetMap and its contributors where that data is shown.
+https://www.openstreetmap.org/copyright

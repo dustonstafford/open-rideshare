@@ -6,13 +6,13 @@ A driver who has turned on ride chaining can also be booked during a trip, for a
 
 ## Driver checks
 
-License, background check, vehicle checks, and the other driver checks are built into the software. Each one is optional. The local operator switches each one on or off, because requirements differ by place. Whether each of those switches starts on or off is still open. See [Operator settings](../OPERATOR_SETTINGS.md) and [open question 10](../OPEN_QUESTIONS.md).
+License, background check, vehicle checks, and the other driver checks are built into the software. Each one is optional. The background check is a compliance module. It is off until the operator turns it on. While it is off, the driver is not asked for a check. License checks and vehicle checks stay separate switches. Whether each of those starts on or off is still open. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [open question 10](../OPEN_QUESTIONS.md).
 
-Each driver is bound to a verified identity key. The key is a salted, keyed hash of the license number and the issuing state. The raw license number is not the key. Signing up again with the same identity restores the prior balance, the onboarding status, and the history. A background check or other verification that is still valid is reused. It is not run again. Re-onboarding is rate-limited, so opening and closing accounts does not buy the same check again or drop a balance. On account deletion, only that key, any outstanding balance, and the onboarding-cost record are kept. See [Privacy](PRIVACY.md). The same binding for riders is out of scope for now.
+Each driver is bound to a verified identity key. The key is a keyed hash (HMAC) of the license number and the issuing state. A secret key acts as the salt. The raw license number is not the key. The license number is normalized before the hash, and the state code is part of the input. That normalization is [open question 51](../OPEN_QUESTIONS.md). Signing up again with the same identity restores the prior balance and the onboarding status. It does not restore trip history. A background check or other verification that is still valid is reused. It is not run again. Re-onboarding is rate-limited, so opening and closing accounts does not buy the same check again or drop a balance. On account deletion, the identity key, one balance-carried entry, and the onboarding-cost record are kept. The other ledger rows are erased. A wind-down notice is deleted with the profile. How an old key is kept for a later login is [open question 50](../OPEN_QUESTIONS.md). See [Privacy](PRIVACY.md). The same binding for riders is out of scope for now.
 
 Leaving with an unpaid balance is discouraged. The balance follows the identity key. There is no fee to join, no fee to be online, and no direct bill to the driver. If the driver leaves with a balance anyway, that amount becomes an operator cost. The operator can apply it to rides through the cost engine as a labeled line. That is a deliberate, bounded exception to no redistribution. See [Cost engine](COST_ENGINE.md).
 
-Insurance requirements can be the California amounts, custom amounts, or off. Off and custom amounts are for a place where the California requirements do not apply. When they are off, the driver does not upload a policy, and an expired policy does not take the driver offline. When they are on, the driver's split follows that driver's verified, unexpired, transportation network company policy. The driver sees which periods they hold, which the operator holds, and which added coverage would change the split. If the operator requires a period the policy does not cover, the driver cannot go online. If a verified policy expires, the split is recalculated, and so is what that driver owes. The driver is put offline only when the operator will not cover the gap. There is no penalty. The operator's cost of a gap it covers is passed through to that driver at cost. A driver whose verified policy covers every gap owes nothing for that coverage. See [Regional rules](REGIONAL_RULES.md).
+Insurance requirements are a compliance module. It is off until the operator turns it on. The platform does not turn it on from a location. While it is off, the driver does not upload a policy, and an expired policy does not take the driver offline. When it is on, a driver-held policy counts only after a document upload, structured details, and verification. An operator-held policy counts from its structured details and its bill components. The policy file for an operator-held policy is optional. While the module is off, none of that is asked. Each policy records its holder, the periods it covers, freeform coverage types and limits, a deductible, and effective and expiry dates. The California section 5433 amounts are an example preset the operator may apply. They are not a default. For each required type, the driver's verified policy is used first, then the operator's policy, and otherwise that period is blocked. The driver sees the period and the reason. Being online and accepting a trip are blocked only for the periods that action needs. A driver policy that is not yet verified does not count. If a verified policy expires, the chain runs again. There is no penalty. Only the operator policy that is primary for a type is charged, on that driver's fares. The driver's own premium is not a separate fare line. The driver includes it in their own per-mile and per-minute rates. When the driver's verified policy is primary for a type, the operator line carries no cost for that type for that driver. The record shape is in [Driver records](DRIVER_DATA.md). See [Compliance modules](COMPLIANCE_MODULES.md) and [Regional rules](REGIONAL_RULES.md).
 
 ## Minimum rating
 
@@ -24,7 +24,7 @@ No default minimum is given. The minimum is the driver's own setting. A user cou
 
 Auto-accept has a decline grace window. The default length is 45 seconds. The length is a market-tuning setting. The operator may change it only inside tight bounds around 45 seconds. The bounds are not set. See [Operator settings](../OPERATOR_SETTINGS.md).
 
-A driver can cancel a ride after being booked. Inside the grace window, there is no money penalty and no star penalty. That includes no automatic review, and the rider cannot leave a rating. Declining stays free.
+A driver can cancel a ride after being booked. Inside the grace window, there is no penalty. That includes no money penalty, no star penalty, no automatic review, and no rating from the rider. The operator cannot add a penalty. Declining stays free.
 
 Outside the grace window, the [cancellation](CANCELLATION.md) rule applies. If the driver cancels, the driver is not paid, and no charge goes through. The driver also receives an automatic 1-star review. The review states the reason: driver cancelled after grace window. It is clearly marked as automatic. That review defaults to on. The operator can turn it off. The rider can also leave a star rating and a reason. How those reviews count is in [Reviews](REVIEWS.md). See [Operator settings](../OPERATOR_SETTINGS.md).
 
@@ -42,7 +42,7 @@ A driver can change their price at any time. Changing the price means the driver
 
 Earnings and trip details show two lines for every fare. The driver line is the driver's charge from the driver's own rates, at or above the floors. The operator line is the operator's charge. Operator money is not in the driver line, and driver money is not in the operator line.
 
-The driver can see their own engaged-time totals for the current earnings period. That view shows engaged minutes, engaged miles, net earnings, and any Proposition 22 shortfall on their California pickups. Net earnings are the driver line. The operator line is excluded. There is no monthly subscription to subtract. An operator charge taken from the driver line would still be subtracted from the California comparison. The design has no such charge. Outside California, no Proposition 22 adjustment applies. It does not show another driver's totals. The tracker is always on. See [Regional rules](REGIONAL_RULES.md). Whether a limit is needed on how often a driver can change rates is open. See [Open questions](../OPEN_QUESTIONS.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
+The cost engine keeps engaged minutes and engaged miles for every driver. While the driver wage module is on, the driver can see their own totals for the current earnings period: engaged minutes, engaged miles, net earnings, and any shortfall against the wage floor the operator entered for the service area of the pickup. The operator defines those service areas and assigns them to the wage module. The app does not look up a jurisdiction. Net earnings are the driver line. The operator line is excluded. There is no monthly subscription to subtract. An operator charge taken from the driver line would still be subtracted from that comparison. The design has no such charge. While the wage module is off, that comparison is not shown. The view does not show another driver's totals. A California wage floor is an example preset the operator may apply. It is not a default. See [Regional rules](REGIONAL_RULES.md). Whether a limit is needed on how often a driver can change rates is open. See [Open questions](../OPEN_QUESTIONS.md). A booked ride keeps the price the rider saw. That price stays locked. A chained next ride can take a return charge off that locked total, or cut the return to progress already made. See [Ride chaining](RIDE_CHAINING.md).
 
 A price change takes effect after 30 seconds. Going offline takes effect after the same delay. The rider list auto-refreshes every 30 seconds or less, and the delay matches that refresh. See [Rider flow](RIDER_FLOW.md).
 
@@ -76,9 +76,15 @@ Going offline still waits 30 seconds, including when the driver chooses standby.
 
 A standby driver does not appear on the rider's booking list until that driver is online. There is no separate listing for a driver who is still offline. Once the driver is online, the listing is the usual one, and the time until pickup includes the time to come online. See [Rider flow](RIDER_FLOW.md).
 
+Saved rides show up only as grouped upcoming hotspots. A hotspot is shown when at least 5 saved rides fall in that group. The driver does not see an individual rider, a name, or a pickup pin from a save. A save is not a request and does not count toward the high-demand adjustment. While that adjustment is on, standby drivers are notified the same way as for a live request. See [Pricing](PRICING.md).
+
+## Stops
+
+The driver sets whether they accept rides with stops. The default is no. They also set a max wait per stop. No max is shipped. A ride with a stop is offered only when the driver accepts stops. The wait on a single round-trip ride is billed at the driver's per-minute rate and cannot exceed that max. There is no operator fee on the wait. A stop change during the ride waits for the rider to confirm the new price. See [Rider flow](RIDER_FLOW.md).
+
 ## Dropoff zone
 
-The driver sets a dropoff/idle geofence. A return is measured to the nearest edge of that zone. The rider pays only the extra distance past where the driver already was at booking. A driver inside the zone has a start distance of 0. The zone is the driver's setting. It is not an operator service area, and it does not limit where a rider may be dropped off. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
+The driver sets a dropoff/idle geofence. A return is measured to the nearest edge of that zone. The rider pays only the extra distance past where the driver already was at booking. A driver inside the zone has a booking distance of 0. The zone is the driver's setting. It is not an operator service area, and it does not limit where a rider may be dropped off. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
 
 An operator may separately draw a pickup area. That area limits pickups only. There is no operator drop-off area. Drop-offs can be anywhere. See [Operator settings](../OPERATOR_SETTINGS.md) and [Rider flow](RIDER_FLOW.md).
 
@@ -99,6 +105,8 @@ Cancels in a row also put the driver offline. The default is 2. The operator set
 ## Live location
 
 From booking until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops the moment the ride starts. Sharing also stops the moment the ride is canceled. Live location is the most sensitive data this software handles. It must be minimized. See [Privacy](PRIVACY.md).
+
+Driver background GPS is web-only for now. Where that build cannot read a background position, the route estimate fills the miles and minutes. The app stays ready to wrap with Capacitor so an operator can publish their own store apps. See [Self-hosting](SELF_HOSTING.md).
 
 ## Which point to drive to
 
@@ -132,7 +140,7 @@ Heading home is a switch the driver turns on. It does not turn on by itself, inc
 
 Heading home and clock-off are separate. A driver can use heading home with no clock-off time set, including a driver who has no time they need to be home by. A driver can use clock-off without heading home. The two share only the saved home address. Both can be on at the same time. When both are on, rides are priced relative to home, and none is offered that would get the driver home after the clock-off time. There is no combined button. They stay two separate switches.
 
-When heading home is on, the return charge and the hold use that saved home address instead of the zone. The extra-distance rule is the same, measured to home. The driver earns the return by getting back to the start distance from home, not all the way home. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
+When heading home is on, the return charge and the hold use that saved home address instead of the zone. The extra-distance rule is the same, measured to home. The driver earns the return by getting back to the booking distance from home, not all the way home. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
 
 Heading home does not filter rides. When clock-off is also on, clock-off still withholds a ride that would get the driver home too late. There is no daily cap.
 
@@ -148,9 +156,50 @@ Where the operator's policy allows it, a dormant driver is removed from per-driv
 
 Reactivation is quick. It may require insurance proof and the license again. It is not a penalty. There is no lockout and no minimum number of hours. In California, Proposition 22 is the reason a platform does not require hours. This is not legal advice.
 
-A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. The rider sees that total and chooses. A one-time onboarding cost is recovered on that driver's first rides, front-loaded so the balance is paid down quickly. Any uncovered amount, including the rest of that onboarding cost, rolls onto that driver's later rides. How many rides, and the cap, stay open. See [open question 40](../OPEN_QUESTIONS.md) and [open question 43](../OPEN_QUESTIONS.md).
+A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. The amount applied to any one ride is capped. The cap amount is open. The remainder carries forward onto that driver's later rides. A one-time onboarding cost is recovered on that driver's first rides, front-loaded, and that front-loading uses the same per-ride cap. Any uncovered amount rolls onto that driver's later rides. Dormancy rules are unchanged. How many rides, and the carry-forward cap, stay open. See [open question 40](../OPEN_QUESTIONS.md), [open question 43](../OPEN_QUESTIONS.md), and [open question 53](../OPEN_QUESTIONS.md).
 
 The operator should prefer a usage-rated policy when one is available, so the per-driver fixed cost stays small.
+
+## Expected rides
+
+At signup a driver may state how many rides they expect to do in a period. The field is optional. When it is filled, it seeds that driver's usage estimate in place of the network average. When it is left blank, the network average is used. See [Cost engine](COST_ENGINE.md).
+
+A higher stated count makes the early share of a per-driver fixed cost smaller, so early fares are lower. Any shortfall stays with that driver. The forward true-up and the carry-forward collect it on that driver's later rides.
+
+As actual rides accrue, the stated count loses weight and the measured rides take its place. Whether the statement is also weighted by how accurate that driver has been before is [open question 58](../OPEN_QUESTIONS.md). A driver with no past rides has no accuracy to use. Signing up again with the same identity keeps the prior balance. A new statement does not clear a shortfall from an earlier count.
+
+The field on the driver record is `expectedRidesPerPeriod`. It is an integer, or empty. Timestamps elsewhere on these records are UTC.
+
+## Ride-count nudge
+
+The driver sees how many more rides in the current period would spread that driver's per-driver fixed costs enough to lower the per-ride cost by a stated amount. The line reads like: N more rides this month lowers your fare by about $X. The period name follows the bill.
+
+The line is information. It does not change the fare. It does not require the rides. There is no penalty for ignoring it, and no penalty for going offline. It is the same kind of notice as the standby suggestion. N and X are estimates from that driver's own costs. The booking view stays the total fare, the make and model, and the timeline.
+
+## Wind-down notice
+
+A driver who plans to stop can give notice. The driver states how many more rides they intend, to cover the remaining balance. The app also shows how many more rides would collect that balance at the recovery already on that driver's fares. The two counts can differ. The shown count is an estimate. It changes when the balance changes. It is computed. It is not a stored field.
+
+The notice is not a quota. Stopping with rides still intended leaves no penalty and no bill to the driver. The driver owes nothing for those rides they do not take. Any balance still uncollected follows the residual already decided. It becomes an operator cost. The operator can apply it to rides as a labeled cost line. The balance stays on the driver's verified identity. See [open question 44](../OPEN_QUESTIONS.md) and [Cost engine](COST_ENGINE.md).
+
+The notice asks the operator to set a non-renewal date for that driver's per-driver costs. A per-rostered-driver insurance roster and a per-seat service are examples. On that date those costs stop accruing. Until that date they stay on that driver. A cost the policy does not allow ending stays attributed, as with dormancy. The notice does not take the driver offline and does not block a ride. If the driver is still taking rides after the date, coverage follows the usual chain, and any operator cost that still applies is charged on that driver's fares.
+
+The notice is a map named `windDown` on the driver record. It is empty when the driver has not given notice. Timestamps are UTC. This status is its own field. It does not replace dormant, and it does not close the account.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `noticeAt` | timestamp | When the driver gave notice |
+| `intendedRides` | int | How many more rides the driver says they intend |
+| `nonRenewalAt` | timestamp | When those per-driver costs stop accruing. The operator sets this date |
+| `status` | string | `scheduled`, `ended`, or `withdrawn` |
+
+`scheduled` means the date is set and the per-driver costs still accrue until then. `ended` means that date has passed and those costs have stopped accruing. `withdrawn` means the driver took the notice back before the date, so the non-renewal does not happen. Taking it back is allowed. It is not a penalty.
+
+Account deletion keeps the identity key, the outstanding balance, and the onboarding-cost record. The notice is not part of that kept set. See [Privacy](PRIVACY.md). The fields use the same record shape as the other driver fields: a string status, integer counts, and UTC timestamps.
+
+## Off-app rides
+
+Onboarding tells the driver that a ride arranged off the app is not covered by the operator's policy or by a transportation network company policy, and that a personal auto policy usually excludes a paid ride. Calls and chat stay in the app on masked numbers. The driver sees the rider's first name. The patterns that flag an off-app cancel, and the optional fee that stays off, are in [Cancellation](CANCELLATION.md). This is not legal advice.
 
 ## Deferred
 
@@ -166,9 +215,11 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Reviews](REVIEWS.md) — rider ratings, the minimum each side sets, and the automatic 1-star review
 - [Return hold](RETURN_HOLD.md) — going offline during a return, and what that forfeits
 - [Ride chaining](RIDE_CHAINING.md) — a next booking while the driver is on a trip
+- [Compliance modules](COMPLIANCE_MODULES.md) — background checks and insurance requirements start off
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
 - [Privacy](PRIVACY.md) — live location, the home address, standby, the identity key kept after deletion, and the engaged-time aggregates
 - [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
-- [Cost engine](COST_ENGINE.md) — per-driver fixed costs, onboarding costs, and carry-forward
+- [Cost engine](COST_ENGINE.md) — per-driver fixed costs, expected usage, onboarding costs, and carry-forward
+- [Driver records](DRIVER_DATA.md) — ledger, identity fingerprint, and documents
 - [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, how many drivers are notified and in what order, the idle threshold, the dormant stretch, the carry-forward cap, when to suggest the prompt, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
 - [Decisions](../DECISIONS.md)

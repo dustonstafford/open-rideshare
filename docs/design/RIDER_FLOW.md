@@ -42,11 +42,27 @@ The booking view is minimalist. This is a core rule. Each driver option, includi
 
 Nothing else about the price is on that view. There is no driver line, no operator line, and no setting to add them. The times come from the [routing](ROUTING.md) estimate. Whether a small "likely lower" hint fits this view is open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
 
+## Scheduled rides
+
+A rider can save a time, a pickup, and a destination. That save is a reminder and a demand signal. It is not a booking.
+
+At the saved time the rider gets a push notification. Tapping it opens a normal booking with the trip filled in. The price is the live price at that moment. If the rider ignores the notification, nothing happens. There is no charge, no hold, no card check, no guarantee, no driver claim, no fee, and no operator action.
+
+Drivers do not see the saved rider. They see a grouped hotspot only when at least 5 saved rides fall in that group. Saved rides do not count toward the high-demand adjustment. A saved trip is deleted after the reminder time passes. See [Driver flow](DRIVER_FLOW.md).
+
+## Stops
+
+A rider can add stops before booking. The quote uses the full route at the driver's per-mile rate and per-minute rate. A driver who does not accept stops is left off that list.
+
+A round trip shows two prices side by side. One is a single ride where the driver waits, billed per minute at the driver's rate up to that driver's max wait. The other is two rides. The return is a tap-to-book reminder. Ignoring it holds nothing and charges nothing.
+
+During the ride, a stop change shows a new price. The ride keeps the locked total until the rider confirms the new one. There is no operator fee for a stop or for the wait. See [Pricing](PRICING.md).
+
 ## Receipt
 
 After the ride, a receipt is always available. This is a core rule. It is not on the booking view.
 
-The receipt shows any return-hold release as a discount the rider received. It then shows where every cent of the amount charged went. The driver lines are the driver's own parts, such as the per-minute part, the per-mile part, the pickup drive, any wait that was charged, and the return charge that was earned. The operator lines are each operator fee and each cost pass-through, labeled by cost type. Those lines add up to the amount charged, to the cent. Nothing is left over, and nothing is added to force a round number.
+The receipt shows any return-hold release as a discount the rider received. It then shows where every cent of the amount charged went. The driver lines are the driver's own parts, such as the per-minute part, the per-mile part, the pickup drive, and the return charge that was earned. A wait line appears only if [open question 25](../OPEN_QUESTIONS.md) resolves into a charged wait. Until then the receipt has no wait line. The operator lines are each operator fee and each cost pass-through, labeled by cost type. Those lines add up to the amount charged, to the cent. Nothing is left over, and nothing is added to force a round number.
 
 That receipt is also the place for any California fare disclosure. What the law requires is still open. See [open question 29](../OPEN_QUESTIONS.md) and [Return hold](RETURN_HOLD.md). This is not legal advice.
 
@@ -105,6 +121,10 @@ The driver can tap Arrived only when GPS shows them at the point they chose, the
 Either person can propose canceling together, before pickup or during the ride. It happens only when the other person accepts. There is no review. Before pickup, nobody pays. During the ride, the rider pays the distance and time driven so far, at the driver's rates, and there is no return charge. See [Cancellation](CANCELLATION.md).
 
 After a cancel outside the grace window, or a no-show, the affected person can leave a star rating and a reason. A decline inside the grace window has no rating. See [Reviews](REVIEWS.md).
+
+## Names and contact
+
+After booking, the rider sees the driver's first name. The driver sees the rider's first name. A last name is not shown. Calls and chat stay in the app, and the numbers are masked. A direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. See [Cancellation](CANCELLATION.md).
 
 ## License plate
 

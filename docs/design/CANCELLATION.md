@@ -48,6 +48,26 @@ Everything else is handled by ratings and by a "you get what you pay for" mindse
 
 This is not legal advice.
 
+## Off-app collusion
+
+A rider and a driver can cancel and then take the same trip off the app for a lower cash price. The design discourages that in four ways. It does not add an automatic penalty.
+
+The operator line is cost-matched. It recovers insurance, card processing, servers, and the other bills, in the unit each bill uses. See [Cost engine](COST_ENGINE.md). Once those fees match the costs, little of the in-app price is left to save by going off the app. The driver's own rates still have to cover the driver's own costs either way.
+
+Onboarding tells the driver that a ride arranged off the app is not covered by the operator's policy or by a transportation network company policy, and that a personal auto policy usually excludes a paid ride. This notice is not a coverage opinion. This is not legal advice.
+
+Calls and chat stay in the app. The numbers are masked. The rider sees the driver's first name. The driver sees the rider's first name. A last name is not shown, and a direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. The plate shown when the rider is meeting the car stays.
+
+Three patterns are flagged to the operator's issues queue. A flag does not charge a fee, suspend an account, or add a star. The automatic 1-star reviews already decided for an ordinary cancel stay as they are. They are not this flag.
+
+- The driver has arrived, or the rider is already in the car, and then the trip is canceled. While the driver stays online, the driver's location keeps heading toward the original destination. The check uses a short window after the cancel. The length is an operator setting. No length is shipped, so this flag stays quiet until the operator sets one.
+- The same rider and the same driver cancel together more than once. The count is an operator setting. No count is shipped, so this flag stays quiet until the operator sets one.
+- Late cancels, meaning a cancel after arrival or after pickup, are unusually frequent. The rate is an operator setting. No rate is shipped, so this flag stays quiet until the operator sets one.
+
+The location check uses points already collected while the driver is online. It does not start a new trace after the driver goes offline, and it does not share that location with the rider. The share between the rider and the driver still stops when the ride is canceled. Those points are deleted within 7 days. They are not an idle-time record for the cost engine. See [Privacy](PRIVACY.md).
+
+A cancel fee for these patterns is an operator setting. It is off. A normal cancel has no such fee. When the operator turns it on, it applies only to a pattern already flagged, and the operator sets the amount. No amount is shipped. It does not apply inside the auto-accept grace window. It does not replace the fare already charged when the rider cancels after they are in the car, the empty-drive charge on a rider no-show, or the pay on a mutual cancel during the ride. It is not a fee to join and not a fee to be online.
+
 ## Deferred
 
 The fare and the automatic review above already cover a rider who cancels, including before the rider is in the car. A rider no-show is decided above. A mutual cancel is decided above. Neither is one of these waiting cases. A safety report for a mid-ride cancel is [open question 23](../OPEN_QUESTIONS.md). It is not a rating, and it is not the deferred abandon case. These cases still wait until later layers of the product are built.
@@ -61,6 +81,6 @@ The fare and the automatic review above already cover a rider who cancels, inclu
 - [Pricing](PRICING.md) — the fare a rider cancellation still charges once the rider is in the car
 - [Reviews](REVIEWS.md) — ratings after a cancel or a no-show, and when the stars count
 - [Operator settings](../OPERATOR_SETTINGS.md) — the free wait before a rider no-show
-- [Privacy](PRIVACY.md) — live location until pickup
+- [Privacy](PRIVACY.md) — live location until pickup, and the short off-app check after a cancel
 - [Regional rules](REGIONAL_RULES.md)
 - [Decisions](../DECISIONS.md)

@@ -1,10 +1,10 @@
 # Open Rideshare
 
-Open Rideshare (working name) is free software for running a local rideshare service. It connects riders with drivers and, later, autonomous vehicles. There is no redistribution of costs. Each driver's own cost is passed through to that driver at cost, with no markup. Anyone can deploy it and operate a service where they live.
+Open Rideshare (working name) is free software for running a local rideshare service. It connects riders with drivers and, later, autonomous vehicles. There is no redistribution of costs. Each driver's own cost is passed through to that driver at cost. An optional operator margin defaults to 0% and cannot exceed 5% of the fare. Anyone can deploy it and operate a service where they live.
 
 ## Mission
 
-Make rideshare as cheap as possible for riders. Riders still pay for the trip. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost: insurance for that driver's coverage gaps, and that driver's share of shared costs such as servers. There is no markup. Drivers do not subsidize each other. On the driver and operator side, the driver's charge and the operator's charge are separate lines. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
+Make rideshare as cheap as possible for riders. The aim is as close to 0% of ride revenue as possible. Cost-recovery fees stay. An optional operator margin defaults to 0% and cannot exceed 5% of the fare before the margin. Riders still pay for the trip. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost: insurance for that driver's coverage gaps, and that driver's share of shared costs such as servers. Drivers do not subsidize each other. On the driver and operator side, the driver's charge and the operator's charge are separate lines. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
 
 ## How it is meant to be used
 
@@ -16,7 +16,7 @@ This is not legal advice.
 
 ## Status
 
-Early planning. Contributions are welcome. The rider and driver app shell is in `apps/web`. Product rules are still being written down alongside it. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The rider and driver app shell is in `apps/web`. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
 
 ## Rider app
 
@@ -44,6 +44,8 @@ npm run build
 - [Return hold](docs/design/RETURN_HOLD.md) — the pending return charge and partial pay
 - [Ride chaining](docs/design/RIDE_CHAINING.md) — an opt-in next pickup near the dropoff
 - [Regional rules](docs/design/REGIONAL_RULES.md) — local law as settings an operator fills in
+- [Insurance](docs/design/INSURANCE.md) — California coverage periods, a recommended fleet arrangement, and cost estimates
+- [Compliance modules](docs/design/COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks, off until the operator turns them on
 - [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules
 - [Operator app](docs/OPERATOR_APP.md) — rebrand, deploy the PWA, and optionally wrap it for the stores
 - [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator
@@ -51,6 +53,10 @@ npm run build
 - [Rider flow](docs/design/RIDER_FLOW.md) — Best Match, the driver list, the offline-driver prompt, and what each listing shows
 - [Driver flow](docs/design/DRIVER_FLOW.md) — going online, offline standby, auto-accept, the grace window, and price changes
 - [Reviews](docs/design/REVIEWS.md) — who can rate a driver
-- [Cancellation](docs/design/CANCELLATION.md) — who is charged when a trip is cancelled
+- [Cancellation](docs/design/CANCELLATION.md) — who is charged when a trip is cancelled, and how an off-app cancel is flagged
 - [Routing](docs/design/ROUTING.md) — open routing engines, traffic data, and driver navigation
 - [Privacy](docs/design/PRIVACY.md) — live location is shared only from booking until pickup
+- [Payments](docs/design/PAYMENTS.md) — Stripe Connect by default, and a small provider interface
+- [Self-hosting](docs/design/SELF_HOSTING.md) — Supabase, sign-in, and the operator's own app
+- [Roadmap](docs/ROADMAP.md) — a one-command operator deploy
+- [Driver records](docs/design/DRIVER_DATA.md) — ledger, identity fingerprint, documents, and access

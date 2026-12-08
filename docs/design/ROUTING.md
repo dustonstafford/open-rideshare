@@ -119,6 +119,22 @@ Best Match balances the fare against this pickup time. A planned rank uses the e
 
 The navigation app computes its own arrival time and does not send it back. The time on the rider's screen and the time on the driver's navigation screen can differ. The project does not scrape Google, Waze, or Apple to copy their number.
 
+## Geocoding and tiles
+
+Geocoding uses [Photon](https://github.com/komoot/photon). Map display uses [PMTiles](https://github.com/protomaps/PMTiles) from a [Protomaps](https://protomaps.com/) basemap. Both are built from OpenStreetMap, so the [Open Database License](https://www.openstreetmap.org/copyright) applies. A map or a search result shown to a rider credits OpenStreetMap and its contributors. The project does not use a non-commercial tile set.
+
+Load a region, not the planet, unless the operator means to serve the planet. On the Photon download page checked 2026-12-08, the planet database dump for Photon 1.x was 63.5 GB compressed and the planet JSON dump was 27.2 GB. Continent and country extracts are on the same site, under each region: [https://download1.graphhopper.com/public/](https://download1.graphhopper.com/public/). A JSON extract imports with:
+
+`zstd --stdout -d photon-dump-*.jsonl.zst | java -jar photon.jar import -import-file -`
+
+A Protomaps planet basemap is roughly 120 GB, including zoom levels 0 through 15, as stated on the [basemap downloads](https://docs.protomaps.com/basemaps/downloads) page. Cut a region out of a daily build:
+
+`pmtiles extract https://build.protomaps.com/BUILD.pmtiles area.pmtiles --bbox=WEST,SOUTH,EAST,NORTH`
+
+`--maxzoom` keeps a smaller file. Each extra zoom level roughly doubles the size. Copy the extract to the operator's own storage. The basemap is an Open Database License produced work, so the OpenStreetMap credit stays on the map.
+
+Nominatim is GPL. It may run only as a separate process the operator starts. It is not linked into the app. Photon is the geocoder this design uses.
+
 ## See also
 
 - [Operator settings](../OPERATOR_SETTINGS.md) — the engine and an optional traffic feed

@@ -1,6 +1,6 @@
 # Pricing
 
-Drivers set their own prices. They set a per-mile rate and a per-minute rate, and they may set a minimum fare. The software does not invent the price. There is no platform surge. When a driver wants a higher price, or a lower one, the driver changes their own rates.
+Drivers set their own prices. They set a per-mile rate and a per-minute rate, and they may set a minimum fare. The software does not invent those rates. When a driver wants a higher base price, or a lower one, the driver changes their own rates. When riders with a live booking request outnumber drivers available to take a ride, the quote adds a high-demand adjustment. That adjustment follows the rider-to-driver ratio. The operator caps it. The default cap is 50% of the driver's fare before the adjustment. All of the adjustment is driver earnings. The receipt line is High-demand adjustment. A quote that is not booked yet falls as more drivers become available. The total locks on booking. Standby drivers are notified while the adjustment is on. A saved ride is not a live request and does not count. See [Driver flow](DRIVER_FLOW.md).
 
 The driver sets the rates before going online, and can change them at any time. The app quotes each trip up front. The total locks on booking. A booked trip keeps that total. The driver is not asked to price that trip again. [Driver flow](DRIVER_FLOW.md) describes when a rate change shows up, and how the app checks the price when the rider taps.
 
@@ -14,11 +14,11 @@ The per-minute rate is there so a driver does not have to pad the per-mile rate 
 
 The cost calculator suggests the per-mile rate. That suggestion is the cost basis for the driver's rate: the true cost of the vehicle per mile, plus the earnings the driver wants. It is not an arbitrary number. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those. See [True cost per mile](#true-cost-per-mile) below.
 
-The operator sets a floor on the per-minute rate and a floor on the per-mile rate. The recommended default for each floor is 0, which means no floor. The app does not look up a floor from the pickup point. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The floor screen describes the Proposition 22 duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. An engaged-time tracker is always on. The operator's reference report uses it to show any shortfall for the earnings period. The report stays as a safety net. See [Operator settings](../OPERATOR_SETTINGS.md) and [Regional rules](REGIONAL_RULES.md).
+The driver wage module is off until the operator turns it on. While it is off, there is no per-minute floor and no per-mile floor. The app does not look up a floor from the pickup point, and it does not turn the module on from a location. When the module is on, the operator sets both floors in that module's setup. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The California Proposition 22 text is an example preset the operator may apply. It describes the duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. Engaged minutes and miles stay on for cost allocation. The shortfall report, and the service-area tag, run only while the wage module is on. The operator assigns service areas to that module. The app does not look up a jurisdiction. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [Regional rules](REGIONAL_RULES.md).
 
-The floors stay manual so a California operator can avoid a top-up. The app does not set them.
+When the module is on, the floors stay manual so the operator can set them high enough to avoid a top-up. The app does not set them.
 
-Zero top-up checklist, for a California operator:
+Zero top-up checklist, inside the driver wage module:
 
 1. Set the per-minute floor at or above 120 percent of the highest applicable minimum wage inside the pickup area, per engaged minute. Set the per-mile floor at or above the current per-engaged-mile rate. For 2026, $21.30 an hour in the City of San Diego is $0.355 a minute, and $20.28 an hour statewide is $0.338 a minute. The per-engaged-mile rate is $0.37. If no pickup area is set, use the highest applicable wage of the places where pickups happen. The operator enters these amounts.
 2. Bill all engaged time at no less than the floor. That includes the drive to the pickup and the free pickup wait. If the wait stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. How the wait is paid is still open. See [question 25](../OPEN_QUESTIONS.md).
@@ -36,17 +36,28 @@ The pickup empty drive is added. The return empty drive is added when the trip l
 
 If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from the operator's rate floors. See [Regional rules](REGIONAL_RULES.md). Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. See [open questions](../OPEN_QUESTIONS.md).
 
-The booking view shows each option's total fare, the car's make and model, and the time timeline. The total fare is the only price, and it is the maximum that can be charged. It does not show the driver line or the operator line. There is no setting to add that split. The total locks on booking. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
+The booking view shows each option's total fare, the car's make and model, and the time timeline. The total fare is the only price, and it is the maximum that can be charged. It does not show the driver line or the operator line. There is no setting to add that split. The total locks on booking. A stop change during the ride can replace that total, and only after the rider confirms the new price. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
+
+## Stops
+
+A rider can add stops. The quote uses the full route at that driver's per-mile rate and per-minute rate.
+
+A round trip, such as a store and back to the start, shows two prices side by side.
+
+- One ride. The driver waits at the stop. The wait is the driver's per-minute rate times the minutes waited. The billed wait cannot exceed the driver's max wait.
+- Two rides. The rider books the going trip now. The return is a tap-to-book reminder, the same kind as a scheduled ride. If the rider ignores it, nothing is held and nothing is charged.
+
+A driver who does not accept rides with stops is not offered one. There is no operator fee for a stop or for the wait. See [Rider flow](RIDER_FLOW.md) and [Driver flow](DRIVER_FLOW.md).
 
 A later booking can take the return charge off a quote that already locked, or cut the return back to the progress the driver has made. The rest of the quote stays. See [Ride chaining](RIDE_CHAINING.md).
 
 ## No redistribution of costs
 
-No redistribution of costs. That is a core rule. The operator's cost of covering a driver is passed straight through to that driver at cost. There is no markup. Drivers do not subsidize each other. See [Operator settings](../OPERATOR_SETTINGS.md).
+No redistribution of costs. That is a core rule. The operator's cost of covering a driver is passed straight through to that driver at cost. Drivers do not subsidize each other. An optional operator margin defaults to 0% and cannot exceed 5% of the fare before the margin. It is the operator's own line. It does not move money between drivers. See [Operator settings](../OPERATOR_SETTINGS.md).
 
 That cost is the insurance for that driver's coverage gaps under the per-driver split. A driver whose verified, unexpired, transportation network company policy covers those periods owes nothing for them. A period the operator always provides is the operator's coverage for that driver. If that cost is per driver, it is passed through to that driver at cost. If it is a shared cost, it is allocated by usage share, and the published method says so. See [Regional rules](REGIONAL_RULES.md).
 
-The same rule covers the operator's other costs, such as payment processing, support, and state fees. A cost that follows one driver is passed through to that driver. A shared cost is allocated by usage share. There is still no markup.
+The same rule covers the operator's other costs, such as payment processing, support, and state fees. A cost that follows one driver is passed through to that driver. A shared cost is allocated by usage share. A pass-through is not marked up. The optional margin is the capped line above it.
 
 Every operator cost is collected on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. The operator does not choose another way to collect. There is no direct bill to the driver. See [Cost engine](COST_ENGINE.md).
 
@@ -63,7 +74,7 @@ When the pass-through is built into the fare, the lines are:
 
 Each component above 0 is charged to the rider. Together they are the operator line. The driver line is the driver's charge from the driver's own rates, at or above the floors. On the driver app, in earnings and trip details, and on the operator dashboard and reports, those two lines are always separate. Operator money is never taken from the driver line or added into it. Driver money is never in the operator line. That split is a core rule. The percentage is a percentage of the driver's fare, added on the operator line for the rider to pay. It is not part of the driver's net earnings.
 
-The booking view shows the list of options, and for each one only the total fare, the make and model, and the timeline. It does not show the two lines. There is no setting to show them. The total the rider sees locks when the rider books. A later change applies to a new quote. A booked trip keeps the total it locked.
+The booking view shows the list of options, and for each one only the total fare, the make and model, and the timeline. It does not show the two lines. There is no setting to show them. The total the rider sees locks when the rider books. A later change applies to a new quote. A booked trip keeps the total it locked, unless the rider confirms a stop change. That confirmation replaces the locked total.
 
 After the ride, the receipt is always available. It shows any return-hold release as a discount. It shows the driver lines and the operator lines for the amount charged. Each operator line is labeled with its cost type. Those lines add up to the amount charged, to the cent, with no rounding slack. The breakdown is only on the receipt. Whether California requires particular fare disclosure is open. This receipt is where that disclosure goes if the law requires it. See [question 29](../OPEN_QUESTIONS.md). This is not legal advice.
 
@@ -73,7 +84,7 @@ Usage-based insurance costs go through those fare lines, on the trips of the dri
 
 A usage-rated cost is allocated by each driver's engaged miles and engaged minutes. Those totals come from the engaged-time tracker. The allocation is trued up each earnings period.
 
-Shared fixed costs that are not per driver are allocated by each driver's usage share. That share uses the same engaged miles and engaged minutes. The shared costs include the California uninsured and underinsured motorist coverage, the waiting-period excess of at least $200,000, and servers. The operator documents the allocation method and publishes it.
+Shared fixed costs that are not per driver are split by the usage that matches what the cost covers. Uninsured-motorist coverage and other passenger coverage use on-trip miles and minutes, from passenger pickup through drop-off. A waiting-period or app-on insurance bill that is per minute or per hour is converted into a per-engaged-mile rate and a per-engaged-minute rate on that driver's rides. Online idle time is not tracked. Servers use rides. There is no blanket split by engaged miles and engaged minutes. Each driver's share stays on that driver's own fares. The operator documents the allocation method and publishes it. The California amounts are an example preset. They are not the default.
 
 ## Cost-matched fees
 
@@ -84,22 +95,26 @@ The fees collected are the per-mile amount, the per-minute amount, the per-ride 
 - A per-mile amount is for a cost rated by miles, such as insurance rated per insured mile.
 - A per-minute amount is for a cost rated by time, such as insurance rated by online time or by engaged time.
 - A per-ride amount is for a cost that is truly once per transaction, such as the fixed part of card processing.
-- A percentage is only for a cost that is itself a percentage, such as the percentage part of card processing.
+- A percentage is for a cost the bill states as a percentage of a named base. Card processing names the total charged. A gross-receipts insurance component names that driver's trip fares, as the insurer defines them.
 - A fixed monthly bill is tagged as a fixed monthly cost, then collected on fares by usage. It is not a monthly fee to the driver.
 
-A mismatch is a fee whose unit does not match the cost it is tagged to. A percentage tagged to insurance is a mismatch. The operator settings screen shows a warning. The published cost report shows the same warning. Saving is still allowed. The warning does not change the fee. Whether a mismatch should block saving, because a warning is not enough, is [open question 38](../OPEN_QUESTIONS.md).
+A mismatch is a fee whose unit does not match the cost it is tagged to. A percentage on a cost the bill does not state as a percentage, such as a per-mile premium, is a mismatch. A percentage insurance component is a match when the bill itself is a percentage and the base is named. Percentage-of-fare fees stay allowed on that rule. The operator settings screen shows a warning. The public cost report shows the same warning. Saving is still allowed. The warning does not change the fee. Manual fee entry uses the same disclosure. See [open question 38](../OPEN_QUESTIONS.md).
+
+The project's aim is as close to 0% of ride revenue as possible. Cost-recovery fees stay. An optional operator margin defaults to 0% and cannot exceed 5% of the fare before the margin. The public cost report shows the margin. The receipt shows it on its own line when it is above 0. It sits on the operator line. It is not taken from the driver line.
+
+The card fee is passed to the rider, including when a short ride makes it a larger share of the fare. See [Payments](PAYMENTS.md).
 
 Each earnings period, and each cost-report period, the cost engine compares what was collected in each category with the actual cost of that category. The next period's rate changes automatically from that comparison. How far the rate moves in one period is [open question 39](../OPEN_QUESTIONS.md). Money collected above the cost, or below it, is corrected on later fees. It is not corrected by moving money from one driver to another. That would break no redistribution of costs. The published cost report shows the comparison, the derived rate, and the reason for it.
 
-The report is still optional. The warning on the settings screen is shown whether or not the report is on. The report's period is not set.
+The cost report is generated every period and published. It is not optional. The report's period is not set.
 
 A default that sets a price or a cost is a starting point. Where measured data exists, the default comes from that data, and the docs say it is a starting point. Examples are the expected release of a return hold, the 30-second rider standby window, and the idle time before a standby suggestion. The 30 seconds is the default until measured data replaces it. The idle-time default is not set. The data behind a return-hold estimate is still open. See [question 30](../OPEN_QUESTIONS.md), [question 34](../OPEN_QUESTIONS.md), and [question 36](../OPEN_QUESTIONS.md).
 
-An operator may publish a periodic cost report. It is optional. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set. When it is on, it shows the comparison and the forward rate change above, and it shows any unit mismatch. The engine's rate change does not wait on that report being published.
+The cost report is generated every period and published. Riders and drivers use it to see that the pass-through matches the costs. The period of that report is not set. It shows the comparison and the forward rate change above, any unit mismatch, and the operator margin. The engine's rate change does not wait on a separate choice to publish.
 
-For California pickups, the driver line is the driver's earnings. The operator line is excluded. It is not added to earnings, and it is not taken out of the driver line. There is no monthly subscription to subtract. An operator charge taken from the driver line would still be subtracted before the comparison with the Proposition 22 floor. The design has no such charge. The earnings period is at most 14 consecutive calendar days.
+While the driver wage module is on, the driver line is the driver's earnings. The operator line is excluded. It is not added to earnings, and it is not taken out of the driver line. There is no monthly subscription to subtract. An operator charge taken from the driver line would still be subtracted before the comparison with the Proposition 22 floor. The design has no such charge. The earnings period is at most 14 consecutive calendar days.
 
-In California, a charge taken from a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. The operator line does not reduce the driver's earnings. This is a conservative reading of Business and Professions Code section 7453, not legal advice. Operators should confirm it with counsel. Outside California, no Proposition 22 adjustment applies. See [question 28](../OPEN_QUESTIONS.md).
+Under that reading, a charge taken from a driver whose earnings are at or below the floor recovers nothing. The top-up rises by the same amount. The operator line does not reduce the driver's earnings. This is a conservative reading of Business and Professions Code section 7453, not legal advice. Operators should confirm it with counsel. The comparison runs only while the driver wage module is on. While it is off, there is no wage adjustment. See [question 28](../OPEN_QUESTIONS.md).
 
 ## True cost per mile
 
@@ -120,6 +135,8 @@ Maintenance per mile is the driver's own figure. They can enter it per mile, or 
 
 Fixed yearly costs are insurance, registration, and loan interest. Those are spread over the miles the driver expects to drive that year.
 
+The calculator can help the driver include their own transportation network company premium in those per-mile and per-minute rates. That premium is not a separate fare line. The driver line is the driver's own rates. Registration, loan interest, and a personal auto policy stay in the calculator. The operator's premium for a driver the operator insures is an operator line. It is not entered here. When the driver's verified policy is primary for a type, the operator line carries no cost for that type. See [open question 56](../OPEN_QUESTIONS.md) and [Regional rules](REGIONAL_RULES.md).
+
 Empty miles are not part of this rate. The pickup drive and the return drive are charged on the trip, on their own. Putting them into the per-mile rate as well would count them twice.
 
 ## Pickup empty drive
@@ -136,17 +153,17 @@ Whether the return drive also charges per minute is still open. See [open questi
 
 The driver sets a dropoff/idle geofence. It is a personal setting. It only affects the return charge. It is not an operator limit on where a rider may be dropped off. See [Operator settings](../OPERATOR_SETTINGS.md). The usual target is the nearest edge of that zone, not the center.
 
-At booking, record the driver's route distance to that edge. That is the start distance. A driver who is already inside the zone has a start distance of 0.
+At booking, record the driver's route distance to that edge. That is the booking distance. A driver who is already inside the zone has a booking distance of 0.
 
 At the dropoff, measure the route distance to the nearest edge again. That is the dropoff distance.
 
-The rider pays the return only for the dropoff distance minus the start distance. That result is never below zero. A ride that ends closer to the zone, or at the same distance, has no return charge.
+The rider pays the return only for the dropoff distance minus the booking distance. That result is never below zero. A ride that ends closer to the zone, or at the same distance, has no return charge.
 
 Example: the driver starts 8 miles out, and the dropoff is 10 miles out. The rider pays for 2 miles back, not 10.
 
-A driver who started inside the zone is unchanged. The start distance is 0, so a dropoff outside the zone is the whole drive back to the nearest edge. A dropoff inside the zone has no return charge.
+A driver who started inside the zone is unchanged. The booking distance is 0, so a dropoff outside the zone is the whole drive back to the nearest edge. A dropoff inside the zone has no return charge.
 
-Whether the return is charged per mile only, or per mile plus per minute, is open. The pickup drive is already both. See [open question 16](../OPEN_QUESTIONS.md). If a time part is charged, it uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the start distance, not the full drive to the zone.
+Whether the return is charged per mile only, or per mile plus per minute, is open. The pickup drive is already both. See [open question 16](../OPEN_QUESTIONS.md). If a time part is charged, it uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the booking distance, not the full drive to the zone.
 
 [Return hold](RETURN_HOLD.md) assumes a time part exists, so partial pay has a minute side to measure. That assumption is not confirmed.
 
@@ -167,6 +184,7 @@ The true cost per mile, and the suggested per-mile rate, are shown on the same s
 - [Driver flow](DRIVER_FLOW.md) — changing a rate, and the price a booked ride keeps
 - [Rider flow](RIDER_FLOW.md) — the fare the rider sees, and the check when the rider taps
 - [Routing](ROUTING.md) — the miles and the predicted minutes
+- [Payments](PAYMENTS.md) — the card fee on a short ride
 - [Regional rules](REGIONAL_RULES.md) — operator floors on the driver's rates, and the Proposition 22 description
 - [Cancellation](CANCELLATION.md) — who is charged when a trip is cancelled
 - [Open questions](../OPEN_QUESTIONS.md) — whether the return charges per minute, and whether it uses a separate rate
