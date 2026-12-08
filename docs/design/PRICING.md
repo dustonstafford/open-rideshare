@@ -48,7 +48,9 @@ That cost is the insurance for that driver's coverage gaps under the per-driver 
 
 The same rule covers the operator's other costs, such as payment processing, support, and state fees. A cost that follows one driver is passed through to that driver. A shared cost is allocated by usage share. There is still no markup.
 
-Every operator cost is collected on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. The operator does not choose another way to collect. See [Cost engine](COST_ENGINE.md).
+Every operator cost is collected on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. The operator does not choose another way to collect. There is no direct bill to the driver. See [Cost engine](COST_ENGINE.md).
+
+One case is a bounded exception. A balance a driver leaves behind, or a cost that cannot be attributed to a driver, becomes an operator cost. The operator can apply that cost to rides as a labeled line. While the driver is still on the network, that driver's costs stay on that driver's rides. See [open question 44](../OPEN_QUESTIONS.md).
 
 On the default path, the cost engine builds the fare lines from the bills. The operator enters each cost as it is billed and does not pick the fee unit. Manual entry of the amounts below is an advanced override. It is off by default.
 

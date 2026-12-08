@@ -8,13 +8,13 @@ Duston Stafford started the project. Running a service is for operators who choo
 
 Make rideshare as cheap as possible for riders.
 
-A trip already has real costs: a vehicle, a driver or an autonomous system, energy, insurance, and the work of running a lawful local service. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost. There is no markup. Drivers do not subsidize each other. See [Pricing](design/PRICING.md).
+A trip already has real costs: a vehicle, a driver or an autonomous system, energy, insurance, and the work of running a lawful local service. There is no redistribution of costs, except a balance a driver leaves behind, which can be a labeled operator cost on rides. The operator passes each driver's own cost through to that driver at cost. There is no markup. Drivers do not subsidize each other. See [Pricing](design/PRICING.md).
 
 Riders still pay for the ride. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. On the driver and operator side, the driver's charge and the operator's charge are separate lines, and neither is mixed into the other. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
 
 ## Design principles
 
-**No redistribution of costs.** The fare should mostly be the cost of the ride. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. The connecting software matches people and vehicles.
+**No redistribution of costs.** The fare should mostly be the cost of the ride. The operator passes each driver's own cost through to that driver at cost, with no markup. Drivers do not subsidize each other. A balance a driver leaves behind can be a labeled operator cost on rides. That is a bounded exception. The connecting software matches people and vehicles.
 
 **Accurate price signals.** Prices and costs are not arbitrary. A driver's per-mile rate starts from the vehicle-cost calculator. An operator enters each cost as the bill states it, and the cost engine turns that amount into the fee line, in the unit that cost uses. A default that sets a price or a cost is a starting point, taken from measured data where that data exists. See [Pricing](design/PRICING.md) and [Cost engine](design/COST_ENGINE.md).
 
