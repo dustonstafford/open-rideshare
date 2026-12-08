@@ -1,3 +1,4 @@
+import { eligibilitySummary } from '../domain/eligibility'
 import type { DriverStatus } from '../platform/launch'
 import { PrimaryButton } from './PrimaryButton'
 
@@ -49,9 +50,15 @@ export function DriverGate({
         <li>Profile</li>
         <li>Vehicle</li>
         <li>Documents and insurance</li>
-        <li>Checks the operator requires</li>
+        <li>Inspection</li>
         <li>Pending operator approval</li>
       </ol>
+      <ul className="plain-list" aria-label="California eligibility">
+        {eligibilitySummary().map((rule) => (
+          <li key={rule}>{rule}</li>
+        ))}
+      </ul>
+      <p className="fine">These are California legal minimums. An operator cannot change them.</p>
       <PrimaryButton onClick={onRequestApproval}>Request approval</PrimaryButton>
       <button type="button" className="text-btn" onClick={onBackToRider}>
         Stay a rider

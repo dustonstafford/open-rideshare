@@ -5,6 +5,10 @@
  *
  * Map styles are MapLibre style JSON. The defaults are OpenFreeMap and need
  * no API key. To self-host later, point them at a Protomaps style.
+ *
+ * Do not add driver-age, vehicle-age, vehicle-year, make, or model limits here.
+ * Those eligibility rules are fixed state presets in src/domain/eligibility.ts.
+ * California's preset has no vehicle-age limit. Model year is display only.
  */
 export interface OperatorConfig {
   appName: string

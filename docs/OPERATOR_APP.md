@@ -20,6 +20,8 @@ Set:
 - `appIds.ios` and `appIds.android` for a native wrap
 - `pwa.display`, `pwa.startUrl`, and `pwa.scope`
 
+Do not add driver-age, vehicle-age, vehicle-year, make, or model limits to that file. Driver and vehicle eligibility comes from fixed state presets in `apps/web/src/domain/eligibility.ts`. The California preset requires a driver who is 21 or older with one year of driving history, a 19-point inspection before the first trip and every 12 months or 50,000 miles, and a street-legal personal vehicle with 8 or fewer seats including the driver. Taxis and limousines are excluded. There is no vehicle-age limit. A model year on the vehicle profile is display information and is not a gate.
+
 The default name in that file is a neutral placeholder. Ship a different name and icon before publishing.
 
 Map styles are MapLibre style JSON. The defaults are [OpenFreeMap](https://openfreemap.org) and need no API key. To self-host later, point the two style URLs at a Protomaps style.
