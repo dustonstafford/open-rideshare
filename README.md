@@ -1,10 +1,10 @@
 # Open Rideshare
 
-Open Rideshare (working name) is free software for running a local rideshare service. It connects riders with drivers and, later, autonomous vehicles. There is no redistribution of costs. Each driver's own cost is passed through to that driver at cost, with no markup. Anyone can deploy it and operate a service where they live.
+Open Rideshare (working name) is free software for running a local rideshare service. It connects riders with drivers and, later, autonomous vehicles. There is no redistribution of costs. Each driver's own cost is passed through to that driver at cost. An optional operator margin defaults to 0% and cannot exceed 5% of the fare. Anyone can deploy it and operate a service where they live.
 
 ## Mission
 
-Make rideshare as cheap as possible for riders. Riders still pay for the trip. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost: insurance for that driver's coverage gaps, and that driver's share of shared costs such as servers. There is no markup. Drivers do not subsidize each other. On the driver and operator side, the driver's charge and the operator's charge are separate lines. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
+Make rideshare as cheap as possible for riders. The aim is as close to 0% of ride revenue as possible. Cost-recovery fees stay. An optional operator margin defaults to 0% and cannot exceed 5% of the fare before the margin. Riders still pay for the trip. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost: insurance for that driver's coverage gaps, and that driver's share of shared costs such as servers. Drivers do not subsidize each other. On the driver and operator side, the driver's charge and the operator's charge are separate lines. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
 
 ## How it is meant to be used
 
@@ -42,4 +42,7 @@ Early planning. Contributions are welcome. The design docs are the source of the
 - [Cancellation](docs/design/CANCELLATION.md) — who is charged when a trip is cancelled, and how an off-app cancel is flagged
 - [Routing](docs/design/ROUTING.md) — open routing engines, traffic data, and driver navigation
 - [Privacy](docs/design/PRIVACY.md) — live location is shared only from booking until pickup
+- [Payments](docs/design/PAYMENTS.md) — Stripe Connect by default, and a small provider interface
+- [Self-hosting](docs/design/SELF_HOSTING.md) — Supabase, sign-in, and the operator's own app
+- [Roadmap](docs/ROADMAP.md) — a one-command operator deploy
 - [Driver records](docs/design/DRIVER_DATA.md) — ledger, identity fingerprint, documents, and access

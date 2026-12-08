@@ -76,6 +76,12 @@ Going offline still waits 30 seconds, including when the driver chooses standby.
 
 A standby driver does not appear on the rider's booking list until that driver is online. There is no separate listing for a driver who is still offline. Once the driver is online, the listing is the usual one, and the time until pickup includes the time to come online. See [Rider flow](RIDER_FLOW.md).
 
+Saved rides show up only as grouped upcoming hotspots. A hotspot is shown when at least 5 saved rides fall in that group. The driver does not see an individual rider, a name, or a pickup pin from a save. A save is not a request and does not count toward the high-demand adjustment. While that adjustment is on, standby drivers are notified the same way as for a live request. See [Pricing](PRICING.md).
+
+## Stops
+
+The driver sets whether they accept rides with stops. The default is no. They also set a max wait per stop. No max is shipped. A ride with a stop is offered only when the driver accepts stops. The wait on a single round-trip ride is billed at the driver's per-minute rate and cannot exceed that max. There is no operator fee on the wait. A stop change during the ride waits for the rider to confirm the new price. See [Rider flow](RIDER_FLOW.md).
+
 ## Dropoff zone
 
 The driver sets a dropoff/idle geofence. A return is measured to the nearest edge of that zone. The rider pays only the extra distance past where the driver already was at booking. A driver inside the zone has a booking distance of 0. The zone is the driver's setting. It is not an operator service area, and it does not limit where a rider may be dropped off. See [Pricing](PRICING.md) and [Return hold](RETURN_HOLD.md).
@@ -99,6 +105,8 @@ Cancels in a row also put the driver offline. The default is 2. The operator set
 ## Live location
 
 From booking until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops the moment the ride starts. Sharing also stops the moment the ride is canceled. Live location is the most sensitive data this software handles. It must be minimized. See [Privacy](PRIVACY.md).
+
+Driver background GPS is web-only for now. Where that build cannot read a background position, the route estimate fills the miles and minutes. The app stays ready to wrap with Capacitor so an operator can publish their own store apps. See [Self-hosting](SELF_HOSTING.md).
 
 ## Which point to drive to
 

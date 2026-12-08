@@ -42,6 +42,22 @@ The booking view is minimalist. This is a core rule. Each driver option, includi
 
 Nothing else about the price is on that view. There is no driver line, no operator line, and no setting to add them. The times come from the [routing](ROUTING.md) estimate. Whether a small "likely lower" hint fits this view is open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
 
+## Scheduled rides
+
+A rider can save a time, a pickup, and a destination. That save is a reminder and a demand signal. It is not a booking.
+
+At the saved time the rider gets a push notification. Tapping it opens a normal booking with the trip filled in. The price is the live price at that moment. If the rider ignores the notification, nothing happens. There is no charge, no hold, no card check, no guarantee, no driver claim, no fee, and no operator action.
+
+Drivers do not see the saved rider. They see a grouped hotspot only when at least 5 saved rides fall in that group. Saved rides do not count toward the high-demand adjustment. A saved trip is deleted after the reminder time passes. See [Driver flow](DRIVER_FLOW.md).
+
+## Stops
+
+A rider can add stops before booking. The quote uses the full route at the driver's per-mile rate and per-minute rate. A driver who does not accept stops is left off that list.
+
+A round trip shows two prices side by side. One is a single ride where the driver waits, billed per minute at the driver's rate up to that driver's max wait. The other is two rides. The return is a tap-to-book reminder. Ignoring it holds nothing and charges nothing.
+
+During the ride, a stop change shows a new price. The ride keeps the locked total until the rider confirms the new one. There is no operator fee for a stop or for the wait. See [Pricing](PRICING.md).
+
 ## Receipt
 
 After the ride, a receipt is always available. This is a core rule. It is not on the booking view.
