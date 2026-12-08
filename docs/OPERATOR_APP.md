@@ -1,6 +1,6 @@
 # Operator app
 
-The rider and driver shell in `apps/web` is a white-label kit. One operator builds and publishes their own app from this code. The operator dashboard is a separate desktop app and is not part of this shell.
+The rider and driver shell in `apps/web` is a white-label kit. One operator builds and publishes their own app from this code. The operator dashboard in `apps/operator` is a separate desktop app and is not part of this shell.
 
 ## Rebrand
 
@@ -57,4 +57,4 @@ The app stays a PWA. An operator who wants the Apple App Store or Google Play ca
 4. Open the native projects in Xcode and Android Studio.
 5. Publish with the operator's own Apple and Google accounts. Those stores' fees belong to the operator.
 
-Riders and approved drivers share this app. A rider applies from Account with Drive with us and waits for approval. Approved drivers open `/drive`, which has its own navigation. Anyone else who opens `/drive` is sent back to the rider home. The operator dashboard is a separate app.
+Riders and approved drivers share this app. A rider applies from Account with Drive with us and waits for approval. Approved drivers open `/drive`, which has its own navigation. Anyone else who opens `/drive` is sent back to the rider home. The operator dashboard is a separate app in `apps/operator`.

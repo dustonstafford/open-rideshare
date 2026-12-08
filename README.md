@@ -30,6 +30,18 @@ npm test
 npm run build
 ```
 
+## Operator dashboard
+
+The desktop dashboard is in `apps/operator`. It shows aggregate market signals and has no live map.
+
+```bash
+cd apps/operator
+npm install
+npm run dev
+npm test
+npm run build
+```
+
 ## License
 
 [Apache License 2.0](LICENSE).
