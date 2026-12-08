@@ -9,8 +9,9 @@ describe('driver offer', () => {
         initialView="offer"
         initialOnline
         focusRequestId="jamie"
+        page="home"
         reviewsBeforeRated={5}
-        onBackToRider={() => undefined}
+        onNavigate={() => undefined}
       />,
     )
     expect(screen.getByText('New')).toBeInTheDocument()

@@ -20,7 +20,7 @@ Early planning. Contributions are welcome. The design docs are the source of the
 
 ## Rider app
 
-The installable app for riders and drivers is in `apps/web`. One operator config file supplies the name, logo, colors, map style, and legal links. [Operator app](docs/OPERATOR_APP.md) covers rebranding, deploying the PWA, and an optional store wrap. Driver mode covers going online, filtered requests, map handoff, earnings, and a rate assistant. Riders can add stops or save a ride that opens a booking only if they tap the reminder.
+The installable app for riders and drivers is in `apps/web`. One operator config file supplies the name, logo, colors, map style, and legal links. [Operator app](docs/OPERATOR_APP.md) covers rebranding, deploying the PWA, and an optional store wrap. Approved drivers use `/drive`, with its own navigation. Riders apply from Account. Riders can add stops or save a ride that opens a booking only if they tap the reminder.
 
 ```bash
 cd apps/web

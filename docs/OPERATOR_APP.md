@@ -57,4 +57,4 @@ The app stays a PWA. An operator who wants the Apple App Store or Google Play ca
 4. Open the native projects in Xcode and Android Studio.
 5. Publish with the operator's own Apple and Google accounts. Those stores' fees belong to the operator.
 
-Riders and drivers share this one app and switch mode in Account. A driver waits for operator approval before going online. The operator dashboard is not this app.
+Riders and approved drivers share this app. A rider applies from Account with Drive with us and waits for approval. Approved drivers open `/drive`, which has its own navigation. Anyone else who opens `/drive` is sent back to the rider home. The operator dashboard is a separate app.

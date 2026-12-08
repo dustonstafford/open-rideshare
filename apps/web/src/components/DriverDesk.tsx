@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { formatCents } from '../domain/money'
 import { defaultDriverFilters, requestPasses, type DriverFilters, type RiderRequest } from '../domain/driverWork'
 import { appleMapsNavigate, googleMapsNavigate } from '../domain/navigation'
-import { groupedHotspots, showsNewRider, suggestDriverRates, type RateAssistantInput } from '../engine/stub'
+import { driverVisibleRider } from '../domain/visibility'
+import { groupedHotspots, suggestDriverRates, type RateAssistantInput } from '../engine/stub'
 import { sampleEarnings, sampleHotspots, sampleRequests } from '../driver/samples'
 import { PrimaryButton } from './PrimaryButton'
 
@@ -17,20 +18,29 @@ const ratingChoices: { value: number | null; label: string }[] = [
 
 export function DriverDesk({
   initialView,
+  page,
   initialOnline,
   reviewsBeforeRated,
   focusRequestId,
   acceptStops,
-  onBackToRider,
+  onNavigate,
 }: {
   initialView: DriverView
+  page: 'home' | 'earnings' | 'rates' | 'hotspots'
   initialOnline: boolean
   reviewsBeforeRated: number
   focusRequestId?: string
   acceptStops?: boolean
-  onBackToRider: () => void
+  onNavigate: (page: 'home' | 'earnings' | 'rates' | 'hotspots') => void
 }) {
   const [view, setView] = useState<DriverView>(initialView)
+  useEffect(() => {
+    setView((current) => {
+      if (page === 'earnings' || page === 'rates' || page === 'hotspots') return page
+      if (current === 'earnings' || current === 'rates' || current === 'hotspots') return 'home'
+      return current
+    })
+  }, [page])
   const [online, setOnline] = useState(initialOnline)
   const [filters, setFilters] = useState<DriverFilters>(() => ({
     ...defaultDriverFilters(reviewsBeforeRated),
@@ -78,19 +88,10 @@ export function DriverDesk({
           {online && !offer && <p className="note">No request matches these filters.</p>}
           {!online && <p className="note">Go online to see requests that match your filters.</p>}
           <div className="link-row">
-            <button type="button" onClick={() => setView('hotspots')}>
+            <button type="button" onClick={() => onNavigate('hotspots')}>
               Hotspots
             </button>
-            <button type="button" onClick={() => setView('earnings')}>
-              Earnings
-            </button>
-            <button type="button" onClick={() => setView('rates')}>
-              Rates
-            </button>
           </div>
-          <button type="button" className="text-button" onClick={onBackToRider}>
-            Back to rider
-          </button>
         </section>
       )}
       {view === 'offer' && (
@@ -111,12 +112,9 @@ export function DriverDesk({
       {view === 'trip' && accepted && (
         <section className="sheet" aria-labelledby="driver-trip-title">
           <p className="eyebrow">On the trip</p>
-          <h1 id="driver-trip-title">
-            {accepted.riderName} · {accepted.dropoffLabel}
-          </h1>
+          <h1 id="driver-trip-title">{accepted.riderName}</h1>
           <p className="lede">
-            {accepted.pickupLabel}
-            {accepted.stops.length > 0 ? ` · stop at ${accepted.stops.join(', ')}` : ''} · {accepted.dropoffLabel}
+            {accepted.pickupLabel} to {accepted.dropoffLabel}
           </p>
           <NavigateLinks latitude={accepted.latitude} longitude={accepted.longitude} />
           <PrimaryButton
@@ -125,16 +123,16 @@ export function DriverDesk({
                 { id: `live-${accepted.id}`, when: 'Today', route: `${accepted.pickupLabel} to ${accepted.dropoffLabel}`, cents: accepted.fareCents },
                 ...rows,
               ])
-              setView('earnings')
+              onNavigate('earnings')
             }}
           >
             End trip
           </PrimaryButton>
         </section>
       )}
-      {view === 'earnings' && <EarningsCard rows={earned} onBack={() => setView('home')} />}
-      {view === 'rates' && <RateAssistant onBack={() => setView('home')} />}
-      {view === 'hotspots' && <HotspotCard onBack={() => setView('home')} />}
+      {view === 'earnings' && <EarningsCard rows={earned} onBack={() => onNavigate('home')} />}
+      {view === 'rates' && <RateAssistant onBack={() => onNavigate('home')} />}
+      {view === 'hotspots' && <HotspotCard onBack={() => onNavigate('home')} />}
     </>
   )
 }
@@ -222,19 +220,25 @@ function IncomingRequest({
       </section>
     )
   }
-  const isNew = showsNewRider(request.reviewCount, reviewsBeforeRated)
+  const rider = driverVisibleRider({
+    firstName: request.riderName,
+    rating: request.rating,
+    reviewCount: request.reviewCount,
+    pickupLabel: request.pickupLabel,
+    dropoffLabel: request.dropoffLabel,
+    reviewsBeforeRated,
+  })
   return (
     <section className="sheet" aria-labelledby="offer-title">
       <p className="eyebrow">Incoming request</p>
-      <h1 id="offer-title">{request.riderName}</h1>
+      <h1 id="offer-title">{rider.firstName}</h1>
       <p className="car">
-        {isNew ? <span className="badge-new">New</span> : <span>★ {request.rating.toFixed(1)}</span>}
+        {rider.isNew ? <span className="badge-new">New</span> : <span>★ {rider.rating?.toFixed(1)}</span>}
         {' · '}
         {request.pickupMinutes} min away
       </p>
       <p className="lede">
-        {request.pickupLabel} to {request.dropoffLabel}
-        {request.stops.length > 0 ? `. Stop at ${request.stops.join(', ')}, wait ${request.requestedWaitMinutes} min.` : '.'}
+        {rider.pickupLabel} to {rider.dropoffLabel}
       </p>
       <p className="fare">{formatCents(request.fareCents)}</p>
       <PrimaryButton onClick={() => onAccept(request)}>Accept</PrimaryButton>
@@ -271,7 +275,7 @@ function NavigateCard({
     <section className="sheet" aria-labelledby="nav-title">
       <p className="eyebrow">Navigate</p>
       <h1 id="nav-title">Pick up {request.riderName}</h1>
-      <p className="lede">{request.pickupLabel}</p>
+      <p className="lede">{request.pickupLabel} to {request.dropoffLabel}</p>
       <NavigateLinks latitude={request.latitude} longitude={request.longitude} />
       <PrimaryButton onClick={onStart}>Start trip</PrimaryButton>
       <button type="button" className="text-button" onClick={onBack}>
