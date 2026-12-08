@@ -270,6 +270,18 @@ Decided. An insurance bill for app-on time or waiting-period time, priced per mi
 
 Decided, except the cap amount. A per-driver fixed cost stays on that driver's own fares. The amount applied to any one ride is capped. The cap amount is an open parameter. The remainder carries forward onto that driver's later rides. The existing carry-forward and dormancy rules still apply. Front-loaded onboarding recovery uses the same per-ride cap. The rider sees the total and chooses. See [Cost engine](design/COST_ENGINE.md) and [Driver flow](design/DRIVER_FLOW.md).
 
+## 54. May a transportation network company rely on a driver's own policy?
+
+Not decided. While the insurance module is on, a driver covered through the operator's policy and a driver with their own verified policy can be on the same network. For each coverage type the chain is the driver's verified policy, then the operator's policy, then a block. Unknown verification counts as not covered. Whether the California Public Utilities Commission lets a permitted company rely on the driver's own policy, and what proof it requires, is not answered. The California section 5433 text is an example preset. See [Regional rules](design/REGIONAL_RULES.md) and [Driver records](design/DRIVER_DATA.md). This is not legal advice.
+
+## 55. How long are driver documents and the deletion record kept under privacy and background-check law?
+
+Not decided. This needs legal review. Account deletion keeps the identity fingerprint, one balance-carried entry, and the onboarding-cost record, and it deletes document files and the other ledger rows. Whether a CCPA or CPRA deletion exception covers that kept set is not answered. Whether the Fair Credit Reporting Act or the California Investigative Consumer Reporting Agencies Act requires a background-check report to be kept longer, or deleted on a set schedule, is not answered. Audit-log retention is part of the same review. This design does not assert a result. See [Driver records](design/DRIVER_DATA.md) and [Privacy](design/PRIVACY.md). This is not legal advice.
+
+## 56. Is the driver's own premium a separate line or part of the driver's rates?
+
+Decided. The driver's own insurance premium is not a separate fare line. The driver includes it in their own per-mile and per-minute rates. The driver line is those rates. The calculator can help the driver include the premium. When the driver's verified policy is primary for a type, the operator line carries no cost for that type for that driver. See [Regional rules](design/REGIONAL_RULES.md) and [Pricing](design/PRICING.md).
+
 ## Later
 
 How to keep rideshare options from becoming a mess for riders, as many operators run this software, is not part of the current design. Many local services are how prices stay low. See the [vision note](VISION.md). Waiting for the market to settle over time may not fix every part of that. What to do besides waiting is open. No approach is chosen.

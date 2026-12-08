@@ -120,6 +120,8 @@ Maintenance per mile is the driver's own figure. They can enter it per mile, or 
 
 Fixed yearly costs are insurance, registration, and loan interest. Those are spread over the miles the driver expects to drive that year.
 
+The calculator can help the driver include their own transportation network company premium in those per-mile and per-minute rates. That premium is not a separate fare line. The driver line is the driver's own rates. Registration, loan interest, and a personal auto policy stay in the calculator. The operator's premium for a driver the operator insures is an operator line. It is not entered here. When the driver's verified policy is primary for a type, the operator line carries no cost for that type. See [open question 56](../OPEN_QUESTIONS.md) and [Regional rules](REGIONAL_RULES.md).
+
 Empty miles are not part of this rate. The pickup drive and the return drive are charged on the trip, on their own. Putting them into the per-mile rate as well would count them twice.
 
 ## Pickup empty drive
