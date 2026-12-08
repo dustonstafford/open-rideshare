@@ -10,7 +10,7 @@ License, background check, and the other driver checks are built into the softwa
 
 ## Animals and wheelchairs
 
-The driver cannot opt out of a service animal. There is no extra charge for one. Accepting pets defaults to no. A pet fee defaults to 0 and is a flat driver charge for the ride. A cleaning amount is shown before a pet booking and is charged only after a reported mess the rider confirms. A folding wheelchair defaults to yes. A wheelchair-accessible vehicle defaults to no and is a fact about that vehicle, not an operator limit. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
+The driver cannot opt out of a service animal. There is no extra charge for one. Accepting pets defaults to no. A pet fee defaults to 0 and is a flat per-ride driver charge. A cleaning cap, when the driver has set one, is shown before a pet booking. After dropoff, photos of a pet mess taken in a short window charge that cap automatically. The rider can dispute it, and the operator reviews the dispute. A folding wheelchair defaults to yes. A wheelchair-accessible vehicle defaults to no and is a fact about that vehicle, not an operator limit. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
 
 ## Onboarding
 
