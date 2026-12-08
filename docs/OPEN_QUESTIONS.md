@@ -28,11 +28,11 @@ Verified identity, proof of insurance, and ratings are already in scope, as reco
 
 ## 6. Which platform comes first?
 
-iOS, Android, and the web are all candidates. The first platform is undecided.
+Not decided. The current client is the web app in `apps/web`. An operator can wrap that same build with Capacitor and publish it to the Apple App Store or Google Play. Driver background GPS is web-only for now. A separate native codebase is not part of this design. See [Operator app](OPERATOR_APP.md) and [Routing](design/ROUTING.md).
 
 ## 7. What is the tech stack?
 
-Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md) and [Driver records](design/DRIVER_DATA.md). The client platform is still question 6. Whether the service is decentralized is still question 2. The web app in `apps/web` is the current client.
+Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Routing is a separate service the operator runs. It does not run inside Supabase. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md), [Driver records](design/DRIVER_DATA.md), and [Routing](design/ROUTING.md). The client platform is still question 6. Whether the service is decentralized is still question 2. The web app in `apps/web` is the current client.
 
 ## 8. What is the final name?
 
@@ -423,6 +423,30 @@ Research so far. The memo was checked on 2026-12-07. The sections below were rea
 ## 81. Whose Period 1 coverage applies when a driver is online for several operators at once?
 
 Not decided. This needs a lawyer. A driver may be online and waiting for several operators at the same time. Each of those operators can have the driver marked available. The product does not pick which policy applies during that wait. From acceptance until the trip ends, the driver is busy on every other operator, so that trip's Periods 2 and 3 and engaged time stay with the operator that accepted the ride. See [More than one operator](design/MULTI_OPERATOR.md) and [question 78](#78-may-a-driver-be-online-for-two-operators-at-once). This is not legal advice.
+## 82. How long are raw driver GPS traces kept?
+
+Not decided. Traces used for road speeds are deleted after they have been aggregated and after receipt and dispute needs are met. No retention window is recorded. A route-filled segment is not a trace. See [Routing](design/ROUTING.md) and [Privacy](design/PRIVACY.md).
+
+## 83. How many distinct trips must contribute before a segment speed is published?
+
+Not decided. A segment speed is published only when enough distinct trips contribute. That count is not the partial-pay exponent k. No count is recorded. The same threshold applies to a historical bucket and to a live speed. See [Routing](design/ROUTING.md).
+
+## 84. How often does live traffic refresh?
+
+Not decided. Live speeds from drivers currently on a ride are written into Valhalla's live traffic on a short refresh. How often that refresh runs is not set. See [Routing](design/ROUTING.md).
+
+## 85. Should the service accept third-party traffic data?
+
+Not decided. Default speeds come from this service's own drivers, and from OpenStreetMap defaults until a segment has enough trips. Whether an operator may also load a traffic feed they have the rights to use is open. The commercial feeds already checked do not fit a service anyone can deploy. See [Routing](design/ROUTING.md).
+
+## 86. How do the CCPA and the CPRA treat driver GPS traces used for traffic?
+
+Not decided. It needs a lawyer. A raw trace is personal data. Whether a deletion request, or another rule under the California Consumer Privacy Act or the California Privacy Rights Act, changes how long a raw trace is kept, or treats the aggregate segment speed as a different record, is not decided. This design does not assert a result. This is not legal advice. See [Routing](design/ROUTING.md) and [Privacy](design/PRIVACY.md).
+
+## 87. Does the receipt show a map of the route?
+
+Not decided. The receipt uses measured miles and minutes where GPS recorded them, and route-filled miles and minutes in gaps, and it marks the route-filled part. Whether it also shows a map of the occupied trip is open. A route map is location data. What California requires on a receipt is question 29. The NIST Handbook 44 field list, which includes start and end locations, stays off until the operator turns it on. This question is the map of the trip. See [Routing](design/ROUTING.md) and [Rider flow](design/RIDER_FLOW.md).
+
 
 ## Later
 

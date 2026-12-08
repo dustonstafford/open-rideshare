@@ -40,7 +40,7 @@ The booking view is minimalist. This is a core rule. Each driver option, includi
 - The car's make and model.
 - A progress line, drawn as a timeline, in this order: the time until pickup, the pickup clock time, the ride length in time, and the drop-off clock time.
 
-Nothing else about the price is on that view. There is no driver line, no operator line, and no setting to add them. The times come from the [routing](ROUTING.md) estimate. Whether a small "likely lower" hint fits this view is open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
+Nothing else about the price is on that view. There is no driver line, no operator line, and no setting to add them. The times come from the [routing](ROUTING.md) estimate, and the timeline shows them as estimates. Until the roads on that trip have speeds from this service, the estimate uses OpenStreetMap default speeds. Whether a small "likely lower" hint fits this view is open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
 
 ## Animals and wheelchairs
 
@@ -66,7 +66,7 @@ During the ride, a stop change shows a new price. The ride keeps the locked tota
 
 After the ride, a receipt is always available. This is a core rule. It is not on the booking view.
 
-The receipt shows any return-hold release as a discount the rider received. It then shows where every cent of the amount charged went. The driver lines are the driver's own parts, such as the per-minute part, the per-mile part, the pickup drive, and the return charge that was earned. A wait line appears only if [open question 25](../OPEN_QUESTIONS.md) resolves into a charged wait. Until then the receipt has no wait line. The operator lines are each operator fee and each cost pass-through, labeled by cost type. Those lines add up to the amount charged, to the cent. Nothing is left over, and nothing is added to force a round number.
+The receipt shows any return-hold release as a discount the rider received. It then shows where every cent of the amount charged went. The miles and the minutes are the ones measured on the trip where GPS recorded the drive, and the route-filled miles and minutes where it did not. The receipt marks the route-filled part. Whether it also shows a map of the occupied trip is [open question 87](../OPEN_QUESTIONS.md). The driver lines are the driver's own parts, such as the per-minute part, the per-mile part, the pickup drive, and the return charge that was earned. A wait line appears only if [open question 25](../OPEN_QUESTIONS.md) resolves into a charged wait. Until then the receipt has no wait line. The operator lines are each operator fee and each cost pass-through, labeled by cost type. Those lines add up to the amount charged, to the cent. Nothing is left over, and nothing is added to force a round number.
 
 Which extra notices the receipt carries is an operator setting. The cent breakdown above is always on. If the operator applies the California preset, the receipt also includes the zero-tolerance notice and how to report. An optional list from NIST Handbook 44 section 5.60 stays off until the operator turns it on. Other fare-disclosure contents stay [open question 29](../OPEN_QUESTIONS.md). See [Regional rules](REGIONAL_RULES.md). This is not legal advice.
 

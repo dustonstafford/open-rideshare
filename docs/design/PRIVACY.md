@@ -24,6 +24,18 @@ When a driver deletes the account, the software keeps the identity key, one bala
 
 The same kind of binding for riders is out of scope for now.
 
+## Traffic speeds
+
+Road speeds come from drivers' locations. By default the service keeps a GPS trace only while the driver is on the way to the pickup and while the trip is underway. Online idle time is not part of that trace. The return drive is not a traffic trace. Riders' locations are not used.
+
+The trace is map-matched and aggregated into a speed on a road segment. It is not a per-driver speed profile. A segment speed is published only when enough distinct trips contribute. That count is open. Raw traces are deleted after aggregation and after receipt and dispute needs are met. How long they are kept is open. Drivers are told this in onboarding.
+
+The driver app is a web page. While it is backgrounded, GPS stops. A gap is filled from the planned route and marked route-filled. That filled segment is not a trace and is not used as a speed. See [Routing](ROUTING.md).
+
+An operator may allow a driver to opt in to probes while online and idle. That setting is off by default, and the driver's switch is off until the driver turns it on. Those probes follow the same deletion and the same threshold. They are not an idle-time log for the cost engine.
+
+Whether the California Consumer Privacy Act or the California Privacy Rights Act treats a raw trace differently from the aggregate speed needs legal review. This is not legal advice. See [open question 86](../OPEN_QUESTIONS.md).
+
 ## See also
 
 - [Driver flow](DRIVER_FLOW.md) — the share window, clock-off, offline standby, and the identity key
@@ -31,6 +43,7 @@ The same kind of binding for riders is out of scope for now.
 - [Driver records](DRIVER_DATA.md) — the fields that remain after deletion, and who can read documents
 - [Regional rules](REGIONAL_RULES.md) — the engaged-time tracker and the operator's reference report
 - [Rider flow](RIDER_FLOW.md) — what the rider sees before pickup, and the count of drivers asked
-- [Open questions](../OPEN_QUESTIONS.md) — a private clock-off check
+- [Routing](ROUTING.md) — segment speeds, trace deletion, and route-filled gaps
+- [Open questions](../OPEN_QUESTIONS.md) — a private clock-off check, trace retention, and the CCPA and CPRA treatment of traces
 - [Operator signals](OPERATOR_SIGNALS.md) — dashboard aggregates, with no individual location trail
 - [Decisions](../DECISIONS.md)

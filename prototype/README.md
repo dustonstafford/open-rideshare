@@ -1,6 +1,6 @@
 # Throwaway mockup
 
-This folder is a disposable design mockup. It is not the foundation of the app. The real app will be built fresh later, and its stack is still undecided.
+This folder is a disposable design mockup. It is not the foundation of the app. The current client is the web app in `apps/web`. An operator can wrap that build with Capacitor. Routing is a separate service. See [Routing](../docs/design/ROUTING.md). This folder is not that app.
 
 Nothing in the rest of the repository depends on this folder. The only file outside it is the GitHub Pages workflow, and that workflow only publishes this folder. Do not import these scripts into a real client.
 

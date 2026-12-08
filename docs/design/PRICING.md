@@ -28,9 +28,9 @@ An optional warning when a floor is below the checklist amounts the operator ent
 
 ## The quote
 
-The quote is built from the [route estimate](ROUTING.md): the miles, and the predicted minutes.
+The quote is built from the [route estimate](ROUTING.md): the expected miles, and the expected minutes. Those times are estimates.
 
-The occupied trip is the per-mile rate times the miles from pickup to dropoff, plus the per-minute rate times the predicted minutes of that same route.
+The occupied trip on the quote is the per-mile rate times the expected miles from pickup to dropoff, plus the per-minute rate times the expected minutes of that same route. The final fare uses measured miles and measured minutes where GPS recorded the drive, and route-filled miles and minutes in the gaps. The quoted total remains the maximum that can be charged. See [Routing](ROUTING.md).
 
 The pickup empty drive is added. The return empty drive is added when the trip leaves the driver farther from the target than they started. Both are described below.
 
