@@ -30,7 +30,10 @@ import { TabBar, type TabId } from './components/TabBar'
 import { TipPrompt } from './components/TipPrompt'
 import { TripCard } from './components/TripCard'
 import { roleFromDriverStatus } from './auth/roles'
+import { DemoBar } from './components/DemoBar'
+import { demoMode, driverStatusKey } from './demo/preview'
 import { ignoreSavedRide, type SavedRide } from './domain/driverWork'
+import { appPathname, publicUrl, withBase } from './routing/base'
 import { driveGuard, isDrivePath, pathForDrive, type DrivePage } from './routing/drive'
 import { emergencyText } from './domain/emergency'
 import { locationSharing } from './domain/locationSharing'
@@ -40,12 +43,11 @@ import { parseLaunchUrl } from './platform/launch'
 import { notificationPermission, requestNotificationPermission, type NotifyPermission } from './platform'
 import { useRide } from './ride/useRide'
 
-const driverKey = 'rideshare-driver-status'
 const emergencyKey = 'rideshare-emergency'
 let entryPathname = ''
 
 function entryPath() {
-  if (!entryPathname) entryPathname = window.location.pathname
+  if (!entryPathname) entryPathname = appPathname()
   return entryPathname
 }
 
@@ -54,8 +56,9 @@ function readDriverStatus(screen: string | null, fromUrl: DriverStatus | null): 
   if (screen === 'pending') return 'pending'
   if (screen === 'onboarding') return 'none'
   if (screen?.startsWith('driver')) return 'approved'
-  const saved = localStorage.getItem(driverKey)
+  const saved = localStorage.getItem(driverStatusKey)
   if (saved === 'pending' || saved === 'approved' || saved === 'none') return saved
+  if (demoMode && isDrivePath(entryPath())) return 'approved'
   return 'none'
 }
 
@@ -81,7 +84,7 @@ export function App() {
   const [authReady, setAuthReady] = useState(false)
   const [theme, setTheme] = useState<ThemeChoice>(launch.theme ?? storedTheme())
   const [tab, setTab] = useState<TabId>(initialTab(launch.screen))
-  const [pathname, setPathname] = useState(() => window.location.pathname)
+  const [pathname, setPathname] = useState(appPathname)
   const [driverStatus, setDriverStatus] = useState<DriverStatus>(readDriverStatus(launch.screen, launch.driver))
   const [guardNotice, setGuardNotice] = useState('')
   const [accountView, setAccountView] = useState<'main' | 'payment' | 'help' | 'onboarding'>(
@@ -114,14 +117,14 @@ export function App() {
   const showDrive = guard.allowed && guard.page !== null && Boolean(session)
 
   useEffect(() => {
-    const onPop = () => setPathname(window.location.pathname)
+    const onPop = () => setPathname(appPathname())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
   useEffect(() => {
     if (guard.allowed) return
-    window.history.replaceState({}, '', `/${window.location.search}`)
+    window.history.replaceState({}, '', `${withBase('/')}${window.location.search}`)
     setPathname('/')
     setGuardNotice('That page is for approved drivers.')
   }, [guard.allowed])
@@ -129,18 +132,18 @@ export function App() {
   useEffect(() => {
     const target = drivePathForScreen(launch.screen)
     if (role !== 'driver' || !target || isDrivePath(pathname)) return
-    window.history.replaceState({}, '', `${target}${window.location.search}`)
+    window.history.replaceState({}, '', `${withBase(target)}${window.location.search}`)
     setPathname(target)
   }, [launch.screen, pathname, role])
 
   function openDrive(page: DrivePage) {
     const path = pathForDrive(page)
-    window.history.pushState({}, '', `${path}${window.location.search}`)
+    window.history.pushState({}, '', `${withBase(path)}${window.location.search}`)
     setPathname(path)
   }
 
   function openRiderHome() {
-    window.history.pushState({}, '', `/${window.location.search}`)
+    window.history.pushState({}, '', `${withBase('/')}${window.location.search}`)
     setPathname('/')
     setTab('ride')
   }
@@ -164,7 +167,7 @@ export function App() {
         }
         return
       }
-      if (launch.screen || isDrivePath(initialPath)) {
+      if (launch.screen || isDrivePath(initialPath) || demoMode) {
         const next = await auth.signInWithGoogle()
         if (!cancel) {
           setSession(next)
@@ -257,12 +260,13 @@ export function App() {
 
   return (
     <div
-      className="shell"
+      className={demoMode ? 'shell is-demo' : 'shell'}
       data-ready={authReady && ride.ready ? 'true' : 'false'}
       data-area={showDrive ? 'drive' : 'rider'}
       data-role={role}
       data-screen={launch.screen ?? ride.phase}
     >
+      <DemoBar />
       {ride.ready && (
         <MapView
           ref={mapRef}
@@ -314,7 +318,7 @@ export function App() {
         {showSignIn && (
           <SignInCard
             appName={operator.appName}
-            logo={operator.logo}
+            logo={publicUrl(operator.logo)}
             description={operator.description}
             termsUrl={operator.legal.termsUrl}
             privacyUrl={operator.legal.privacyUrl}
@@ -546,7 +550,7 @@ export function App() {
             appName={operator.appName}
             status={driverStatus === 'approved' ? 'none' : driverStatus}
             onRequestApproval={() => {
-              localStorage.setItem(driverKey, 'pending')
+              localStorage.setItem(driverStatusKey, 'pending')
               setDriverStatus('pending')
               setAccountView('main')
             }}

@@ -30,6 +30,8 @@ npm test
 npm run build
 ```
 
+A public preview of this app, with fake trips, is published from `main`: [https://dustonstafford.github.io/open-rideshare/](https://dustonstafford.github.io/open-rideshare/). The throwaway mockup stays at [https://dustonstafford.github.io/open-rideshare/prototype/](https://dustonstafford.github.io/open-rideshare/prototype/).
+
 ## Operator dashboard
 
 The desktop dashboard is in `apps/operator`. It shows aggregate market signals and has no live map.
