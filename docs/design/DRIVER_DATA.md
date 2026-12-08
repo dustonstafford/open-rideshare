@@ -53,6 +53,8 @@ In the example, Firebase Auth holds the login. The driver's Auth uid is `authUid
 | `vehicleYear` | number | Operator and driver |
 | `vehicleColor` | string | Used when meeting the car |
 | `coverage` | map or null | While the insurance module is on, each period maps to each coverage type, and each type is `driver_primary`, `operator_primary`, or `blocked`. Absent while the module is off |
+| `expectedRidesPerPeriod` | int or null | Optional signup guess of rides in a period. Empty uses the network average |
+| `windDown` | map or null | `noticeAt`, `intendedRides`, `nonRenewalAt`, and `status` of `scheduled`, `ended`, or `withdrawn`. Empty when there is no notice. Not kept after deletion |
 
 The license plate, the license number, and the policy number are not fields on this record. They live on document records, so a support role that can read the driver record does not receive them. The booking API returns the total fare, the make and model, and the timeline. After booking, when the rider is meeting the car, the server can add the plate. The rider's client has no read on these records.
 
@@ -324,6 +326,7 @@ When the driver deletes the account, the server:
 - Collapses the ledger rows into one `balance_carried_at_deletion` entry kept with the fingerprint. The balance is still the sum of the entries kept there.
 - Removes the personal profile fields. The fingerprint is not copied onto a client-readable record.
 - Keeps the identity fingerprint, that carried entry, and the onboarding-cost record.
+- Deletes the wind-down notice with the profile. It is not part of the kept set.
 - Appends an audit entry that the account was deleted, without the license number and without file contents.
 
 That kept set is the minimum. The privacy notice discloses it under a fraud and security-prevention basis. See [Privacy](PRIVACY.md).
