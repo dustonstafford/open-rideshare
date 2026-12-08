@@ -2,7 +2,7 @@
 
 This folder is a disposable design mockup. It is not the foundation of the app. The current client is the web app in `apps/web`. An operator can wrap that build with Capacitor. Routing is a separate service. See [Routing](../docs/design/ROUTING.md). This folder is not that app.
 
-Nothing in the rest of the repository depends on this folder. The only file outside it is the GitHub Pages workflow, and that workflow only publishes this folder. Do not import these scripts into a real client.
+Nothing in the rest of the repository depends on this folder. Do not import these scripts into a real client. The Pages workflow also publishes the app in `apps/web`.
 
 It is a static page. There is no backend, no Firebase, no accounts, and no payments. Drivers, riders, and the clock are simulated in the browser. Sample names and plates are fake. State can sit in memory, and a few of your switches are kept in `localStorage` under `open-rideshare-throwaway-mockup`.
 
@@ -23,15 +23,15 @@ The page needs a network connection for the map library and the map tiles. The f
 
 ## Open it on GitHub Pages
 
-The site is published only after this folder is on `main` and Pages is set to build with GitHub Actions.
+The site is published from `main` by `.github/workflows/pages.yml`. Pages must build with GitHub Actions.
 
 In the repository on GitHub, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Do not choose "Deploy from a branch."
 
-The workflow file is `.github/workflows/prototype-pages.yml`. After the setting is on, a push to `main` that touches `prototype/` publishes the site. Until that setting is on, the workflow fails and the rest of the repo is unchanged.
+The public mockup is:
 
-The public URL is:
+[https://dustonstafford.github.io/open-rideshare/prototype/](https://dustonstafford.github.io/open-rideshare/prototype/)
 
-[https://dustonstafford.github.io/open-rideshare/](https://dustonstafford.github.io/open-rideshare/)
+The rider and driver app is at the root of that same site.
 
 If the repository is private, GitHub Pages may require a plan that allows a private site. This project is public, so the mockup is public too.
 

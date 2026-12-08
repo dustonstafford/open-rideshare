@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { demoBanner, riderAndDriverLinks } from './demo'
 import { signals } from './sample'
+
+const demo = import.meta.env.VITE_DEMO === 'true'
 
 type Page = 'signals' | 'rates' | 'supply' | 'demand' | 'safety'
 
@@ -13,8 +16,21 @@ const pages: { id: Page; label: string }[] = [
 
 export function App() {
   const [page, setPage] = useState<Page>('signals')
+  const links = riderAndDriverLinks(import.meta.env.BASE_URL, window.location.origin)
   return (
     <div className="desk" data-ready="true">
+      {demo && (
+        <div className="demo-banner">
+          <p>{demoBanner}</p>
+          <nav aria-label="Demo role">
+            <a href={links.rider}>Rider</a>
+            <a href={links.driver}>Driver</a>
+            <a href={import.meta.env.BASE_URL} aria-current="page">
+              Operator
+            </a>
+          </nav>
+        </div>
+      )}
       <aside>
         <p className="mark">Operator</p>
         <p className="aside-note">Aggregates only. No live map.</p>
