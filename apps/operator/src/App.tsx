@@ -1,24 +1,162 @@
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { operator } from '../../web/operator.config'
+import type { OperatorRole, PrivilegedAction } from './access'
+import { Dashboard } from './dashboard'
 import { demoBanner, riderAndDriverLinks } from './demo'
-import { signals } from './sample'
+import { ConfigScreen, DeniedScreen, demoEnrollment, EnrollScreen, LoginScreen } from './gate'
+import { commitPrivileged, createSupabaseAuth, readLiveSession, type LiveSession } from './supabaseAuth'
 
 const demo = import.meta.env.VITE_DEMO === 'true'
 
-type Page = 'signals' | 'rates' | 'supply' | 'demand' | 'safety'
+export type Preview = 'login' | 'enroll' | 'support' | 'admin' | 'denied'
 
-const pages: { id: Page; label: string }[] = [
-  { id: 'signals', label: 'Signals' },
-  { id: 'rates', label: 'Rates' },
-  { id: 'supply', label: 'Supply' },
-  { id: 'demand', label: 'Demand' },
-  { id: 'safety', label: 'Safety' },
-]
+export function previewFromLocation(search: string, demoBuild: boolean): Preview | null {
+  if (!demoBuild) return null
+  const screen = new URLSearchParams(search).get('screen')
+  if (screen === 'login' || screen === 'enroll' || screen === 'support' || screen === 'admin' || screen === 'denied') {
+    return screen
+  }
+  return null
+}
 
-export function App() {
-  const [page, setPage] = useState<Page>('signals')
+type Step = 'login' | 'check-email' | 'denied' | 'enroll' | 'challenge' | 'config' | 'desk'
+
+export function OperatorApp({ preview = null }: { preview?: Preview | null }) {
+  const configured = Boolean(operator.auth.supabaseUrl && operator.auth.supabaseAnonKey)
+  const [step, setStep] = useState<Step>(!demo && !configured ? 'config' : 'login')
+  const [role, setRole] = useState<OperatorRole>('operator_admin')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [factorId, setFactorId] = useState<string | null>(null)
+  const [enrollment, setEnrollment] = useState(demoEnrollment)
   const links = riderAndDriverLinks(import.meta.env.BASE_URL, window.location.origin)
+
+  useEffect(() => {
+    if (demo || preview || !configured) return
+    let cancel = false
+    void (async () => {
+      const auth = await createSupabaseAuth(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey, operator.auth.googleClientId)
+      const session = await readLiveSession(auth.client)
+      if (cancel) return
+      applySession(session, {
+        setRole,
+        setStep,
+        setFactorId,
+        setEnrollment,
+        enroll: () => auth.enroll(),
+      })
+    })()
+    return () => {
+      cancel = true
+    }
+  }, [configured, preview])
+
+  async function onGoogle() {
+    if (demo) {
+      setRole('operator_admin')
+      setEnrollment(demoEnrollment())
+      setStep('enroll')
+      return
+    }
+    setBusy(true)
+    try {
+      const auth = await createSupabaseAuth(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey, operator.auth.googleClientId)
+      await auth.signInWithGoogle()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Google sign-in failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onEmail(email: string) {
+    if (demo) {
+      setRole(email.toLowerCase().includes('support') ? 'operator_support' : 'operator_admin')
+      setEnrollment(demoEnrollment())
+      setStep('enroll')
+      return
+    }
+    setBusy(true)
+    try {
+      const auth = await createSupabaseAuth(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey, operator.auth.googleClientId)
+      await auth.signInWithEmail(email)
+      setStep('check-email')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Email sign-in failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onVerify(code: string) {
+    if (demo) {
+      setStep('desk')
+      return
+    }
+    setBusy(true)
+    try {
+      const auth = await createSupabaseAuth(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey, operator.auth.googleClientId)
+      const id = factorId ?? (await auth.enroll()).factorId
+      await auth.verify(id, code)
+      const session = await readLiveSession(auth.client)
+      if (session?.step === 'desk' && session.role) {
+        setRole(session.role)
+        setStep('desk')
+      } else {
+        setError('The code was not accepted.')
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'The code was not accepted.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const desk = preview === 'support' || preview === 'admin' || step === 'desk'
+  let body: ReactNode
+  if (preview === 'login') body = <LoginScreen appName={operator.appName} busy={false} error={null} onGoogle={() => undefined} onEmail={() => undefined} />
+  else if (preview === 'enroll') {
+    const sample = demoEnrollment()
+    body = <EnrollScreen demo secret={sample.secret} qr={sample.qr} onVerify={() => undefined} />
+  } else if (preview === 'denied') body = <DeniedScreen onSignOut={() => undefined} />
+  else if (preview === 'support') body = <Dashboard role="operator_support" initialPage="rates" />
+  else if (preview === 'admin') body = <Dashboard role="operator_admin" initialPage="signals" />
+  else if (step === 'config') body = <ConfigScreen />
+  else if (step === 'denied') body = <DeniedScreen onSignOut={() => setStep('login')} />
+  else if (step === 'check-email') {
+    body = (
+      <section className="gate-card" data-ready="true">
+        <h1>Check your email</h1>
+        <p className="lede">The sign-in link uses the same Supabase project as the rider app. Open it on this device, then enter the authenticator code.</p>
+      </section>
+    )
+  } else if (step === 'enroll' || step === 'challenge') {
+    body = (
+      <EnrollScreen
+        demo={demo}
+        firstLogin={step === 'enroll'}
+        secret={enrollment.secret}
+        qr={enrollment.qr}
+        onVerify={(value) => void onVerify(value)}
+      />
+    )
+  } else if (step === 'desk') {
+    body = (
+      <Dashboard
+        role={role}
+        onPersist={
+          demo || !configured
+            ? undefined
+            : (action: PrivilegedAction) =>
+                commitPrivileged(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey, action, 90)
+        }
+      />
+    )
+  }
+  else body = <LoginScreen appName={operator.appName} busy={busy} error={error} onGoogle={() => void onGoogle()} onEmail={(email) => void onEmail(email)} />
+
   return (
-    <div className="desk" data-ready="true">
+    <div className={desk ? 'app' : 'app gate'}>
       {demo && (
         <div className="demo-banner">
           <p>{demoBanner}</p>
@@ -31,114 +169,38 @@ export function App() {
           </nav>
         </div>
       )}
-      <aside>
-        <p className="mark">Operator</p>
-        <p className="aside-note">Aggregates only. No live map.</p>
-        <nav aria-label="Dashboard">
-          {pages.map((item) => (
-            <button key={item.id} type="button" className={page === item.id ? 'is-on' : ''} onClick={() => setPage(item.id)}>
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      </aside>
-      <main>
-        {page === 'signals' && <Signals />}
-        {page === 'rates' && <Rates />}
-        {page === 'supply' && <Supply />}
-        {page === 'demand' && <Demand />}
-        {page === 'safety' && <Safety />}
-      </main>
+      {body}
     </div>
   )
 }
 
-function Signals() {
-  return (
-    <section>
-      <h1>Market signals</h1>
-      <p className="lede">Counts for this week. A decline here is not an acceptance rate on a profile.</p>
-      <div className="grid">
-        <Stat label="Drivers online" value={String(signals.onlineDrivers)} />
-        <Stat label="Requests" value={String(signals.requests)} />
-        <Stat label="Unmet" value={String(signals.unmet)} />
-        <Stat label="Booked after a quote" value={`${signals.booked} of ${signals.quotesShown}`} />
-      </div>
-    </section>
-  )
-}
-
-function Rates() {
-  return (
-    <section>
-      <h1>Published rates</h1>
-      <p className="lede">
-        Drivers in each band, set against a {'$'}
-        {(signals.floorPerMileCents / 100).toFixed(2)} per-mile floor. No driver is named.
-      </p>
-      <ul>
-        {signals.rateBuckets.map((bucket) => (
-          <li key={bucket.label}>
-            <strong>{bucket.drivers}</strong> {bucket.label}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-function Supply() {
-  return (
-    <section>
-      <h1>Supply by area</h1>
-      <p className="lede">Area buckets with enough trips to show. This is not a street-by-street history.</p>
-      <ul>
-        {signals.areas.map((area) => (
-          <li key={area.area}>
-            <strong>{area.area}</strong> · {area.onlineDrivers} online · {area.requests} requests
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-function Demand() {
-  return (
-    <section>
-      <h1>Demand</h1>
-      <div className="grid">
-        <Stat label="Unmet requests" value={String(signals.unmet)} />
-        <Stat label="Abandoned" value={String(signals.abandoned)} />
-        <Stat label="Driver declines" value={String(signals.declines)} />
-        <Stat label="Joined" value={`${signals.ridersJoined} riders · ${signals.driversJoined} drivers`} />
-        <Stat label="Left" value={`${signals.ridersLeft} riders · ${signals.driversLeft} drivers`} />
-      </div>
-    </section>
-  )
-}
-
-function Safety() {
-  return (
-    <section>
-      <h1>Safety reports</h1>
-      <p className="lede">Each report is handled directly. This screen has no name and no location trail.</p>
-      <ul>
-        {signals.safety.map((item) => (
-          <li key={`${item.category}-${item.when}`}>
-            <strong>{item.category}</strong> · {item.when} · {item.state === 'waiting' ? 'Waiting' : 'Handled'}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <article>
-      <p>{label}</p>
-      <strong>{value}</strong>
-    </article>
-  )
+async function applySession(
+  session: LiveSession | null,
+  actions: {
+    setRole: (role: OperatorRole) => void
+    setStep: (step: Step) => void
+    setFactorId: (id: string) => void
+    setEnrollment: (value: { secret: string; qr: string }) => void
+    enroll: () => Promise<{ factorId: string; qr: string; secret: string }>
+  },
+) {
+  if (!session) return
+  if (session.step === 'desk' && session.role) {
+    actions.setRole(session.role)
+    actions.setStep('desk')
+    return
+  }
+  if (session.step === 'denied') {
+    actions.setStep('denied')
+    return
+  }
+  if (session.step === 'challenge' && session.factorId) {
+    actions.setFactorId(session.factorId)
+    actions.setStep('challenge')
+    return
+  }
+  const enrolled = await actions.enroll()
+  actions.setFactorId(enrolled.factorId)
+  actions.setEnrollment({ secret: enrolled.secret, qr: enrolled.qr })
+  actions.setStep('enroll')
 }

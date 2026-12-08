@@ -9,8 +9,17 @@
   --font: 'Outfit', 'Avenir Next', 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); }
-.desk { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+html, body { margin: 0; max-width: 100%; }
+body { font-family: var(--font); color: var(--ink); background: var(--paper); }
+.app { max-width: 100%; }
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+}
+.desk > * { min-width: 0; }
 .demo-banner {
   grid-column: 1 / -1;
   display: flex;
@@ -25,7 +34,7 @@ body { margin: 0; font-family: var(--font); color: var(--ink); background: var(-
 .demo-banner p { margin: 0; }
 .demo-banner nav { display: flex; flex-direction: row; gap: 14px; margin-top: 0; }
 .demo-banner a { color: #fff; font-weight: 650; }
-aside { padding: 28px 18px; background: #12151a; color: #f4f6f8; }
+aside { padding: 28px 18px; background: #12151a; color: #f4f6f8; max-width: 100%; }
 .mark { margin: 0; font-size: 22px; font-weight: 700; }
 .aside-note { color: #b7c0ca; font-size: 14px; }
 nav { display: flex; flex-direction: column; gap: 6px; margin-top: 24px; }
@@ -41,8 +50,9 @@ nav button {
   cursor: pointer;
 }
 nav button.is-on { background: var(--accent); color: white; }
-main { padding: 36px 40px 48px; max-width: 980px; }
-h1 { margin: 0 0 8px; font-size: 36px; letter-spacing: -0.03em; }
+main { padding: 36px 40px 48px; max-width: 980px; min-width: 0; }
+h1 { margin: 0 0 8px; font-size: 36px; letter-spacing: -0.03em; overflow-wrap: break-word; }
+.lede, .fine, .aside-note, .notice, p, li { overflow-wrap: break-word; }
 .lede { margin: 0 0 20px; color: var(--muted); font-size: 16px; line-height: 1.45; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 article, li {
@@ -55,8 +65,56 @@ article p { margin: 0; color: var(--muted); }
 article strong, li strong { font-size: 28px; letter-spacing: -0.03em; }
 li strong { font-size: 18px; }
 ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.notice { margin: 0 0 16px; color: var(--accent); font-weight: 650; }
+.fine { color: var(--muted); font-size: 14px; }
+label { display: grid; gap: 6px; margin: 12px 0; font-weight: 650; }
+input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px;
+  font: inherit;
+}
+button[disabled], input[disabled] { opacity: 0.45; cursor: not-allowed; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+main button, .btn-primary, .btn-google {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 14px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.btn-google { width: 100%; background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.app.gate { min-height: 100vh; background: #12151a; }
+.gate-card {
+  width: min(440px, calc(100% - 32px));
+  margin: 24px auto 40px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 28px 22px 32px;
+}
+.gate-card h1 { font-size: 32px; }
+.eyebrow { margin: 0; color: var(--accent); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 12px; }
+.or { text-align: center; color: var(--muted); }
+.secret code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.qr { width: 180px; height: 180px; display: block; margin: 8px 0; background: #fff; }
+.warn { color: #9b2c2c; }
 @media (max-width: 800px) {
-  .desk { grid-template-columns: 1fr; }
-  .grid { grid-template-columns: 1fr; }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .grid { grid-template-columns: minmax(0, 1fr); }
   main { padding: 24px 16px 40px; }
+  aside nav { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
+  aside nav button { white-space: normal; }
+  h1 { font-size: 32px; }
+}
+@media (min-width: 900px) {
+  .gate-card { margin-top: 64px; }
 }
