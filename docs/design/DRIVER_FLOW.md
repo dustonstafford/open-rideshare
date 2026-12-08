@@ -60,7 +60,7 @@ Offline standby is opt-in. The driver chooses it. On standby the driver is offli
 
 Standby shares only what the candidacy check needs. That is a coarse area, or a home or base point the driver saved, the driver's published rates, and optional hours for notices. When the driver sets those hours, notices go only inside them. The share runs only while standby is on. It is not a location trail. The rider does not see the home or the base. See [Privacy](PRIVACY.md).
 
-When a rider is looking, and a standby driver would be a top candidate if that driver were online, the app sends a notice. Top candidate means the rank that driver would have under the rider's settings and under Best Match. Tapping the notice puts the driver online and shows that request. The notice does not book the ride. The app can also send an aggregate nudge that riders are looking nearby. That nudge does not name a rider and does not show a rider's pin. When several standby drivers qualify, who is notified, and in what order, is [open question 33](../OPEN_QUESTIONS.md).
+When the rider chooses Send request to offline drivers, the app sends a notice for that request to a standby driver who would be a top candidate if online. Top candidate means the rank that driver would have under the rider's settings and under Best Match. Tapping the notice puts the driver online and shows that request. The driver then appears on the rider's list like any other option. The time until pickup includes the time to come online. The notice does not book the ride. The rider still picks, or Best Match picks. The rider does not see who was asked, or where they are, until that driver is online and listed. The app can also send an aggregate nudge that riders are looking nearby. That nudge does not name a rider and does not show a rider's pin. How many standby drivers are notified, and in what order, is [open question 33](../OPEN_QUESTIONS.md).
 
 When the driver has been online with no requests for a while, the app suggests going offline into standby. The operator sets that length of time. No default length is given. See [open question 34](../OPEN_QUESTIONS.md). The suggestion tells the driver they will not miss out: they will be notified when someone is looking and they would be a top candidate. The same screen says a notice is not guaranteed, because the rider may match a driver who is already online. It does not promise a ride.
 
@@ -70,7 +70,7 @@ The screen says:
 
 Going offline still waits 30 seconds, including when the driver chooses standby. The suggestion does not take the driver offline. There is no minimum number of hours, no lockout, and no forced offline for being idle. Cancels in a row still put the driver offline, on the rule already set. These are nudges. In California, Proposition 22 is the reason a platform does not require hours or punish going offline. This is not legal advice.
 
-A standby driver does not appear on the rider's booking list. The rider cannot book that driver until the driver is online. Whether the list may show a driver who is coming online, with a longer pickup time, is [open question 35](../OPEN_QUESTIONS.md).
+A standby driver does not appear on the rider's booking list until that driver is online. There is no separate listing for a driver who is still offline. Once the driver is online, the listing is the usual one, and the time until pickup includes the time to come online. See [Rider flow](RIDER_FLOW.md).
 
 ## Dropoff zone
 
@@ -151,5 +151,5 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Operator settings](../OPERATOR_SETTINGS.md) — the check switches, the grace window, and auto-offline
 - [Privacy](PRIVACY.md) — live location, the home address, standby, and the engaged-time aggregates
 - [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
-- [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, notice order, the idle threshold, a driver coming online, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
+- [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, how many drivers are notified and in what order, the idle threshold, the request timeout, when to suggest the prompt, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
 - [Decisions](../DECISIONS.md)

@@ -184,9 +184,9 @@ Not decided. Today a rider can use one-tap Best Match or the list. The planned r
 
 Not decided. Offline standby can have the app open and the driver opted into demand notices, while the driver stays offline. The driver cannot be dispatched and cannot accept a request. The project's waiting period is while the app is on with no accepted ride, and after a ride until the next accept or log off. The design intends that standby is outside that period, because the driver is not available to receive or accept requests. The open point is whether California treats standby as logged on and available, and whether an insurer does. This note is not a coverage opinion. Counsel and the insurer have to confirm it. This is not legal advice. See [Driver flow](design/DRIVER_FLOW.md) and [Regional rules](design/REGIONAL_RULES.md).
 
-## 33. In what order are standby drivers notified when several qualify?
+## 33. How many standby drivers are notified, and in what order?
 
-Not decided. A standby driver is notified when a rider is looking and that driver would be a top candidate if online, under the rider's settings and Best Match. When more than one standby driver qualifies, who is notified, and in what order, is not chosen. See [Driver flow](design/DRIVER_FLOW.md).
+Not decided. A standby driver is notified when the rider chooses Send request to offline drivers and that driver would be a top candidate if online, under the rider's settings and Best Match. How many of those drivers are notified, and in what order, is not chosen. That is the fairness question. See [Driver flow](design/DRIVER_FLOW.md) and [Rider flow](design/RIDER_FLOW.md).
 
 ## 34. What is the default idle time before suggesting standby?
 
@@ -194,7 +194,15 @@ Not decided. The operator sets how long a driver is online with no requests befo
 
 ## 35. May the booking list show a driver who is coming online?
 
-Not decided. A driver on offline standby is not on the booking list and cannot be booked until they are online. Whether the list may also offer a driver who is coming online, with a longer pickup time, is open. See [Rider flow](design/RIDER_FLOW.md) and [Driver flow](design/DRIVER_FLOW.md).
+Decided. The booking list does not show a driver who is still offline. There is no separate option for a driver who is coming online. After the rider sets the pickup and the drop-off, a short prompt offers Wait for more drivers or Send request to offline drivers. Sending asks standby drivers who would be top candidates. A driver who taps the notice comes online and then appears as a normal option: the total fare, the make and model, and the timeline. The time until pickup includes the time to come online. The rider still chooses, or Best Match does. Nothing is booked by the prompt or the notice. The rider does not see an offline driver's name, car, or location. How many are notified, and in what order, is question 33. How long the open request lasts is question 36. Whether the prompt is suggested only when online options are few or expensive is question 37. See [Rider flow](design/RIDER_FLOW.md) and [Driver flow](design/DRIVER_FLOW.md).
+
+## 36. How long does an open rider request last?
+
+Not decided. Wait for more drivers, and a request sent to offline drivers, stay open with no charge until the rider books or cancels. Canceling before booking has no fee. No default length is given for how long the request stays open if the rider does neither. See [Rider flow](design/RIDER_FLOW.md).
+
+## 37. Should the offline-driver prompt be suggested only when online options are few or expensive?
+
+Not decided. The prompt is shown with the list after the pickup and the drop-off are set. It can stand in place of the list when online options are missing or few. Whether the app should suggest that prompt only when the online options are few or expensive is open. See [Rider flow](design/RIDER_FLOW.md).
 
 ## Later
 
