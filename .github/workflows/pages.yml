@@ -41,6 +41,8 @@ jobs:
       - name: Build the operator dashboard
         working-directory: apps/operator
         env:
+          # Preview only. The fake authenticator stays on /operator/.
+          # A production ops host is scripts/deploy-static.ts.
           GITHUB_PAGES: "true"
           VITE_DEMO: "true"
         run: |
