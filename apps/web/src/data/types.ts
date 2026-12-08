@@ -81,7 +81,7 @@ export interface RideService {
     askedCount: number
     options: RideCandidate[]
   }>
-  recheck(id: string, now: Date): Promise<{ changed: boolean; option: RideOption }>
+  recheck(id: string, now: Date): Promise<{ changed: boolean; option: RideCandidate }>
   book(id: string, now: Date): Promise<ActiveTrip>
   cancel(tripId: string): Promise<{ chargedCents: number }>
   enterCar(tripId: string): Promise<ActiveTrip>

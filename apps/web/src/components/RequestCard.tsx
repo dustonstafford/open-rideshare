@@ -136,8 +136,19 @@ export function RequestCard({
         ))}
       {!standbyActive && options.length === 0 && (
         <p className="note warn" role="status">
-          No driver matches these filters. Raise the pickup time or include more drivers.
+          {filters.wheelchairAccessibleOnly
+            ? 'No wheelchair-accessible vehicle is available right now. A folding wheelchair can ride in a standard car, or try again.'
+            : 'No driver matches these filters. Raise the pickup time or include more drivers.'}
         </p>
+      )}
+      {!standbyActive && options.length === 0 && filters.wheelchairAccessibleOnly && (
+        <button
+          type="button"
+          className="text-btn"
+          onClick={() => onFilters({ ...filters, wheelchairAccessibleOnly: false })}
+        >
+          Use a folding wheelchair instead
+        </button>
       )}
       {!standbyActive && (
         <div className="sheet-actions">

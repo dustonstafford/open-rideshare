@@ -15,6 +15,9 @@ export type AccessTable =
   | 'driver_offers'
   | 'hotspots'
   | 'driver_earnings'
+  | 'vehicles'
+
+export type VehicleColumn = 'wheelchair_accessible' | 'wav_verified' | 'carries_folding_wheelchair'
 
 export function canRead(input: {
   role: AppRole
@@ -28,8 +31,20 @@ export function canRead(input: {
   if (input.table === 'driver_offers') return input.role === 'driver'
   if (input.table === 'hotspots') return input.role === 'driver' && (input.hotspotRiders ?? 0) >= 5
   if (input.table === 'driver_earnings') return input.role === 'driver' && own
+  if (input.table === 'vehicles') return input.role === 'driver' && own
   if (input.table === 'saved_places' || input.table === 'saved_rides' || input.table === 'payments' || input.table === 'rider_history') {
     return own && (input.role === 'rider' || input.role === 'pending_driver' || input.role === 'driver')
   }
   return false
+}
+
+/** A driver can edit their own claim and folding-wheelchair flag. Verification stays with the operator. */
+export function canUpdateVehicle(input: {
+  role: AppRole
+  actorId: string
+  ownerId: string
+  column: VehicleColumn
+}): boolean {
+  if (input.role !== 'driver' || input.actorId !== input.ownerId) return false
+  return input.column !== 'wav_verified'
 }

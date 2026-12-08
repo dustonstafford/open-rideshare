@@ -11,6 +11,8 @@ export function HomeCard({
   onRequest,
   onAddStops,
   onSchedule,
+  wheelchairAccessibleOnly,
+  onWheelchairAccessibleOnly,
 }: {
   pickup: Place | null
   dropoff: Place | null
@@ -20,6 +22,8 @@ export function HomeCard({
   onRequest: () => void
   onAddStops: () => void
   onSchedule: () => void
+  wheelchairAccessibleOnly: boolean
+  onWheelchairAccessibleOnly: (value: boolean) => void
 }) {
   return (
     <section className="sheet" aria-labelledby="where-title">
@@ -50,6 +54,14 @@ export function HomeCard({
           Request ride
         </PrimaryButton>
       )}
+      <label className="switch-row">
+        <input
+          type="checkbox"
+          checked={wheelchairAccessibleOnly}
+          onChange={(event) => onWheelchairAccessibleOnly(event.target.checked)}
+        />
+        Wheelchair-accessible only
+      </label>
       <div className="link-row">
         <button type="button" onClick={onAddStops}>
           Add stops

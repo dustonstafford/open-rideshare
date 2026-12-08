@@ -14,6 +14,9 @@ function candidate(
     pickupAt: '2026-12-08T23:00:00.000Z',
     rideMinutes: 12,
     dropoffAt: '2026-12-08T23:12:00.000Z',
+    wheelchairAccessible: false,
+    wavVerified: false,
+    carriesFoldingWheelchair: true,
     ...partial,
   }
 }
@@ -25,6 +28,7 @@ const filters = (partial: Partial<RideListFilters> = {}): RideListFilters => ({
   minRating: null,
   includeNewDrivers: true,
   reviewsBeforeRated: 5,
+  wheelchairAccessibleOnly: false,
   ...partial,
 })
 
@@ -74,5 +78,29 @@ describe('fare list', () => {
     expect(view).not.toHaveProperty('plate')
     expect(view).not.toHaveProperty('isNew')
     expect(view).not.toHaveProperty('tier')
+    expect(view).not.toHaveProperty('wavVerified')
+  })
+
+  it('quotes a verified wheelchair-accessible vehicle only, at the same fare', () => {
+    const wav = candidate({
+      id: 'wav',
+      totalCents: 1200,
+      minutesUntilPickup: 4,
+      wheelchairAccessible: true,
+      wavVerified: true,
+    })
+    const pending = candidate({
+      id: 'pending',
+      totalCents: 800,
+      minutesUntilPickup: 3,
+      wheelchairAccessible: true,
+      wavVerified: false,
+    })
+    const plain = candidate({ id: 'plain', totalCents: 900, minutesUntilPickup: 5 })
+    const pool = [wav, pending, plain]
+    expect(listRides(pool, filters({ wheelchairAccessibleOnly: true })).map((option) => option.id)).toEqual(['wav'])
+    expect(listRides(pool, filters({ wheelchairAccessibleOnly: true }))[0]?.totalCents).toBe(1200)
+    const open = listRides(pool, filters())
+    expect(open.map((option) => option.id)).toEqual(['pending', 'plain', 'wav'])
   })
 })

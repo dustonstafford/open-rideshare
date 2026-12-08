@@ -55,6 +55,7 @@ describe('MockRideService', () => {
       minRating: null,
       includeNewDrivers: true,
       reviewsBeforeRated: 5,
+      wheelchairAccessibleOnly: false,
     } as const
     const cheap = listRides(opened.options, { ...base, mode: 'cheapest' })[0]
     const quick = listRides(opened.options, { ...base, mode: 'quickest' })[0]

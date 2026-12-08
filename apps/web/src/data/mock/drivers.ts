@@ -20,6 +20,12 @@ export interface DriverRecord {
   standby: boolean
   /** Added only when the rider confirms, so a changed fare can be accepted. */
   priceBumpCents: number
+  /** Ramp or lift. Off until the driver claims it. */
+  wheelchairAccessible?: boolean
+  /** Operator confirmation. A claim alone does not set this. */
+  wavVerified?: boolean
+  /** Folding wheelchair. On unless the driver turns it off. */
+  carriesFoldingWheelchair?: boolean
 }
 
 export const drivers: DriverRecord[] = [

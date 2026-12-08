@@ -5,6 +5,7 @@ import { appleMapsNavigate, googleMapsNavigate } from '../domain/navigation'
 import { driverVisibleRider } from '../domain/visibility'
 import { groupedHotspots, suggestDriverRates, type RateAssistantInput } from '../engine/stub'
 import { sampleEarnings, sampleHotspots, sampleRequests } from '../driver/samples'
+import { defaultVehicleAccess, setWheelchairAccessible, wavClaim, type VehicleAccess } from '../domain/vehicle'
 import { PrimaryButton } from './PrimaryButton'
 
 export type DriverView = 'home' | 'offer' | 'navigate' | 'trip' | 'earnings' | 'rates' | 'hotspots'
@@ -326,7 +327,9 @@ function RateAssistant({ onBack }: { onBack: () => void }) {
   const [input, setInput] = useState(starterRates)
   const [perMile, setPerMile] = useState<number | null>(null)
   const [perMinute, setPerMinute] = useState<number | null>(null)
+  const [vehicle, setVehicle] = useState<VehicleAccess>(defaultVehicleAccess)
   const suggestion = suggestDriverRates(input)
+  const claim = wavClaim(vehicle)
 
   function setNumber(key: keyof RateAssistantInput, value: string) {
     const parsed = Number(value)
@@ -338,6 +341,7 @@ function RateAssistant({ onBack }: { onBack: () => void }) {
     <section className="sheet" aria-labelledby="rates-title">
       <h1 id="rates-title">Rate assistant</h1>
       <p className="lede">Suggested from your costs. You can type a different rate.</p>
+      <VehicleAccessFields vehicle={vehicle} onChange={setVehicle} claim={claim} />
       <p className="note">
         Suggested {formatCents(suggestion.perMileCents)} per mile and {formatCents(suggestion.perMinuteCents)} per minute.
       </p>
@@ -378,6 +382,42 @@ function RateAssistant({ onBack }: { onBack: () => void }) {
         Back
       </button>
     </section>
+  )
+}
+
+function VehicleAccessFields({
+  vehicle,
+  onChange,
+  claim,
+}: {
+  vehicle: VehicleAccess
+  onChange: (next: VehicleAccess) => void
+  claim: ReturnType<typeof wavClaim>
+}) {
+  return (
+    <div className="filters">
+      <label className="switch-row">
+        <input
+          type="checkbox"
+          checked={vehicle.wheelchairAccessible}
+          onChange={(event) => onChange(setWheelchairAccessible(vehicle, event.target.checked))}
+        />
+        My car is wheelchair-accessible (ramp or lift)
+      </label>
+      {claim === 'pending' && (
+        <p className="note" role="status">
+          Pending verification. An operator confirms this at the vehicle inspection or during onboarding.
+        </p>
+      )}
+      <label className="switch-row">
+        <input
+          type="checkbox"
+          checked={vehicle.carriesFoldingWheelchair}
+          onChange={(event) => onChange({ ...vehicle, carriesFoldingWheelchair: event.target.checked })}
+        />
+        Carries a folding wheelchair
+      </label>
+    </div>
   )
 }
 

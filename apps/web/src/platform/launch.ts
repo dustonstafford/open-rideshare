@@ -45,6 +45,8 @@ export interface LaunchParams {
   driver: DriverStatus | null
   freeze: boolean
   receiptId: string | null
+  /** Demo: the rider asked for a verified wheelchair-accessible vehicle. */
+  wheelchairAccessibleOnly: boolean
 }
 
 const screens = new Set<DemoScreen>([
@@ -101,5 +103,6 @@ export function parseLaunchUrl(href: string): LaunchParams {
     driver,
     freeze: url.searchParams.get('freeze') === '1',
     receiptId: url.searchParams.get('receipt'),
+    wheelchairAccessibleOnly: url.searchParams.get('wav') === 'only',
   }
 }
