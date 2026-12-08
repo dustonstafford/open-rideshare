@@ -398,6 +398,23 @@ export function useRide(launch: LaunchParams) {
     applyTip(receiptId: string, tipCents: number) {
       return service.applyTip(receiptId, tipCents)
     },
+    async prefillSavedRide(pickupName: string, dropoffName: string) {
+      const pickupHits = await service.search(pickupName)
+      const dropoffHits = await service.search(dropoffName)
+      const pickup = pickupHits[0]
+      const dropoff = dropoffHits[0]
+      if (!pickup || !dropoff) return
+      const route = await service.route(pickup, dropoff)
+      setState((current) => ({
+        ...current,
+        pickup,
+        dropoff,
+        route: route.points,
+        phase: 'home',
+        trip: null,
+        notice: 'Filled in. Request the ride when you are ready.',
+      }))
+    },
     backToMap() {
       setState((current) => ({
         ...current,
@@ -429,9 +446,24 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
   }
 
   const screen = launch.screen
-  if (!screen || screen === 'signin' || screen === 'home' || screen === 'account' || screen === 'payment' || screen === 'help' || screen === 'history' || screen === 'receipt' || screen === 'rating' || screen === 'tip' || screen === 'onboarding' || screen === 'pending' || screen === 'driver') {
-    return state
-  }
+  const stayHome =
+    !screen ||
+    screen === 'signin' ||
+    screen === 'home' ||
+    screen === 'account' ||
+    screen === 'payment' ||
+    screen === 'help' ||
+    screen === 'history' ||
+    screen === 'receipt' ||
+    screen === 'rating' ||
+    screen === 'tip' ||
+    screen === 'onboarding' ||
+    screen === 'pending' ||
+    screen.startsWith('driver') ||
+    screen === 'stops' ||
+    screen === 'schedule' ||
+    screen === 'schedule-due'
+  if (stayHome) return state
 
   const now = demoClock(launch.freeze)
   const hits = await service.search('Lake Murray')

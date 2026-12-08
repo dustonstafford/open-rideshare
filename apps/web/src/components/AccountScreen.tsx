@@ -1,15 +1,16 @@
+import type { AppRole } from '../auth/roles'
 import type { Session } from '../auth/types'
 import type { ServiceSettings } from '../data/types'
 import type { ThemeChoice } from '../platform/launch'
 import type { NotifyPermission } from '../platform/browser'
-import { ModeToggle } from './ModeToggle'
 
 export function AccountScreen({
   appName,
   description,
   session,
-  mode,
-  onMode,
+  role,
+  onDriveWithUs,
+  onSwitchToDriving,
   theme,
   onTheme,
   settings,
@@ -28,8 +29,9 @@ export function AccountScreen({
   appName: string
   description: string
   session: Session
-  mode: 'rider' | 'driver'
-  onMode: (mode: 'rider' | 'driver') => void
+  role: AppRole
+  onDriveWithUs: () => void
+  onSwitchToDriving: () => void
   theme: ThemeChoice
   onTheme: (theme: ThemeChoice) => void
   settings: ServiceSettings
@@ -48,11 +50,24 @@ export function AccountScreen({
   return (
     <section className="sheet tall" aria-labelledby="account-title">
       <h1 id="account-title">Account & Settings</h1>
-      <ModeToggle mode={mode} onChange={onMode} />
-      <p className="fine">
-        Rider mode only needs a sign-in. The first switch to driver mode starts setup and waits for operator
-        approval.
-      </p>
+      {role === 'rider' && (
+        <button type="button" className="menu-row" onClick={onDriveWithUs}>
+          <span>Drive with us</span>
+          <small>Apply to drive</small>
+        </button>
+      )}
+      {role === 'pending_driver' && (
+        <p className="note" role="status">
+          Pending operator approval. You can't go online until your operator approves your profile, vehicle,
+          documents, and insurance.
+        </p>
+      )}
+      {role === 'driver' && (
+        <button type="button" className="menu-row" onClick={onSwitchToDriving}>
+          <span>Switch to driving</span>
+          <small>Driver home</small>
+        </button>
+      )}
       <h2>Profile</h2>
       <p className="profile">
         <strong>{session.name}</strong>

@@ -10,12 +10,12 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
-    languageOptions: {
-      globals: globals.browser,
-    },
     plugins: {
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
+    },
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
     },
     rules: {
       ...reactHooks.configs.recommended.rules,

@@ -9,6 +9,8 @@ export function HomeCard({
   onChangePickup,
   onChooseDropoff,
   onRequest,
+  onAddStops,
+  onSchedule,
 }: {
   pickup: Place | null
   dropoff: Place | null
@@ -16,6 +18,8 @@ export function HomeCard({
   onChangePickup: () => void
   onChooseDropoff: () => void
   onRequest: () => void
+  onAddStops: () => void
+  onSchedule: () => void
 }) {
   return (
     <section className="sheet" aria-labelledby="where-title">
@@ -46,6 +50,14 @@ export function HomeCard({
           Request ride
         </PrimaryButton>
       )}
+      <div className="link-row">
+        <button type="button" onClick={onAddStops}>
+          Add stops
+        </button>
+        <button type="button" onClick={onSchedule}>
+          Schedule
+        </button>
+      </div>
     </section>
   )
 }
