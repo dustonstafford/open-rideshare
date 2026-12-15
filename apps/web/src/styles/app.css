@@ -418,6 +418,19 @@ img { max-width: 100%; }
 }
 .text-btn.danger, .danger { color: var(--danger); }
 .back-link { margin-bottom: 4px; }
+.match-photos { display: flex; gap: 12px; align-items: flex-end; margin: 8px 0 4px; }
+.match-photo { margin: 0; min-width: 0; }
+.match-photo img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
+}
+.match-photo.driver img { border-radius: 50%; }
+.match-photo.vehicle img { width: 168px; }
+.match-photo figcaption { margin-top: 4px; font-size: 13px; font-weight: 650; }
 .plate {
   display: inline-flex;
   min-height: 36px;

@@ -147,7 +147,7 @@ The charge is the driver's per-mile rate times the miles of that drive, plus the
 
 A far driver costs more, so the cheapest options are usually the closest drivers. Across the network, that cuts driving with no rider in the car.
 
-Whether the return drive also charges per minute is still open. See [open question 16](../OPEN_QUESTIONS.md).
+The return drive is also charged per minute, for the extra time only. That is [question 16](../OPEN_QUESTIONS.md).
 
 ## Return empty drive
 
@@ -163,9 +163,9 @@ Example: the driver starts 8 miles out, and the dropoff is 10 miles out. The rid
 
 A driver who started inside the zone is unchanged. The booking distance is 0, so a dropoff outside the zone is the whole drive back to the nearest edge. A dropoff inside the zone has no return charge.
 
-Whether the return is charged per mile only, or per mile plus per minute, is open. The pickup drive is already both. See [open question 16](../OPEN_QUESTIONS.md). If a time part is charged, it uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the booking distance, not the full drive to the zone.
+The return is charged per mile and per minute. Both use the driver's own rates. The time part uses this same extra-only rule. The predicted time is for the extra distance, the drive from the dropoff back to the booking distance, not the full drive to the zone. See [question 16](../OPEN_QUESTIONS.md).
 
-[Return hold](RETURN_HOLD.md) assumes a time part exists, so partial pay has a minute side to measure. That assumption is not confirmed.
+[Return hold](RETURN_HOLD.md) uses that time part, so partial pay has a minute side to measure.
 
 Heading home is a driver switch. When it is on, the target is the driver's saved home address instead of the zone. The same extra-distance rule is measured to home. See [Driver flow](DRIVER_FLOW.md).
 
@@ -198,13 +198,13 @@ Monthly costs each have their own line: car payment, personal insurance, phone a
 
 ### Take-home profit and tax
 
-The hourly amount the driver enters is take-home. It is grossed up before it is divided by 60:
+The hourly amount the driver enters is take-home. It is grossed up with Schedule SE before it is divided by 60. That is [question 99](../OPEN_QUESTIONS.md).
 
-pre-tax hourly cents = take-home hourly cents × 1,000,000 ÷ (1,000,000 − self-employment ppm − income-tax ppm)
+Net profit is multiplied by 92.35%. Social Security is 12.4% of that net amount, only up to the wage base that W-2 Social Security wages have not already filled. Medicare is 2.9% of the whole net amount. Additional Medicare is 0.9% of the amount by which net earnings plus Medicare wages exceed the threshold. Half of the Social Security and Medicare tax, not Additional Medicare, is deducted before income tax. Income tax is the percentage the driver types. The default is 0%. The assistant does not estimate it. An income-tax rate of 100% or more is rejected, and so is a rate that leaves no take-home after self-employment tax.
 
-The self-employment default is 15.3% (153,000 ppm). That is 12.4% Social Security plus 2.9% Medicare. The IRS page "Self-employment tax (Social Security and Medicare taxes)" was reviewed November 27, 2026: [https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes](https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes). The driver can change the percentage. Income tax is the percentage the driver types. The default is 0%. The assistant does not estimate it. A combined rate of 100% or more is rejected.
+For 2026 the Social Security wage base is $184,500. The default Additional Medicare threshold is $200,000, for single, head of household, and qualifying surviving spouse. Married filing jointly is $250,000. Married filing separately is $125,000. Net earnings under $400 are not taxed when the amount is a tax year. One hour is not treated as a year under $400. When the driver enters the online hours they expect this year, the wage base and Additional Medicare apply to that year. When they leave it blank, the suggestion assumes the year stays under the wage base and under the $200,000 threshold. Passing a self-employment rate of 0 skips self-employment tax. Any other rate is not a flat percentage. The assistant uses Schedule SE.
 
-This gross-up uses those percentages on the whole hourly amount. It does not multiply net earnings by 92.35% the way Schedule SE does, it does not deduct half of the self-employment tax, and it does not stop the Social Security part at the wage base. For 2026 that wage base is $184,500, and Additional Medicare is 0.9% above the thresholds on Form 8959. Schedule SE is [https://www.irs.gov/pub/irs-pdf/f1040sse.pdf](https://www.irs.gov/pub/irs-pdf/f1040sse.pdf). Whether a later version should apply those steps is [question 99](../OPEN_QUESTIONS.md). This is not tax advice.
+The IRS page "Self-employment tax (Social Security and Medicare taxes)" was reviewed November 27, 2026: [https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes](https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes). Schedule SE is [https://www.irs.gov/pub/irs-pdf/f1040sse.pdf](https://www.irs.gov/pub/irs-pdf/f1040sse.pdf). Additional Medicare is Form 8959, [https://www.irs.gov/pub/irs-pdf/f8959.pdf](https://www.irs.gov/pub/irs-pdf/f8959.pdf). The deductible half of the self-employment tax, not including Additional Medicare, is on Schedule 1 (Form 1040), [https://www.irs.gov/pub/irs-pdf/f1040s1.pdf](https://www.irs.gov/pub/irs-pdf/f1040s1.pdf). This is not tax advice.
 
 The IRS business standard mileage rate is shown on the screen and is not used in the math. It is a deduction on a tax return. From January 1 through June 30, 2026 the business rate was 72.5 cents a mile (Notice 2026-10). From July 1 through December 31, 2026 it is 76 cents a mile (Announcement 2026-11, Internal Revenue Bulletin 2026-29). The rate page is [https://www.irs.gov/tax-professionals/standard-mileage-rates](https://www.irs.gov/tax-professionals/standard-mileage-rates). The bulletin is [https://www.irs.gov/irb/2026-29_IRB](https://www.irs.gov/irb/2026-29_IRB). This is not tax advice.
 
@@ -239,10 +239,12 @@ select
   case when count(*) >= 10 then percentile_cont(0.75) within group (order by per_minute_microcents) end as per_minute_p75
 from published_rates
 where area_id = $1
-  and driver_id <> $2;
+  and driver_id <> $2
+  and distance_miles <= 25
+  and published_at >= now() - interval '90 days';
 ```
 
-What "nearby" means, and how fresh a published rate must be, is [question 101](../OPEN_QUESTIONS.md). The screen still hides a sample under 10 even if a query returned the percentiles.
+Nearby means other drivers within 25 miles. Only a rate published in the last 90 days counts. That is [question 101](../OPEN_QUESTIONS.md). The screen still hides a sample under 10 even if a query returned the percentiles.
 
 ## Showing the cost
 
@@ -258,5 +260,5 @@ The breakdown, the suggested per-mile rate, the suggested per-minute rate, and t
 - [Payments](PAYMENTS.md) — the card fee on a short ride
 - [Regional rules](REGIONAL_RULES.md) — operator floors on the driver's rates, and the Proposition 22 description
 - [Cancellation](CANCELLATION.md) — who is charged when a trip is cancelled
-- [Open questions](../OPEN_QUESTIONS.md) — whether the return charges per minute, and whether it uses a separate rate
+- [Open questions](../OPEN_QUESTIONS.md) — whether the return uses a separate rate
 - [Decisions](../DECISIONS.md)

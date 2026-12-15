@@ -22,7 +22,7 @@ A driver can be booked partway through the drive back, while the driver is outsi
 
 The place where that booking happens is the booking point. It counts as the closest point reached on the return. The first rider pays the partial return for progress up to that point. Partial pay is in [Return hold](RETURN_HOLD.md). The part of the return charge that is not earned is released to the first rider.
 
-The next rider pays the empty drive from the booking point to their pickup. That is the pickup empty drive on the next quote. It is not measured from the earlier dropoff. It is charged per mile and per minute at the driver's own rates, the same as any other pickup drive. Whether the return the first rider already started also charges per minute is [open question 16](../OPEN_QUESTIONS.md).
+The next rider pays the empty drive from the booking point to their pickup. That is the pickup empty drive on the next quote. It is not measured from the earlier dropoff. It is charged per mile and per minute at the driver's own rates, the same as any other pickup drive. The return the first rider already started is also charged per minute, for the extra time only. That is [question 16](../OPEN_QUESTIONS.md).
 
 ## See also
 

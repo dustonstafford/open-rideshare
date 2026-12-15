@@ -34,7 +34,10 @@ describe('rate assistant', () => {
   it('keeps Use suggestion from turning the minimum on, then accepts it separately', () => {
     render(<RateAssistant demo onBack={() => undefined} />)
     fillSample()
-    expect(screen.getByText(/Suggested \$0\.450 per mile and \$0\.418 per minute/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Self-employment tax percent')).toBeNull()
+    expect(screen.getByLabelText('Online hours you expect this year')).toBeInTheDocument()
+    expect(screen.getAllByText(/Schedule SE/).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Suggested \$0\.450 per mile and \$0\.408 per minute/)).toBeInTheDocument()
     expect(screen.getByText(/Suggested minimum \$3\.25/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Use suggestion' }))
     expect(screen.getByText(/Minimum fare is off/)).toBeInTheDocument()

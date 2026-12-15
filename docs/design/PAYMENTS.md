@@ -22,7 +22,7 @@ Two Connect models are on the [Connect pricing page](https://stripe.com/connect/
 
 Card processing [starts at 2.9% plus 30 cents](https://stripe.com/pricing) per successful domestic card charge. International cards and currency conversion add more. Those add-ons are on the same page.
 
-Payout timing is an operator setting. The default is one batched payout a day. A payout per ride would pay the 0.25% plus 25 cents again on every ride. A daily batch pays it once.
+Payout timing is an operator setting. The default releases each ride's driver or fleet payout 3 days after the ride. The operator can change that hold length. Who bears a processor payout fee is [question 108](../OPEN_QUESTIONS.md). A chargeback or dispute that arrives after the hold releases is [question 107](../OPEN_QUESTIONS.md).
 
 ## Short rides
 

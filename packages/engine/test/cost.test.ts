@@ -241,6 +241,22 @@ describe('shared costs and true-up', () => {
       frontLoadRidesRemaining: 5,
     })
     expect(front.collectedCents).toBe(400)
+    const uncapped = collectFixedCost({
+      balanceCents: 10_000,
+      capCents: null,
+      usageChargeCents: 100,
+      frontLoadRidesRemaining: 5,
+    })
+    expect(uncapped.collectedCents).toBe(2000)
+    expect(uncapped.remainingCents).toBe(8000)
+    const openNudge = rideCountNudge({
+      fixedCostCents: 1000,
+      ridesSoFar: 1,
+      reductionCents: 100,
+      periodName: 'month',
+      capCents: null,
+    })
+    expect(openNudge.perRideNowCents).toBe(1000)
     const nudge = rideCountNudge({
       fixedCostCents: 1000,
       ridesSoFar: 1,

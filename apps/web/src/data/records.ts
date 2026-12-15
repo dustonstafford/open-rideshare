@@ -91,6 +91,10 @@ export interface BookedDriverRecord {
   model: string
   color: string
   plate: string
+  /** Empty until the driver uploads a photo. Shown only after a match. */
+  driverPhotoPath: string
+  /** Empty until the driver uploads a photo. Shown only after a match. */
+  vehiclePhotoPath: string
 }
 
 export type StoredReceipt = Receipt

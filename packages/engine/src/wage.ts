@@ -1,5 +1,6 @@
 import { EngineError } from './errors.js'
 import {
+  assertInt,
   assertNonNegativeInt,
   MICROCENTS_PER_CENT,
   mileChargeMicro,
@@ -104,4 +105,117 @@ export function referenceFloor(input: {
     micro += mileChargeMicro(area.engagedMileMicrocents, ride.engagedMilliMiles)
   }
   return { floorCents: Number(roundDivHalfAway(micro, BigInt(MICROCENTS_PER_CENT))) }
+}
+
+/**
+ * One closed engaged interval for one driver.
+ * Miles are the miles driven while this interval was open.
+ */
+export interface EngagedSpan {
+  rideId: string
+  driverId: string
+  startMs: number
+  endMs: number
+  engagedMilliMiles: number
+}
+
+/** Seconds and miles that count toward the wage floor. Overlap has already been removed. */
+export interface WageFloorEngaged {
+  rideId: string
+  driverId: string
+  engagedSeconds: number
+  engagedMilliMiles: number
+}
+
+/**
+ * A chained accept overlaps the trip already underway.
+ * The wage floor counts that overlap once.
+ * The earlier span keeps the overlapping minutes and its own miles.
+ * A later span keeps only the time after the earlier span ends, and the same share of its miles.
+ * Miles on a span are treated as spread evenly across that span.
+ * Spans for different drivers do not affect each other.
+ */
+export function engagedForWageFloor(spans: readonly EngagedSpan[]): WageFloorEngaged[] {
+  const uniqueMs = spans.map(() => 0)
+  const groups = new Map<string, number[]>()
+  spans.forEach((span, index) => {
+    assertInt(span.startMs, 'startMs')
+    assertInt(span.endMs, 'endMs')
+    assertNonNegativeInt(span.engagedMilliMiles, 'engagedMilliMiles')
+    if (!span.rideId || !span.driverId) {
+      throw new EngineError('BAD_INPUT', 'engaged span needs a ride and a driver')
+    }
+    if (span.endMs < span.startMs) {
+      throw new EngineError('BAD_INPUT', 'engaged span ends before it starts')
+    }
+    if (span.endMs === span.startMs && span.engagedMilliMiles !== 0) {
+      throw new EngineError('BAD_INPUT', 'a zero-length engaged span cannot carry miles')
+    }
+    const list = groups.get(span.driverId) ?? []
+    list.push(index)
+    groups.set(span.driverId, list)
+  })
+  for (const indexes of groups.values()) accrueDriver(spans, indexes, uniqueMs)
+  return spans.map((span, index) => {
+    const spanMs = span.endMs - span.startMs
+    const kept = uniqueMs[index] ?? 0
+    const miles =
+      spanMs === 0
+        ? 0
+        : Number(roundDivHalfAway(BigInt(span.engagedMilliMiles) * BigInt(kept), BigInt(spanMs)))
+    return {
+      rideId: span.rideId,
+      driverId: span.driverId,
+      engagedSeconds: Number(roundDivHalfAway(BigInt(kept), 1000n)),
+      engagedMilliMiles: miles,
+    }
+  })
+}
+
+function accrueDriver(spans: readonly EngagedSpan[], indexes: readonly number[], uniqueMs: number[]): void {
+  const points: { ms: number; kind: 'end' | 'start'; index: number }[] = []
+  for (const index of indexes) {
+    const span = spans[index]
+    if (!span) continue
+    points.push({ ms: span.startMs, kind: 'start', index })
+    points.push({ ms: span.endMs, kind: 'end', index })
+  }
+  points.sort((a, b) => a.ms - b.ms || (a.kind === b.kind ? 0 : a.kind === 'end' ? -1 : 1))
+  const open = new Set<number>()
+  let cursor = points[0]?.ms ?? 0
+  let i = 0
+  while (i < points.length) {
+    const ms = points[i]?.ms ?? cursor
+    if (ms > cursor && open.size > 0) {
+      const owner = ownerIndex(spans, open)
+      uniqueMs[owner] = (uniqueMs[owner] ?? 0) + (ms - cursor)
+    }
+    cursor = ms
+    while (i < points.length && points[i]?.ms === ms && points[i]?.kind === 'end') {
+      open.delete(points[i]?.index ?? -1)
+      i += 1
+    }
+    while (i < points.length && points[i]?.ms === ms && points[i]?.kind === 'start') {
+      const index = points[i]?.index
+      if (index !== undefined) open.add(index)
+      i += 1
+    }
+  }
+}
+
+function ownerIndex(spans: readonly EngagedSpan[], open: ReadonlySet<number>): number {
+  let best = -1
+  for (const index of open) {
+    if (best < 0) {
+      best = index
+      continue
+    }
+    const span = spans[index]
+    const current = spans[best]
+    if (!span || !current) continue
+    if (span.startMs < current.startMs || (span.startMs === current.startMs && span.rideId < current.rideId)) {
+      best = index
+    }
+  }
+  return best
 }

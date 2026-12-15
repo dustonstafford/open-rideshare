@@ -11,7 +11,11 @@ export const EXAMPLE_STRIPE_US_CARD_PROCESSING = {
   fixedCents: 30,
 } as const
 
-export type PayoutTiming = 'daily_batch' | 'weekly_batch' | 'manual'
+export type PayoutTiming = 'after_hold' | 'daily_batch' | 'weekly_batch' | 'manual'
+
+/** Inclusive bounds on reviews before a person is no longer new. Default 5. */
+export const NEW_USER_REVIEW_COUNT_MIN = 1
+export const NEW_USER_REVIEW_COUNT_MAX = 20
 
 /** Hard cap on the optional operator margin. 50_000 ppm = 5% of the fare before the margin. */
 export const OPERATOR_MARGIN_CAP_PPM = 50_000
@@ -41,16 +45,19 @@ export interface EngineConfig {
 
   insuranceModuleEnabled: boolean
 
-  /** Open question 16. The pickup drive is always per mile and per minute. */
+  /** The pickup drive and the extra return time are charged per minute. */
   returnChargesPerMinute: boolean
   /** Thousandths of k. 2000 = 2. Allowed 1250..4000. */
   returnPayKMilli: number
   /** Traffic cushion in ppm of predicted return time. Default 0 until the operator sets one. */
   trafficCushionPpm: number
 
-  /** Open question 53. Cents of per-driver fixed cost allowed on one ride. */
-  perRideFixedCostCapCents: number
-  /** Open question 40. First rides that front-load an onboarding balance. */
+  /**
+   * Cents of per-driver fixed cost or carried balance allowed on one ride.
+   * Null means no cap.
+   */
+  perRideFixedCostCapCents: number | null
+  /** First rides that front-load an onboarding balance. Default 5. */
   onboardingFrontLoadRides: number
   /** Open question 39. Relative cap on a rate move, in ppm. 250_000 = 25%. */
   trueUpMaxRelativeChangePpm: number
@@ -78,7 +85,7 @@ export interface EngineConfig {
   hotspotMinDistinctRiders: number
   hotspotMinUnmet: number
 
-  /** Reviews before an average is shown or used. Default 5. */
+  /** Reviews before a person is no longer new. Default 5, from 1 to 20. */
   minimumReviewsForRating: number
 
   tipsEnabled: boolean
@@ -102,7 +109,16 @@ export interface EngineConfig {
    */
   offAppCancelFeeCents: number | null
 
-  /** Recorded for the operator. The engine does not move money. */
+  /**
+   * Days after the ride before that ride's driver or fleet payout is released.
+   * The operator can set another length. Default 3. The engine does not move money.
+   */
+  payoutHoldDays: number
+
+  /**
+   * Recorded for the operator. The default releases each ride after `payoutHoldDays`.
+   * The engine does not move money.
+   */
   payoutTiming: PayoutTiming
 
   /** Seconds without a GPS fix before a segment is filled from the route. */
@@ -127,10 +143,10 @@ export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
   ceilingPerMinuteMicrocents: null,
   earningsPeriodDays: null,
   insuranceModuleEnabled: false,
-  returnChargesPerMinute: false,
+  returnChargesPerMinute: true,
   returnPayKMilli: 2000,
   trafficCushionPpm: 0,
-  perRideFixedCostCapCents: 500,
+  perRideFixedCostCapCents: null,
   onboardingFrontLoadRides: 5,
   trueUpMaxRelativeChangePpm: 250_000,
   trueUpSpreadPeriods: 3,
@@ -150,7 +166,8 @@ export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
   operatorMarginPpm: 0,
   cardProcessing: null,
   offAppCancelFeeCents: null,
-  payoutTiming: 'daily_batch',
+  payoutHoldDays: 3,
+  payoutTiming: 'after_hold',
   gpsGapSeconds: 30,
   gpsMaxSpeedMps: 45,
   bestMatchCentsPerSecondOfWait: 1,
@@ -199,7 +216,10 @@ export function validateConfig(config: EngineConfig): void {
     throw new EngineError('K_OUT_OF_RANGE', 'return pay k must be from 1.25 to 4')
   }
   assertNonNegativeInt(config.trafficCushionPpm, 'trafficCushionPpm')
-  assertNonNegativeInt(config.perRideFixedCostCapCents, 'perRideFixedCostCapCents')
+  if (config.perRideFixedCostCapCents !== null) {
+    assertNonNegativeInt(config.perRideFixedCostCapCents, 'perRideFixedCostCapCents')
+  }
+  assertNonNegativeInt(config.payoutHoldDays, 'payoutHoldDays')
   if (config.onboardingFrontLoadRides < 1) {
     throw new EngineError('BAD_CONFIG', 'onboarding front-load rides must be at least 1')
   }
@@ -233,8 +253,11 @@ export function validateConfig(config: EngineConfig): void {
   if (config.hotspotMinDistinctRiders < 1) {
     throw new EngineError('BAD_CONFIG', 'distinct rider minimum must be at least 1')
   }
-  if (config.minimumReviewsForRating < 1) {
-    throw new EngineError('BAD_CONFIG', 'minimum reviews must be at least 1')
+  if (
+    config.minimumReviewsForRating < NEW_USER_REVIEW_COUNT_MIN ||
+    config.minimumReviewsForRating > NEW_USER_REVIEW_COUNT_MAX
+  ) {
+    throw new EngineError('BAD_CONFIG', 'reviews before a user is no longer new must be from 1 to 20')
   }
   if (config.cardProcessing) {
     assertNonNegativeInt(config.cardProcessing.ppm, 'cardProcessing.ppm')

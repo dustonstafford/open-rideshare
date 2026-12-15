@@ -28,14 +28,15 @@ describe('settings', () => {
     expect(DEFAULT_MATCHING_SETTINGS.maxSearchRadiusMeters).toBeNull()
     expect(DEFAULT_MATCHING_SETTINGS.maxFallbacks).toBeNull()
     expect(DEFAULT_MATCHING_SETTINGS.riderNoShowWaitSeconds).toBe(300)
-    expect(DEFAULT_MATCHING_SETTINGS.driverNoShowStartSeconds).toBe(120)
-    expect(DEFAULT_MATCHING_SETTINGS.driverNoShowSlipSeconds).toBeNull()
+    expect(DEFAULT_MATCHING_SETTINGS.driverNoShowStartSeconds).toBe(180)
+    expect(DEFAULT_MATCHING_SETTINGS.driverNoShowSlipSeconds).toBe(600)
+    expect(DEFAULT_MATCHING_SETTINGS.standbyNoticeLimit).toBe(3)
     expect(DEFAULT_MATCHING_SETTINGS.maxLocationAgeSeconds).toBe(30)
     expect(DEFAULT_MATCHING_SETTINGS.cancelsBeforeOffline).toBe(2)
     expect(DEFAULT_MATCHING_SETTINGS.offAppCancelFeeCents).toBeNull()
     expect(DEFAULT_MATCHING_SETTINGS.operatorMarginPpm).toBe(0)
     expect(DEFAULT_MATCHING_SETTINGS.card).toBeNull()
-    expect(DEFAULT_MATCHING_SETTINGS.returnChargesPerMinute).toBe(false)
+    expect(DEFAULT_MATCHING_SETTINGS.returnChargesPerMinute).toBe(true)
     expect(DEFAULT_MATCHING_SETTINGS.minimumReviews).toBe(5)
   })
 
@@ -43,6 +44,9 @@ describe('settings', () => {
     expect(() => resolveSettings({ declineGraceSeconds: -1 })).toThrow(MatchingError)
     expect(() => resolveSettings({ cancelsBeforeOffline: 0 })).toThrow(MatchingError)
     expect(() => resolveSettings({ card: { ppm: 1_000_000, fixedCents: 0 } })).toThrow(MatchingError)
+    expect(() => resolveSettings({ minimumReviews: 0 })).toThrow(MatchingError)
+    expect(() => resolveSettings({ minimumReviews: 21 })).toThrow(MatchingError)
+    expect(() => resolveSettings({ standbyNoticeLimit: 0 })).toThrow(MatchingError)
   })
 
   it('keeps an explicit null and fills an omitted key', () => {

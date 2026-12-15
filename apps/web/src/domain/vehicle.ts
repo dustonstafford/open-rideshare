@@ -5,9 +5,15 @@ export interface VehicleAccess {
   wheelchairAccessible: boolean
   /** An operator confirmed the ramp or lift at inspection or onboarding. */
   wavVerified: boolean
-  /** A folding wheelchair fits in a standard car. On until the driver turns it off. */
+  /**
+   * The driver can carry and help stow the rider's own folding wheelchair.
+   * On until the driver turns it off. Not required of every car.
+   */
   carriesFoldingWheelchair: boolean
 }
+
+/** No rule in this product requires every car to carry a folding wheelchair. The flag stays. */
+export const FOLDING_WHEELCHAIR_REQUIRED = false
 
 export type WavClaim = 'off' | 'pending' | 'verified'
 
