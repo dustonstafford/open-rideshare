@@ -1,3 +1,4 @@
+import { DEFAULT_ENGINE_CONFIG, type PayoutTiming } from './config.js'
 import { EngineError } from './errors.js'
 
 export type PayeeKind = 'driver' | 'fleet'
@@ -5,14 +6,14 @@ export type PayeeKind = 'driver' | 'fleet'
 /**
  * What the operator collects, what it keeps, and what it pays out.
  * Money is integer cents.
- * The payout runs when that collection succeeds. It is not a daily or weekly batch.
+ * `payout` is the operator's driver payout timing. A fleet uses that same setting.
  */
 export interface FareCollection {
   collectedCents: number
   operatorFeeCents: number
   payeeCents: number
   payee: PayeeKind
-  payout: 'on_payment'
+  payout: PayoutTiming
 }
 
 export interface BreakdownBill {
@@ -33,12 +34,13 @@ function wholeCents(value: number, name: string): void {
 /**
  * The operator collects the fare, keeps the operator fee, and pays the rest
  * to the driver or the fleet. A self-driving trip uses the self-driving fee.
- * The payout is requested in the same step as a successful collection.
+ * The payout timing is the driver setting. A fleet does not have its own.
  */
 export function collectFare(input: {
   collectedCents: number
   operatorFeeCents: number
   payee: PayeeKind
+  payoutTiming?: PayoutTiming
 }): FareCollection {
   wholeCents(input.collectedCents, 'collectedCents')
   wholeCents(input.operatorFeeCents, 'operatorFeeCents')
@@ -50,7 +52,7 @@ export function collectFare(input: {
     operatorFeeCents: input.operatorFeeCents,
     payeeCents: input.collectedCents - input.operatorFeeCents,
     payee: input.payee,
-    payout: 'on_payment',
+    payout: input.payoutTiming ?? DEFAULT_ENGINE_CONFIG.payoutTiming,
   }
 }
 

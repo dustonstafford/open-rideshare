@@ -20,7 +20,7 @@ Resolved. Peer-to-peer was dropped. Each operator runs a server, and the rider a
 
 ## 4. How do payments work?
 
-Partly decided. The operator is the payment middleman through Stripe Connect. The operator's account is the platform account. Each driver is a connected account, and a fleet is paid through the same collection. The processor collects what the rider pays and pays the driver or the fleet. The driver's fare stays separate from a pass-through the rider pays. Drivers and fleets are paid when the rider's payment succeeds. A daily batch and a weekly batch are not the payout. The app calls four payment operations, and Stripe Connect is the default implementation. Another provider can implement the same operations. The card fee on a short ride is accepted and passed to the rider. See [Payments](design/PAYMENTS.md). A chargeback or a refund after that payout is [question 108](#108-how-is-a-chargeback-or-a-refund-handled-after-the-payout). The processor fee for paying out immediately is [question 109](#109-who-pays-the-processor-fee-for-paying-out-immediately). The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). Whether the operator may instead hold rider funds and pay drivers from the operator's own account is question 59. That question needs a lawyer.
+Partly decided. The operator is the payment middleman through Stripe Connect. The operator's account is the platform account. Each driver is a connected account, and a fleet is paid through the same collection. The processor collects what the rider pays and pays the driver or the fleet. The driver's fare stays separate from a pass-through the rider pays. Payout timing is an operator setting, and a fleet uses that same setting. The default is one batched payout a day. The app calls four payment operations, and Stripe Connect is the default implementation. Another provider can implement the same operations. The card fee on a short ride is accepted and passed to the rider. See [Payments](design/PAYMENTS.md). A chargeback or a refund after that payout is [question 108](#108-how-is-a-chargeback-or-a-refund-handled-after-the-payout). Who pays the processor fee on a payout is [question 109](#109-who-pays-the-processor-fee-on-a-payout). The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). Whether the operator may instead hold rider funds and pay drivers from the operator's own account is question 59. That question needs a lawyer.
 
 ## 5. How do trust and safety work?
 
@@ -525,15 +525,15 @@ Resolved. There is no extra cap. The filtered list is the limit, and the default
 
 ## 107. How do fleets get paid?
 
-Resolved. The operator collects the rider's fare, deducts the self-driving operator fee, and pays the rest to the fleet when that payment succeeds. See [Decisions](DECISIONS.md#fleet-pay).
+Resolved. The operator collects the rider's fare, deducts the self-driving operator fee, and pays the rest to the fleet on the same payout timing setting as a driver. See [Decisions](DECISIONS.md#fleet-pay).
 
 ## 108. How is a chargeback or a refund handled after the payout?
 
-Not decided. Drivers and fleets are paid when the rider's payment succeeds. What happens when that card payment is charged back, or when a refund is due after the payout has gone out, is not chosen.
+Not decided. A fleet uses the same payout timing as a driver. What happens when a card payment is charged back, or when a refund is due after the payout has gone out, is not chosen.
 
-## 109. Who pays the processor fee for paying out immediately?
+## 109. Who pays the processor fee on a payout?
 
-Not decided. Paying out when the rider's payment succeeds can cost more than a batched payout. On Stripe's published platform-pricing schedule, a payout is 0.25% plus 25 cents, and that figure is not a quote. Whether that fee is passed to the rider, taken from the driver or the fleet, or left with the operator is not chosen.
+Not decided. Drivers and fleets use the same payout timing setting. On Stripe's published platform-pricing schedule, a payout is 0.25% plus 25 cents, and that figure is not a quote. Whether that fee is passed to the rider, taken from the driver or the fleet, or left with the operator is not chosen.
 
 ## Lawyer questions
 

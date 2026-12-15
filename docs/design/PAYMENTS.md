@@ -22,7 +22,7 @@ Two Connect models are on the [Connect pricing page](https://stripe.com/connect/
 
 Card processing [starts at 2.9% plus 30 cents](https://stripe.com/pricing) per successful domestic card charge. International cards and currency conversion add more. Those add-ons are on the same page.
 
-Drivers and fleets are paid when the rider's payment succeeds. A daily batch and a weekly batch are not the payout. A payout on each successful payment can include the 0.25% plus 25 cents again. Who pays that fee is [question 109](../OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](../OPEN_QUESTIONS.md).
+Payout timing is an operator setting. The default is one batched payout a day. A fleet uses that same setting. A payout per ride would pay the 0.25% plus 25 cents again on every ride. A daily batch pays it once. Who pays that fee is [question 109](../OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](../OPEN_QUESTIONS.md).
 
 ## Short rides
 

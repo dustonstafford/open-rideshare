@@ -157,13 +157,13 @@ These are the choices the code makes so a fleet can run. The settled batch is al
 15. The operator fee for a self-driving trip is its own integer-cent setting. When it is unset, the trip uses the human-trip operator fee. Zero adds no line.
 16. A rider complaint about a self-driving trip starts with the fleet. The operator can take it over.
 17. A fleet reports a crash or other incident to the operator within 24 hours. The operator fleet page lists incidents and flags a report that is later than that.
-18. The fleet dashboard shows cars online, active trips, completed trip totals, incidents, ratings, and the same hot areas a driver sees once 5 or more riders are there. The operator collects the rider's fare, deducts the self-driving operator fee, and pays the rest to the fleet when that payment succeeds. A human driver is paid the same way, with the human-trip fee. A breakdown replacement is recorded against the fleet. `none` still sets the informational label and does not call an agency.
+18. The fleet dashboard shows cars online, active trips, completed trip totals, incidents, ratings, and the same hot areas a driver sees once 5 or more riders are there. The operator collects the rider's fare, deducts the self-driving operator fee, and pays the rest to the fleet on the same payout timing setting as a human driver. A human driver is paid the rest after the human-trip fee, on that same setting. A breakdown replacement is recorded against the fleet. `none` still sets the informational label and does not call an agency.
 19. Before the first driverless ride, the rider sees a screen that says the vehicle is driverless, shows a photo, and requires an agree tap. The time of that tap is stored. Booking a self-driving car is blocked until then. One agreement covers later driverless trips.
 20. A rider cancels a driverless trip under the same rules as a human trip. A fleet cancel after accept is one automatic star on the fleet. A decline inside the accept window is not.
 
 ## Open questions
 
-Which operator's permit and insurance cover a waiting, unbooked car stays [question 94](OPEN_QUESTIONS.md). How long a fleet location point is kept, and who may see it, stays [question 98](OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](OPEN_QUESTIONS.md). Who pays the processor fee for paying out immediately is [question 109](OPEN_QUESTIONS.md).
+Which operator's permit and insurance cover a waiting, unbooked car stays [question 94](OPEN_QUESTIONS.md). How long a fleet location point is kept, and who may see it, stays [question 98](OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](OPEN_QUESTIONS.md). Who pays the processor fee on a payout is [question 109](OPEN_QUESTIONS.md).
 
 ## Draft schema
 

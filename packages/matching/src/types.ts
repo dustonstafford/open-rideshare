@@ -1,4 +1,4 @@
-import type { CancellationResult, LatLng, MatchMode, PersonRating, Quote, RateLine } from '@open-rideshare/engine'
+import type { CancellationResult, LatLng, MatchMode, PayoutTiming, PersonRating, Quote, RateLine } from '@open-rideshare/engine'
 
 export type { CancellationResult, LatLng, MatchMode, PersonRating, Quote, RateLine }
 
@@ -232,13 +232,13 @@ export interface PendingStop {
 
 export type FleetTrack = 'none' | 'offered' | 'kept' | 'closed'
 
-/** The operator collects this fare and pays the rest when that collection succeeds. */
+/** The operator collects this fare and pays the rest on the driver payout timing setting. */
 export interface FareCollection {
   collectedCents: number
   operatorFeeCents: number
   payeeCents: number
   payee: 'driver' | 'fleet'
-  payout: 'on_payment'
+  payout: PayoutTiming
 }
 
 /**

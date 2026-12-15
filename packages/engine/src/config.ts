@@ -11,8 +11,7 @@ export const EXAMPLE_STRIPE_US_CARD_PROCESSING = {
   fixedCents: 30,
 } as const
 
-/** The driver or the fleet is paid when the rider's payment succeeds. */
-export type PayoutTiming = 'on_payment'
+export type PayoutTiming = 'daily_batch' | 'weekly_batch' | 'manual'
 
 /** Hard cap on the optional operator margin. 50_000 ppm = 5% of the fare before the margin. */
 export const OPERATOR_MARGIN_CAP_PPM = 50_000
@@ -103,10 +102,7 @@ export interface EngineConfig {
    */
   offAppCancelFeeCents: number | null
 
-  /**
-   * Drivers and fleets are paid when the rider's payment succeeds.
-   * The engine records that timing. It does not move money.
-   */
+  /** Recorded for the operator. Drivers and fleets share this setting. The engine does not move money. */
   payoutTiming: PayoutTiming
 
   /** Seconds without a GPS fix before a segment is filled from the route. */
@@ -154,7 +150,7 @@ export const DEFAULT_ENGINE_CONFIG: EngineConfig = {
   operatorMarginPpm: 0,
   cardProcessing: null,
   offAppCancelFeeCents: null,
-  payoutTiming: 'on_payment',
+  payoutTiming: 'daily_batch',
   gpsGapSeconds: 30,
   gpsMaxSpeedMps: 45,
   bestMatchCentsPerSecondOfWait: 1,

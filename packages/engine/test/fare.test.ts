@@ -191,7 +191,7 @@ describe('operator margin', () => {
     ).toThrow(/5%/)
     expect(() => validateConfig({ ...DEFAULT_ENGINE_CONFIG, operatorMarginPpm: 60_000 })).toThrow(/5%/)
     expect(DEFAULT_ENGINE_CONFIG.operatorMarginPpm).toBe(0)
-    expect(DEFAULT_ENGINE_CONFIG.payoutTiming).toBe('on_payment')
+    expect(DEFAULT_ENGINE_CONFIG.payoutTiming).toBe('daily_batch')
     expect(DEFAULT_ENGINE_CONFIG.cardProcessing).toBeNull()
   })
 })

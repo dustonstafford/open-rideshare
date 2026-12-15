@@ -82,7 +82,7 @@ describe('self-driving breakdown', () => {
     expect(done.ride.collection).toMatchObject({
       payee: 'driver',
       operatorFeeCents: 40,
-      payout: 'on_payment',
+      payout: 'daily_batch',
       payeeCents: (done.ride.collection?.collectedCents ?? 0) - 40,
     })
   })
@@ -161,7 +161,7 @@ describe('self-driving breakdown', () => {
   })
 })
 
-describe('payout on payment', () => {
+describe('payout split', () => {
   it('pays the fleet the fare minus the self-driving fee, and a driver the fare minus the human fee', () => {
     const box = world({
       drivers: [humanDriver('ada'), autonomousDriver('bot')],
@@ -177,7 +177,7 @@ describe('payout on payment', () => {
     expect(finished.ride.collection).toMatchObject({
       payee: 'fleet',
       operatorFeeCents: 15,
-      payout: 'on_payment',
+      payout: 'daily_batch',
     })
     expect(finished.ride.riderChargeCents).toBe(finished.ride.collection?.collectedCents)
     expect(finished.ride.collection?.payeeCents).toBe((finished.ride.collection?.collectedCents ?? 0) - 15)
@@ -188,7 +188,7 @@ describe('payout on payment', () => {
     box.session.markArrived(person.ride.rideId, { atChosenPoint: true })
     box.session.startTrip(person.ride.rideId)
     const humanDone = box.session.complete(person.ride.rideId)
-    expect(humanDone.ride.collection).toMatchObject({ payee: 'driver', operatorFeeCents: 40, payout: 'on_payment' })
+    expect(humanDone.ride.collection).toMatchObject({ payee: 'driver', operatorFeeCents: 40, payout: 'daily_batch' })
     expect(humanDone.ride.collection?.payeeCents).toBe((humanDone.ride.collection?.collectedCents ?? 0) - 40)
   })
 })

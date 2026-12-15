@@ -535,6 +535,7 @@ export class MatchingSession {
     this.clearAssignment(ride)
     const collectedCents = ride.locked?.totalCents ?? 0
     const operatorFeeCents = ride.locked?.quote.lines.find((line) => line.id === 'operator-trip-fee')?.cents ?? 0
+    // A fleet uses the same payout timing setting as a driver.
     ride.collection = collectFare({
       collectedCents,
       operatorFeeCents,

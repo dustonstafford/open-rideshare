@@ -49,7 +49,7 @@ export function FleetDashboard() {
       </div>
       <p className="fine">
         The operator collects the fare from the rider, keeps the self-driving operator fee, and pays the rest to the
-        fleet when that payment succeeds. A replacement after a breakdown is recorded against the fleet.
+        fleet on the same payout timing as a driver. A replacement after a breakdown is recorded against the fleet.
       </p>
       <h2>Incidents</h2>
       <ul className="plain-list">

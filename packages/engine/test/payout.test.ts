@@ -1,25 +1,33 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_ENGINE_CONFIG } from '../src/config.js'
 import { billBreakdown, collectFare } from '../src/payout.js'
 
 describe('collectFare', () => {
-  it('pays a driver the fare minus the operator fee when the rider payment succeeds', () => {
+  it('pays a driver the fare minus the operator fee on the driver payout setting', () => {
     expect(collectFare({ collectedCents: 2500, operatorFeeCents: 250, payee: 'driver' })).toEqual({
       collectedCents: 2500,
       operatorFeeCents: 250,
       payeeCents: 2250,
       payee: 'driver',
-      payout: 'on_payment',
+      payout: 'daily_batch',
     })
   })
 
-  it('pays a fleet the fare minus the self-driving operator fee', () => {
-    expect(collectFare({ collectedCents: 2500, operatorFeeCents: 80, payee: 'fleet' })).toEqual({
+  it('pays a fleet the fare minus the self-driving operator fee on that same setting', () => {
+    const timing = 'weekly_batch' as const
+    const driver = collectFare({ collectedCents: 2500, operatorFeeCents: 250, payee: 'driver', payoutTiming: timing })
+    const fleet = collectFare({ collectedCents: 2500, operatorFeeCents: 80, payee: 'fleet', payoutTiming: timing })
+    expect(fleet).toEqual({
       collectedCents: 2500,
       operatorFeeCents: 80,
       payeeCents: 2420,
       payee: 'fleet',
-      payout: 'on_payment',
+      payout: timing,
     })
+    expect(fleet.payout).toBe(driver.payout)
+    expect(collectFare({ collectedCents: 2500, operatorFeeCents: 80, payee: 'fleet' }).payout).toBe(
+      DEFAULT_ENGINE_CONFIG.payoutTiming,
+    )
   })
 
   it('pays the whole fare when the fee is zero', () => {

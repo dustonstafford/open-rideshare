@@ -46,7 +46,7 @@ The fare before the margin is the driver lines (including demand, stop wait, and
 
 A quote that is not booked yet uses the current premium, so it falls as more drivers become available. Booking stores `demandPremiumPpm` on the quote.
 
-`settlementSplit` returns driver, operator, and processor cents. It does not call a processor. `PAYMENT_OPERATIONS` names the four operations a provider implements: charge, transfer, payout, and refund. Payout timing is `on_payment`: the driver or the fleet is paid when the rider's payment succeeds.
+`settlementSplit` returns driver, operator, and processor cents. It does not call a processor. `PAYMENT_OPERATIONS` names the four operations a provider implements: charge, transfer, payout, and refund. Payout timing is `daily_batch` by default. A fleet uses that same operator setting.
 
 ## High-demand adjustment
 
