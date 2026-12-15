@@ -1,0 +1,32 @@
+{
+  "signIn": {
+    "google": true,
+    "emailMagicLink": true,
+    "apple": false
+  },
+  "admin": {
+    "email": "operator@example.com"
+  },
+  "host": {
+    "provider": "github-pages"
+  },
+  "brand": {
+    "appName": "Harbor Ride",
+    "shortName": "Harbor",
+    "description": "Request a ride. The fare is the cost of the trip.",
+    "domain": "rides.example.com",
+    "accent": "#1F5FE0",
+    "onAccent": "#FFFFFF",
+    "splash": "#12151A",
+    "serviceAreaName": "San Diego",
+    "serviceAreaDescription": "City pickups. Not a drawn polygon.",
+    "timezone": "America/Los_Angeles",
+    "regionId": "none"
+  },
+  "maps": {
+    "tiles": "openfreemap",
+    "routing": "valhalla",
+    "search": "photon"
+  },
+  "skip": ["launch"]
+}

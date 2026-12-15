@@ -1,6 +1,6 @@
 # Roadmap
 
-One goal is recorded here. It is not built yet.
+The first-run wizard is in [Setup wizard](SETUP_WIZARD.md). `npm run setup` opens it locally. Docker Compose is still open.
 
 ## One-command operator deploy
 
@@ -8,6 +8,7 @@ An operator should be able to start the service with one command, using Docker C
 
 ## See also
 
+- [Setup wizard](SETUP_WIZARD.md)
 - [Self-hosting](design/SELF_HOSTING.md)
 - [Vision](VISION.md)
 - [Decisions](DECISIONS.md)

@@ -18,6 +18,10 @@ This is not legal advice.
 
 Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The rider and driver app shell is in `apps/web`. The operator dashboard is in `apps/operator`. The pricing and cost library is [`packages/engine`](packages/engine/README.md). The matching library is [`packages/matching`](packages/matching/README.md). Both are standalone TypeScript packages with no UI and no network calls. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
 
+## First-time setup
+
+`npm run setup` opens a local wizard at `http://127.0.0.1:4179/`. It creates the first operator admin, connects the operator's own Supabase, Stripe, and static host, records map, routing, and address-search choices, writes `apps/web/operator.config.ts`, and can publish the two sites. Secrets stay in the gitignored `.env` file. `npm run setup -- --cli` is the headless path. The steps are in [Setup wizard](docs/SETUP_WIZARD.md).
+
 ## Rider app
 
 The installable app for riders and drivers is in `apps/web`. One operator config file supplies the name, logo, colors, map style, and legal links. [Operator app](docs/OPERATOR_APP.md) covers rebranding, deploying the PWA, and an optional store wrap. Approved drivers use `/drive`, with its own navigation. Riders apply from Account. Riders can add stops or save a ride that opens a booking only if they tap the reminder.
@@ -109,5 +113,6 @@ npm run typecheck
 - [Payments](docs/design/PAYMENTS.md) — Stripe Connect by default, and a small provider interface
 - [Self-hosting](docs/design/SELF_HOSTING.md) — Supabase, sign-in, and the operator's own app
 - [Backend](docs/BACKEND.md) — AuthService, data repositories, and how to swap the Supabase implementation
+- [Setup wizard](docs/SETUP_WIZARD.md) — first run, from an empty checkout to a launched site
 - [Roadmap](docs/ROADMAP.md) — a one-command operator deploy
 - [Driver records](docs/design/DRIVER_DATA.md) — ledger, identity fingerprint, documents, and access

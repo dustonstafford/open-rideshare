@@ -201,6 +201,10 @@ A Protomaps planet basemap is roughly 120 GB, including zoom levels 0 through 15
 
 Nominatim is GPL. It may run only as a separate process the operator starts. It is not linked into the app. Photon is the geocoder this design uses.
 
+## Choosing a provider
+
+The setup wizard records three ids: map tiles, routing, and address search. The defaults stay OpenFreeMap, self-hosted Valhalla, and Photon. Tiles can also be self-hosted Protomaps, MapTiler, Stadia, or Mapbox. Routing can also be self-hosted OSRM, self-hosted GraphHopper, Stadia, Mapbox, or Google. Address search can also be Nominatim, Pelias, Mapbox, or Google. API keys stay in the operator's `.env`. The wizard does not call those services, and the adapters are not wired yet. Google routing or a Google address result cannot be shown on a non-Google map. Mapbox routing or search stays on a Mapbox map. See [Setup wizard](../SETUP_WIZARD.md). This is not legal advice.
+
 ## See also
 
 - [Operator settings](../OPERATOR_SETTINGS.md) — Valhalla, the trip count, the traffic plug-in, and the receipt trim

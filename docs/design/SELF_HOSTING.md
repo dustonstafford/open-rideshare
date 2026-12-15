@@ -12,7 +12,7 @@ The operator dashboard has no live network map. It shows aggregates. See [Operat
 
 Each operator white-labels the app, wraps it with Capacitor, and publishes their own store apps. The code stays ready for that wrap. The project does not publish one global app. Driver background GPS is web-only for now. Where that build cannot read a background position, the route estimate fills the miles and minutes.
 
-A one-command deploy is a roadmap goal. See [Roadmap](../ROADMAP.md).
+`npm run setup` is the first-run wizard. It writes public settings, including map, routing, and address-search ids, into `operator.config.ts`. Secrets, including map API keys, go in the gitignored `.env`. It then publishes with the script below. See [Setup wizard](../SETUP_WIZARD.md). A one-command Docker Compose deploy is still a roadmap goal. See [Roadmap](../ROADMAP.md).
 
 ## Two static sites
 

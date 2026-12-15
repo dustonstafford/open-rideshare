@@ -1,7 +1,7 @@
 /**
  * Operator brand and publish settings for this build.
  * Change this file, then rebuild. The app reads it at build time.
- * Do not put a Stripe secret key or a Supabase service-role key here.
+ * Do not put a Stripe secret key, a Supabase service-role key, or a map API key here.
  *
  * Map styles are MapLibre style JSON. The defaults are OpenFreeMap and need
  * no API key. To self-host later, point them at a Protomaps style.
@@ -45,6 +45,16 @@ export interface OperatorConfig {
     lightStyleUrl: string
     darkStyleUrl: string
   }
+  /**
+   * Tiles, routing, and address search. The setup wizard writes these ids.
+   * Adapters are not connected yet. API keys stay in the operator's .env.
+   * Defaults are OpenFreeMap, self-hosted Valhalla, and Photon.
+   */
+  maps: {
+    tiles: string
+    routing: string
+    search: string
+  }
   support: {
     /** Help is hidden until this is true. */
     enabled: boolean
@@ -72,6 +82,16 @@ export interface OperatorConfig {
     supabaseAnonKey: string
     /** Google OAuth client id owned by this operator. */
     googleClientId: string
+    /**
+     * Rider and driver sign-in. The operator admin is separate and always
+     * uses an authenticator. Email and Google are the defaults.
+     * Sign in with Apple is required on iOS when another social login is offered.
+     */
+    providers: {
+      google: boolean
+      emailMagicLink: boolean
+      apple: boolean
+    }
   }
   payments: {
     provider: 'stripe'
@@ -87,6 +107,12 @@ export interface OperatorConfig {
     reviewsBeforeRated: number
     /** When false, the post-ride tip prompt is hidden. */
     tipsEnabled: boolean
+    timezone: string
+  }
+  /** Pickup area name and note. Not a drawn polygon, and not a drop-off limit. */
+  serviceArea: {
+    name: string
+    description: string
     timezone: string
   }
   /**
@@ -127,6 +153,11 @@ export const operator: OperatorConfig = {
     lightStyleUrl: 'https://tiles.openfreemap.org/styles/positron',
     darkStyleUrl: 'https://tiles.openfreemap.org/styles/dark',
   },
+  maps: {
+    tiles: 'openfreemap',
+    routing: 'valhalla',
+    search: 'photon',
+  },
   support: {
     enabled: true,
     email: 'support@example.com',
@@ -150,6 +181,11 @@ export const operator: OperatorConfig = {
     supabaseUrl: '',
     supabaseAnonKey: '',
     googleClientId: '',
+    providers: {
+      google: true,
+      emailMagicLink: true,
+      apple: false,
+    },
   },
   payments: {
     provider: 'stripe',
@@ -160,6 +196,11 @@ export const operator: OperatorConfig = {
     maxPickupMinutes: 15,
     reviewsBeforeRated: 5,
     tipsEnabled: true,
+    timezone: 'America/Los_Angeles',
+  },
+  serviceArea: {
+    name: '',
+    description: '',
     timezone: 'America/Los_Angeles',
   },
   ops: {

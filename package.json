@@ -1,0 +1,8 @@
+{
+  "name": "open-rideshare",
+  "private": true,
+  "description": "Launcher for the local setup wizard. App dependencies stay in each app.",
+  "scripts": {
+    "setup": "node scripts/setup.mjs"
+  }
+}

@@ -4,7 +4,7 @@ The rider and driver shell in `apps/web` is a white-label kit. One operator buil
 
 ## Rebrand
 
-Edit `apps/web/operator.config.ts` and rebuild. The screens read that file. They do not hardcode a name, logo, color, or legal link.
+Edit `apps/web/operator.config.ts` and rebuild, or let `npm run setup` write the same fields. Hand edits still work. The screens read that file. They do not hardcode a name, logo, color, or legal link. The wizard steps are in [Setup wizard](SETUP_WIZARD.md).
 
 Set:
 
@@ -12,11 +12,14 @@ Set:
 - `logo` and `icons` (favicon, apple touch, 192, 512, maskable). Replace the files in `apps/web/public/brand/`
 - `colors.accent`, `colors.onAccent`, and `colors.splash`
 - `map.lightStyleUrl` and `map.darkStyleUrl`
+- `maps.tiles`, `maps.routing`, and `maps.search`. Defaults are `openfreemap`, `valhalla`, and `photon`. The wizard writes those ids. Map API keys stay in `.env`. Adapters are not connected yet
 - `support.enabled`, plus email, phone, and help URL. Help stays hidden while support is off
 - `legal.termsUrl` and `legal.privacyUrl`. Empty values hide the links
 - `service.standbyWindowSeconds`, `service.maxPickupMinutes`, `service.reviewsBeforeRated` (default 5), and `service.tipsEnabled`
 - `auth.supabaseUrl`, `auth.supabaseAnonKey`, and `auth.googleClientId` when sign-in should use the operator's own Supabase project and Google client
-- `payments.stripePublishableKey` when Stripe is connected. Leave it empty until then. Never put a Stripe secret key or a Supabase service-role key in this file
+- `auth.providers.google`, `auth.providers.emailMagicLink`, and `auth.providers.apple` for rider and driver sign-in. Sign in with Apple is required on iOS when another social login is offered
+- `region` (a registered id such as `us-ca` or `none`) and `serviceArea` (a name, a note, and a timezone, not a drawn polygon)
+- `payments.stripePublishableKey` when Stripe is connected. Leave it empty until then. A test key starts with `pk_test_`. Never put a Stripe secret key or a Supabase service-role key in this file
 - `appIds.ios` and `appIds.android` for a native wrap
 - `pwa.display`, `pwa.startUrl`, and `pwa.scope`
 
@@ -54,9 +57,9 @@ The operator dashboard is a second static app. It is built from `apps/operator` 
 The app stays a PWA. An operator who wants the Apple App Store or Google Play can wrap the same build with Capacitor. No app code change is required. Geolocation, notifications, and incoming links already go through `src/platform`, which uses the browser on the web and Capacitor plugins when those packages are installed.
 
 1. Install the Capacitor CLI and the native plugins the wrapper should use: `@capacitor/geolocation`, `@capacitor/app`, and `@capacitor/local-notifications` (or push notifications).
-2. From `apps/web`, run `npx cap add ios` and `npx cap add android`.
+2. Run `bash scripts/setup-native.sh`. It adds the iOS project on macOS, adds the Android project, and copies Fastlane from `apps/setup/templates`. It does not upload.
 3. `npm run build`, then `npx cap sync`.
 4. Open the native projects in Xcode and Android Studio.
-5. Publish with the operator's own Apple and Google accounts. Those stores' fees belong to the operator.
+5. Publish with the operator's own Apple and Google accounts. Apple Developer is $99 a year. Google Play Console is $25 once. Those fees belong to the operator. `.github/workflows/store-release.yml` builds, signs, and uploads only after those credentials are added as CI secrets, and only when someone starts the workflow by hand. The first store review is still manual.
 
 Riders and approved drivers share this app. A rider applies from Account with Drive with us and waits for approval. Approved drivers open `/drive`, which has its own navigation. Anyone else who opens `/drive` is sent back to the rider home. The operator dashboard is a separate app in `apps/operator`.
