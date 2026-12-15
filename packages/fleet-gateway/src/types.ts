@@ -3,7 +3,24 @@ import type { DriverFareRates, TripUsage } from '@open-rideshare/engine'
 /** A human driver or an autonomous vehicle. Matching is expected to use the same two values. */
 export type VehicleKind = 'human' | 'autonomous'
 
-export type FleetStatus = 'pending' | 'approved' | 'suspended'
+export type FleetStatus = 'pending' | 'approved' | 'suspended' | 'paused'
+
+/** Proof of insurance. A date-only expiry lasts through the end of that UTC day. */
+export interface InsuranceRecord {
+  policyNumber: string
+  expiresOn: string
+}
+
+/**
+ * Signed dispatch agreement between the fleet and the operator.
+ * `fileRef` is a storage path or object id. The file bytes are not on this record.
+ */
+export interface DispatchAgreement {
+  fileRef: string
+  signedOn: string
+  fleetParty: string
+  operatorParty: string
+}
 
 export type PetPolicy = 'no_pets' | 'pets_allowed'
 
@@ -44,10 +61,36 @@ export interface PermitRecord {
   expiresOn: string
 }
 
-/** Both permits are required before a fleet can be approved in region `us-ca`. */
-export interface UsCaFleetPermits {
+/**
+ * What the operator types for the DMV deployment permit.
+ * `expiresOn` is the date printed on the permit.
+ * When that permit prints no expiry, `expiresOn` is empty and `reviewOn` is required.
+ */
+export interface DmvPermitInput {
+  id: string
+  expiresOn?: string | null
+  reviewOn?: string | null
+}
+
+/** Stored DMV permit. `expiresOn` is the printed date, or the review date when none is printed. */
+export interface DmvDeploymentPermit {
+  id: string
+  expiresOn: string
+  expirySource: 'printed' | 'review'
+}
+
+/** Permit entry for region `us-ca`, before the review date is resolved. */
+export interface UsCaPermitInput {
+  tcpNumber: string
   cpucDriverlessDeployment: PermitRecord
-  caDmvDriverlessDeployment: PermitRecord
+  caDmvDriverlessDeployment: DmvPermitInput
+}
+
+/** Both permits, the TCP number, and an effective DMV expiry are required in region `us-ca`. */
+export interface UsCaFleetPermits {
+  tcpNumber: string
+  cpucDriverlessDeployment: PermitRecord
+  caDmvDriverlessDeployment: DmvDeploymentPermit
 }
 
 export interface FleetRecord {
@@ -55,7 +98,19 @@ export interface FleetRecord {
   name: string
   status: FleetStatus
   webhookUrl: string | null
+  /**
+   * Name of the current webhook signing secret in Supabase Vault.
+   * The secret value is not stored on this record.
+   */
+  webhookSecretName: string
+  /** Previous vault name, while that secret is still inside the rotation window. */
+  previousWebhookSecretName: string | null
+  previousWebhookSecretRetiresAt: string | null
   permits: UsCaFleetPermits | null
+  /** Required before approval. Null until the operator records it. */
+  insurance: InsuranceRecord | null
+  /** Required before approval, with permits and insurance. Null until the operator records it. */
+  dispatchAgreement: DispatchAgreement | null
   createdAt: string
 }
 
@@ -122,6 +177,10 @@ export interface TripRecord {
   pets: boolean
   serviceAnimal: boolean
   totalCents: number
+  /** What the rider is charged. Null until the trip ends. Zero after a vehicle fault. */
+  riderChargeCents: number | null
+  /** Replacement fare recorded against this fleet after a breakdown. Null until one is recorded. */
+  fleetReplacementCents: number | null
   updatedAt: string
 }
 
@@ -164,6 +223,55 @@ export interface SupportThread {
 }
 
 export type AuditActor = 'operator' | 'fleet' | 'system'
+
+export type RiderCommand = 'unlock' | 'honk' | 'help' | 'emergency'
+
+export interface IncidentRecord {
+  id: string
+  fleetId: string
+  summary: string
+  occurredAt: string
+  /** Null when the fleet has not reported it yet. */
+  reportedAt: string | null
+  overdue: boolean
+}
+
+export interface FleetRating {
+  id: string
+  fleetId: string
+  tripId: string
+  /** Empty when the rating is automatic. */
+  riderId: string
+  stars: number
+  note: string
+  /** A fleet cancel after accept. A rider did not type this rating. */
+  automatic: boolean
+  at: string
+}
+
+export type ComplaintOwner = 'fleet' | 'operator'
+
+export interface ComplaintRecord {
+  id: string
+  fleetId: string
+  riderId: string
+  tripId: string | null
+  body: string
+  /** A new complaint starts with the fleet. The operator can take it over. */
+  owner: ComplaintOwner
+  openedAt: string
+}
+
+export interface FleetDashboard {
+  carsOnline: number
+  activeTrips: number
+  /** Sum of completed trip totals, in integer cents. The payout is that fare minus the operator fee. */
+  earningsCents: number
+  incidents: readonly IncidentRecord[]
+  ratingCount: number
+  /** Null when the fleet has no ratings. Milli-stars, 5000 is 5.0. */
+  ratingAverageMilli: number | null
+}
 
 export interface AuditEvent {
   id: string

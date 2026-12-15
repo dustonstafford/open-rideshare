@@ -35,6 +35,10 @@ export interface DriverRecord {
   wavVerified?: boolean
   /** Folding wheelchair. On unless the driver turns it off. */
   carriesFoldingWheelchair?: boolean
+  /** Absent means a person is driving. */
+  vehicleKind?: 'human' | 'autonomous'
+  fleetId?: string
+  fleetName?: string
 }
 
 export const drivers: DriverRecord[] = [
@@ -58,6 +62,30 @@ export const drivers: DriverRecord[] = [
     priceBumpCents: 0,
     backgroundCheckOnFile: true,
     vehicleInspectionOnFile: true,
+  },
+  {
+    id: 'northline',
+    firstName: 'Northline',
+    make: 'Northline',
+    model: 'S4',
+    seats: 4,
+    rating: 4.8,
+    reviewCount: 26,
+    plate: 'AV-2041',
+    perMileCents: 96,
+    perMinuteCents: 32,
+    highDemandCents: 0,
+    lng: -117.175,
+    lat: 32.722,
+    zoneLng: -117.13,
+    zoneLat: 32.75,
+    standby: false,
+    priceBumpCents: 0,
+    backgroundCheckOnFile: true,
+    vehicleInspectionOnFile: true,
+    vehicleKind: 'autonomous',
+    fleetId: 'fleet-northline',
+    fleetName: 'Northline',
   },
   {
     id: 'corolla',

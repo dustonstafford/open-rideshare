@@ -1,14 +1,22 @@
 import {
   RATING_FILTERS,
+  vehiclePreferenceOf,
   type MatchMode,
   type OperatorChecks,
   type RideListFilters,
-  type RideOption,
+  type VehiclePreference,
 } from '../domain/match'
+import type { FareCardOption } from './RideOptionCard'
 import { askedDriversCopy, formatRemaining, standbyAgainLabel, standbyTitle } from '../domain/standby'
 import { riderLabelFor } from '../regions/active'
 import { RideOptionCard } from './RideOptionCard'
 import { PrimaryButton } from './PrimaryButton'
+
+const whoDrives: { id: VehiclePreference; label: string }[] = [
+  { id: 'any', label: 'Any' },
+  { id: 'human', label: 'Human only' },
+  { id: 'autonomous', label: 'Self-driving only' },
+]
 
 const modes: { id: MatchMode; label: string }[] = [
   { id: 'cheapest', label: 'Cheapest' },
@@ -38,7 +46,7 @@ export function RequestCard({
   askedCount: number
   filters: RideListFilters
   onFilters: (filters: RideListFilters) => void
-  options: RideOption[]
+  options: FareCardOption[]
   selectedId: string | null
   onSelect: (id: string) => void
   timeZone: string
@@ -49,8 +57,17 @@ export function RequestCard({
   checkLabelFor?: (checks: OperatorChecks | undefined) => string | null
 }) {
   const selected = options.some((option) => option.id === selectedId)
+  const preference = vehiclePreferenceOf(filters)
+  const empty =
+    filters.wheelchairAccessibleOnly
+      ? 'No wheelchair-accessible vehicle is available right now. A folding wheelchair can ride in a standard car, or try again.'
+      : preference === 'autonomous'
+        ? 'No self-driving car matches these filters.'
+        : preference === 'human'
+          ? 'No human driver matches these filters.'
+          : 'No driver matches these filters. Raise the pickup time or include more drivers.'
   return (
-    <section className="sheet" aria-labelledby="request-title">
+    <section className="sheet" aria-labelledby="request-title" data-testid="fare-list">
       <h1 id="request-title">{standbyActive ? standbyTitle(standbySeconds) : 'Choose a ride'}</h1>
       {standbyActive && (
         <p className="countdown" aria-live="polite">
@@ -132,6 +149,20 @@ export function RequestCard({
           Include new drivers
         </label>
       </div>
+      <div className="mode-picker" role="radiogroup" aria-label="Who drives">
+        {whoDrives.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="radio"
+            aria-checked={preference === item.id}
+            className={preference === item.id ? 'is-on' : ''}
+            onClick={() => onFilters({ ...filters, vehiclePreference: item.id, hideAutonomous: item.id === 'human' })}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
       {standbyActive && <p className="note center">No charge during this wait.</p>}
       {!standbyActive &&
         options.map((option) => (
@@ -147,9 +178,7 @@ export function RequestCard({
         ))}
       {!standbyActive && options.length === 0 && (
         <p className="note warn" role="status">
-          {filters.wheelchairAccessibleOnly
-            ? 'No wheelchair-accessible vehicle is available right now. A folding wheelchair can ride in a standard car, or try again.'
-            : 'No driver matches these filters. Raise the pickup time or include more drivers.'}
+          {empty}
         </p>
       )}
       {!standbyActive && options.length === 0 && filters.wheelchairAccessibleOnly && (

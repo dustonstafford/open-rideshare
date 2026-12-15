@@ -1,12 +1,12 @@
 # Payments
 
-The operator is the payment middleman. The default implementation is Stripe Connect. The operator's account is the platform account. Each driver is a connected account. The processor collects what the rider pays and pays the driver.
+The operator is the payment middleman. The default implementation is Stripe Connect. The operator's account is the platform account. Each driver is a connected account, and each fleet is its own connected account. A fleet is paid through the same collection as a driver. The processor collects what the rider pays and pays the driver or the fleet.
 
 The app does not call Stripe by name from the ride flow. It calls four operations:
 
 - charge the rider
-- transfer the driver's share
-- pay out to the driver
+- transfer the driver's or the fleet's share
+- pay out to the driver or the fleet
 - refund
 
 Stripe Connect is the default implementation of those four operations. Another provider can implement the same four. The operator is not locked to Stripe.
@@ -22,7 +22,7 @@ Two Connect models are on the [Connect pricing page](https://stripe.com/connect/
 
 Card processing [starts at 2.9% plus 30 cents](https://stripe.com/pricing) per successful domestic card charge. International cards and currency conversion add more. Those add-ons are on the same page.
 
-Payout timing is an operator setting. The default is one batched payout a day. A payout per ride would pay the 0.25% plus 25 cents again on every ride. A daily batch pays it once.
+Payout timing is an operator setting. The default is one batched payout a day. A fleet uses that same setting. A payout per ride would pay the 0.25% plus 25 cents again on every ride. A daily batch pays it once. Who pays that fee is [question 109](../OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](../OPEN_QUESTIONS.md).
 
 ## Short rides
 

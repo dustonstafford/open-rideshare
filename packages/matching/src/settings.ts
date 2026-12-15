@@ -53,6 +53,16 @@ export interface MatchingSettings {
   card: CardFee | null
   /** Cap on per-driver fixed cost lines for one ride. From the pricing engine default. */
   perRideFixedCostCapCents: number | null
+  /**
+   * Per-ride operator fee for a human trip, in cents.
+   * Default 0, which adds no line.
+   */
+  humanOperatorFeeCents: number
+  /**
+   * Per-ride operator fee for a self-driving trip, in cents.
+   * Null uses the human-trip fee. The operator can set a different amount.
+   */
+  autonomousOperatorFeeCents: number | null
 }
 
 export const DEFAULT_MATCHING_SETTINGS: MatchingSettings = {
@@ -74,6 +84,8 @@ export const DEFAULT_MATCHING_SETTINGS: MatchingSettings = {
   operatorMarginPpm: DEFAULT_ENGINE_CONFIG.operatorMarginPpm,
   card: DEFAULT_ENGINE_CONFIG.cardProcessing,
   perRideFixedCostCapCents: DEFAULT_ENGINE_CONFIG.perRideFixedCostCapCents,
+  humanOperatorFeeCents: 0,
+  autonomousOperatorFeeCents: null,
 }
 
 function assertWhole(value: number, name: string): void {
@@ -117,6 +129,8 @@ export function resolveSettings(partial: Partial<MatchingSettings> = {}): Matchi
   assertWhole(settings.operatorMarginPpm, 'operatorMarginPpm')
   assertNullableWhole(settings.offAppCancelFeeCents, 'offAppCancelFeeCents')
   assertNullableWhole(settings.perRideFixedCostCapCents, 'perRideFixedCostCapCents')
+  assertWhole(settings.humanOperatorFeeCents, 'humanOperatorFeeCents')
+  assertNullableWhole(settings.autonomousOperatorFeeCents, 'autonomousOperatorFeeCents')
   if (settings.card) {
     assertWhole(settings.card.ppm, 'card.ppm')
     assertWhole(settings.card.fixedCents, 'card.fixedCents')

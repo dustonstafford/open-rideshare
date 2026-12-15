@@ -1,5 +1,8 @@
 import { FleetGatewayError } from './errors.js'
+import { permitExpiry } from './permitExpiry.js'
 import type { UsCaFleetPermits } from './types.js'
+
+export { permitExpiry }
 
 export interface AutonomousEligibilityInput {
   now: Date
@@ -48,6 +51,7 @@ const usCaCheckpoint: RegionAutonomousCheckpoint = {
         reasons: [
           'Record the CPUC driverless deployment permit id and expiry.',
           'Record the California DMV driverless deployment permit id and expiry.',
+          'Record the TCP number.',
         ],
         riderLabel: null,
       }
@@ -66,6 +70,7 @@ const usCaCheckpoint: RegionAutonomousCheckpoint = {
         input.now,
       ),
     )
+    if (permits.tcpNumber.trim().length === 0) reasons.push('Record the TCP number.')
     return { eligible: reasons.length === 0, reasons, riderLabel: null }
   },
 }
@@ -82,24 +87,6 @@ function permitProblems(
   if (!expiry) return [`The ${label} expiry is not a date.`]
   if (now.getTime() >= expiry.getTime()) return [`The ${label} is expired.`]
   return []
-}
-
-/** Date-only values expire at the end of that UTC day. */
-export function permitExpiry(expiresOn: string): Date | null {
-  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(expiresOn.trim())
-  if (dateOnly) {
-    const year = Number(dateOnly[1])
-    const month = Number(dateOnly[2])
-    const day = Number(dateOnly[3])
-    const parsed = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999))
-    if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
-      return null
-    }
-    return parsed
-  }
-  const instant = new Date(expiresOn)
-  if (Number.isNaN(instant.getTime())) return null
-  return instant
 }
 
 export function regionCheckpoint(regionId: string): RegionAutonomousCheckpoint {

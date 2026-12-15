@@ -1,6 +1,8 @@
 import {
   billablePickupWaitSeconds,
+  billBreakdown,
   canBuyPickupWaitExtension,
+  collectFare,
   confirmStopChange,
   isPickupWaitExtension,
   pickupWaitClockStartMs,
@@ -11,7 +13,9 @@ import {
 } from '@open-rideshare/engine'
 import type { CancellationKind, CancellationResult, ScheduledReminder } from '@open-rideshare/engine'
 import { selectCandidates } from './candidates.js'
+import { offersBySoonestPickup } from './replacement.js'
 import { MatchingError } from './errors.js'
+import { fleetCarKey, type CarAssignmentLock } from './cars.js'
 import { normalizeRequest } from './request.js'
 import { resolveSettings, type MatchingSettings } from './settings.js'
 import type {
@@ -48,8 +52,15 @@ const TERMINAL: readonly RidePhase[] = [
   'driver_no_show',
   'rider_no_show',
   'mutual_cancelled',
+  'vehicle_fault',
   'unmatched',
 ]
+
+export interface FaultResult {
+  ride: RideView
+  replacement: RideView | null
+  events: MatchingEvent[]
+}
 
 export interface MatchingDeps {
   clock: Clock
@@ -58,6 +69,11 @@ export interface MatchingDeps {
   store: MatchingStore
   busy: MultiOperatorBusy
   fleet?: FleetAcceptProvider | null
+  /**
+   * Shared across operators. When set, an autonomous car booked on one
+   * operator cannot be assigned on another.
+   */
+  cars?: CarAssignmentLock | null
   settings?: Partial<MatchingSettings>
   /** When set, a pickup outside it is refused. Drop-offs are not checked. */
   pickupAllowed?: (pickup: LatLng) => boolean
@@ -98,8 +114,11 @@ export class MatchingSession {
   private readonly store: MatchingStore
   private readonly busy: MultiOperatorBusy
   private readonly fleet: FleetAcceptProvider | null
+  private readonly cars: CarAssignmentLock | null
   private readonly settings: MatchingSettings
   private readonly pickupAllowed: ((pickup: LatLng) => boolean) | null
+  /** Rider id to the time they agreed to a driverless ride. One agreement covers later trips. */
+  private readonly driverlessConsentAtMs = new Map<string, number>()
 
   constructor(deps: MatchingDeps) {
     this.clock = deps.clock
@@ -108,6 +127,7 @@ export class MatchingSession {
     this.store = deps.store
     this.busy = deps.busy
     this.fleet = deps.fleet ?? null
+    this.cars = deps.cars ?? null
     this.settings = resolveSettings(deps.settings)
     this.pickupAllowed = deps.pickupAllowed ?? null
   }
@@ -157,6 +177,14 @@ export class MatchingSession {
     return this.present(ride, events)
   }
 
+  /** Stores the time the rider agreed to a driverless ride. One agreement covers later trips. */
+  recordDriverlessConsent(riderId: string, atMs: number): void {
+    if (!riderId.trim() || !Number.isSafeInteger(atMs) || atMs <= 0) {
+      throw new MatchingError('BAD_CONSENT', 'consent time is not valid')
+    }
+    this.driverlessConsentAtMs.set(riderId, atMs)
+  }
+
   pick(rideId: string, driverId: string): StepResult {
     const ride = this.load(rideId)
     this.assertPhase(ride, ['offers_shown'], 'pick')
@@ -170,6 +198,7 @@ export class MatchingSession {
       return this.holdForPrice(ride, driverId, listed.totalFareCents, fresh.totalFareCents, events, now)
     }
     const driver = this.store.getDriver(driverId)
+    this.requireDriverlessConsent(ride, driver)
     if (!driver || !this.book(ride, driver, fresh, events, now)) {
       return this.unavailable(ride, driverId, events, now)
     }
@@ -190,6 +219,7 @@ export class MatchingSession {
       return this.holdForPrice(ride, driverId, listed.totalFareCents, fresh.totalFareCents, events, now)
     }
     const driver = this.store.getDriver(driverId)
+    this.requireDriverlessConsent(ride, driver)
     if (!driver || !this.book(ride, driver, fresh, events, now)) {
       return this.unavailable(ride, driverId, events, now)
     }
@@ -503,6 +533,15 @@ export class MatchingSession {
     this.fleetEnd(ride, 'completed')
     this.releaseAssignment(ride, events, now, false)
     this.clearAssignment(ride)
+    const collectedCents = ride.locked?.totalCents ?? 0
+    const operatorFeeCents = ride.locked?.quote.lines.find((line) => line.id === 'operator-trip-fee')?.cents ?? 0
+    // A fleet uses the same payout timing setting as a driver.
+    ride.collection = collectFare({
+      collectedCents,
+      operatorFeeCents,
+      payee: ride.vehicleKind === 'autonomous' ? 'fleet' : 'driver',
+    })
+    ride.riderChargeCents = ride.paidByFleetId ? 0 : collectedCents
     this.enter(ride, 'completed', now)
     events.push({
       type: 'closed',
@@ -512,6 +551,87 @@ export class MatchingSession {
       atMs: now,
     })
     return this.present(ride, events)
+  }
+
+  /**
+   * A self-driving car broke down before dropoff.
+   * The rider pays nothing for this trip. A replacement is requested from the
+   * breakdown to the original destination. The soonest pickup that still matches
+   * the rider's vehicle filter is booked, and that fare is recorded against the fleet.
+   */
+  vehicleFault(rideId: string, breakdown: LatLng): FaultResult {
+    const ride = this.load(rideId)
+    if (ride.vehicleKind !== 'autonomous' || !ride.fleetId) {
+      throw new MatchingError('NOT_AUTONOMOUS', 'a breakdown replacement is only for a self-driving trip')
+    }
+    this.assertPhase(ride, ['en_route', 'arrived', 'in_trip'], 'vehicle fault')
+    const now = this.now()
+    const events: MatchingEvent[] = []
+    const fleetId = ride.fleetId
+    const brokenDriverId = ride.assignedDriverId
+    this.stopEngaged(ride, 'vehicle_fault', now, events)
+    this.fleetEnd(ride, 'vehicle_fault')
+    this.releaseAssignment(ride, events, now, false)
+    if (brokenDriverId) {
+      const broken = this.store.getDriver(brokenDriverId)
+      if (broken) {
+        broken.availability = 'offline'
+        this.store.saveDriver(broken)
+      }
+    }
+    this.clearAssignment(ride)
+    const request = { ...ride.request, pickup: { lat: breakdown.lat, lng: breakdown.lng }, stops: [] as LatLng[] }
+    const replacement = emptyRide(this.ids.next('ride'), ride.operatorId, ride.rider, request, now)
+    replacement.paidByFleetId = fleetId
+    replacement.replacesRideId = ride.rideId
+    const selected = selectCandidates({
+      drivers: this.store.listDrivers(),
+      rider: ride.rider,
+      request,
+      requestId: replacement.rideId,
+      operatorId: ride.operatorId,
+      nowMs: now,
+      settings: this.settings,
+      routing: this.routing,
+      availability: 'online',
+      rejectedDriverIds: brokenDriverId ? [brokenDriverId] : [],
+      heldCarKeys: this.heldCarKeys(replacement),
+    })
+    const ranked = offersBySoonestPickup(selected.offers, request.vehiclePreference)
+    let chosen: (typeof ranked)[number] | null = null
+    for (const offer of ranked) {
+      const driver = this.store.getDriver(offer.driverId)
+      if (!driver) continue
+      if (this.book(replacement, driver, offer, events, now)) {
+        chosen = offer
+        break
+      }
+    }
+    const bill = billBreakdown(chosen?.totalFareCents ?? 0)
+    ride.breakdown = {
+      riderChargeCents: bill.riderChargeCents,
+      fleetId,
+      fleetReplacementCents: bill.fleetReplacementCents,
+      replacementRideId: chosen ? replacement.rideId : null,
+      replacementDriverId: chosen?.driverId ?? null,
+      pickupSeconds: chosen?.pickupSeconds ?? null,
+    }
+    ride.riderChargeCents = bill.riderChargeCents
+    if (chosen) this.store.saveRide(replacement)
+    this.enter(ride, 'vehicle_fault', now)
+    events.push({
+      type: 'closed',
+      rideId: ride.rideId,
+      phase: 'vehicle_fault',
+      totalCents: bill.riderChargeCents,
+      atMs: now,
+    })
+    const saved = this.present(ride, events)
+    return {
+      ride: saved.ride,
+      replacement: chosen ? toView(replacement, this.settings.riderNoShowWaitSeconds) : null,
+      events: saved.events,
+    }
   }
 
   riderCancel(rideId: string, options?: { offAppPatternFlagged?: boolean }): StepResult {
@@ -556,6 +676,7 @@ export class MatchingSession {
     this.releaseAssignment(ride, events, now, offline)
     this.clearAssignment(ride)
     ride.settlement = settlement
+    if (ride.vehicleKind === 'autonomous' && ride.fleetId) ride.fleetCancelStars = 1
     this.enter(ride, 'driver_cancelled', now)
     events.push({
       type: 'closed',
@@ -684,6 +805,16 @@ export class MatchingSession {
     return this.present(ride, [])
   }
 
+  private missingDriverlessConsent(ride: RideRecord, driver: DriverRecord): boolean {
+    return driver.vehicleKind === 'autonomous' && !this.driverlessConsentAtMs.has(ride.rider.riderId)
+  }
+
+  private requireDriverlessConsent(ride: RideRecord, driver: DriverRecord | null): void {
+    if (driver && this.missingDriverlessConsent(ride, driver)) {
+      throw new MatchingError('CONSENT_REQUIRED', 'Agree to a driverless ride before booking.')
+    }
+  }
+
   private book(
     ride: RideRecord,
     driver: DriverRecord,
@@ -691,10 +822,18 @@ export class MatchingSession {
     events: MatchingEvent[],
     now: number,
   ): boolean {
+    if (this.missingDriverlessConsent(ride, driver)) return false
     const identityKind = offer.vehicleKind
     const slot: 'primary' | 'chain' =
       driver.activeRideId && driver.activePhase === 'in_trip' && !driver.chainedRideId ? 'chain' : 'primary'
-    if (!this.store.tryAssign(driver.driverId, ride.rideId, slot)) return false
+    const carKey = fleetCarKey(driver)
+    if (carKey && this.cars && !this.cars.tryHold(carKey, { operatorId: ride.operatorId, rideId: ride.rideId })) {
+      return false
+    }
+    if (!this.store.tryAssign(driver.driverId, ride.rideId, slot)) {
+      if (carKey && this.cars) this.cars.release(carKey, ride.rideId)
+      return false
+    }
     ride.assignedDriverId = driver.driverId
     ride.assignSlot = slot
     ride.vehicleKind = identityKind
@@ -832,9 +971,22 @@ export class MatchingSession {
     return force
   }
 
+  private heldCarKeys(ride: { rideId: string; operatorId: string }): ReadonlySet<string> {
+    if (!this.cars) return new Set()
+    const keys = new Set<string>()
+    for (const row of this.cars.held()) {
+      if (row.rideId === ride.rideId && row.operatorId === ride.operatorId) continue
+      keys.add(row.carKey)
+    }
+    return keys
+  }
+
   private releaseAssignment(ride: RideRecord, events: MatchingEvent[], atMs: number, offline: boolean): void {
     const driverId = ride.assignedDriverId
     const slot = ride.assignSlot
+    if (ride.vehicleKind === 'autonomous' && ride.fleetId && ride.vehicleId && this.cars) {
+      this.cars.release(`${ride.fleetId}:${ride.vehicleId}`, ride.rideId, ride.operatorId)
+    }
     if (!driverId || !slot || !ride.vehicleKind) return
     const before = this.store.getDriver(driverId)
     const chainedId = before?.chainedRideId ?? null
@@ -873,6 +1025,9 @@ export class MatchingSession {
     if (other.fleetTrack === 'offered') this.fleetClose(other, 'declined')
     else this.fleetEnd(other, 'driver_no_show')
     this.addIncident(other, 'driver_no_show', driverId, settlement, atMs, events)
+    if (other.vehicleKind === 'autonomous' && other.fleetId && other.vehicleId && this.cars) {
+      this.cars.release(`${other.fleetId}:${other.vehicleId}`, other.rideId, other.operatorId)
+    }
     other.assignedDriverId = null
     other.assignSlot = null
     other.settlement = settlement
@@ -894,6 +1049,7 @@ export class MatchingSession {
       routing: this.routing,
       availability: 'online',
       rejectedDriverIds: ride.rejectedDriverIds,
+      heldCarKeys: this.heldCarKeys(ride),
     })
     const standby = selectCandidates({
       drivers: this.store.listDrivers(),
@@ -906,6 +1062,7 @@ export class MatchingSession {
       routing: this.routing,
       availability: 'standby',
       rejectedDriverIds: ride.rejectedDriverIds,
+      heldCarKeys: this.heldCarKeys(ride),
     })
     ride.offers = online.offers
     ride.preselectedDriverId = online.offers.find((offer) => offer.preselected)?.driverId ?? null
@@ -935,6 +1092,7 @@ export class MatchingSession {
       availability: 'online',
       rejectedDriverIds: ride.rejectedDriverIds,
       requoteDriverId: requote ? driverId : null,
+      heldCarKeys: this.heldCarKeys(ride),
     })
     return selected.offers[0] ?? null
   }
@@ -1218,6 +1376,12 @@ function emptyRide(
     pickupWaitSeconds: 0,
     locked: null,
     settlement: null,
+    collection: null,
+    breakdown: null,
+    paidByFleetId: null,
+    replacesRideId: null,
+    riderChargeCents: null,
+    fleetCancelStars: null,
     standbyNoticeCount: 0,
     standbyNoticeDriverIds: [],
     fallbacksUsed: 0,
@@ -1263,6 +1427,12 @@ function toView(ride: RideRecord, riderNoShowWaitSeconds: number): RideView {
     petFeeCents: ride.locked?.petFeeCents ?? 0,
     cleaningCapCents: ride.locked?.cleaningCapCents ?? null,
     settlement: ride.settlement,
+    collection: ride.collection,
+    breakdown: ride.breakdown,
+    paidByFleetId: ride.paidByFleetId,
+    replacesRideId: ride.replacesRideId,
+    riderChargeCents: ride.riderChargeCents,
+    fleetCancelStars: ride.fleetCancelStars,
     standbyNoticeCount: ride.standbyNoticeCount,
     fallbacksUsed: ride.fallbacksUsed,
     incidents: ride.incidents.map((incident) => ({ ...incident })),

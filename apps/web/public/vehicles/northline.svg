@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Northline S4">
+  <rect width="640" height="360" fill="#d5dde6"/>
+  <rect y="250" width="640" height="110" fill="#b7c3ce"/>
+  <rect y="248" width="640" height="4" fill="#9aa7b4"/>
+  <g fill="#1e6b4a">
+    <path d="M96 214c18-46 58-78 118-86 28-4 70-6 112-2 36 4 62 14 86 34 18 16 40 22 78 26 22 2 40 10 52 24 8 10 12 18 12 28v18H96v-42z"/>
+    <path d="M168 132c22-28 52-40 92-42 8 18 8 34-2 52-28 6-58 4-90-10z" fill="#d7efe4"/>
+    <path d="M286 124c28-2 48 6 66 22 8 8 10 16 8 28H250c2-20 14-40 36-50z" fill="#d7efe4"/>
+  </g>
+  <circle cx="196" cy="246" r="28" fill="#1c242c"/>
+  <circle cx="196" cy="246" r="12" fill="#c5ced6"/>
+  <circle cx="430" cy="246" r="28" fill="#1c242c"/>
+  <circle cx="430" cy="246" r="12" fill="#c5ced6"/>
+  <rect x="150" y="196" width="36" height="8" rx="2" fill="#f4f7f5"/>
+</svg>

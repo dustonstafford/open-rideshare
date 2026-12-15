@@ -102,7 +102,7 @@ export interface EngineConfig {
    */
   offAppCancelFeeCents: number | null
 
-  /** Recorded for the operator. The engine does not move money. */
+  /** Recorded for the operator. Drivers and fleets share this setting. The engine does not move money. */
   payoutTiming: PayoutTiming
 
   /** Seconds without a GPS fix before a segment is filled from the route. */

@@ -1,5 +1,6 @@
 import { EngineError, haversineMeters, matchDrivers, ratingState } from '@open-rideshare/engine'
 import type { PersonRating } from '@open-rideshare/engine'
+import { fleetCarKey } from './cars.js'
 import { compareFair, offerScore } from './fairness.js'
 import { quoteDriver } from './quote.js'
 import type { Routing } from './ports.js'
@@ -77,6 +78,8 @@ export function selectCandidates(input: {
   rejectedDriverIds?: readonly string[]
   /** Reprice the driver already booked on this ride. */
   requoteDriverId?: string | null
+  /** Autonomous cars already held on any operator. */
+  heldCarKeys?: ReadonlySet<string>
 }): Selection {
   const rejected = new Set(input.rejectedDriverIds ?? [])
   const excluded: Exclusion[] = []
@@ -120,9 +123,20 @@ export function selectCandidates(input: {
       drop(driver.driverId, 'incomplete_vehicle')
       continue
     }
-    if (input.request.excludeAutonomous && identity.kind === 'autonomous') {
+    if (input.request.vehiclePreference === 'human' && identity.kind === 'autonomous') {
       drop(driver.driverId, 'autonomous')
       continue
+    }
+    if (input.request.vehiclePreference === 'autonomous' && identity.kind === 'human') {
+      drop(driver.driverId, 'human')
+      continue
+    }
+    if (!requote && input.heldCarKeys) {
+      const carKey = fleetCarKey(driver)
+      if (carKey && input.heldCarKeys.has(carKey)) {
+        drop(driver.driverId, 'booked_elsewhere')
+        continue
+      }
     }
     if (input.request.wheelchairAccessibleOnly && !driver.vehicle.wheelchairAccessibleVerified) {
       drop(driver.driverId, 'wheelchair')

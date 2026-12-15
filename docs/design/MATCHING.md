@@ -170,6 +170,6 @@ One driver is not booked onto two primary rides. The store's `tryAssign` is the 
 
 - [102](../OPEN_QUESTIONS.md). How old an online fix may be. The default is 30 seconds.
 - [103](../OPEN_QUESTIONS.md). Engaged time for a chained human trip overlaps the current trip. The chain's no-show clock starts when the previous trip ends.
-- [104](../OPEN_QUESTIONS.md). Decided. Silence keeps a human ride. A silent autonomous vehicle is a free decline, and the rider returns to the list.
-- [105](../OPEN_QUESTIONS.md). Decided. The search caps by time and by radius stay, and both default to off.
-- [106](../OPEN_QUESTIONS.md). Decided. The rider default after a decline is return to the list. Auto-pick stays optional, with no extra cap.
+- [104](../OPEN_QUESTIONS.md). Resolved. Silence keeps a human ride. A silent autonomous vehicle is a free decline, and the rider returns to the list.
+- [105](../OPEN_QUESTIONS.md). Resolved. The search caps by time and by radius stay, and both default to off.
+- [106](../OPEN_QUESTIONS.md). Resolved. The rider default after a decline is return to the list. Auto-pick stays optional, with no extra cap.

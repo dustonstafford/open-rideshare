@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { wageComparison } from '@open-rideshare/engine'
+import { recordSignedAgreement } from './agreement.js'
 import { InMemoryFleetGateway } from '../src/memory.js'
 import { NONE_RIDER_LABEL, regionCheckpoint } from '../src/region.js'
 import { applyAutonomousFilter, autonomousBadge, fareListFleetName } from '../src/rider.js'
 import { proposition22Comparison, ridesForProposition22 } from '../src/wage.js'
 import { RecordingTransport } from '../src/webhook.js'
-import type { Clock, ServiceAreaPolygon, UsCaFleetPermits } from '../src/types.js'
+import type { Clock, ServiceAreaPolygon } from '../src/types.js'
 
 const area: ServiceAreaPolygon = {
   type: 'Polygon',
@@ -54,10 +55,11 @@ class ManualClock implements Clock {
   }
 }
 
-function permits(expiresOn: string): UsCaFleetPermits {
+function permits(expiresOn: string) {
   return {
+    tcpNumber: 'PSG001234',
     cpucDriverlessDeployment: { id: 'CPUC-DRIVERLESS-1', expiresOn },
-    caDmvDriverlessDeployment: { id: 'DMV-OL321A-1', expiresOn },
+    caDmvDriverlessDeployment: { id: 'DMV-OL321A-1', expiresOn, reviewOn: null },
   }
 }
 
@@ -77,6 +79,8 @@ function readyFleet(regionId: string, clock?: ManualClock) {
     },
   })
   const created = server.createFleet({ name: 'Northline', webhookUrl: 'https://fleet.example/hooks' })
+  server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
+  recordSignedAgreement(server, created.fleet.id)
   return { server, created, transport }
 }
 
@@ -327,6 +331,11 @@ describe('offers and trips', () => {
     server.pushStatus(created.fleet.id, accepted.trip.id, 'en_route')
     const faulted = server.pushStatus(created.fleet.id, accepted.trip.id, 'vehicle_fault', 'Sensor fault.')
     expect(faulted.phase).toBe('faulted')
+    expect(faulted.riderChargeCents).toBe(0)
+    const replacement = server.recordReplacement(created.fleet.id, accepted.trip.id, 1800)
+    expect(replacement.fleetReplacementCents).toBe(1800)
+    expect(replacement.riderChargeCents).toBe(0)
+    expect(() => server.recordReplacement(created.fleet.id, accepted.trip.id, 100)).toThrow(/already recorded/)
     const damage = server.reportClaim(created.fleet.id, accepted.trip.id, {
       kind: 'damage',
       amountCents: 4_000,
@@ -388,7 +397,9 @@ describe('rider list and Proposition 22', () => {
       { id: 'av', vehicleKind: 'autonomous' as const, fleetName: 'Northline' },
     ]
     expect(autonomousBadge(items[0]!)).toBeNull()
-    expect(autonomousBadge(items[1]!)).toBe('Autonomous')
+    expect(autonomousBadge(items[1]!)).toBe('Self-driving')
+    expect(applyAutonomousFilter(items, { vehiclePreference: 'autonomous' }).map((item) => item.id)).toEqual(['av'])
+    expect(applyAutonomousFilter(items, { vehiclePreference: 'any' }).map((item) => item.id)).toEqual(['human', 'av'])
     expect(fareListFleetName(items[1]!)).toBe('Northline')
     expect(fareListFleetName(items[0]!)).toBeNull()
     expect(applyAutonomousFilter(items).map((item) => item.id)).toEqual(['human', 'av'])

@@ -2,6 +2,8 @@ import { haversineMeters } from '@open-rideshare/engine'
 import { MatchingError } from './errors.js'
 import type { NormalizedRequest, RideRequest } from './types.js'
 
+export type VehiclePreference = 'any' | 'human' | 'autonomous'
+
 function whole(value: number, name: string): void {
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new MatchingError('BAD_REQUEST', `${name} must be a non-negative integer`)
@@ -14,6 +16,12 @@ function copyPoint(point: { lat: number; lng: number }, name: string): { lat: nu
   }
   haversineMeters(point, point)
   return { lat: point.lat, lng: point.lng }
+}
+
+function preferenceOf(request: RideRequest): VehiclePreference {
+  if (request.vehiclePreference) return request.vehiclePreference
+  if (request.excludeAutonomous) return 'human'
+  return 'any'
 }
 
 /** Apply the product defaults the caller left unset. */
@@ -37,6 +45,7 @@ export function normalizeRequest(request: RideRequest): NormalizedRequest {
   if (request.maxPickupSeconds !== null && request.maxPickupSeconds !== undefined) {
     whole(request.maxPickupSeconds, 'maxPickupSeconds')
   }
+  const vehiclePreference = preferenceOf(request)
   return {
     pickup: copyPoint(request.pickup, 'pickup'),
     dropoff: copyPoint(request.dropoff, 'dropoff'),
@@ -51,7 +60,8 @@ export function normalizeRequest(request: RideRequest): NormalizedRequest {
     foldingWheelchair: request.foldingWheelchair ?? false,
     pet: request.pet ?? false,
     serviceAnimal: request.serviceAnimal ?? false,
-    excludeAutonomous: request.excludeAutonomous ?? false,
+    vehiclePreference,
+    excludeAutonomous: vehiclePreference === 'human',
     mode: request.mode,
     fallback: request.fallback ?? 'return_to_list',
     scheduledPickupAtMs,

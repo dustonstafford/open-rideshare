@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { recordSignedAgreement } from './agreement.js'
 import { hashSecret, secretsMatch } from '../src/auth.js'
 import { FleetHttpServer } from '../src/http.js'
 import { API_KEY_OVERLAP_MS, InMemoryFleetGateway } from '../src/memory.js'
@@ -96,6 +97,30 @@ describe('API keys', () => {
     server.revokeApiKey(created.fleet.id, rotated.keyId)
     expect(call(rotated.apiKey).status).toBe(401)
     expect(call(leaked.apiKey).status).toBe(200)
+  })
+
+  it('keeps the previous webhook secret for 24 hours and stores only the vault name', () => {
+    let now = new Date('2026-06-01T00:00:00.000Z')
+    const server = new InMemoryFleetGateway({ regionId: 'none', clock: { now: () => now } })
+    const created = server.createFleet({ name: 'Northline', webhookUrl: 'https://fleet.example/hooks' })
+    expect(created.webhookSecretName).toMatch(/^fleet\/.+\/webhook\/1$/)
+    expect(created.fleet.webhookSecretName).toBe(created.webhookSecretName)
+    const rotated = server.rotateWebhookSecret(created.fleet.id)
+    expect(rotated.webhookSecret).not.toBe(created.webhookSecret)
+    expect(server.signingSecrets(created.fleet.id)).toEqual([rotated.webhookSecret, created.webhookSecret])
+    const snapshot = JSON.stringify(server.inspect())
+    expect(snapshot).toContain(rotated.webhookSecretName)
+    expect(snapshot).not.toContain(created.webhookSecret)
+    expect(snapshot).not.toContain(rotated.webhookSecret)
+    now = new Date(now.getTime() + 60 * 60 * 1000)
+    const again = server.rotateWebhookSecret(created.fleet.id)
+    const during = server.signingSecrets(created.fleet.id)
+    expect(during[0]).toBe(again.webhookSecret)
+    expect(during.slice(1).sort()).toEqual([created.webhookSecret, rotated.webhookSecret].sort())
+    now = new Date(new Date('2026-06-01T00:00:00.000Z').getTime() + API_KEY_OVERLAP_MS)
+    expect(server.signingSecrets(created.fleet.id)).toEqual([again.webhookSecret, rotated.webhookSecret])
+    now = new Date(now.getTime() + 60 * 60 * 1000)
+    expect(server.signingSecrets(created.fleet.id)).toEqual([again.webhookSecret])
   })
 })
 
@@ -203,6 +228,8 @@ describe('idempotency and rate limits', () => {
   it('replays the same response and rejects a reused key with a different body', () => {
     const server = gateway()
     const created = server.createFleet({ name: 'Northline' })
+    server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
+    recordSignedAgreement(server, created.fleet.id)
     server.approveFleet(created.fleet.id)
     const http = new FleetHttpServer(server)
     const headers = {
@@ -244,6 +271,8 @@ describe('idempotency and rate limits', () => {
   it('returns 429 when the mutation bucket is empty', () => {
     const server = gateway()
     const created = server.createFleet({ name: 'Northline' })
+    server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
+    recordSignedAgreement(server, created.fleet.id)
     server.approveFleet(created.fleet.id)
     const http = new FleetHttpServer(server, {
       ...DEFAULT_RATE_LIMITS,

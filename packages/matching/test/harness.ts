@@ -1,3 +1,4 @@
+import type { CarAssignmentLock } from '../src/cars.js'
 import { constantSpeedRouter } from '../src/reference-router.js'
 import { counterIds, manualClock, memoryStore } from '../src/memory.js'
 import { MatchingSession, type MatchingDeps } from '../src/session.js'
@@ -74,6 +75,10 @@ export function humanDriver(driverId: string, patch: Partial<DriverRecord> = {})
   }
 }
 
+export function agreeToDriverless(box: World, atMs = box.clock.nowMs()): void {
+  box.session.recordDriverlessConsent(rider.riderId, atMs)
+}
+
 export function autonomousDriver(driverId: string, patch: Partial<DriverRecord> = {}): DriverRecord {
   const { vehicle: vehiclePatch, ...rest } = patch
   return humanDriver(driverId, {
@@ -111,6 +116,7 @@ export function world(options: {
   routing?: Routing
   fleet?: boolean
   pickupAllowed?: MatchingDeps['pickupAllowed']
+  cars?: CarAssignmentLock | null
 } = {}): World {
   const clock = manualClock(T0)
   const store = memoryStore()
@@ -142,6 +148,7 @@ export function world(options: {
       },
     },
     fleet: options.fleet === false ? null : fleet,
+    cars: options.cars,
     settings: options.settings,
     pickupAllowed: options.pickupAllowed,
   })

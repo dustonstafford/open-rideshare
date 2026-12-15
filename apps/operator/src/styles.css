@@ -107,6 +107,8 @@ main button, .btn-primary, .btn-google {
 .secret code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 .qr { width: 180px; height: 180px; display: block; margin: 8px 0; background: #fff; }
 .warn { color: #9b2c2c; }
+.callout { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: #fff6e8; color: #7a4b00; }
+.overdue { color: #9b2c2c; font-weight: 700; }
 @media (max-width: 800px) {
   .desk { grid-template-columns: minmax(0, 1fr); }
   .grid { grid-template-columns: minmax(0, 1fr); }

@@ -213,7 +213,6 @@ export async function runFleetSimulation(): Promise<SimulationReport> {
     regionId: 'none',
     clock,
     transport,
-    acceptTimeoutSeconds: 30,
   })
   const created = gateway.createFleet({
     name: 'Northline',
@@ -221,6 +220,13 @@ export async function runFleetSimulation(): Promise<SimulationReport> {
   })
   secret = created.webhookSecret
   const provider = new ExampleRobotaxiFleet(created.fleet.id)
+  gateway.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
+  gateway.recordDispatchAgreement(created.fleet.id, {
+    fileRef: 'agreements/northline/dispatch.pdf',
+    signedOn: '2026-01-15',
+    fleetParty: 'Northline',
+    operatorParty: 'City operator',
+  })
   gateway.approveFleet(created.fleet.id)
   const server = await listen(gateway, {
     locationCapacity: 100,
@@ -283,7 +289,7 @@ export async function runFleetSimulation(): Promise<SimulationReport> {
       if (!createdEvent) throw new Error(`no offer webhook for ${car.name}`)
       if (car.decision === 'expire') {
         provider.onOfferExpired(offer)
-        clock.advance(31_000)
+        clock.advance(46_000)
         gateway.tick(clock.now())
         continue
       }

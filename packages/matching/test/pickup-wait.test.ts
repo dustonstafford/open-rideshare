@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { priceFare } from '@open-rideshare/engine'
 import { MatchingError } from '../src/errors.js'
-import { T0, autonomousDriver, directRequest, humanDriver, rider, world } from './harness.js'
+import { T0, agreeToDriverless, autonomousDriver, directRequest, humanDriver, rider, world } from './harness.js'
 
 describe('pickup wait', () => {
   it('shows the grace on the fare list and bills only the seconds past it', () => {
@@ -98,6 +98,7 @@ describe('pickup wait', () => {
     })
     const opened = box.session.openRequest({ operatorId: 'city', rider, request: directRequest() })
     const rideId = opened.ride.rideId
+    agreeToDriverless(box)
     const booked = box.session.pick(rideId, 'ada')
     expect(booked.ride.vehicleKind).toBe('autonomous')
     expect(booked.events.some((event) => event.type === 'engaged_start')).toBe(false)
