@@ -1,5 +1,6 @@
 import { formatCents } from '../domain/money'
 import { showsNewBadge, type RideOption } from '../domain/match'
+import { OperatorCheckLabel } from './OperatorCheckLabel'
 import { Timeline } from './Timeline'
 
 export function RideOptionCard({
@@ -8,12 +9,15 @@ export function RideOptionCard({
   selected,
   reviewsBeforeRated,
   onSelect,
+  checkLabel = null,
 }: {
   option: RideOption
   timeZone: string
   selected: boolean
   reviewsBeforeRated: number
   onSelect: (id: string) => void
+  /** Region copy. Null on us-ca, so the fare list stays the total, the car, and the timeline. */
+  checkLabel?: string | null
 }) {
   const isNew = showsNewBadge(option.reviewCount, reviewsBeforeRated)
   return (
@@ -42,6 +46,7 @@ export function RideOptionCard({
         {option.make} {option.model}
         <span> · {option.seats} seats</span>
       </p>
+      <OperatorCheckLabel label={checkLabel} />
       <Timeline option={option} timeZone={timeZone} />
     </button>
   )

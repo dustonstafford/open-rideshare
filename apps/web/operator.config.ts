@@ -7,13 +7,20 @@
  * no API key. To self-host later, point them at a Protomaps style.
  *
  * Do not add driver-age, vehicle-age, vehicle-year, make, or model limits here.
- * Those eligibility rules are fixed state presets in src/domain/eligibility.ts.
- * California's preset has no vehicle-age limit. Model year is display only.
+ * Only the selected region may set those. This demo uses us-ca.
+ * An unknown or missing region fails the build. There is no default.
  */
+import type { RegionId } from './src/regions/registry'
+
 export interface OperatorConfig {
   appName: string
   shortName: string
   description: string
+  /**
+   * Contributed region for this deployment.
+   * The GitHub Pages demo uses us-ca. Use none where no contributed rules apply.
+   */
+  region: RegionId
   /** Public origin, without a path. Used for links, share URLs, and store listings. */
   domain: string
   /** Custom URL scheme for a native wrapper. */
@@ -100,6 +107,7 @@ export const operator: OperatorConfig = {
   appName: 'Open Rideshare',
   shortName: 'Rideshare',
   description: 'Request a ride. The fare is the cost of the trip.',
+  region: 'us-ca',
   domain: 'rides.example.com',
   urlScheme: 'openrideshare',
   logo: '/brand/logo.svg',

@@ -17,6 +17,7 @@ function candidate(
     wheelchairAccessible: false,
     wavVerified: false,
     carriesFoldingWheelchair: true,
+    operatorChecks: { backgroundCheckOnFile: false, vehicleInspectionOnFile: false },
     ...partial,
   }
 }

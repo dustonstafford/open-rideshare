@@ -370,6 +370,17 @@ img { max-width: 100%; }
 }
 .rating-score { color: var(--accent-ink); font-size: 14px; }
 .car { margin: 0; color: var(--muted); }
+.check-label {
+  display: block;
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
 .sheet-actions {
   position: sticky;
   bottom: 0;

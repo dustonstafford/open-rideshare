@@ -1,5 +1,12 @@
-import { RATING_FILTERS, type MatchMode, type RideListFilters, type RideOption } from '../domain/match'
+import {
+  RATING_FILTERS,
+  type MatchMode,
+  type OperatorChecks,
+  type RideListFilters,
+  type RideOption,
+} from '../domain/match'
 import { askedDriversCopy, formatRemaining, standbyAgainLabel, standbyTitle } from '../domain/standby'
+import { riderLabelFor } from '../regions/active'
 import { RideOptionCard } from './RideOptionCard'
 import { PrimaryButton } from './PrimaryButton'
 
@@ -23,6 +30,7 @@ export function RequestCard({
   onConfirm,
   onWaitAgain,
   onCancel,
+  checkLabelFor = riderLabelFor,
 }: {
   standbySeconds: number
   remainingSeconds: number
@@ -37,6 +45,8 @@ export function RequestCard({
   onConfirm: () => void
   onWaitAgain: () => void
   onCancel: () => void
+  /** Defaults to the active region. Tests pass the none-region label here. */
+  checkLabelFor?: (checks: OperatorChecks | undefined) => string | null
 }) {
   const selected = options.some((option) => option.id === selectedId)
   return (
@@ -132,6 +142,7 @@ export function RequestCard({
             selected={option.id === selectedId}
             reviewsBeforeRated={filters.reviewsBeforeRated}
             onSelect={onSelect}
+            checkLabel={checkLabelFor(option.operatorChecks)}
           />
         ))}
       {!standbyActive && options.length === 0 && (

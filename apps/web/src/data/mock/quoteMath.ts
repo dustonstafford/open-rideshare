@@ -79,6 +79,10 @@ export function quoteDriver(
       wheelchairAccessible: driver.wheelchairAccessible ?? false,
       wavVerified: driver.wavVerified ?? false,
       carriesFoldingWheelchair: driver.carriesFoldingWheelchair ?? true,
+      operatorChecks: {
+        backgroundCheckOnFile: driver.backgroundCheckOnFile,
+        vehicleInspectionOnFile: driver.vehicleInspectionOnFile,
+      },
     },
   }
 }

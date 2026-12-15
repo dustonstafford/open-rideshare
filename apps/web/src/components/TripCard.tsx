@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { locationSharing } from '../domain/locationSharing'
 import type { ActiveTrip } from '../data/types'
+import { OperatorCheckLabel } from './OperatorCheckLabel'
 import { Timeline } from './Timeline'
 
 export function TripCard({
@@ -11,6 +12,7 @@ export function TripCard({
   onEnd,
   onCancel,
   onReport,
+  checkLabel = null,
 }: {
   trip: ActiveTrip
   timeZone: string
@@ -19,6 +21,8 @@ export function TripCard({
   onEnd: () => void
   onCancel: () => void
   onReport: () => void
+  /** Region copy for this driver. Null when the region does not show it. */
+  checkLabel?: string | null
 }) {
   const [confirming, setConfirming] = useState(false)
   const share = locationSharing(trip.leg)
@@ -34,6 +38,7 @@ export function TripCard({
           {trip.plate}
         </span>
       </p>
+      <OperatorCheckLabel label={checkLabel} />
       <Timeline option={trip.option} timeZone={timeZone} activeIndex={waiting ? 0 : 2} />
       <p className="note">
         {share.riderPhone

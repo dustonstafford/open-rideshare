@@ -8,7 +8,7 @@ A place with no contributed rules has none. The software does not invent any. Wh
 
 ## Contributing a region
 
-Anyone can contribute a region, the same way they can contribute any other part of the project. A contribution names the place, links the legal source, and lists the settings that place needs.
+Anyone can contribute a region, the same way they can contribute any other part of the project. A contribution names the place, links the legal source, and lists the settings that place needs. The folder, the registry, and the checklist are in [Extending](../EXTENDING.md).
 
 Numeric values are for the operator to set. A contributed region does not ship a number the contributor has not checked against the current law. While the driver wage module is off, the rate floors are 0. The 2026 California and San Diego figures below are the text of an example preset. They are not the default, and they are not a core rule. The operator applies that preset only by choosing it.
 
@@ -39,7 +39,7 @@ The California example preset includes the TNC Access for All fee. The operator 
 
 ## Driver onboarding
 
-The California example preset's documents and checks are in [Driver onboarding](DRIVER_ONBOARDING.md). The operator cannot add a driver-age or vehicle limit on top of them. The numbers the software checks are in `apps/web/src/domain/eligibility.ts`.
+The California example preset's documents and checks are in [Driver onboarding](DRIVER_ONBOARDING.md). The operator cannot add a driver-age or vehicle limit on top of them. The numbers the software checks are the California region in `apps/web/src/regions/us-ca/`.
 
 ## Driver and vehicle eligibility
 

@@ -1,5 +1,6 @@
-import { eligibilitySummary } from '../domain/eligibility'
 import type { DriverStatus } from '../platform/launch'
+import { activeRegion } from '../regions/active'
+import type { RegionModule } from '../regions/types'
 import { PrimaryButton } from './PrimaryButton'
 
 export function DriverGate({
@@ -7,11 +8,14 @@ export function DriverGate({
   status,
   onRequestApproval,
   onBackToRider,
+  region = activeRegion,
 }: {
   appName: string
   status: DriverStatus
   onRequestApproval: () => void
   onBackToRider: () => void
+  /** Defaults to the region selected in operator.config.ts. */
+  region?: RegionModule
 }) {
   if (status === 'approved') {
     return (
@@ -53,12 +57,14 @@ export function DriverGate({
         <li>Inspection</li>
         <li>Pending operator approval</li>
       </ol>
-      <ul className="plain-list" aria-label="California eligibility">
-        {eligibilitySummary().map((rule) => (
-          <li key={rule}>{rule}</li>
-        ))}
-      </ul>
-      <p className="fine">These are California legal minimums. An operator cannot change them.</p>
+      {region.driverCopy.length > 0 && (
+        <ul className="plain-list" aria-label="Driver eligibility">
+          {region.driverCopy.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      )}
+      {region.driverNote && <p className="fine">{region.driverNote}</p>}
       <PrimaryButton onClick={onRequestApproval}>Request approval</PrimaryButton>
       <button type="button" className="text-btn" onClick={onBackToRider}>
         Stay a rider
