@@ -14,7 +14,7 @@ You post when a vehicle is online, and you post its latest location. The network
 
 When a rider's trip fits a vehicle, you get an offer. You accept or decline before the deadline. The default deadline is 45 seconds. The gateway still allows 5 to 120. If you do nothing, the offer expires. A decline has no penalty and no star. There is no acceptance rate. You do not auto-accept the way a human driver does, because a fleet may need a moment to see that the car is actually free. Silence does not keep the ride.
 
-After you accept, you push the trip along: en route, arrived, in the trip, completed. You can also push a remote-assist event, which does not end the trip, or a vehicle fault, which does. What the rider pays after a fault is not settled. That is [question 90](OPEN_QUESTIONS.md).
+After you accept, you push the trip along: en route, arrived, in the trip, completed. You can also push a remote-assist event, which does not end the trip, or a vehicle fault, which does. On a fault the rider pays nothing. The network requests a replacement from the breakdown to the original destination and records that fare against your fleet. That is [question 90](OPEN_QUESTIONS.md).
 
 A rider can send you a support message. You reply through the API. You can report a cleaning claim or a damage claim. A cleaning claim uses the cap the rider already saw, on a pet trip, with photos. A service animal is never charged. A damage claim is recorded for the operator. This gateway does not charge it.
 
@@ -143,7 +143,7 @@ These are the choices the code makes so a fleet can run. The settled batch is al
 1. A fleet accepts or declines. It does not auto-accept. The default accept timeout is 45 seconds, and the gateway allows 5 to 120. Expiry is a decline with no penalty. Silence does not keep the ride.
 2. Rates are per vehicle. `checkPublishedRates` and `quoteFare` are the human-driver functions. The offer total locks from that quote. A pet fee is added after the quote, and only for a pet, never for a service animal.
 3. Pickup and dropoff both have to sit inside the vehicle polygon. A posted location does too. The gateway keeps the latest point and no trail.
-4. A vehicle fault ends the trip. A remote-assist event does not. The fare after a fault is not computed here.
+4. A vehicle fault ends the trip. The rider pays nothing. Matching requests a replacement from the breakdown to the original destination, books the soonest pickup that matches the rider's vehicle filter, and records that fare against the fleet. A remote-assist event does not end the trip.
 5. A cleaning claim must equal the locked cap, after a completed pet trip, with at least one photo. A damage claim is stored and not charged.
 6. Proposition 22 tracking skips `vehicleKind: 'autonomous'`. Human rides use the existing wage comparison with the same inputs.
 7. The rider filter is Any, Human only, or Self-driving only. The default is Any. The badge text is `Self-driving`, plus the fleet name. A rating on a completed self-driving trip attaches to the fleet, not to a person.
@@ -157,11 +157,11 @@ These are the choices the code makes so a fleet can run. The settled batch is al
 15. The operator fee for a self-driving trip is its own integer-cent setting. When it is unset, the trip uses the human-trip operator fee. Zero adds no line.
 16. A rider complaint about a self-driving trip starts with the fleet. The operator can take it over.
 17. A fleet reports a crash or other incident to the operator within 24 hours. The operator fleet page lists incidents and flags a report that is later than that.
-18. The fleet dashboard shows cars online, active trips, completed trip totals, incidents, ratings, and the same hot areas a driver sees once 5 or more riders are there. How the fleet is paid is [question 107](OPEN_QUESTIONS.md). What the rider pays after a fault is [question 90](OPEN_QUESTIONS.md). `none` still sets the informational label and does not call an agency.
+18. The fleet dashboard shows cars online, active trips, completed trip totals, incidents, ratings, and the same hot areas a driver sees once 5 or more riders are there. The operator collects the rider's fare, deducts the self-driving operator fee, and pays the rest to the fleet when that payment succeeds. A human driver is paid the same way, with the human-trip fee. A breakdown replacement is recorded against the fleet. `none` still sets the informational label and does not call an agency.
 
 ## Open questions
 
-What the rider pays after a breakdown mid-trip stays [question 90](OPEN_QUESTIONS.md). How a fleet is paid is [question 107](OPEN_QUESTIONS.md). Who can cancel a driverless trip stays [question 91](OPEN_QUESTIONS.md). Which operator's permit and insurance cover a waiting, unbooked car stays [question 94](OPEN_QUESTIONS.md).
+Who can cancel a driverless trip stays [question 91](OPEN_QUESTIONS.md). Which operator's permit and insurance cover a waiting, unbooked car stays [question 94](OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](OPEN_QUESTIONS.md). Who pays the processor fee for paying out immediately is [question 109](OPEN_QUESTIONS.md).
 
 ## Draft schema
 

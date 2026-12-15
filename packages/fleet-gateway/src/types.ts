@@ -130,6 +130,10 @@ export interface TripRecord {
   pets: boolean
   serviceAnimal: boolean
   totalCents: number
+  /** What the rider is charged. Null until the trip ends. Zero after a vehicle fault. */
+  riderChargeCents: number | null
+  /** Replacement fare recorded against this fleet after a breakdown. Null until one is recorded. */
+  fleetReplacementCents: number | null
   updatedAt: string
 }
 
@@ -211,7 +215,7 @@ export interface ComplaintRecord {
 export interface FleetDashboard {
   carsOnline: number
   activeTrips: number
-  /** Sum of completed trip totals, in integer cents. How the fleet is paid is not decided here. */
+  /** Sum of completed trip totals, in integer cents. The payout is that fare minus the operator fee. */
   earningsCents: number
   incidents: readonly IncidentRecord[]
   ratingCount: number

@@ -328,6 +328,11 @@ describe('offers and trips', () => {
     server.pushStatus(created.fleet.id, accepted.trip.id, 'en_route')
     const faulted = server.pushStatus(created.fleet.id, accepted.trip.id, 'vehicle_fault', 'Sensor fault.')
     expect(faulted.phase).toBe('faulted')
+    expect(faulted.riderChargeCents).toBe(0)
+    const replacement = server.recordReplacement(created.fleet.id, accepted.trip.id, 1800)
+    expect(replacement.fleetReplacementCents).toBe(1800)
+    expect(replacement.riderChargeCents).toBe(0)
+    expect(() => server.recordReplacement(created.fleet.id, accepted.trip.id, 100)).toThrow(/already recorded/)
     const damage = server.reportClaim(created.fleet.id, accepted.trip.id, {
       kind: 'damage',
       amountCents: 4_000,

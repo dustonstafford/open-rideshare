@@ -20,7 +20,7 @@ Decided. The operator's server holds the request and the drivers who are online.
 
 ## 4. How do payments work?
 
-Partly decided. The operator is the payment middleman through Stripe Connect. The operator's account is the platform account. Each driver is a connected account. The processor collects what the rider pays and pays the driver. The driver's fare stays separate from a pass-through the rider pays. Payout timing is an operator setting, and the default is one batched payout a day. The app calls four payment operations, and Stripe Connect is the default implementation. Another provider can implement the same operations. The card fee on a short ride is accepted and passed to the rider. See [Payments](design/PAYMENTS.md). When the money moves inside a day, beyond that daily batch, is still open. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). Whether the operator may instead hold rider funds and pay drivers from the operator's own account is question 59. That question needs a lawyer.
+Partly decided. The operator is the payment middleman through Stripe Connect. The operator's account is the platform account. Each driver is a connected account, and a fleet is paid through the same collection. The processor collects what the rider pays and pays the driver or the fleet. The driver's fare stays separate from a pass-through the rider pays. Drivers and fleets are paid when the rider's payment succeeds. A daily batch and a weekly batch are not the payout. The app calls four payment operations, and Stripe Connect is the default implementation. Another provider can implement the same operations. The card fee on a short ride is accepted and passed to the rider. See [Payments](design/PAYMENTS.md). A chargeback or a refund after that payout is [question 108](#108-how-is-a-chargeback-or-a-refund-handled-after-the-payout). The processor fee for paying out immediately is [question 109](#109-who-pays-the-processor-fee-for-paying-out-immediately). The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). Whether the operator may instead hold rider funds and pay drivers from the operator's own account is question 59. That question needs a lawyer.
 
 ## 5. How do trust and safety work?
 
@@ -464,7 +464,7 @@ Not decided. This needs a lawyer and the insurer. California transportation netw
 
 ## 90. What does the rider pay if an autonomous vehicle faults before dropoff?
 
-Not decided. The fleet can push a vehicle fault, and that ends the trip in the gateway. The gateway does not reprice the locked fare, and it does not refund. A remote-assist event does not end the trip. Who pays for the miles already driven, and whether the rider is offered another car, is not chosen.
+Decided. The rider pays nothing for that trip. The fleet pays for a replacement ride. Matching requests it from the breakdown location to the original destination and books the available offer, human or self-driving, with the shortest time until pickup. The rider's vehicle filter still applies. The replacement fare, in integer cents, is recorded against the fleet whose car broke down. A remote-assist event does not end the trip. See [Autonomous fleets](AV_FLEETS.md).
 
 ## 91. Who is rated, and who can cancel, when the vehicle has no driver?
 
@@ -535,7 +535,15 @@ Decided. There is no extra cap. The filtered list is the limit. The rider's defa
 
 ## 107. How do fleets get paid?
 
-Not decided. A completed self-driving trip has a total in integer cents, and the fleet dashboard can sum those totals. That sum is not a payout. It does not say who holds the card charge, when the fleet is paid, or how the operator fee is split. What the rider pays if the car breaks down before dropoff stays [question 90](#90-what-does-the-rider-pay-if-an-autonomous-vehicle-faults-before-dropoff).
+Decided. A fleet is paid the same way as a human driver. The operator collects the fare from the rider, deducts the self-driving operator fee, and pays the rest to the fleet. The payout happens when the rider's payment succeeds, for a driver and for a fleet. The fleet dashboard can still sum completed trip totals. That sum is the fares riders paid. It is not a second payout. A replacement after a breakdown is recorded against the fleet and is not charged to the rider. That is [question 90](#90-what-does-the-rider-pay-if-an-autonomous-vehicle-faults-before-dropoff).
+
+## 108. How is a chargeback or a refund handled after the payout?
+
+Not decided. Drivers and fleets are paid when the rider's payment succeeds. What happens when that card payment is charged back, or when a refund is due after the payout has gone out, is not chosen.
+
+## 109. Who pays the processor fee for paying out immediately?
+
+Not decided. Paying out when the rider's payment succeeds can cost more than a batched payout. On Stripe's published platform-pricing schedule, a payout is 0.25% plus 25 cents, and that figure is not a quote. Whether that fee is passed to the rider, taken from the driver or the fleet, or left with the operator is not chosen.
 
 ## Lawyer questions
 

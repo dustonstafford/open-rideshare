@@ -95,6 +95,7 @@ export type FleetEndOutcome =
   | 'driver_no_show'
   | 'rider_no_show'
   | 'mutual_cancelled'
+  | 'vehicle_fault'
 
 export interface FleetEndNotice {
   rideId: string

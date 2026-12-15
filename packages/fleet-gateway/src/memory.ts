@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import {
   EngineError,
+  billBreakdown,
   assertMaxExtraPickupWaitMinutes,
   assertPickupGraceMinutes,
   checkPublishedRates,
@@ -543,6 +544,8 @@ export class InMemoryFleetGateway implements FleetGateway {
       pets: offer.pets,
       serviceAnimal: offer.serviceAnimal,
       totalCents: offer.totalCents,
+      riderChargeCents: null,
+      fleetReplacementCents: null,
       updatedAt: this.iso(),
     }
     this.trips.set(trip.id, trip)
@@ -582,6 +585,7 @@ export class InMemoryFleetGateway implements FleetGateway {
         throw new FleetGatewayError('BAD_STATUS', 'A vehicle fault cannot be recorded in this phase.', 409)
       }
       trip.phase = 'faulted'
+      trip.riderChargeCents = 0
       trip.updatedAt = this.iso()
       this.releaseVehicle(trip.vehicleId)
       this.tripEvents.push({
@@ -601,7 +605,10 @@ export class InMemoryFleetGateway implements FleetGateway {
     }
     trip.phase = next
     trip.updatedAt = this.iso()
-    if (next === 'completed') this.releaseVehicle(trip.vehicleId)
+    if (next === 'completed') {
+      trip.riderChargeCents = trip.totalCents
+      this.releaseVehicle(trip.vehicleId)
+    }
     this.tripEvents.push({
       id: nid('tev'),
       tripId: trip.id,
@@ -611,6 +618,37 @@ export class InMemoryFleetGateway implements FleetGateway {
       at: trip.updatedAt,
     })
     this.audit(fleetId, 'fleet', 'trip_status', `Trip ${trip.id} is ${next}.`)
+    return clone(trip)
+  }
+
+  /**
+   * Records the replacement fare against the fleet whose car broke down.
+   * The rider's charge for the broken trip stays zero.
+   */
+  recordReplacement(fleetId: string, tripId: string, replacementCents: number): TripRecord {
+    const trip = this.requireTrip(fleetId, tripId)
+    if (trip.phase !== 'faulted') {
+      throw new FleetGatewayError('BAD_STATUS', 'A replacement is recorded after a vehicle fault.', 409)
+    }
+    if (trip.fleetReplacementCents !== null) {
+      throw new FleetGatewayError('REPLACEMENT_EXISTS', 'A replacement cost is already recorded for this trip.', 409)
+    }
+    let bill
+    try {
+      bill = billBreakdown(replacementCents)
+    } catch (error) {
+      if (error instanceof EngineError) throw new FleetGatewayError('BAD_INPUT', error.message, 422)
+      throw error
+    }
+    trip.riderChargeCents = bill.riderChargeCents
+    trip.fleetReplacementCents = bill.fleetReplacementCents
+    trip.updatedAt = this.iso()
+    this.audit(
+      fleetId,
+      'system',
+      'replacement_recorded',
+      `Recorded ${bill.fleetReplacementCents} cents against fleet ${fleetId} for trip ${trip.id}.`,
+    )
     return clone(trip)
   }
 

@@ -26,6 +26,7 @@ export type RidePhase =
   | 'driver_no_show'
   | 'rider_no_show'
   | 'mutual_cancelled'
+  | 'vehicle_fault'
   | 'unmatched'
 
 export interface DriverFix {
@@ -231,6 +232,28 @@ export interface PendingStop {
 
 export type FleetTrack = 'none' | 'offered' | 'kept' | 'closed'
 
+/** The operator collects this fare and pays the rest when that collection succeeds. */
+export interface FareCollection {
+  collectedCents: number
+  operatorFeeCents: number
+  payeeCents: number
+  payee: 'driver' | 'fleet'
+  payout: 'on_payment'
+}
+
+/**
+ * A self-driving car broke down before dropoff.
+ * The rider pays nothing. The replacement fare is recorded against the fleet.
+ */
+export interface BreakdownRecord {
+  riderChargeCents: 0
+  fleetId: string
+  fleetReplacementCents: number
+  replacementRideId: string | null
+  replacementDriverId: string | null
+  pickupSeconds: number | null
+}
+
 export interface RideRecord {
   rideId: string
   operatorId: string
@@ -255,6 +278,15 @@ export interface RideRecord {
   noShowClockStartedAtMs: number | null
   locked: LockedFare | null
   settlement: CancellationResult | null
+  /** Set when the trip is completed. Null until then. */
+  collection: FareCollection | null
+  /** Set when a self-driving car faults before dropoff. */
+  breakdown: BreakdownRecord | null
+  /** The rider pays nothing when this fleet is paying for a replacement. */
+  paidByFleetId: string | null
+  replacesRideId: string | null
+  /** What the rider is charged for this trip. Null until the trip ends. */
+  riderChargeCents: number | null
   standbyNoticeCount: number
   standbyNoticeDriverIds: string[]
   fallbacksUsed: number
@@ -296,6 +328,11 @@ export interface RideView {
   petFeeCents: number
   cleaningCapCents: number | null
   settlement: CancellationResult | null
+  collection: FareCollection | null
+  breakdown: BreakdownRecord | null
+  paidByFleetId: string | null
+  replacesRideId: string | null
+  riderChargeCents: number | null
   standbyNoticeCount: number
   fallbacksUsed: number
   incidents: RideIncident[]
@@ -322,6 +359,7 @@ export type EngagedStopReason =
   | 'rider_no_show'
   | 'driver_left_pickup'
   | 'mutual_cancelled'
+  | 'vehicle_fault'
 
 export interface BusySignal {
   driverId: string

@@ -47,7 +47,10 @@ export function FleetDashboard() {
           <span>{ratingCount} ratings</span>
         </p>
       </div>
-      <p className="fine">Completed trip totals are the fares riders paid. How a fleet is paid is not decided.</p>
+      <p className="fine">
+        The operator collects the fare from the rider, keeps the self-driving operator fee, and pays the rest to the
+        fleet when that payment succeeds. A replacement after a breakdown is recorded against the fleet.
+      </p>
       <h2>Incidents</h2>
       <ul className="plain-list">
         {incidents.map((incident) => (

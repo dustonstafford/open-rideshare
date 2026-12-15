@@ -741,6 +741,14 @@ components:
           enum: [accepted, en_route, arrived, in_trip, completed, faulted]
         totalCents:
           type: integer
+        riderChargeCents:
+          type: integer
+          nullable: true
+          description: What the rider is charged. Zero after a vehicle fault. Null until the trip ends.
+        fleetReplacementCents:
+          type: integer
+          nullable: true
+          description: Replacement fare recorded against the fleet after a breakdown.
         updatedAt:
           type: string
           format: date-time

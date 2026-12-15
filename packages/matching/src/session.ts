@@ -1,6 +1,8 @@
 import {
   billablePickupWaitSeconds,
+  billBreakdown,
   canBuyPickupWaitExtension,
+  collectFare,
   confirmStopChange,
   isPickupWaitExtension,
   pickupWaitClockStartMs,
@@ -11,6 +13,7 @@ import {
 } from '@open-rideshare/engine'
 import type { CancellationKind, CancellationResult, ScheduledReminder } from '@open-rideshare/engine'
 import { selectCandidates } from './candidates.js'
+import { offersBySoonestPickup } from './replacement.js'
 import { MatchingError } from './errors.js'
 import { fleetCarKey, type CarAssignmentLock } from './cars.js'
 import { normalizeRequest } from './request.js'
@@ -49,8 +52,15 @@ const TERMINAL: readonly RidePhase[] = [
   'driver_no_show',
   'rider_no_show',
   'mutual_cancelled',
+  'vehicle_fault',
   'unmatched',
 ]
+
+export interface FaultResult {
+  ride: RideView
+  replacement: RideView | null
+  events: MatchingEvent[]
+}
 
 export interface MatchingDeps {
   clock: Clock
@@ -511,6 +521,14 @@ export class MatchingSession {
     this.fleetEnd(ride, 'completed')
     this.releaseAssignment(ride, events, now, false)
     this.clearAssignment(ride)
+    const collectedCents = ride.locked?.totalCents ?? 0
+    const operatorFeeCents = ride.locked?.quote.lines.find((line) => line.id === 'operator-trip-fee')?.cents ?? 0
+    ride.collection = collectFare({
+      collectedCents,
+      operatorFeeCents,
+      payee: ride.vehicleKind === 'autonomous' ? 'fleet' : 'driver',
+    })
+    ride.riderChargeCents = ride.paidByFleetId ? 0 : collectedCents
     this.enter(ride, 'completed', now)
     events.push({
       type: 'closed',
@@ -520,6 +538,87 @@ export class MatchingSession {
       atMs: now,
     })
     return this.present(ride, events)
+  }
+
+  /**
+   * A self-driving car broke down before dropoff.
+   * The rider pays nothing for this trip. A replacement is requested from the
+   * breakdown to the original destination. The soonest pickup that still matches
+   * the rider's vehicle filter is booked, and that fare is recorded against the fleet.
+   */
+  vehicleFault(rideId: string, breakdown: LatLng): FaultResult {
+    const ride = this.load(rideId)
+    if (ride.vehicleKind !== 'autonomous' || !ride.fleetId) {
+      throw new MatchingError('NOT_AUTONOMOUS', 'a breakdown replacement is only for a self-driving trip')
+    }
+    this.assertPhase(ride, ['en_route', 'arrived', 'in_trip'], 'vehicle fault')
+    const now = this.now()
+    const events: MatchingEvent[] = []
+    const fleetId = ride.fleetId
+    const brokenDriverId = ride.assignedDriverId
+    this.stopEngaged(ride, 'vehicle_fault', now, events)
+    this.fleetEnd(ride, 'vehicle_fault')
+    this.releaseAssignment(ride, events, now, false)
+    if (brokenDriverId) {
+      const broken = this.store.getDriver(brokenDriverId)
+      if (broken) {
+        broken.availability = 'offline'
+        this.store.saveDriver(broken)
+      }
+    }
+    this.clearAssignment(ride)
+    const request = { ...ride.request, pickup: { lat: breakdown.lat, lng: breakdown.lng }, stops: [] as LatLng[] }
+    const replacement = emptyRide(this.ids.next('ride'), ride.operatorId, ride.rider, request, now)
+    replacement.paidByFleetId = fleetId
+    replacement.replacesRideId = ride.rideId
+    const selected = selectCandidates({
+      drivers: this.store.listDrivers(),
+      rider: ride.rider,
+      request,
+      requestId: replacement.rideId,
+      operatorId: ride.operatorId,
+      nowMs: now,
+      settings: this.settings,
+      routing: this.routing,
+      availability: 'online',
+      rejectedDriverIds: brokenDriverId ? [brokenDriverId] : [],
+      heldCarKeys: this.heldCarKeys(replacement),
+    })
+    const ranked = offersBySoonestPickup(selected.offers, request.vehiclePreference)
+    let chosen: (typeof ranked)[number] | null = null
+    for (const offer of ranked) {
+      const driver = this.store.getDriver(offer.driverId)
+      if (!driver) continue
+      if (this.book(replacement, driver, offer, events, now)) {
+        chosen = offer
+        break
+      }
+    }
+    const bill = billBreakdown(chosen?.totalFareCents ?? 0)
+    ride.breakdown = {
+      riderChargeCents: bill.riderChargeCents,
+      fleetId,
+      fleetReplacementCents: bill.fleetReplacementCents,
+      replacementRideId: chosen ? replacement.rideId : null,
+      replacementDriverId: chosen?.driverId ?? null,
+      pickupSeconds: chosen?.pickupSeconds ?? null,
+    }
+    ride.riderChargeCents = bill.riderChargeCents
+    if (chosen) this.store.saveRide(replacement)
+    this.enter(ride, 'vehicle_fault', now)
+    events.push({
+      type: 'closed',
+      rideId: ride.rideId,
+      phase: 'vehicle_fault',
+      totalCents: bill.riderChargeCents,
+      atMs: now,
+    })
+    const saved = this.present(ride, events)
+    return {
+      ride: saved.ride,
+      replacement: chosen ? toView(replacement, this.settings.riderNoShowWaitSeconds) : null,
+      events: saved.events,
+    }
   }
 
   riderCancel(rideId: string, options?: { offAppPatternFlagged?: boolean }): StepResult {
@@ -1252,6 +1351,11 @@ function emptyRide(
     pickupWaitSeconds: 0,
     locked: null,
     settlement: null,
+    collection: null,
+    breakdown: null,
+    paidByFleetId: null,
+    replacesRideId: null,
+    riderChargeCents: null,
     standbyNoticeCount: 0,
     standbyNoticeDriverIds: [],
     fallbacksUsed: 0,
@@ -1297,6 +1401,11 @@ function toView(ride: RideRecord, riderNoShowWaitSeconds: number): RideView {
     petFeeCents: ride.locked?.petFeeCents ?? 0,
     cleaningCapCents: ride.locked?.cleaningCapCents ?? null,
     settlement: ride.settlement,
+    collection: ride.collection,
+    breakdown: ride.breakdown,
+    paidByFleetId: ride.paidByFleetId,
+    replacesRideId: ride.replacesRideId,
+    riderChargeCents: ride.riderChargeCents,
     standbyNoticeCount: ride.standbyNoticeCount,
     fallbacksUsed: ride.fallbacksUsed,
     incidents: ride.incidents.map((incident) => ({ ...incident })),

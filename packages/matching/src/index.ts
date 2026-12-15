@@ -11,8 +11,9 @@ export { driverPetFeeLine, quoteDriver } from './quote.js'
 export { constantSpeedRouter } from './reference-router.js'
 export { counterIds, manualClock, memoryStore } from './memory.js'
 export { fleetCarKey, memoryCarLock } from './cars.js'
+export { offersBySoonestPickup, shortestPickup } from './replacement.js'
 export type { CarAssignmentLock, CarHold } from './cars.js'
-export { MatchingSession, savedRideReminder, type MatchingDeps, type OpenRequestInput, type StopChange } from './session.js'
+export { MatchingSession, savedRideReminder, type FaultResult, type MatchingDeps, type OpenRequestInput, type StopChange } from './session.js'
 export { runSimulation, type SimulationReport } from './simulate.js'
 export type {
   BusySignal,
