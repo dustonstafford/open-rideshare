@@ -1,3 +1,4 @@
+import { engagedForWageFloor, type EngagedSpan } from '@open-rideshare/engine'
 import { describe, expect, it } from 'vitest'
 import { MatchingError } from '../src/errors.js'
 import type { MatchingSettings } from '../src/settings.js'
@@ -341,6 +342,54 @@ describe('chaining', () => {
     box.session.complete(first.ride.rideId)
     expect(box.store.getDriver('ada')?.activeRideId).toBe(opened.ride.rideId)
     expect(box.store.getRide(opened.ride.rideId)?.noShowClockStartedAtMs).toBe(box.clock.nowMs())
+  })
+
+  it('counts the chained overlap once for the wage floor', () => {
+    const box = world({
+      drivers: [humanDriver('ada', { chainingEnabled: true, chainingRadiusMeters: 50_000 })],
+    })
+    const first = bookFirst(box)
+    const firstId = first.ride.rideId
+    box.session.accept(firstId)
+    box.session.markEnRoute(firstId)
+    box.session.markArrived(firstId, { atChosenPoint: true })
+    box.session.startTrip(firstId)
+    box.clock.advance(120_000)
+    const opened = open(box)
+    const chained = box.session.pick(opened.ride.rideId, 'ada')
+    const chainStart = chained.events.find((event) => event.type === 'engaged_start')
+    expect(chainStart && chainStart.type === 'engaged_start' ? chainStart.atMs : 0).toBe(T0 + 120_000)
+    box.clock.advance(180_000)
+    const finished = box.session.complete(firstId)
+    const firstStop = finished.events.find((event) => event.type === 'engaged_stop' && event.rideId === firstId)
+    expect(firstStop && firstStop.type === 'engaged_stop' ? firstStop.atMs : 0).toBe(T0 + 300_000)
+    expect(chainStart && chainStart.type === 'engaged_start' && firstStop && firstStop.type === 'engaged_stop').toBe(
+      true,
+    )
+    if (!chainStart || chainStart.type !== 'engaged_start' || !firstStop || firstStop.type !== 'engaged_stop') return
+    expect(chainStart.atMs).toBeLessThan(firstStop.atMs)
+    box.session.tick(opened.ride.rideId)
+    box.session.markEnRoute(opened.ride.rideId)
+    box.session.markArrived(opened.ride.rideId, { atChosenPoint: true })
+    box.session.startTrip(opened.ride.rideId)
+    box.clock.advance(240_000)
+    const chainDone = box.session.complete(opened.ride.rideId)
+    const chainStop = chainDone.events.find((event) => event.type === 'engaged_stop')
+    expect(chainStop && chainStop.type === 'engaged_stop' ? chainStop.atMs : 0).toBe(T0 + 540_000)
+    const spans: EngagedSpan[] = [
+      { rideId: firstId, driverId: 'ada', startMs: T0, endMs: firstStop.atMs, engagedMilliMiles: 10_000 },
+      {
+        rideId: opened.ride.rideId,
+        driverId: 'ada',
+        startMs: chainStart.atMs,
+        endMs: chainStop && chainStop.type === 'engaged_stop' ? chainStop.atMs : 0,
+        engagedMilliMiles: 8_000,
+      },
+    ]
+    const rows = engagedForWageFloor(spans)
+    expect(rows.map((row) => row.engagedSeconds)).toEqual([300, 240])
+    expect(rows.reduce((sum, row) => sum + row.engagedSeconds, 0)).toBe(540)
+    expect(rows.reduce((sum, row) => sum + row.engagedMilliMiles, 0)).toBeLessThan(18_000)
   })
 })
 

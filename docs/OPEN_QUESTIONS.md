@@ -348,7 +348,7 @@ Not decided. This needs a lawyer. The Department of Justice rule allows two ques
 
 ## 66. Must every vehicle carry a folding wheelchair?
 
-Not decided. This needs a lawyer. The Access for All fee is described by the commission as support for people who need a wheelchair-accessible vehicle, not a folding wheelchair. The product gives the driver a flag for a folding wheelchair, defaulting to yes, and a separate flag for a wheelchair-accessible vehicle, defaulting to no. Whether the law requires every car to carry a folding wheelchair is not answered. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md). This is not legal advice.
+Decided. No rule requires every car to carry a folding wheelchair. The duty is to carry and help stow the rider's own chair. The driver flag stays, and it defaults to yes, so a driver can turn it off. A wheelchair-accessible vehicle stays a separate flag and still defaults to no. This is research from a legal first pass, not legal advice. See [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
 
 ## 67. Can a small operator meet Access for All by remitting the fee and partnering, without its own wheelchair-accessible fleet?
 
@@ -374,7 +374,7 @@ Not decided. Decision 20-03-007 sets Level 1 and Level 2 response times by count
 
 ## 71. Is the driving-record check quarterly or annual?
 
-Not decided. This needs a lawyer. General Order 157-E section 11.06 says the company obtains the driving record before the driver starts and quarterly after that. Section 11.17 also requires the DMV Employer Pull Notice program. The CPUC basics PDF says the record is obtained before service and annually after that. Which text the commission enforces is not answered. The recommendation is to follow the order: before service, quarterly, and the pull-notice enrollment. The operator cannot change the cadence. See [Driver onboarding](design/DRIVER_ONBOARDING.md). This is not legal advice.
+Decided. The `us-ca` preset checks the driving record before the driver starts and quarterly after that, and it enrolls the driver in the DMV Employer Pull Notice program. That follows General Order 157-E sections 11.06 and 11.17 and Public Utilities Code section 5444. The operator cannot change the cadence. The CPUC basics PDF says annually. This preset follows the order. This is research from a legal first pass, not legal advice. See [Driver onboarding](design/DRIVER_ONBOARDING.md).
 
 ## 72. Which background-check package meets section 5445.2 at the lowest published price?
 
@@ -386,7 +386,7 @@ Not decided. This needs a lawyer. Section 5445.2(a)(5) says the section does not
 
 ## 74. Does the permit require the vehicle registration card?
 
-Not decided. This needs a lawyer. The order requires a street-legal personal vehicle. A sentence that names the registration card was not found. The recommendation is to collect the card so the operator can see the plate, the owner, and the expiration, and to drop it if counsel says it is not required. See [Driver onboarding](design/DRIVER_ONBOARDING.md). This is not legal advice.
+Decided. Collecting the vehicle registration card is optional. The vehicle still has to be a street-legal personal vehicle. This is research from a legal first pass, not legal advice. See [Driver onboarding](design/DRIVER_ONBOARDING.md).
 
 ## 75. What may the operator store from a background check and an inspection?
 
@@ -394,7 +394,7 @@ Not decided. This needs a lawyer. It is the same retention problem as question 5
 
 ## 76. Does each driver need a stored training certificate?
 
-Not decided. Section 11.07 requires a training program filed with the permit application, and an annual count of drivers who finished it. It does not name a per-driver document. The recommendation is a completion flag on the driver, with no extra vendor and no fee to join. Whether the commission expects a certificate is not answered. See [Driver onboarding](design/DRIVER_ONBOARDING.md). This is not legal advice.
+Decided. Each driver has a training completion flag and the date they finished. There is no certificate. Section 11.07 requires a training program filed with the permit application, and an annual count of drivers who finished it. This is research from a legal first pass, not legal advice. See [Driver onboarding](design/DRIVER_ONBOARDING.md).
 
 ## 77. How does a rider see more than one operator?
 
@@ -412,9 +412,9 @@ Decided. Moot. There is no directory, so there is no directory fee. See [questio
 
 ## 80. Does a personal vehicle seat eight people including the driver, or seven including the driver?
 
-Not decided. This needs a lawyer, or a reading from commission transportation network company staff. It is low priority. The preset stays at 8 seats including the driver, which is the driver plus up to 7 passengers. That is the number in `apps/web/src/domain/eligibility.ts`.
+Decided. The personal vehicle stays at 8 seats including the driver, which is at most 7 passengers. That is the number in `apps/web/src/domain/eligibility.ts`. The CPUC basics PDF sentence that says seven passengers, including the driver, is not used. This is research from a legal first pass, not legal advice. The memo is [here](https://cursor.com/canvas/store-392594b8-a9ec-4cf3-b7ec-b9d8254a8a33/ceb66ff7-4897-4fda-90f2-90449cd4a315).
 
-Research so far. The memo was checked on 2026-12-07. The sections below were read again on 2026-12-08. This is research, not legal advice. The memo is [here](https://cursor.com/canvas/store-392594b8-a9ec-4cf3-b7ec-b9d8254a8a33/ceb66ff7-4897-4fda-90f2-90449cd4a315).
+Research so far. The memo was checked on 2026-12-07. The sections below were read again on 2026-12-08. This is research, not legal advice.
 
 [Public Utilities Code section 5431(b)(1)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5431) defines a personal vehicle as having a passenger capacity of eight persons or less, including the driver. [General Order 157-E](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M322/K150/322150628.pdf) section 2.14 repeats that sentence. Section 11.10 says a driver shall not transport more than 7 passengers on a ride. Those match. The [CPUC basics PDF](https://www.cpuc.ca.gov/-/media/cpuc-website/files/uploadedfiles/cpuc_public_website/content/licensing/transportation_network_companies/basicinformationfortncs.pdf) says the maximum seating capacity is seven passengers, including the driver. That sentence does not match the statute or the order. It reads as loose drafting. The preset is not changed.
 
@@ -468,7 +468,7 @@ Not decided. Reviews, cancellations, and the automatic 1-star rules are written 
 
 ## 92. Does the California personal-vehicle seat cap apply to an autonomous vehicle?
 
-Not decided. This needs a lawyer, or a reading from commission staff. Question 80 is the human personal-vehicle count, and it stays there. The gateway stores passenger seats and refuses a count outside 1 to 16. That range is a data check. It is not the 8-seat rule, and it is not a claim that an autonomous vehicle is a personal vehicle under Public Utilities Code section 5431. See [Autonomous fleets](AV_FLEETS.md).
+Not decided. This needs a lawyer, or a reading from commission staff. Question 80 decided the human personal-vehicle count at 8 seats including the driver, and that count stays there. The gateway stores passenger seats and refuses a count outside 1 to 16. That range is a data check. It is not the 8-seat rule, and it is not a claim that an autonomous vehicle is a personal vehicle under Public Utilities Code section 5431. See [Autonomous fleets](AV_FLEETS.md).
 
 ## 93. Does the Access for All fee apply to a driverless trip?
 
@@ -515,7 +515,7 @@ Not decided. The numbers are set from measured data later. The starting value st
 
 ## 103. Does a chained accept count engaged time twice, and when does its no-show clock start?
 
-Not decided. A chained human trip starts its own engaged-time interval at the booking. That interval is not merged with the trip already underway. The overlap is emitted as two intervals. An autonomous trip emits neither. The driver-no-show clock for a chain starts when the previous trip ends, not when the chain is booked. Whether the overlap should count twice, and whether that clock should start at the chain's accept instead, is open. See [Matching](design/MATCHING.md).
+Decided. A chained accept overlaps the trip already underway. That overlap counts once for the wage floor. Miles and minutes in the overlap are not counted twice. Each trip still records its own interval from accept. The wage-floor total uses the union, and the earlier trip keeps the overlap. The driver-no-show clock for a chain still starts when the previous trip ends. An autonomous trip still emits no engaged interval. This is research from a legal first pass, not legal advice. See [Matching](design/MATCHING.md).
 
 ## 104. Does silence keep the ride for an autonomous fleet?
 
@@ -539,7 +539,7 @@ Not decided. A processor charges a fee to pay a driver or a fleet. Who bears tha
 
 ## Lawyer questions
 
-These are for a lawyer. They are not product decisions. This design does not assert a result. This is not legal advice. A legal first pass is underway. These questions stay open, and this design does not add a product stopgap for them: 26, 29, 32, 47, 49, 54, 55, 59, 60, 61, 62, 63, 64, 65, 66, 67, 70, 71, 72, 73, 74, 75, 76, 80, 81, 86, and 103. Questions that already say they need a lawyer stay at their own numbers.
+These are for a lawyer. They are not product decisions. This design does not assert a result. This is not legal advice. A legal first pass recorded product decisions for questions 66, 71, 74, 76, 80, and 103. That pass is research, not legal advice. These questions stay open, and this design does not add a product stopgap for them: 26, 29, 32, 47, 49, 54, 55, 59, 60, 61, 62, 63, 64, 65, 67, 70, 72, 73, 75, 81, and 86. Question 67, Access for All, stays open. Questions that already say they need a lawyer stay at their own numbers.
 
 ### How do the CCPA and the CPRA treat driver GPS traces used for traffic?
 

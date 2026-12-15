@@ -46,7 +46,7 @@ An autonomous vehicle adds two labels on that same list item. The badge text is 
 
 ## Animals and wheelchairs
 
-A service animal is accepted on every ride. The rider is not charged for it. The list is not filtered. A pet is offered only to a driver who accepts pets. A pet fee the driver set is inside the total. A wheelchair-accessible request shows only vehicles marked that way. A folding wheelchair shows drivers who can carry one. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
+A service animal is accepted on every ride. The rider is not charged for it. The list is not filtered. A pet is offered only to a driver who accepts pets. A pet fee the driver set is inside the total. A wheelchair-accessible request shows only vehicles marked that way. A folding wheelchair shows drivers who can carry and help stow the rider's own chair. That flag is not required of every car. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
 
 ## Scheduled rides
 
@@ -72,7 +72,7 @@ The receipt shows any return-hold release as a discount the rider received. It t
 
 Which extra notices the receipt carries is an operator setting. The cent breakdown above is always on. If the operator applies the California preset, the receipt also includes the zero-tolerance notice and how to report. An optional list from NIST Handbook 44 section 5.60 stays off until the operator turns it on. Other fare-disclosure contents stay [open question 29](../OPEN_QUESTIONS.md). See [Regional rules](REGIONAL_RULES.md). This is not legal advice.
 
-When the rider is matched and that California preset is on, the match screen shows the driver's first name and photo, an image of the vehicle's make and model, and the license plate. The list before booking does not show those. See [Public Utilities Code section 5445.1](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5445.1).
+After a human match, the rider screen shows the driver's first name and photo, the vehicle's make, model, and photo, and the license plate. The list before booking does not show the photos or the plate. See [Public Utilities Code section 5445.1](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5445.1) and General Order 157-E section 11.11. This is research from a legal first pass, not legal advice.
 
 ## Pickup area
 
@@ -132,7 +132,7 @@ After a cancel outside the grace window, or a no-show, the affected person can l
 
 ## Names and contact
 
-After booking, the rider sees the driver's first name. The driver sees the rider's first name. A last name is not shown. Calls and chat stay in the app, and the numbers are masked. A direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. When the California preset is on, the match screen also shows the driver's photo, an image of the vehicle, and the plate. See [Cancellation](CANCELLATION.md) and [Regional rules](REGIONAL_RULES.md).
+After booking, the rider sees the driver's first name and photo, the vehicle's make, model, and photo, and the plate. The driver sees the rider's first name. A last name is not shown. Calls and chat stay in the app, and the numbers are masked. A direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. It does not show the photos or the plate. See [Cancellation](CANCELLATION.md) and [Public Utilities Code section 5445.1](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5445.1). This is research from a legal first pass, not legal advice.
 
 ## Safety report and emergency
 

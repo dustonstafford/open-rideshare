@@ -10,7 +10,7 @@ grant usage on schema extensions to anon, authenticated;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path to public, extensions, pg_temp;
 
-select plan(65);
+select plan(81);
 
 create function pg_temp.make_user(uid uuid, email text, app_role text, full_name text)
 returns void
@@ -159,6 +159,11 @@ select hasnt_column('public', 'rider_trip_driver', 'email', 'the booked-driver v
 select hasnt_column('public', 'rider_trip_driver', 'driver_user_id', 'the booked-driver view has no driver id');
 select hasnt_column('public', 'operator_driver_review', 'emergency_phone', 'staff review has no emergency phone');
 select hasnt_column('public', 'operator_driver_review', 'email', 'staff review has no email');
+select has_column('public', 'rider_trip_driver', 'driver_photo_path', 'the booked-driver view has the driver photo');
+select has_column('public', 'rider_trip_driver', 'vehicle_photo_path', 'the booked-driver view has the vehicle photo');
+select has_column('public', 'driver_profiles', 'training_completed', 'training is a completion flag');
+select has_column('public', 'driver_profiles', 'training_completed_on', 'training stores a completion date');
+select hasnt_column('public', 'driver_profiles', 'training_certificate', 'training does not store a certificate');
 
 -- Rider A. Own rows are visible. Someone else's rows are not.
 select pg_temp.assume_user('a1111111-1111-4111-8111-111111111111', 'rider');
@@ -269,6 +274,14 @@ select is(public.current_app_role(), 'driver'::public.app_role, 'app_metadata dr
 select is((select count(*) from public.driver_earnings), 1::bigint, 'a driver reads their own earnings');
 select is((select plate from public.vehicles), 'RLS123', 'a driver reads their own vehicle');
 select lives_ok(
+  $$update public.driver_profiles set photo_path = 'drivers/sam.jpg', training_completed = true, training_completed_on = '2026-12-15' where user_id = auth.uid()$$,
+  'a driver can save a photo'
+);
+select lives_ok(
+  $$update public.vehicles set photo_path = 'vehicles/civic.jpg' where driver_user_id = auth.uid()$$,
+  'a driver can save a vehicle photo'
+);
+select lives_ok(
   $$update public.vehicles set plate = 'hacked' where driver_user_id = 'a4444444-4444-4444-8444-444444444444'$$,
   'updating another vehicle changes nothing'
 );
@@ -278,6 +291,10 @@ select is((select saved_ride_count from public.hotspots where area_id = 'rls-dis
 select is((select rider_count from public.hotspots where area_id = 'rls-live'), 5, 'a live cluster of five distinct riders stays visible');
 
 reset role;
+select is((select training_completed from public.driver_profiles where user_id = 'a3333333-3333-4333-8333-333333333333'), false, 'a driver cannot mark their own training complete');
+select ok((select training_completed_on is null from public.driver_profiles where user_id = 'a3333333-3333-4333-8333-333333333333'), 'a driver cannot set the training date');
+select is((select photo_path from public.driver_profiles where user_id = 'a3333333-3333-4333-8333-333333333333'), 'drivers/sam.jpg', 'a driver photo is stored');
+select is((select photo_path from public.vehicles where driver_user_id = 'a3333333-3333-4333-8333-333333333333'), 'vehicles/civic.jpg', 'a vehicle photo is stored');
 select is((select saved_ride_count from public.hotspots where area_id = 'rls-five'), 1, 'five reminders from one rider count as one');
 select is((select saved_ride_count from public.hotspots where area_id = 'rls-four'), 4, 'four distinct riders are stored as four');
 
@@ -327,6 +344,10 @@ select throws_ok(
   $$select public.verify_wheelchair_access('a3333333-3333-4333-8333-333333333333', true)$$,
   'P0001'
 );
+select throws_ok(
+  $$select public.record_driver_training('a3333333-3333-4333-8333-333333333333', '2026-12-01')$$,
+  'P0001'
+);
 
 reset role;
 select pg_temp.assume_user('a6666666-6666-4666-8666-666666666666', 'rider', 'aal2', 'operator_admin');
@@ -335,9 +356,15 @@ select lives_ok(
   $$select public.verify_wheelchair_access('a3333333-3333-4333-8333-333333333333', true)$$,
   'an admin at aal2 can verify a ramp'
 );
+select lives_ok(
+  $$select public.record_driver_training('a3333333-3333-4333-8333-333333333333', '2026-12-01')$$,
+  'an admin records training completion'
+);
 
 reset role;
 select is((select wav_verified from public.vehicles where driver_user_id = 'a3333333-3333-4333-8333-333333333333'), true, 'verification is stored');
+select is((select training_completed from public.driver_profiles where user_id = 'a3333333-3333-4333-8333-333333333333'), true, 'training completion is stored');
+select is((select training_completed_on from public.driver_profiles where user_id = 'a3333333-3333-4333-8333-333333333333'), '2026-12-01'::date, 'training date is stored');
 select is((select count(*) from public.operator_audit where action = 'vehicles.verify'), 1::bigint, 'verification is audited');
 
 select pg_temp.assume_user('a1111111-1111-4111-8111-111111111111', 'rider');
@@ -359,6 +386,15 @@ select is(
 select pg_temp.assume_user('a1111111-1111-4111-8111-111111111111', 'rider');
 set local role authenticated;
 select throws_ok('select public.apply_to_drive()', 'P0001');
+
+reset role;
+select pg_temp.assume_user('a1111111-1111-4111-8111-111111111111', 'rider');
+set local role authenticated;
+select results_eq(
+  'select driver_photo_path, vehicle_photo_path, first_name, make, model, plate from public.rider_trip_driver',
+  $$values ('drivers/sam.jpg'::text, 'vehicles/civic.jpg'::text, 'Sam'::text, 'Honda'::text, 'Civic'::text, 'RLS123'::text)$$,
+  'a matched rider sees the name, the car, the plate, and both photos'
+);
 
 select * from finish();
 rollback;

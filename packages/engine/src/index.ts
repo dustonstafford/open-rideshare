@@ -169,8 +169,8 @@ export type {
   SettleInput,
   TripUsage,
 } from './fare.js'
-export { referenceFloor, wageComparison } from './wage.js'
-export type { AreaWageEntry, WageComparison, WageRide } from './wage.js'
+export { engagedForWageFloor, referenceFloor, wageComparison } from './wage.js'
+export type { AreaWageEntry, EngagedSpan, WageComparison, WageFloorEngaged, WageRide } from './wage.js'
 export { settleCancellation } from './cancellation.js'
 export type { CancellationInput, CancellationKind, CancellationResult } from './cancellation.js'
 export { confirmStopChange, compareRoundTrip, billedStopWaitSeconds, foldRoute, priceDriverRoute, assertNoOperatorStopFee } from './stops.js'

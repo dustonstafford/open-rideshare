@@ -104,7 +104,7 @@ interface FleetOffer {
 
 Proposition 22 engaged time runs from accept to the end of the trip. This package emits `engaged_start` and `engaged_stop` only when `vehicleKind` is `'human'`. An autonomous trip emits neither. Time after a rider cancels does not count. The stop is at the cancel.
 
-A decline inside the window stops the interval with reason `driver_declined`. A chained human trip starts its own interval at the moment it is booked. That interval is not merged with the trip already underway. Whether the overlap should count twice is [question 103](../OPEN_QUESTIONS.md).
+A decline inside the window stops the interval with reason `driver_declined`. A chained human trip starts its own interval at the moment it is booked. That interval is not merged with the trip already underway. The wage floor counts the overlap once. The earlier trip keeps the overlapping minutes and miles. Miles on a span are spread evenly across that span. `engagedForWageFloor` is that total. An autonomous trip still emits neither interval. That is [question 103](../OPEN_QUESTIONS.md). This is research from a legal first pass, not legal advice.
 
 The busy signal is separate. It is emitted for a person and for an autonomous vehicle. The driver app sends it to its other operator sessions. There is no shared server, and this package does not deliver it. `busy` is true while this operator holds the driver. `offline` is true when this operator has taken the driver offline, so the other sessions should not list them until the driver taps online again.
 
@@ -170,7 +170,7 @@ One driver is not booked onto two primary rides. The store's `tryAssign` is the 
 ## Open questions
 
 - [102](../OPEN_QUESTIONS.md). How old an online fix may be. The default is 30 seconds.
-- [103](../OPEN_QUESTIONS.md). Engaged time for a chained human trip overlaps the current trip. The chain's no-show clock starts when the previous trip ends.
+- [103](../OPEN_QUESTIONS.md). Decided. A chained overlap counts once for the wage floor. The chain's no-show clock still starts when the previous trip ends.
 - [104](../OPEN_QUESTIONS.md). Decided. Silence keeps a human ride. A silent autonomous vehicle is a free decline, and the rider returns to the list.
 - [105](../OPEN_QUESTIONS.md). Decided. The search caps by time and by radius stay, and both default to off.
 - [106](../OPEN_QUESTIONS.md). Decided. The rider default after a decline is return to the list. Auto-pick stays optional, with no extra cap.

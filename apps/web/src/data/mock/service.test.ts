@@ -16,7 +16,10 @@ describe('MockRideService', () => {
     const cheapest = [...opened.options].sort((a, b) => a.totalCents - b.totalCents)[0]
     const trip = await service.book(cheapest.id, now)
     expect(trip.plate.length).toBeGreaterThan(0)
+    expect(trip.driverPhotoUrl.startsWith('data:image/svg+xml')).toBe(true)
+    expect(decodeURIComponent(trip.vehiclePhotoUrl)).toContain(trip.plate)
     expect(trip.option).not.toHaveProperty('plate')
+    expect(trip.option).not.toHaveProperty('driverPhotoUrl')
     const receipt = await service.complete(trip.id, now)
     expect(receiptBalances(receipt)).toBe(true)
   })

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ActiveTrip } from '../data/types'
 import type { RideOption } from '../domain/match'
+import { matchPhotoUrls } from '../domain/matchPhotos'
 import { operatorCheckLabel } from '../regions/none'
 import { RequestCard } from './RequestCard'
 import { RideOptionCard } from './RideOptionCard'
@@ -34,6 +35,7 @@ const trip: ActiveTrip = {
   id: 'live-1',
   option: option(),
   plate: '8NXR241',
+  ...matchPhotoUrls({ firstName: 'Jordan', make: 'Honda', model: 'Civic', plate: '8NXR241' }),
   leg: 'to-pickup',
   driver: { lng: -117.17, lat: 32.72 },
   driverStart: { lng: -117.17, lat: 32.72 },
@@ -100,6 +102,9 @@ describe('rider check label under none', () => {
       />,
     )
     expect(screen.getByRole('heading', { name: /Jordan/ })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Photo of Jordan' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Photo of Honda Civic, plate 8NXR241' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Plate 8NXR241')).toHaveTextContent('8NXR241')
     expect(screen.getByTestId('operator-checks')).toHaveTextContent(
       'Background check on file. Vehicle not inspected.',
     )

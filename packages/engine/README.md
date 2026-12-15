@@ -87,7 +87,7 @@ This is not a platform surge multiplier. `rawPremiumPpm` is 0 at or below the th
 
 `resolveCoverage` is driver policy, then operator policy, then a block. Only `verified` covers a type. Pending, rejected, and unknown do not. Limits are not added across policies. When the driver's policy is primary, the operator component for that type is omitted. The driver's own premium is inside the driver's rates, not a separate line. While the insurance module is off, nothing is blocked and bills still price.
 
-`wageComparison` returns null while the wage module is off. Floors are ignored in that state. There is no latitude or longitude argument. Net earnings exclude tips, tolls, airport fees, and cleaning fees. The operator line is not subtracted. `referenceFloor` uses wages the operator typed. 120% is the caller's ppm.
+`wageComparison` returns null while the wage module is off. Floors are ignored in that state. There is no latitude or longitude argument. Net earnings exclude tips, tolls, airport fees, and cleaning fees. The operator line is not subtracted. `referenceFloor` uses wages the operator typed. 120% is the caller's ppm. `engagedForWageFloor` counts a chained overlap once. The earlier span keeps the overlapping minutes and miles. Pass those seconds and miles into `wageComparison`.
 
 ## Rates, matching, cancellation
 
