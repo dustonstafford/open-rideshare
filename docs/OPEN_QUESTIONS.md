@@ -500,6 +500,26 @@ Not decided. The API key secret is stored only as a SHA-256 hash. A hash cannot 
 
 Not decided. The gateway keeps the latest point for each vehicle and does not keep a trail. A human driver's live location is shared with the rider from booking until pickup, and raw GPS traces used for road speeds are deleted within 7 days. That trace rule is [question 82](#82-how-long-are-raw-driver-gps-traces-kept). A point the fleet posts on its own is not that trace. Whether the rider sees it on the same schedule, and whether it may be used as a road speed, is not chosen. See [Privacy](design/PRIVACY.md) and [Routing](design/ROUTING.md).
 
+## 99. Does silence keep the ride for an autonomous fleet?
+
+Decided. Silence keeps the ride for a human driver. A silent autonomous fleet does not. If the fleet sends no accept or decline before the 45-second window ends, that is a free decline. The rider goes back to the list. There is no charge and no penalty. The gateway calls `accept` or `decline`. See [Matching](design/MATCHING.md).
+
+## 100. Should an operator cap the search by time or by radius?
+
+Decided. Both settings stay. Both default to off. A maximum pickup distance is still deferred. The rider can still set a maximum pickup time on one request. See [Matching](design/MATCHING.md).
+
+## 101. How many times may a decline auto-pick the next driver?
+
+Decided. There is no extra cap. The filtered list is the limit. The rider's default after a decline is to return to the list, with the next option preselected. Auto-pick stays optional. It books the next option only when that option was already listed at the same price. A changed price waits for the rider. See [Matching](design/MATCHING.md).
+
+## 102. How old may an online location be and still be offered?
+
+Not decided. The default is 30 seconds, the same as the list refresh. It is a starting point. A standby location is a base point, not a live trail, so the 30 seconds do not apply to it. A driver whose pickup time comes from a known drop-off during chaining is not hidden for a stale fix on the way to that drop-off. See [Matching](design/MATCHING.md).
+
+## 103. Does a chained accept count engaged time twice, and when does its no-show clock start?
+
+Not decided. A chained human trip starts its own engaged-time interval at the booking. That interval is not merged with the trip already underway. The overlap is emitted as two intervals. An autonomous trip emits neither. The driver-no-show clock for a chain starts when the previous trip ends, not when the chain is booked. Whether the overlap should count twice, and whether that clock should start at the chain's accept instead, is open. See [Matching](design/MATCHING.md).
+
 ## Lawyer questions
 
 These are for a lawyer. They are not product decisions. This design does not assert a result. This is not legal advice. Questions that already say they need a lawyer stay at their own numbers.

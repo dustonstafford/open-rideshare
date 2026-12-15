@@ -16,7 +16,7 @@ This is not legal advice.
 
 ## Status
 
-Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The rider and driver app shell is in `apps/web`. The operator dashboard is in `apps/operator`. The pricing and cost library is [`packages/engine`](packages/engine/README.md). It is a standalone TypeScript package with no UI and no network calls. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The rider and driver app shell is in `apps/web`. The operator dashboard is in `apps/operator`. The pricing and cost library is [`packages/engine`](packages/engine/README.md). The matching library is [`packages/matching`](packages/matching/README.md). Both are standalone TypeScript packages with no UI and no network calls. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
 
 ## Rider app
 
@@ -65,6 +65,15 @@ npm run typecheck
 npm run simulate
 ```
 
+## Matching
+
+```bash
+cd packages/matching
+npm install
+npm test
+npm run typecheck
+```
+
 ## License
 
 [Apache License 2.0](LICENSE).
@@ -90,6 +99,7 @@ npm run simulate
 - [Operator app](docs/OPERATOR_APP.md) — rebrand, deploy the PWA, and optionally wrap it for the stores
 - [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator
 - [Auto-tuning](docs/design/AUTO_TUNING.md) — one goal per market-tuning setting, from real paid trips
+- [Matching](docs/design/MATCHING.md) — the rider list, the grace window, fleets, and engaged time
 - [Rider flow](docs/design/RIDER_FLOW.md) — Best Match, the driver list, the offline-driver prompt, and what each listing shows
 - [Driver flow](docs/design/DRIVER_FLOW.md) — going online, offline standby, auto-accept, the grace window, and price changes
 - [Reviews](docs/design/REVIEWS.md) — who can rate a driver
