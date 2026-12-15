@@ -14,8 +14,8 @@ This change does not add a region system. Pickup eligibility in `apps/web/src/do
 | Personal data | `DataRepositories` | Profile, saved places, saved rides, receipts, driver profile, vehicle, rates, earnings, the drive application | `apps/web/src/data/createRepositories.ts` |
 | Live trips | `RideService` | Still the in-memory matching stand-in. History on that stand-in is the demo history | `apps/web/src/data/createRideService.ts` |
 | Payments | `PaymentProvider` | A saved card label. `charge`, `transfer`, `payout`, and `refund` refuse with "Payments are not connected yet." | `apps/web/src/data/createPorts.ts` |
-| Geocoding | `Geocoder` | In-memory stand-in | `createGeocoder()` in `apps/web/src/data/createPorts.ts` |
-| Routing | `Router` | In-memory stand-in. Valhalla is the engine to put here later | `createRouter()` in `apps/web/src/data/createPorts.ts` |
+| Geocoding | `Geocoder` | Photon by default, Pelias as the second adapter. The in-memory stand-in stays on when `VITE_DEMO=true` or the base URL is empty | `createGeocoder()` in `apps/web/src/maps/create.ts` |
+| Routing | `Router` | Valhalla by default, OSRM as the second adapter. The in-memory stand-in stays on for the GitHub Pages demo | `createRouter()` in `apps/web/src/maps/create.ts` |
 
 `AuthService` is `apps/web/src/auth/types.ts`. `DataRepositories` is `apps/web/src/data/repositories.ts`. `PaymentProvider`, `Geocoder`, and `Router` are `apps/web/src/data/ports.ts` and `apps/web/src/data/types.ts`.
 
@@ -97,4 +97,5 @@ Do not commit `.env`, `.env.local`, or `supabase/.temp`.
 - [Driver records](design/DRIVER_DATA.md) — what sign-in attaches to
 - [Payments](design/PAYMENTS.md) — the four payment operations
 - [Routing](design/ROUTING.md) — Valhalla
+- [Maps](MAPS.md) — provider ids, keys, and license warnings
 - [Decisions](DECISIONS.md)

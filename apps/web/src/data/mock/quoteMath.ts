@@ -25,6 +25,7 @@ export function minutesFor(milli: number, perMileTimes10: number, minimum: numbe
   return Math.max(minimum, Math.round((milli * perMileTimes10) / 10_000))
 }
 
+/** Sample fares for the in-memory demo. The operator quote is quoteTrip in src/maps/trip.ts. */
 export function quoteDriver(
   driver: DriverRecord,
   pickup: LngLat,

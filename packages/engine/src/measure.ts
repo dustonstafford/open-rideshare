@@ -123,15 +123,47 @@ export function projectOntoRoute(point: LatLng, route: readonly LatLng[]): numbe
   return bestAlong
 }
 
+/** A gap already filled by the operator's router. The engine does not pick a provider. */
+export interface RoutedGap {
+  /** Index of the later fix in the track. */
+  at: number
+  meters: number
+  seconds: number
+}
+
 export interface MeasureOptions {
   gapSeconds?: number
   maxSpeedMps?: number
+  /**
+   * Detour fills from the operator's router, keyed by the later fix.
+   * When a gap is listed, those meters and seconds are used.
+   */
+  routedGaps?: readonly RoutedGap[]
+  /**
+   * Planned duration of the whole route, in seconds.
+   * An on-route gap then uses this duration scaled by distance, not the clock.
+   * A routed detour keeps the router's own seconds.
+   */
+  plannedSeconds?: number
+}
+
+function routeLengthMeters(route: readonly LatLng[]): number {
+  let total = 0
+  for (let i = 1; i < route.length; i += 1) {
+    const start = route[i - 1]
+    const end = route[i]
+    if (!start || !end) continue
+    total += haversineMeters(start, end)
+  }
+  return total
 }
 
 /**
  * Sum a GPS trace. A gap (time above the threshold, or an impossible hop)
- * takes its distance from the route between the two fixes. Time is the
- * clock difference, including across the gap. The route is not a network call.
+ * takes its distance from the route polyline between the two fixes.
+ * Pass the polyline and any detour fill from the operator's router.
+ * This function does not call a routing service.
+ * Without `plannedSeconds`, time stays the clock difference, including the gap.
  */
 export function measureTrack(
   points: readonly TrackPoint[],
@@ -142,6 +174,15 @@ export function measureTrack(
   const maxSpeedMps = options.maxSpeedMps ?? 45
   assertNonNegativeInt(gapSeconds, 'gapSeconds')
   assertNonNegativeInt(maxSpeedMps, 'maxSpeedMps')
+  if (options.plannedSeconds != null) assertNonNegativeInt(options.plannedSeconds, 'plannedSeconds')
+  const routed = new Map<number, RoutedGap>()
+  for (const gapFill of options.routedGaps ?? []) {
+    assertNonNegativeInt(gapFill.at, 'routedGap.at')
+    assertNonNegativeInt(gapFill.meters, 'routedGap.meters')
+    assertNonNegativeInt(gapFill.seconds, 'routedGap.seconds')
+    routed.set(gapFill.at, gapFill)
+  }
+  const plannedLength = options.plannedSeconds != null ? routeLengthMeters(route) : 0
   for (const point of route) assertLatLng(point, 'route')
 
   if (points.length === 0) {
@@ -170,12 +211,24 @@ export function measureTrack(
       segments.push({ kind: 'measured', meters: straight, seconds })
       continue
     }
+    const routedGap = routed.get(i)
+    if (routedGap) {
+      segments.push({ kind: 'route_filled', meters: routedGap.meters, seconds: routedGap.seconds })
+      continue
+    }
     const from = projectOntoRoute(previous, route)
     const to = projectOntoRoute(current, route)
     if (from === null || to === null) {
       segments.push({ kind: 'fallback_haversine', meters: straight, seconds })
     } else {
-      segments.push({ kind: 'route_filled', meters: Math.abs(to - from), seconds })
+      const gapMeters = Math.abs(to - from)
+      const filledSeconds =
+        options.plannedSeconds != null && plannedLength > 0
+          ? Number(
+              roundDivHalfAway(BigInt(options.plannedSeconds) * BigInt(gapMeters), BigInt(plannedLength)),
+            )
+          : seconds
+      segments.push({ kind: 'route_filled', meters: gapMeters, seconds: filledSeconds })
     }
   }
 

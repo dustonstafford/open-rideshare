@@ -2,7 +2,9 @@
 
 An operator runs their own service. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client that operator owns. Phone SMS sign-in needs a paid SMS provider. It is not a default.
 
-The database and auth go through the interfaces in [Backend](../BACKEND.md): `AuthService`, `DataRepositories`, and `RideService`, with `PaymentProvider`, `Geocoder`, and `Router` ready for a later payments provider and for Valhalla. Supabase is the default implementation. Its client code stays in `apps/web/src/backend/supabase`. Replacing Supabase means a new implementation of those interfaces, not a change to the screens. Local setup, env vars, Google OAuth, and the migrations are in that note.
+The database and auth go through the interfaces in [Backend](../BACKEND.md): `AuthService`, `DataRepositories`, and `RideService`, with `PaymentProvider`, `Geocoder`, and `Router`. Supabase is the default implementation for accounts. Its client code stays in `apps/web/src/backend/supabase`. Replacing Supabase means a new implementation of those interfaces, not a change to the screens. Local setup, env vars, Google OAuth, and the migrations are in that note.
+
+Map tiles, routing, and address search are a separate choice. The defaults are OpenFreeMap, a self-hosted Valhalla, and a self-hosted Photon. OSRM, Pelias, and a style URL (`protomaps`, `maptiler`, `stadia`, or `style-url`) are the other registered adapters. Keys stay in the environment. A server-side key goes through `supabase/functions/maps-proxy`. See [Maps](../MAPS.md).
 
 The database, auth, and storage are Supabase. The software an operator runs themselves has no license fee. Hosted Supabase is a separate bill. On the [pricing page](https://supabase.com/pricing), checked 2026-12-08, the hosted free plan includes a 500 MB database per project, and a free project can be paused after a week of inactivity. Hosted Pro starts at $25 a month. Those are hosted prices, not a claim that a hosted plan is free. The pausing note is also in the [free-project pausing guide](https://supabase.com/docs/guides/platform/free-project-pausing).
 

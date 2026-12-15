@@ -71,7 +71,7 @@ The operator chooses three ids:
 - Routing. The default is self-hosted Valhalla. The other choices are self-hosted OSRM, self-hosted GraphHopper, Stadia, Mapbox, and Google.
 - Address search. The default is Photon. Nominatim is the other OpenStreetMap option. Pelias, Mapbox, and Google are the rest. Nominatim is GPL and runs only as a separate process.
 
-Save writes `maps.tiles`, `maps.routing`, and `maps.search` in `operator.config.ts`. It does not call a map service. Adapters are a later change. `loadMapsRegistry()` in `apps/setup/src/lib/maps.ts` is the list to replace, the same kind of seam as regions.
+Save writes `maps.tiles`, `maps.routing`, and `maps.search` in `operator.config.ts`. It does not call a map service. The rider app registers a subset of those ids and calls that adapter. Registered tiles are `openfreemap`, `protomaps`, `maptiler`, `stadia`, and `style-url`. Registered routing is `valhalla` and `osrm`. Registered search is `photon` and `pelias`. Mapbox, Google, GraphHopper, Nominatim, and Stadia routing fail the build and the error names the registered ids. `loadMapsRegistry()` in `apps/setup/src/lib/maps.ts` stays the wizard's list. The adapter registry is `apps/web/src/maps/registry.ts`. See [Maps](MAPS.md).
 
 A MapTiler, Stadia, Mapbox, or Google choice asks for that vendor's key. The key is stored in `.env` (`MAPTILER_API_KEY`, `STADIA_API_KEY`, `MAPBOX_ACCESS_TOKEN`, or `GOOGLE_MAPS_API_KEY`). One Mapbox token covers tiles, routing, and search. The field is left blank on a later visit if the key is already in `.env`. The value is not shown again and is not written to `operator.config.ts`.
 
