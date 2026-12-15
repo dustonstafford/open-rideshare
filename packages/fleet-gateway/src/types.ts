@@ -3,7 +3,13 @@ import type { DriverFareRates, TripUsage } from '@open-rideshare/engine'
 /** A human driver or an autonomous vehicle. Matching is expected to use the same two values. */
 export type VehicleKind = 'human' | 'autonomous'
 
-export type FleetStatus = 'pending' | 'approved' | 'suspended'
+export type FleetStatus = 'pending' | 'approved' | 'suspended' | 'paused'
+
+/** Proof of insurance. A date-only expiry lasts through the end of that UTC day. */
+export interface InsuranceRecord {
+  policyNumber: string
+  expiresOn: string
+}
 
 export type PetPolicy = 'no_pets' | 'pets_allowed'
 
@@ -56,6 +62,8 @@ export interface FleetRecord {
   status: FleetStatus
   webhookUrl: string | null
   permits: UsCaFleetPermits | null
+  /** Required before approval. Null until the operator records it. */
+  insurance: InsuranceRecord | null
   createdAt: string
 }
 
@@ -164,6 +172,52 @@ export interface SupportThread {
 }
 
 export type AuditActor = 'operator' | 'fleet' | 'system'
+
+export type RiderCommand = 'unlock' | 'honk' | 'help' | 'emergency'
+
+export interface IncidentRecord {
+  id: string
+  fleetId: string
+  summary: string
+  occurredAt: string
+  /** Null when the fleet has not reported it yet. */
+  reportedAt: string | null
+  overdue: boolean
+}
+
+export interface FleetRating {
+  id: string
+  fleetId: string
+  tripId: string
+  riderId: string
+  stars: number
+  note: string
+  at: string
+}
+
+export type ComplaintOwner = 'fleet' | 'operator'
+
+export interface ComplaintRecord {
+  id: string
+  fleetId: string
+  riderId: string
+  tripId: string | null
+  body: string
+  /** A new complaint starts with the fleet. The operator can take it over. */
+  owner: ComplaintOwner
+  openedAt: string
+}
+
+export interface FleetDashboard {
+  carsOnline: number
+  activeTrips: number
+  /** Sum of completed trip totals, in integer cents. How the fleet is paid is not decided here. */
+  earningsCents: number
+  incidents: readonly IncidentRecord[]
+  ratingCount: number
+  /** Null when the fleet has no ratings. Milli-stars, 5000 is 5.0. */
+  ratingAverageMilli: number | null
+}
 
 export interface AuditEvent {
   id: string

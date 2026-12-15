@@ -10,6 +10,8 @@ export { effectiveIdentity, selectCandidates, type Identity, type Selection } fr
 export { driverPetFeeLine, quoteDriver } from './quote.js'
 export { constantSpeedRouter } from './reference-router.js'
 export { counterIds, manualClock, memoryStore } from './memory.js'
+export { fleetCarKey, memoryCarLock } from './cars.js'
+export type { CarAssignmentLock, CarHold } from './cars.js'
 export { MatchingSession, savedRideReminder, type MatchingDeps, type OpenRequestInput, type StopChange } from './session.js'
 export { runSimulation, type SimulationReport } from './simulate.js'
 export type {

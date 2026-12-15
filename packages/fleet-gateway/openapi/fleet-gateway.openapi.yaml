@@ -802,7 +802,7 @@ components:
           type: string
         type:
           type: string
-          enum: [offer.created, offer.expired, support.message, fleet.suspended]
+          enum: [offer.created, offer.expired, support.message, fleet.suspended, vehicle.unlock, vehicle.honk, assistance.requested, emergency.alert, complaint.opened]
         createdAt:
           type: string
           format: date-time

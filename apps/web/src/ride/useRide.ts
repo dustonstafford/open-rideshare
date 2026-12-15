@@ -465,7 +465,8 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
     screen.startsWith('driver') ||
     screen === 'stops' ||
     screen === 'schedule' ||
-    screen === 'schedule-due'
+    screen === 'schedule-due' ||
+    screen === 'fleet'
   if (stayHome) return state
 
   const now = demoClock(launch.freeze)
@@ -502,6 +503,18 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
     state.phase = 'request'
     state.remainingSeconds = 0
     state.standbyEndsAt = null
+    return state
+  }
+  if (screen === 'av-ride') {
+    const autonomous = opened.options.find((option) => option.vehicleKind === 'autonomous')
+    if (!autonomous) return state
+    const trip = await service.book(autonomous.id, now)
+    const active = await service.enterCar(trip.id)
+    state.phase = 'booked'
+    state.selectedId = autonomous.id
+    state.trip = active
+    state.driverPoint = active.driver
+    state.riderPoint = null
     return state
   }
   if (screen === 'reprice') {

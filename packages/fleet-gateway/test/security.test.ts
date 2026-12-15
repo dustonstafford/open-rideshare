@@ -203,6 +203,7 @@ describe('idempotency and rate limits', () => {
   it('replays the same response and rejects a reused key with a different body', () => {
     const server = gateway()
     const created = server.createFleet({ name: 'Northline' })
+    server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
     server.approveFleet(created.fleet.id)
     const http = new FleetHttpServer(server)
     const headers = {
@@ -244,6 +245,7 @@ describe('idempotency and rate limits', () => {
   it('returns 429 when the mutation bucket is empty', () => {
     const server = gateway()
     const created = server.createFleet({ name: 'Northline' })
+    server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
     server.approveFleet(created.fleet.id)
     const http = new FleetHttpServer(server, {
       ...DEFAULT_RATE_LIMITS,

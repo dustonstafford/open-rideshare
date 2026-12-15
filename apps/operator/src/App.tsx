@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { operator } from '../../web/operator.config'
 import type { OperatorRole, PrivilegedAction } from './access'
-import { Dashboard } from './dashboard'
+import { Dashboard, dashboardPage } from './dashboard'
 import { demoBanner, riderAndDriverLinks } from './demo'
 import { ConfigScreen, DeniedScreen, demoEnrollment, EnrollScreen, LoginScreen } from './gate'
 import { commitPrivileged, createSupabaseAuth, readLiveSession, type LiveSession } from './supabaseAuth'
@@ -120,7 +120,7 @@ export function OperatorApp({ preview = null }: { preview?: Preview | null }) {
     body = <EnrollScreen demo secret={sample.secret} qr={sample.qr} onVerify={() => undefined} />
   } else if (preview === 'denied') body = <DeniedScreen onSignOut={() => undefined} />
   else if (preview === 'support') body = <Dashboard role="operator_support" initialPage="rates" />
-  else if (preview === 'admin') body = <Dashboard role="operator_admin" initialPage="signals" />
+  else if (preview === 'admin') body = <Dashboard role="operator_admin" initialPage={dashboardPage(new URLSearchParams(window.location.search).get('page'))} />
   else if (step === 'config') body = <ConfigScreen />
   else if (step === 'denied') body = <DeniedScreen onSignOut={() => setStep('login')} />
   else if (step === 'check-email') {

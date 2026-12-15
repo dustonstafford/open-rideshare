@@ -31,12 +31,14 @@ import { SosButton, SosSheet } from './components/SosSheet'
 import { TabBar, type TabId } from './components/TabBar'
 import { TipPrompt } from './components/TipPrompt'
 import { TripCard } from './components/TripCard'
+import { FleetDashboard } from './components/FleetDashboard'
 import { OperatorCheckLabel } from './components/OperatorCheckLabel'
 import { riderLabelFor } from './regions/active'
 import { roleFromDriverStatus } from './auth/roles'
 import { createDataRepositories } from './data/createRepositories'
 import type { EarningRecord, HistoryRecord, SavedPlaceRecord, VehicleRecord } from './data/records'
 import type { Receipt } from './domain/receipt'
+import { ratingTarget, riderCommandNote, type RiderCommand } from './domain/avRide'
 import { DemoBar } from './components/DemoBar'
 import { demoMode, driverStatusKey } from './demo/preview'
 import { ignoreSavedRide, type SavedRide } from './domain/driverWork'
@@ -102,7 +104,14 @@ export function App() {
   const [receiptId, setReceiptId] = useState<string | null>(
     launch.screen === 'receipt' ? (launch.receiptId ?? 'sd-1001') : launch.receiptId,
   )
-  const [after, setAfter] = useState<null | { stage: 'rate' | 'tip'; receiptId: string; car: string }>(
+  const [fleetNote, setFleetNote] = useState('')
+  const [after, setAfter] = useState<null | {
+    stage: 'rate' | 'tip'
+    receiptId: string
+    car: string
+    vehicleKind?: 'human' | 'autonomous'
+    fleetName?: string | null
+  }>(
     launch.screen === 'rating'
       ? { stage: 'rate', receiptId: 'sd-1001', car: 'Honda Civic' }
       : launch.screen === 'tip'
@@ -432,6 +441,9 @@ export function App() {
         {!showSignIn && !ride.shared && after?.stage === 'rate' && (
           <RatingScreen
             car={after.car}
+            title={ratingTarget(after).title}
+            lede={ratingTarget(after).lede}
+            note={ratingTarget(after).note}
             onSubmit={(stars, note) => {
               ride.service.saveRating({ rideId: after.receiptId, stars, note })
               if (ride.settings.tipsEnabled) setAfter({ ...after, stage: 'tip' })
@@ -577,7 +589,10 @@ export function App() {
             }}
           />
         )}
-        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && (
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && launch.screen === 'fleet' && (
+          <FleetDashboard />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && launch.screen !== 'fleet' && (
           <HomeCard
             pickup={ride.pickup}
             dropoff={ride.dropoff}
@@ -664,12 +679,16 @@ export function App() {
             onShare={() => void ride.share()}
             onEnteredCar={() => void ride.enterCar()}
             onEnd={() => {
+              const vehicleKind = trip.vehicleKind
+              const fleetName = trip.fleetName
               void ride.endTrip().then((done) => {
                 if (!done) return
-                setAfter({ stage: 'rate', receiptId: done.id, car: done.car })
+                setAfter({ stage: 'rate', receiptId: done.id, car: done.car, vehicleKind, fleetName })
               })
             }}
             onCancel={() => void ride.cancelTrip()}
+            onCommand={(command: RiderCommand) => setFleetNote(riderCommandNote(command))}
+            commandNote={fleetNote}
             onReport={() => {
               setSafetySource('trip')
               setSafetyOpen(true)
@@ -784,6 +803,11 @@ export function App() {
           text={sosText}
           contactName={emergency.name}
           contactPhone={emergency.phone}
+          onCall911={
+            trip.vehicleKind === 'autonomous'
+              ? () => setFleetNote(riderCommandNote('emergency'))
+              : undefined
+          }
           onClose={() => setSosOpen(false)}
         />
       )}

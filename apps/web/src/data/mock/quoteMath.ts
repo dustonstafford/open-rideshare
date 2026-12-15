@@ -85,6 +85,9 @@ export function quoteDriver(
         backgroundCheckOnFile: driver.backgroundCheckOnFile,
         vehicleInspectionOnFile: driver.vehicleInspectionOnFile,
       },
+      ...(driver.vehicleKind ? { vehicleKind: driver.vehicleKind } : {}),
+      ...(driver.fleetId ? { fleetId: driver.fleetId } : {}),
+      ...(driver.fleetName ? { fleetName: driver.fleetName } : {}),
     },
   }
 }

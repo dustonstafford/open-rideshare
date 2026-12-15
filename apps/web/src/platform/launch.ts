@@ -37,6 +37,8 @@ export type DemoScreen =
   | 'stops'
   | 'schedule'
   | 'schedule-due'
+  | 'av-ride'
+  | 'fleet'
 
 export type DriverStatus = 'none' | 'pending' | 'approved'
 
@@ -89,6 +91,8 @@ const screens = new Set<DemoScreen>([
   'stops',
   'schedule',
   'schedule-due',
+  'av-ride',
+  'fleet',
 ])
 
 export function parseLaunchUrl(href: string): LaunchParams {

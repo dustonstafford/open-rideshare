@@ -77,6 +77,7 @@ function readyFleet(regionId: string, clock?: ManualClock) {
     },
   })
   const created = server.createFleet({ name: 'Northline', webhookUrl: 'https://fleet.example/hooks' })
+  server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
   return { server, created, transport }
 }
 
@@ -388,7 +389,9 @@ describe('rider list and Proposition 22', () => {
       { id: 'av', vehicleKind: 'autonomous' as const, fleetName: 'Northline' },
     ]
     expect(autonomousBadge(items[0]!)).toBeNull()
-    expect(autonomousBadge(items[1]!)).toBe('Autonomous')
+    expect(autonomousBadge(items[1]!)).toBe('Self-driving')
+    expect(applyAutonomousFilter(items, { vehiclePreference: 'autonomous' }).map((item) => item.id)).toEqual(['av'])
+    expect(applyAutonomousFilter(items, { vehiclePreference: 'any' }).map((item) => item.id)).toEqual(['human', 'av'])
     expect(fareListFleetName(items[1]!)).toBe('Northline')
     expect(fareListFleetName(items[0]!)).toBeNull()
     expect(applyAutonomousFilter(items).map((item) => item.id)).toEqual(['human', 'av'])

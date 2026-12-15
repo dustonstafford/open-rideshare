@@ -132,6 +132,11 @@ export interface RideRequest {
   serviceAnimal?: boolean
   /** Default false. When true, autonomous vehicles are left off the list. */
   excludeAutonomous?: boolean
+  /**
+   * Any, human only, or self-driving only. Default any.
+   * When this is set, it wins over `excludeAutonomous`.
+   */
+  vehiclePreference?: 'any' | 'human' | 'autonomous'
   mode: MatchMode
   /** Default `return_to_list`. */
   fallback?: FallbackMode
@@ -154,6 +159,7 @@ export interface NormalizedRequest {
   pet: boolean
   serviceAnimal: boolean
   excludeAutonomous: boolean
+  vehiclePreference: 'any' | 'human' | 'autonomous'
   mode: MatchMode
   fallback: FallbackMode
   scheduledPickupAtMs: number | null
@@ -422,6 +428,8 @@ export type ExclusionReason =
   | 'inconsistent_vehicle'
   | 'incomplete_vehicle'
   | 'autonomous'
+  | 'human'
+  | 'booked_elsewhere'
   | 'wheelchair'
   | 'folding_wheelchair'
   | 'pets'

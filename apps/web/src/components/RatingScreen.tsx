@@ -3,10 +3,16 @@ import { PrimaryButton } from './PrimaryButton'
 
 export function RatingScreen({
   car,
+  title = 'Rate your driver',
+  lede,
+  note: noteCopy = 'You and your driver can each leave a rating.',
   onSubmit,
   onSkip,
 }: {
   car: string
+  title?: string
+  lede?: string
+  note?: string
   onSubmit: (stars: number, note: string) => void
   onSkip: () => void
 }) {
@@ -14,9 +20,9 @@ export function RatingScreen({
   const [note, setNote] = useState('')
   return (
     <section className="sheet" aria-labelledby="rate-title">
-      <h1 id="rate-title">Rate your driver</h1>
-      <p className="lede">{car}</p>
-      <p className="note">You and your driver can each leave a rating.</p>
+      <h1 id="rate-title">{title}</h1>
+      <p className="lede">{lede ?? car}</p>
+      <p className="note">{noteCopy}</p>
       <div className="stars" role="radiogroup" aria-label="Star rating">
         {[1, 2, 3, 4, 5].map((value) => (
           <button

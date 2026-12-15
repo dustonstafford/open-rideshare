@@ -12,6 +12,7 @@ import {
 import type { CancellationKind, CancellationResult, ScheduledReminder } from '@open-rideshare/engine'
 import { selectCandidates } from './candidates.js'
 import { MatchingError } from './errors.js'
+import { fleetCarKey, type CarAssignmentLock } from './cars.js'
 import { normalizeRequest } from './request.js'
 import { resolveSettings, type MatchingSettings } from './settings.js'
 import type {
@@ -58,6 +59,11 @@ export interface MatchingDeps {
   store: MatchingStore
   busy: MultiOperatorBusy
   fleet?: FleetAcceptProvider | null
+  /**
+   * Shared across operators. When set, an autonomous car booked on one
+   * operator cannot be assigned on another.
+   */
+  cars?: CarAssignmentLock | null
   settings?: Partial<MatchingSettings>
   /** When set, a pickup outside it is refused. Drop-offs are not checked. */
   pickupAllowed?: (pickup: LatLng) => boolean
@@ -98,6 +104,7 @@ export class MatchingSession {
   private readonly store: MatchingStore
   private readonly busy: MultiOperatorBusy
   private readonly fleet: FleetAcceptProvider | null
+  private readonly cars: CarAssignmentLock | null
   private readonly settings: MatchingSettings
   private readonly pickupAllowed: ((pickup: LatLng) => boolean) | null
 
@@ -108,6 +115,7 @@ export class MatchingSession {
     this.store = deps.store
     this.busy = deps.busy
     this.fleet = deps.fleet ?? null
+    this.cars = deps.cars ?? null
     this.settings = resolveSettings(deps.settings)
     this.pickupAllowed = deps.pickupAllowed ?? null
   }
@@ -694,7 +702,14 @@ export class MatchingSession {
     const identityKind = offer.vehicleKind
     const slot: 'primary' | 'chain' =
       driver.activeRideId && driver.activePhase === 'in_trip' && !driver.chainedRideId ? 'chain' : 'primary'
-    if (!this.store.tryAssign(driver.driverId, ride.rideId, slot)) return false
+    const carKey = fleetCarKey(driver)
+    if (carKey && this.cars && !this.cars.tryHold(carKey, { operatorId: ride.operatorId, rideId: ride.rideId })) {
+      return false
+    }
+    if (!this.store.tryAssign(driver.driverId, ride.rideId, slot)) {
+      if (carKey && this.cars) this.cars.release(carKey, ride.rideId)
+      return false
+    }
     ride.assignedDriverId = driver.driverId
     ride.assignSlot = slot
     ride.vehicleKind = identityKind
@@ -832,9 +847,22 @@ export class MatchingSession {
     return force
   }
 
+  private heldCarKeys(ride: { rideId: string; operatorId: string }): ReadonlySet<string> {
+    if (!this.cars) return new Set()
+    const keys = new Set<string>()
+    for (const row of this.cars.held()) {
+      if (row.rideId === ride.rideId && row.operatorId === ride.operatorId) continue
+      keys.add(row.carKey)
+    }
+    return keys
+  }
+
   private releaseAssignment(ride: RideRecord, events: MatchingEvent[], atMs: number, offline: boolean): void {
     const driverId = ride.assignedDriverId
     const slot = ride.assignSlot
+    if (ride.vehicleKind === 'autonomous' && ride.fleetId && ride.vehicleId && this.cars) {
+      this.cars.release(`${ride.fleetId}:${ride.vehicleId}`, ride.rideId, ride.operatorId)
+    }
     if (!driverId || !slot || !ride.vehicleKind) return
     const before = this.store.getDriver(driverId)
     const chainedId = before?.chainedRideId ?? null
@@ -873,6 +901,9 @@ export class MatchingSession {
     if (other.fleetTrack === 'offered') this.fleetClose(other, 'declined')
     else this.fleetEnd(other, 'driver_no_show')
     this.addIncident(other, 'driver_no_show', driverId, settlement, atMs, events)
+    if (other.vehicleKind === 'autonomous' && other.fleetId && other.vehicleId && this.cars) {
+      this.cars.release(`${other.fleetId}:${other.vehicleId}`, other.rideId, other.operatorId)
+    }
     other.assignedDriverId = null
     other.assignSlot = null
     other.settlement = settlement
@@ -894,6 +925,7 @@ export class MatchingSession {
       routing: this.routing,
       availability: 'online',
       rejectedDriverIds: ride.rejectedDriverIds,
+      heldCarKeys: this.heldCarKeys(ride),
     })
     const standby = selectCandidates({
       drivers: this.store.listDrivers(),
@@ -906,6 +938,7 @@ export class MatchingSession {
       routing: this.routing,
       availability: 'standby',
       rejectedDriverIds: ride.rejectedDriverIds,
+      heldCarKeys: this.heldCarKeys(ride),
     })
     ride.offers = online.offers
     ride.preselectedDriverId = online.offers.find((offer) => offer.preselected)?.driverId ?? null
@@ -935,6 +968,7 @@ export class MatchingSession {
       availability: 'online',
       rejectedDriverIds: ride.rejectedDriverIds,
       requoteDriverId: requote ? driverId : null,
+      heldCarKeys: this.heldCarKeys(ride),
     })
     return selected.offers[0] ?? null
   }

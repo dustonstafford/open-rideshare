@@ -36,9 +36,12 @@ export type VehicleKind = 'human' | 'autonomous'
 export interface RideCandidate extends RideOption, VehicleAccess {
   /** Absent means a human driver. The fare-list badge is read from this field. */
   vehicleKind?: VehicleKind
-  /** Shown next to the Autonomous badge. Absent for a human driver. */
+  /** Shown next to the Self-driving badge. Absent for a human driver. */
   fleetName?: string | null
+  fleetId?: string | null
 }
+
+export type VehiclePreference = 'any' | 'human' | 'autonomous'
 
 export interface RideListFilters {
   mode: MatchMode
@@ -53,14 +56,21 @@ export interface RideListFilters {
   wheelchairAccessibleOnly: boolean
   /**
    * When true, autonomous cars are left off the list.
-   * Omitted or false keeps them shown.
+   * Ignored when vehiclePreference is set. Omitted or false keeps them shown.
    */
   hideAutonomous?: boolean
+  /** Any, human only, or self-driving only. Default any. Wins over hideAutonomous. */
+  vehiclePreference?: VehiclePreference
 }
 
 /** Badge text for an autonomous fare-list item. A human driver has none. */
-export function autonomousBadge(option: { vehicleKind?: VehicleKind }): 'Autonomous' | null {
-  return option.vehicleKind === 'autonomous' ? 'Autonomous' : null
+export function autonomousBadge(option: { vehicleKind?: VehicleKind }): 'Self-driving' | null {
+  return option.vehicleKind === 'autonomous' ? 'Self-driving' : null
+}
+
+export function vehiclePreferenceOf(filters: { vehiclePreference?: VehiclePreference; hideAutonomous?: boolean }): VehiclePreference {
+  if (filters.vehiclePreference) return filters.vehiclePreference
+  return filters.hideAutonomous ? 'human' : 'any'
 }
 
 /** Fleet name beside the badge. A human driver has none. */
@@ -123,7 +133,9 @@ export function isFareRow(option: RideOption): boolean {
 }
 
 function allowed(option: RideCandidate, filters: RideListFilters): boolean {
-  if (filters.hideAutonomous && option.vehicleKind === 'autonomous') return false
+  const preference = vehiclePreferenceOf(filters)
+  if (preference === 'human' && option.vehicleKind === 'autonomous') return false
+  if (preference === 'autonomous' && option.vehicleKind !== 'autonomous') return false
   if (!vehicleMatchesWav(option, filters.wheelchairAccessibleOnly)) return false
   if (option.minutesUntilPickup > filters.maxPickupMinutes) return false
   if (option.seats < filters.minSeats) return false
@@ -163,5 +175,6 @@ export function defaultFilters(input: {
     reviewsBeforeRated: input.reviewsBeforeRated,
     wheelchairAccessibleOnly: false,
     hideAutonomous: false,
+    vehiclePreference: 'any',
   }
 }

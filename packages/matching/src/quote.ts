@@ -5,6 +5,8 @@ import {
   billedStopWaitSeconds,
   extraDistanceMilli,
   foldRoute,
+  operatorFeeCents,
+  operatorTripFeeLine,
   quoteFare,
 } from '@open-rideshare/engine'
 import type { TripUsage } from '@open-rideshare/engine'
@@ -64,6 +66,19 @@ function blankOffer(input: {
   }
 }
 
+function linesForKind(
+  lines: DriverRecord['operatorLines'],
+  settings: MatchingSettings,
+  kind: VehicleKind,
+): DriverRecord['operatorLines'] {
+  const cents = operatorFeeCents(
+    { humanCents: settings.humanOperatorFeeCents, autonomousCents: settings.autonomousOperatorFeeCents },
+    kind,
+  )
+  const fee = operatorTripFeeLine(cents, kind)
+  return fee ? [...lines, fee] : [...lines]
+}
+
 /**
  * Price one driver for one request with the pricing engine.
  * The flat pet fee is driver money. It is added here, not as an operator line.
@@ -106,7 +121,7 @@ export function quoteDriver(input: {
       },
       trip,
       returnChargesPerMinute: input.settings.returnChargesPerMinute,
-      operatorLines: input.driver.operatorLines,
+      operatorLines: linesForKind(input.driver.operatorLines, input.settings, input.kind),
       demandPremiumPpm: input.driver.demandPremiumPpm,
       card: input.settings.card,
       operatorMarginPpm: input.settings.operatorMarginPpm,

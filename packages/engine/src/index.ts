@@ -82,6 +82,8 @@ export {
 export type { PartialPay, PartialPayInput, ProgressFraction, ReturnQuote, ReturnQuoteInput } from './return-hold.js'
 export { demandHotspots, demandSignals, liveDemandCell, rawPremiumPpm, smoothPremiumPpm } from './demand.js'
 export type { AreaCell, AreaSignal, DemandConfig, Hotspot } from './demand.js'
+export { operatorFeeCents, operatorTripFeeLine } from './operatorFee.js'
+export type { OperatorTripFee, TripVehicleKind } from './operatorFee.js'
 export {
   actionAllowed,
   allocateCents,

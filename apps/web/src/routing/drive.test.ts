@@ -44,6 +44,9 @@ describe('row policies', () => {
     expect(canRead({ role: 'driver', table: 'hotspots', actorId: 'driver-1', hotspotSavedRides: 5 })).toBe(true)
     expect(canRead({ role: 'driver', table: 'hotspots', actorId: 'driver-1', hotspotSavedRides: 4 })).toBe(false)
     expect(canRead({ role: 'rider', table: 'hotspots', actorId: 'rider-1', hotspotRiders: 8 })).toBe(false)
+    expect(canRead({ role: 'fleet', table: 'hotspots', actorId: 'fleet-1', hotspotRiders: 5 })).toBe(true)
+    expect(canRead({ role: 'fleet', table: 'hotspots', actorId: 'fleet-1', hotspotRiders: 4 })).toBe(false)
+    expect(canRead({ role: 'fleet', table: 'hotspots', actorId: 'fleet-1', hotspotSavedRides: 5 })).toBe(true)
   })
 
   it('lets a person read only their own rider records', () => {

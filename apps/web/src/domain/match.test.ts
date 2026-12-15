@@ -128,11 +128,16 @@ describe('fare list', () => {
     ]
     const shown = listRides(mixed, filters())
     expect(shown.map((option) => option.id)).toEqual(['av', 'human'])
-    expect(autonomousBadge(shown[0]!)).toBe('Autonomous')
+    expect(autonomousBadge(shown[0]!)).toBe('Self-driving')
     expect(fareListFleetName(shown[0]!)).toBe('Northline')
     expect(autonomousBadge(shown[1]!)).toBeNull()
     expect(fareListFleetName(shown[1]!)).toBeNull()
     expect(isFareRow(toRideOption(shown[0]!))).toBe(true)
     expect(listRides(mixed, filters({ hideAutonomous: true })).map((option) => option.id)).toEqual(['human'])
+    expect(listRides(mixed, filters({ vehiclePreference: 'autonomous' })).map((option) => option.id)).toEqual(['av'])
+    expect(listRides(mixed, filters({ vehiclePreference: 'any', hideAutonomous: true })).map((option) => option.id)).toEqual([
+      'av',
+      'human',
+    ])
   })
 })

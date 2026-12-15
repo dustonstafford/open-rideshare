@@ -11,19 +11,32 @@ import {
   type TripUsage,
 } from '@open-rideshare/engine'
 import { issueApiKey, issueWebhookSecret, parseApiToken, secretsMatch } from './auth.js'
+import {
+  expiryWarnings,
+  incidentOverdue,
+  insuranceProblems,
+  shouldAutoPause,
+  type ExpiryWarning,
+} from './compliance.js'
 import { FleetGatewayError } from './errors.js'
 import { toMatchingSupply, type MatchingSupply } from './matching.js'
 import { pointInPolygon, assertPolygon } from './polygon.js'
-import { regionCheckpoint, type AutonomousEligibility } from './region.js'
+import { permitExpiry, regionCheckpoint, type AutonomousEligibility } from './region.js'
 import type {
   AuditActor,
   AuditEvent,
   ClaimKind,
   ClaimRecord,
   Clock,
+  ComplaintRecord,
+  FleetDashboard,
   FleetRateInput,
+  FleetRating,
   FleetRecord,
   FleetStatus,
+  IncidentRecord,
+  InsuranceRecord,
+  RiderCommand,
   LngLat,
   OfferStatus,
   PetPolicy,
@@ -41,7 +54,7 @@ import type {
 import { systemClock } from './types.js'
 import { RecordingTransport, signWebhook, webhookHeaders, type WebhookTransport } from './webhook.js'
 
-export const DEFAULT_ACCEPT_TIMEOUT_SECONDS = 30
+export const DEFAULT_ACCEPT_TIMEOUT_SECONDS = 45
 
 const DEFAULT_BOUNDS: RateBounds = {
   wageModuleEnabled: false,
@@ -124,9 +137,19 @@ export interface FleetGateway {
   rotateApiKey(fleetId: string): { apiKey: string; keyId: string }
   revokeApiKey(fleetId: string, keyId: string): void
   recordPermits(fleetId: string, permits: UsCaFleetPermits): FleetRecord
+  recordInsurance(fleetId: string, insurance: InsuranceRecord): FleetRecord
   approveFleet(fleetId: string): FleetRecord
   suspendFleet(fleetId: string, reason: string): FleetRecord
   reinstateFleet(fleetId: string): FleetRecord
+  expiryWarnings(fleetId: string, now?: Date): readonly ExpiryWarning[]
+  sendRiderCommand(tripId: string, command: RiderCommand): void
+  reportIncident(fleetId: string, input: { summary: string; occurredAt: string; reportedAt?: string | null }): IncidentRecord
+  listIncidents(fleetId: string): readonly IncidentRecord[]
+  rateTrip(input: { tripId: string; riderId: string; stars: number; note?: string }): FleetRating
+  openComplaint(input: { fleetId: string; riderId: string; tripId?: string | null; body: string }): ComplaintRecord
+  takeOverComplaint(complaintId: string): ComplaintRecord
+  listComplaints(fleetId: string): readonly ComplaintRecord[]
+  fleetDashboard(fleetId: string): FleetDashboard
   verifyWheelchairAccess(fleetId: string, vehicleId: string, verified: boolean): VehicleRecord
   createOffer(input: CreateOfferInput): RideOffer
   openSupport(input: { fleetId: string; riderId: string; tripId?: string | null; body: string }): SupportThread
@@ -155,6 +178,9 @@ export class InMemoryFleetGateway implements FleetGateway {
   private readonly claims: ClaimRecord[] = []
   private readonly threads = new Map<string, SupportThread>()
   private readonly auditLog: AuditEvent[] = []
+  private readonly incidents: IncidentRecord[] = []
+  private readonly ratings: FleetRating[] = []
+  private readonly complaints = new Map<string, ComplaintRecord>()
 
   constructor(options: FleetGatewayOptions) {
     if (!options.regionId) throw new FleetGatewayError('BAD_CONFIG', 'regionId is required.')
@@ -183,6 +209,7 @@ export class InMemoryFleetGateway implements FleetGateway {
       status: 'pending',
       webhookUrl: normalizeWebhook(input.webhookUrl ?? null),
       permits: null,
+      insurance: null,
       createdAt: this.iso(),
     }
     this.fleets.set(fleet.id, fleet)
@@ -250,6 +277,16 @@ export class InMemoryFleetGateway implements FleetGateway {
       ),
     }
     this.audit(fleetId, 'operator', 'permits_recorded', 'Recorded CPUC and DMV driverless deployment permits.')
+    return clone(fleet)
+  }
+
+  recordInsurance(fleetId: string, insurance: InsuranceRecord): FleetRecord {
+    const fleet = this.requireFleet(fleetId)
+    const policyNumber = requireText(insurance.policyNumber, 'Policy number', 80)
+    const expiresOn = typeof insurance.expiresOn === 'string' ? insurance.expiresOn.trim() : ''
+    if (!permitExpiry(expiresOn)) throw new FleetGatewayError('BAD_INPUT', 'Insurance expiry is not a date.')
+    fleet.insurance = { policyNumber, expiresOn }
+    this.audit(fleetId, 'operator', 'insurance_recorded', `Recorded insurance ${policyNumber}.`)
     return clone(fleet)
   }
 
@@ -369,6 +406,9 @@ export class InMemoryFleetGateway implements FleetGateway {
     const fleet = this.requireFleet(fleetId)
     const vehicle = this.requireVehicle(fleetId, vehicleId)
     if (online) {
+      if (fleet.status === 'paused') {
+        throw new FleetGatewayError('FLEET_PAUSED', this.approvalProblems(fleetId).join(' ') || 'This fleet is paused.', 403)
+      }
       if (fleet.status !== 'approved') {
         throw new FleetGatewayError('FLEET_NOT_APPROVED', 'The operator has not approved this fleet.', 403)
       }
@@ -645,11 +685,163 @@ export class InMemoryFleetGateway implements FleetGateway {
     return clone(message)
   }
 
+  expiryWarnings(fleetId: string, now: Date = this.now()): readonly ExpiryWarning[] {
+    const fleet = this.requireFleet(fleetId)
+    const items: { label: string; expiresOn: string }[] = []
+    if (fleet.insurance) items.push({ label: 'Insurance', expiresOn: fleet.insurance.expiresOn })
+    if (fleet.permits) {
+      items.push({
+        label: 'CPUC driverless deployment permit',
+        expiresOn: fleet.permits.cpucDriverlessDeployment.expiresOn,
+      })
+      items.push({
+        label: 'California DMV driverless deployment permit',
+        expiresOn: fleet.permits.caDmvDriverlessDeployment.expiresOn,
+      })
+    }
+    return expiryWarnings(items, now)
+  }
+
+  sendRiderCommand(tripId: string, command: RiderCommand): void {
+    const trip = [...this.trips.values()].find((item) => item.id === tripId)
+    if (!trip) throw new FleetGatewayError('NOT_FOUND', 'Trip not found.', 404)
+    if (trip.phase === 'completed' || trip.phase === 'faulted') {
+      throw new FleetGatewayError('TRIP_CLOSED', 'This trip is no longer active.', 409)
+    }
+    const type = webhookTypeFor(command)
+    this.audit(trip.fleetId, 'operator', `rider_${command}`, `Rider sent ${command} on trip ${trip.id}.`)
+    this.deliver(trip.fleetId, type, { tripId: trip.id, vehicleId: trip.vehicleId, command })
+  }
+
+  reportIncident(
+    fleetId: string,
+    input: { summary: string; occurredAt: string; reportedAt?: string | null },
+  ): IncidentRecord {
+    this.requireFleet(fleetId)
+    const occurredAtMs = Date.parse(input.occurredAt)
+    if (!Number.isFinite(occurredAtMs)) throw new FleetGatewayError('BAD_INPUT', 'occurredAt is not a time.')
+    const reportedAt = input.reportedAt === undefined ? this.iso() : input.reportedAt
+    const reportedAtMs = reportedAt === null ? null : Date.parse(reportedAt)
+    if (reportedAt !== null && !Number.isFinite(reportedAtMs)) {
+      throw new FleetGatewayError('BAD_INPUT', 'reportedAt is not a time.')
+    }
+    const incident: IncidentRecord = {
+      id: nid('inc'),
+      fleetId,
+      summary: requireText(input.summary, 'Summary', 500),
+      occurredAt: new Date(occurredAtMs).toISOString(),
+      reportedAt: reportedAtMs === null ? null : new Date(reportedAtMs).toISOString(),
+      overdue: incidentOverdue(occurredAtMs, reportedAtMs, this.now().getTime()),
+    }
+    this.incidents.push(incident)
+    this.audit(
+      fleetId,
+      'fleet',
+      incident.overdue ? 'incident_overdue' : 'incident_reported',
+      incident.overdue ? `Late incident report ${incident.id}.` : `Incident ${incident.id} reported.`,
+    )
+    return clone(incident)
+  }
+
+  listIncidents(fleetId: string): readonly IncidentRecord[] {
+    this.requireFleet(fleetId)
+    return this.incidents.filter((incident) => incident.fleetId === fleetId).map(clone)
+  }
+
+  rateTrip(input: { tripId: string; riderId: string; stars: number; note?: string }): FleetRating {
+    const trip = [...this.trips.values()].find((item) => item.id === input.tripId)
+    if (!trip) throw new FleetGatewayError('NOT_FOUND', 'Trip not found.', 404)
+    if (trip.phase !== 'completed') {
+      throw new FleetGatewayError('TRIP_OPEN', 'Rate the fleet after the trip is completed.', 409)
+    }
+    const riderId = requireText(input.riderId, 'Rider', 80)
+    if (this.ratings.some((rating) => rating.tripId === trip.id && rating.riderId === riderId)) {
+      throw new FleetGatewayError('ALREADY_RATED', 'This rider already rated this trip.', 409)
+    }
+    const stars = integerIn(input.stars, 'stars', 1, 5)
+    const rating: FleetRating = {
+      id: nid('rat'),
+      fleetId: trip.fleetId,
+      tripId: trip.id,
+      riderId,
+      stars,
+      note: (input.note ?? '').trim().slice(0, 280),
+      at: this.iso(),
+    }
+    this.ratings.push(rating)
+    this.audit(trip.fleetId, 'operator', 'fleet_rated', `Rated ${trip.fleetId} ${stars} stars on trip ${trip.id}.`)
+    return clone(rating)
+  }
+
+  openComplaint(input: { fleetId: string; riderId: string; tripId?: string | null; body: string }): ComplaintRecord {
+    this.requireFleet(input.fleetId)
+    const complaint: ComplaintRecord = {
+      id: nid('cmp'),
+      fleetId: input.fleetId,
+      riderId: requireText(input.riderId, 'Rider', 80),
+      tripId: input.tripId ?? null,
+      body: requireText(input.body, 'Complaint', 2000),
+      owner: 'fleet',
+      openedAt: this.iso(),
+    }
+    this.complaints.set(complaint.id, complaint)
+    this.audit(input.fleetId, 'operator', 'complaint_opened', `Complaint ${complaint.id} went to the fleet.`)
+    this.deliver(input.fleetId, 'complaint.opened', clone(complaint))
+    return clone(complaint)
+  }
+
+  takeOverComplaint(complaintId: string): ComplaintRecord {
+    const complaint = this.complaints.get(complaintId)
+    if (!complaint) throw new FleetGatewayError('NOT_FOUND', 'Complaint not found.', 404)
+    complaint.owner = 'operator'
+    this.audit(complaint.fleetId, 'operator', 'complaint_takeover', `Operator took over complaint ${complaint.id}.`)
+    return clone(complaint)
+  }
+
+  listComplaints(fleetId: string): readonly ComplaintRecord[] {
+    this.requireFleet(fleetId)
+    return [...this.complaints.values()].filter((complaint) => complaint.fleetId === fleetId).map(clone)
+  }
+
+  fleetDashboard(fleetId: string): FleetDashboard {
+    this.requireFleet(fleetId)
+    const carsOnline = [...this.vehicles.values()].filter((vehicle) => vehicle.fleetId === fleetId && vehicle.online).length
+    const trips = [...this.trips.values()].filter((trip) => trip.fleetId === fleetId)
+    const activeTrips = trips.filter((trip) => trip.phase !== 'completed' && trip.phase !== 'faulted').length
+    const earningsCents = trips
+      .filter((trip) => trip.phase === 'completed')
+      .reduce((sum, trip) => sum + trip.totalCents, 0)
+    const ratings = this.ratings.filter((rating) => rating.fleetId === fleetId)
+    const ratingAverageMilli =
+      ratings.length === 0 ? null : Math.round((ratings.reduce((sum, rating) => sum + rating.stars, 0) / ratings.length) * 1000)
+    return {
+      carsOnline,
+      activeTrips,
+      earningsCents,
+      incidents: this.listIncidents(fleetId),
+      ratingCount: ratings.length,
+      ratingAverageMilli,
+    }
+  }
+
   tick(now: Date = this.now()): void {
     for (const fleet of this.fleets.values()) {
-      if (fleet.status !== 'approved') continue
+      const permitExpiries = fleet.permits
+        ? [fleet.permits.cpucDriverlessDeployment.expiresOn, fleet.permits.caDmvDriverlessDeployment.expiresOn]
+        : []
+      if (
+        !shouldAutoPause({
+          status: fleet.status,
+          insuranceExpiresOn: fleet.insurance?.expiresOn ?? null,
+          permitExpiries,
+          now,
+        })
+      ) {
+        continue
+      }
       const check = regionCheckpoint(this.regionId).check({ now, permits: fleet.permits })
-      if (check.eligible) continue
+      const reasons = [...check.reasons, ...insuranceProblems(fleet.insurance, now)]
+      fleet.status = 'paused'
       let tookOffline = false
       for (const vehicle of this.vehicles.values()) {
         if (vehicle.fleetId === fleet.id && vehicle.online) {
@@ -657,7 +849,8 @@ export class InMemoryFleetGateway implements FleetGateway {
           tookOffline = true
         }
       }
-      if (tookOffline) {
+      this.audit(fleet.id, 'system', 'fleet_paused', reasons.join(' ') || 'Paused because a permit or the insurance expired.')
+      if (!check.eligible && tookOffline) {
         this.audit(fleet.id, 'system', 'permit_blocked', check.reasons.join(' '))
       }
     }
@@ -717,14 +910,23 @@ export class InMemoryFleetGateway implements FleetGateway {
       trips: [...this.trips.values()].map(clone),
       claims: this.claims.map(clone),
       threads: [...this.threads.values()].map(clone),
+      incidents: this.incidents.map(clone),
+      ratings: this.ratings.map(clone),
+      complaints: [...this.complaints.values()].map(clone),
       audit: this.auditLog.map(clone),
     }
   }
 
+  private approvalProblems(fleetId: string, now: Date = this.now()): string[] {
+    const fleet = this.requireFleet(fleetId)
+    const region = regionCheckpoint(this.regionId).check({ now, permits: fleet.permits })
+    return [...region.reasons, ...insuranceProblems(fleet.insurance, now)]
+  }
+
   private assertEligible(fleetId: string): void {
-    const check = this.eligibility(fleetId)
-    if (!check.eligible) {
-      throw new FleetGatewayError('REGION_INELIGIBLE', check.reasons.join(' '), 403)
+    const reasons = this.approvalProblems(fleetId)
+    if (reasons.length > 0) {
+      throw new FleetGatewayError('REGION_INELIGIBLE', reasons.join(' '), 403)
     }
   }
 
@@ -865,7 +1067,21 @@ export interface GatewayInspect {
   trips: TripRecord[]
   claims: ClaimRecord[]
   threads: SupportThread[]
+  incidents: IncidentRecord[]
+  ratings: FleetRating[]
+  complaints: ComplaintRecord[]
   audit: AuditEvent[]
+}
+
+const RIDER_WEBHOOKS: Record<RiderCommand, string> = {
+  unlock: 'vehicle.unlock',
+  honk: 'vehicle.honk',
+  help: 'assistance.requested',
+  emergency: 'emergency.alert',
+}
+
+function webhookTypeFor(command: RiderCommand): string {
+  return RIDER_WEBHOOKS[command]
 }
 
 function allowedPhase(from: TripPhase, to: TripPhase): boolean {

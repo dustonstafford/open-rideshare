@@ -1,0 +1,183 @@
+import { useState } from 'react'
+import { expiryWarnings, incidentOverdue } from '../../../packages/fleet-gateway/src/compliance'
+
+export const FLEET_NOW = new Date('2026-12-15T12:00:00.000Z')
+
+type FleetStatus = 'pending' | 'approved' | 'suspended' | 'paused'
+type ComplaintOwner = 'fleet' | 'operator'
+
+interface FleetIncident {
+  id: string
+  summary: string
+  occurredAt: string
+  reportedAt: string | null
+}
+
+interface OperatorFleet {
+  id: string
+  name: string
+  status: FleetStatus
+  policyNumber: string | null
+  insuranceExpiresOn: string | null
+  permits: { label: string; expiresOn: string }[]
+  incidents: FleetIncident[]
+  complaint: { body: string; owner: ComplaintOwner } | null
+}
+
+const sampleFleets: OperatorFleet[] = [
+  {
+    id: 'northline',
+    name: 'Northline',
+    status: 'pending',
+    policyNumber: 'POL-441',
+    insuranceExpiresOn: '2027-06-01',
+    permits: [
+      { label: 'CPUC driverless deployment permit', expiresOn: '2027-01-10' },
+      { label: 'California DMV driverless deployment permit', expiresOn: '2027-06-01' },
+    ],
+    incidents: [],
+    complaint: null,
+  },
+  {
+    id: 'harbor',
+    name: 'Harbor',
+    status: 'approved',
+    policyNumber: 'POL-220',
+    insuranceExpiresOn: '2027-01-04',
+    permits: [
+      { label: 'CPUC driverless deployment permit', expiresOn: '2027-06-01' },
+      { label: 'California DMV driverless deployment permit', expiresOn: '2027-06-01' },
+    ],
+    incidents: [
+      {
+        id: 'curb',
+        summary: 'Low-speed curb contact. No injury.',
+        occurredAt: '2026-12-14T18:00:00.000Z',
+        reportedAt: '2026-12-14T20:00:00.000Z',
+      },
+      {
+        id: 'lane',
+        summary: 'Another vehicle changed lanes into the car.',
+        occurredAt: '2026-12-13T08:00:00.000Z',
+        reportedAt: '2026-12-14T12:00:00.000Z',
+      },
+    ],
+    complaint: { body: 'The car stopped short of the curb.', owner: 'fleet' },
+  },
+  {
+    id: 'coast',
+    name: 'Coast',
+    status: 'paused',
+    policyNumber: 'POL-009',
+    insuranceExpiresOn: '2026-12-01',
+    permits: [{ label: 'CPUC driverless deployment permit', expiresOn: '2027-06-01' }],
+    incidents: [],
+    complaint: null,
+  },
+  {
+    id: 'mesa',
+    name: 'Mesa',
+    status: 'pending',
+    policyNumber: null,
+    insuranceExpiresOn: null,
+    permits: [],
+    incidents: [],
+    complaint: null,
+  },
+]
+
+function warningsFor(fleet: OperatorFleet) {
+  const items = [
+    ...(fleet.insuranceExpiresOn ? [{ label: 'Insurance', expiresOn: fleet.insuranceExpiresOn }] : []),
+    ...fleet.permits,
+  ]
+  return expiryWarnings(items, FLEET_NOW)
+}
+
+function canApprove(fleet: OperatorFleet): boolean {
+  if (fleet.status === 'suspended' || fleet.status === 'approved') return false
+  if (!fleet.policyNumber || !fleet.insuranceExpiresOn) return false
+  const insurance = expiryWarnings([{ label: 'Insurance', expiresOn: fleet.insuranceExpiresOn }], FLEET_NOW)
+  const expired = fleet.insuranceExpiresOn < '2026-12-15'
+  return !expired && insurance.every((item) => item.daysLeft >= 0)
+}
+
+export function FleetDesk({ admin }: { admin: boolean }) {
+  const [fleets, setFleets] = useState(sampleFleets)
+  function patch(id: string, change: Partial<OperatorFleet>) {
+    setFleets((current) => current.map((fleet) => (fleet.id === id ? { ...fleet, ...change } : fleet)))
+  }
+  return (
+    <section data-testid="operator-fleets">
+      <h1>Fleets</h1>
+      <p className="lede">Approve, suspend, or review a self-driving fleet. Insurance is required before approval.</p>
+      <ul>
+        {fleets.map((fleet) => {
+          const warnings = warningsFor(fleet)
+          const insured = Boolean(fleet.policyNumber && fleet.insuranceExpiresOn)
+          return (
+            <li key={fleet.id}>
+              <strong>{fleet.name}</strong> · {fleet.status}
+              <p>
+                {insured
+                  ? `Insurance ${fleet.policyNumber}, expires ${fleet.insuranceExpiresOn}`
+                  : 'Proof of insurance is required.'}
+              </p>
+              {warnings.map((warning) => (
+                <p key={warning.label} className="callout" role="status">
+                  {warning.label} expires in {warning.daysLeft} days ({warning.expiresOn}).
+                </p>
+              ))}
+              {fleet.status === 'paused' && <p className="warn">Paused because a permit or the insurance expired.</p>}
+              {fleet.incidents.map((incident) => {
+                const overdue = incidentOverdue(
+                  Date.parse(incident.occurredAt),
+                  incident.reportedAt ? Date.parse(incident.reportedAt) : null,
+                  FLEET_NOW.getTime(),
+                )
+                return (
+                  <p key={incident.id}>
+                    {incident.summary} {overdue ? <span className="overdue">Overdue report</span> : <span>Reported on time</span>}
+                  </p>
+                )
+              })}
+              {fleet.complaint && (
+                <p>
+                  Complaint with the {fleet.complaint.owner}: {fleet.complaint.body}
+                  {admin && fleet.complaint.owner === 'fleet' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const complaint = fleet.complaint
+                        if (!complaint) return
+                        patch(fleet.id, { complaint: { ...complaint, owner: 'operator' } })
+                      }}
+                    >
+                      Take over
+                    </button>
+                  )}
+                </p>
+              )}
+              <div className="row-actions">
+                <button
+                  type="button"
+                  disabled={!admin || !canApprove(fleet)}
+                  onClick={() => patch(fleet.id, { status: 'approved' })}
+                >
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  disabled={!admin || fleet.status !== 'approved'}
+                  onClick={() => patch(fleet.id, { status: 'suspended' })}
+                >
+                  Suspend
+                </button>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}

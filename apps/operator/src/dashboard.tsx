@@ -1,8 +1,16 @@
 import { useState } from 'react'
+import { operatorFeeCents } from '../../../packages/engine/src/operatorFee'
 import { auditRecord, canPerform, type OperatorRole, type PrivilegedAction } from './access'
+import { FleetDesk } from './fleets'
 import { signals } from './sample'
 
-type Page = 'signals' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'disputes'
+type Page = 'signals' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'disputes' | 'fleets'
+
+const pageIds: Page[] = ['signals', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'disputes', 'fleets']
+
+export function dashboardPage(value: string | null): Page {
+  return pageIds.includes(value as Page) ? (value as Page) : 'signals'
+}
 
 const pages: { id: Page; label: string }[] = [
   { id: 'signals', label: 'Signals' },
@@ -13,6 +21,7 @@ const pages: { id: Page; label: string }[] = [
   { id: 'safety', label: 'Safety' },
   { id: 'approvals', label: 'Approvals' },
   { id: 'disputes', label: 'Disputes' },
+  { id: 'fleets', label: 'Fleets' },
 ]
 
 export function Dashboard({
@@ -65,6 +74,7 @@ export function Dashboard({
         {page === 'safety' && <Safety />}
         {page === 'approvals' && <Approvals admin={admin} onSave={() => save('approvals.update')} />}
         {page === 'disputes' && <Disputes admin={admin} onSave={() => save('disputes.resolve')} />}
+        {page === 'fleets' && <FleetDesk admin={admin} />}
       </main>
     </div>
   )
@@ -118,16 +128,49 @@ function Rates({ admin, onSave }: { admin: boolean; onSave: () => void }) {
 }
 
 function Fees({ admin, onSave }: { admin: boolean; onSave: () => void }) {
+  const [humanCents, setHumanCents] = useState(0)
+  const [autonomousText, setAutonomousText] = useState('')
+  const autonomousCents = autonomousText.trim() === '' ? null : Number(autonomousText)
+  const autonomousOk = autonomousCents === null || (Number.isSafeInteger(autonomousCents) && autonomousCents >= 0)
+  const humanOk = Number.isSafeInteger(humanCents) && humanCents >= 0
+  const effective =
+    humanOk && autonomousOk ? operatorFeeCents({ humanCents, autonomousCents }, 'autonomous') : null
   return (
     <section>
       <h1>Fees</h1>
       <p className="lede">Cost-recovery lines. Support can read them. An admin is the only role that can change them.</p>
       <LockedNote admin={admin} />
       <label>
-        Booking fee (cents)
-        <input aria-label="Booking fee (cents)" type="number" defaultValue={0} disabled={!admin} />
+        Human trip fee (cents)
+        <input
+          aria-label="Human trip fee (cents)"
+          type="number"
+          min={0}
+          step={1}
+          value={humanCents}
+          disabled={!admin}
+          onChange={(event) => setHumanCents(Number(event.target.value))}
+        />
       </label>
-      <button type="button" disabled={!admin} onClick={onSave}>
+      <label>
+        Self-driving trip fee (cents)
+        <input
+          aria-label="Self-driving trip fee (cents)"
+          type="number"
+          min={0}
+          step={1}
+          value={autonomousText}
+          placeholder="Same as the human trip"
+          disabled={!admin}
+          onChange={(event) => setAutonomousText(event.target.value)}
+        />
+      </label>
+      <p>
+        {effective === null
+          ? 'Enter a whole number of cents.'
+          : `Self-driving trips use ${effective} cents. A blank self-driving fee uses the human trip fee.`}
+      </p>
+      <button type="button" disabled={!admin || effective === null} onClick={onSave}>
         Save fee
       </button>
     </section>

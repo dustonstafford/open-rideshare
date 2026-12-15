@@ -26,6 +26,9 @@ export interface ActiveTrip {
   id: string
   option: RideOption
   plate: string
+  vehicleKind?: 'human' | 'autonomous'
+  fleetId?: string | null
+  fleetName?: string | null
   leg: TripLeg
   driver: LngLat
   driverStart: LngLat

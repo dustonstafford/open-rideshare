@@ -20,7 +20,7 @@ export type AccessTable =
 export type VehicleColumn = 'wheelchair_accessible' | 'wav_verified' | 'carries_folding_wheelchair'
 
 export function canRead(input: {
-  role: AppRole
+  role: AppRole | 'fleet'
   table: AccessTable
   actorId: string
   ownerId?: string
@@ -32,7 +32,7 @@ export function canRead(input: {
   if (input.table === 'driver_offers') return input.role === 'driver'
   if (input.table === 'hotspots') {
     const visible = (input.hotspotRiders ?? 0) >= 5 || (input.hotspotSavedRides ?? 0) >= 5
-    return input.role === 'driver' && visible
+    return (input.role === 'driver' || input.role === 'fleet') && visible
   }
   if (input.table === 'driver_earnings') return input.role === 'driver' && own
   if (input.table === 'vehicles') return input.role === 'driver' && own

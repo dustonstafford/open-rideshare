@@ -1,7 +1,9 @@
 import { formatCents } from '../domain/money'
-import { showsNewBadge, type RideOption } from '../domain/match'
+import { autonomousBadge, fareListFleetName, showsNewBadge, type RideOption, type VehicleKind } from '../domain/match'
 import { OperatorCheckLabel } from './OperatorCheckLabel'
 import { Timeline } from './Timeline'
+
+export type FareCardOption = RideOption & { vehicleKind?: VehicleKind; fleetName?: string | null }
 
 export function RideOptionCard({
   option,
@@ -11,7 +13,7 @@ export function RideOptionCard({
   onSelect,
   checkLabel = null,
 }: {
-  option: RideOption
+  option: FareCardOption
   timeZone: string
   selected: boolean
   reviewsBeforeRated: number
@@ -20,6 +22,8 @@ export function RideOptionCard({
   checkLabel?: string | null
 }) {
   const isNew = showsNewBadge(option.reviewCount, reviewsBeforeRated)
+  const badge = autonomousBadge(option)
+  const fleet = fareListFleetName(option)
   return (
     <button
       type="button"
@@ -34,6 +38,8 @@ export function RideOptionCard({
       </div>
       <p className="driver-line">
         <span>{option.firstName}</span>
+        {badge && <span className="badge-av">{badge}</span>}
+        {fleet && <span className="fleet-name">{fleet}</span>}
         {isNew ? (
           <span className="badge-new">New</span>
         ) : (

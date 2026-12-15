@@ -468,7 +468,7 @@ Not decided. The fleet can push a vehicle fault, and that ends the trip in the g
 
 ## 91. Who is rated, and who can cancel, when the vehicle has no driver?
 
-Not decided. Reviews, cancellations, and the automatic 1-star rules are written for a person. A fleet name on the fare list does not say who receives a star, who can cancel, or whose acceptance is free inside a grace window. Human-driver rules are unchanged.
+Partly decided. A rating on a completed self-driving trip attaches to the fleet, not to a person. Who can cancel that trip, and whether an automatic 1-star still applies, is not decided. Human-driver rules are unchanged.
 
 ## 92. Does the California personal-vehicle seat cap apply to an autonomous vehicle?
 
@@ -480,7 +480,7 @@ Not decided. This needs a lawyer. The California example preset adds ten cents o
 
 ## 94. May one autonomous fleet be online for several operators at once?
 
-Not decided. A human driver may be online for several operators, and the trip that is accepted belongs to one operator. That is [question 78](#78-may-a-driver-be-online-for-two-operators-at-once). A fleet is a company with many vehicles, and this gateway is built for one operator's deployment. Whether the same fleet may hold a session with two operators, and which operator's permit and insurance cover a waiting vehicle, is not chosen. This is not legal advice.
+Partly decided. A fleet can be online for several operators at once. A car booked on one operator is unavailable everywhere else. That is enforced at assignment. Which operator's permit and insurance cover a waiting car that is not booked is not decided. That part needs a lawyer. This is not legal advice. A human driver may also be online for several operators. That is [question 78](#78-may-a-driver-be-online-for-two-operators-at-once).
 
 ## 95. What expiry should the operator record when a DMV deployment permit prints none, and should the TCP number be stored too?
 
@@ -532,6 +532,10 @@ Decided. Both settings stay. Both default to off. A maximum pickup distance is s
 ## 106. How many times may a decline auto-pick the next driver?
 
 Decided. There is no extra cap. The filtered list is the limit. The rider's default after a decline is to return to the list, with the next option preselected. Auto-pick stays optional. It books the next option only when that option was already listed at the same price. A changed price waits for the rider. See [Matching](design/MATCHING.md).
+
+## 107. How do fleets get paid?
+
+Not decided. A completed self-driving trip has a total in integer cents, and the fleet dashboard can sum those totals. That sum is not a payout. It does not say who holds the card charge, when the fleet is paid, or how the operator fee is split. What the rider pays if the car breaks down before dropoff stays [question 90](#90-what-does-the-rider-pay-if-an-autonomous-vehicle-faults-before-dropoff).
 
 ## Lawyer questions
 
