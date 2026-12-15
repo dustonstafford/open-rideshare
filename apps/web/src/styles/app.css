@@ -369,6 +369,15 @@ img { max-width: 100%; }
   font-weight: 700;
 }
 .badge-av { background: #e7f6ee; color: #0d6b3a; }
+.consent-photo {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #d5dde6;
+  margin: 8px 0 12px;
+}
 .fleet-name { color: var(--muted); font-size: 13px; font-weight: 650; }
 .av-actions {
   display: grid;

@@ -68,6 +68,10 @@ The location check uses points already collected while the driver is online. It 
 
 A cancel fee for these patterns is an operator setting. It is off. A normal cancel has no such fee. When the operator turns it on, it applies only to a pattern already flagged, and the operator sets the amount. No amount is shipped. It does not apply inside the auto-accept grace window. It does not replace the fare already charged when the rider cancels after they are in the car, the empty-drive charge on a rider no-show, or the pay on a mutual cancel during the ride. It is not a fee to join and not a fee to be online.
 
+## Driverless trip
+
+A rider cancels a driverless trip under the same rules as a human trip, including the charge once the rider is in the car and the automatic review on the rider. A fleet cancel after accept counts as one automatic star on the fleet. A decline inside the accept window does not. See [Decisions](../DECISIONS.md#av-cancel).
+
 ## Deferred
 
 The fare and the automatic review above already cover a rider who cancels, including before the rider is in the car. A rider no-show is decided above. A mutual cancel is decided above. Neither is one of these waiting cases. A safety report for a mid-ride cancel is a safety report. It is not a rating, and it is not the deferred abandon case. The default and the California zero-tolerance suspension are in [Operator signals](OPERATOR_SIGNALS.md). These cases still wait until later layers of the product are built.

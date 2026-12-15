@@ -287,6 +287,8 @@ export interface RideRecord {
   replacesRideId: string | null
   /** What the rider is charged for this trip. Null until the trip ends. */
   riderChargeCents: number | null
+  /** One automatic star on the fleet when the fleet cancels after accept. Null otherwise. */
+  fleetCancelStars: 1 | null
   standbyNoticeCount: number
   standbyNoticeDriverIds: string[]
   fallbacksUsed: number
@@ -333,6 +335,7 @@ export interface RideView {
   paidByFleetId: string | null
   replacesRideId: string | null
   riderChargeCents: number | null
+  fleetCancelStars: 1 | null
   standbyNoticeCount: number
   fallbacksUsed: number
   incidents: RideIncident[]

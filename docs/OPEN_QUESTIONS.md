@@ -462,7 +462,7 @@ Resolved. The rider pays nothing. The fleet pays for the fastest-pickup replacem
 
 ## 91. Who is rated, and who can cancel, when the vehicle has no driver?
 
-Resolved. Ratings go to the fleet, and complaints go to the fleet first. See [Decisions](DECISIONS.md#av-rating) and [Decisions](DECISIONS.md#fleet-complaints). Who can cancel that trip, and whether an automatic 1-star still applies, is not decided.
+Resolved. Ratings go to the fleet, and complaints go to the fleet first. A rider cancels under the same rules as a human ride. A fleet cancel after accept counts as one star on the fleet. See [Decisions](DECISIONS.md#av-rating), [Decisions](DECISIONS.md#fleet-complaints), and [Decisions](DECISIONS.md#av-cancel).
 
 ## 92. Does the California personal-vehicle seat cap apply to an autonomous vehicle?
 
@@ -478,19 +478,15 @@ Resolved. A fleet may serve several operators and must never double-book a car. 
 
 ## 95. What expiry should the operator record when a DMV deployment permit prints none, and should the TCP number be stored too?
 
-Not decided. The `us-ca` check stores two ids and two expiries: the CPUC driverless deployment permit, and the California DMV deployment permit for a driverless fleet. The software does not look them up. A missing or past expiry blocks the fleet.
-
-Research so far. The pages below were read on 2026-12-15. This is research, not legal advice.
-
-The CPUC [AV program application guidance](https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/av-program-applications--general-guidance-august-2024.pdf), last updated August 16, 2024, says a fare-charging driverless service needs TCP authority plus a Phase I Driverless Deployment permit, and a DMV Manufacturer's Deployment Permit already in good standing. The guidance lists a TCP renewal fee. The DMV [adopted Article 3.8 text](https://www.dmv.ca.gov/portal/file/adopted-regulatory-text-article-3-8-2025-0415-04-pdf/) describes suspension and revocation of a Deployment Permit, form OL 321A. A fixed expiry printed on that permit was not found in that text. What date the operator should type, and whether the TCP number is a third stored field, is not chosen. See [Autonomous fleets](AV_FLEETS.md).
+Resolved. When the DMV deployment permit prints no expiry, the operator enters a review date at most one year out, and that date is the expiry for the warning and the auto-pause. The TCP number is stored too. See [Decisions](DECISIONS.md#dmv-review).
 
 ## 96. How does a rider agree to a driverless trip before booking?
 
-Not decided. The fare list shows an Autonomous badge and the fleet name. That is not a signature. The CPUC application guidance, section 5.4 of the August 16, 2024 PDF linked in question 95, says the passenger-facing material must state that the ride is in a driverless vehicle, include a photo of the vehicle, and obtain affirmative consent. No screen collects that consent yet. This is not legal advice.
+Resolved. The rider agrees once before the first driverless ride. The screen says the vehicle is driverless, shows a photo, and stores the time of the agree tap. A self-driving booking is blocked until then. See [Decisions](DECISIONS.md#driverless-consent).
 
 ## 97. Where does a deployment keep the webhook signing secret?
 
-Not decided. The API key secret is stored only as a SHA-256 hash. A hash cannot sign a webhook, so the signing secret is a different value. The reference gateway keeps it in process memory and returns it once when the fleet is created. The draft schema stores a secret-manager name, not the secret. Which manager, how the operator rotates the secret, and how long a fleet must remember old event ids are not chosen. See [Autonomous fleets](AV_FLEETS.md).
+Resolved. The signing secret is stored in Supabase Vault and referenced by name. Rotation keeps the previous secret valid for 24 hours, the same window as an API key. See [Decisions](DECISIONS.md#webhook-vault).
 
 ## 98. How long may a fleet location point be kept, and who may see it?
 

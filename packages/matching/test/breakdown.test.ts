@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MatchingError } from '../src/errors.js'
 import { shortestPickup } from '../src/replacement.js'
-import { PICKUP, autonomousDriver, directRequest, humanDriver, rider, world } from './harness.js'
+import { PICKUP, agreeToDriverless, autonomousDriver, directRequest, humanDriver, rider, world } from './harness.js'
 
 const BREAKDOWN = { lat: 32.9, lng: -117.16 }
 
@@ -50,6 +50,7 @@ describe('self-driving breakdown', () => {
       rider,
       request: directRequest(preference ? { vehiclePreference: preference } : {}),
     })
+    agreeToDriverless(box)
     const picked = box.session.pick(opened.ride.rideId, 'bot')
     box.session.accept(picked.ride.rideId)
     box.session.markArrived(picked.ride.rideId, { atChosenPoint: true })
@@ -121,6 +122,7 @@ describe('self-driving breakdown', () => {
       rider,
       request: directRequest({ vehiclePreference: 'any' }),
     })
+    agreeToDriverless(box)
     const picked = box.session.pick(opened.ride.rideId, 'bot')
     const stored = box.store.getRide(picked.ride.rideId)
     if (!stored) throw new Error('missing ride')
@@ -139,6 +141,7 @@ describe('self-driving breakdown', () => {
       settings: { maxLocationAgeSeconds: 10_000 },
     })
     const opened = box.session.openRequest({ operatorId: 'city', rider, request: directRequest() })
+    agreeToDriverless(box)
     const picked = box.session.pick(opened.ride.rideId, 'bot')
     box.session.accept(picked.ride.rideId)
     box.session.startTrip(box.session.markArrived(picked.ride.rideId, { atChosenPoint: true }).ride.rideId)
@@ -165,6 +168,7 @@ describe('payout on payment', () => {
       settings: { humanOperatorFeeCents: 40, autonomousOperatorFeeCents: 15, maxLocationAgeSeconds: 10_000 },
     })
     const opened = box.session.openRequest({ operatorId: 'city', rider, request: directRequest() })
+    agreeToDriverless(box)
     const car = box.session.pick(opened.ride.rideId, 'bot')
     box.session.accept(car.ride.rideId)
     box.session.markArrived(car.ride.rideId, { atChosenPoint: true })

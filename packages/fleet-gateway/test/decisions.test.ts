@@ -105,6 +105,7 @@ describe('insurance, warnings, and auto-pause', () => {
     const server = new InMemoryFleetGateway({ regionId: 'us-ca', clock })
     const created = server.createFleet({ name: 'Northline', webhookUrl: 'https://fleet.example/hooks' })
     server.recordPermits(created.fleet.id, {
+      tcpNumber: 'PSG001234',
       cpucDriverlessDeployment: { id: 'CPUC-1', expiresOn: '2027-01-10' },
       caDmvDriverlessDeployment: { id: 'DMV-1', expiresOn: '2027-06-01' },
     })
@@ -181,6 +182,9 @@ describe('rider commands, complaints, incidents, and ratings', () => {
       trip,
     })
     const accepted = server.acceptOffer(created.fleet.id, offer.id)
+    const cancelRating = server.recordFleetCancel({ fleetId: created.fleet.id, tripId: accepted.trip.id })
+    expect(cancelRating).toMatchObject({ stars: 1, automatic: true, note: 'Fleet cancelled after accept' })
+    expect(() => server.recordFleetCancel({ fleetId: created.fleet.id, tripId: accepted.trip.id })).toThrow(/already/)
     const before = transport.deliveries.length
     const replay = new ReplayCache()
     for (const command of ['unlock', 'honk', 'help', 'emergency'] as const) {
@@ -234,8 +238,9 @@ describe('rider commands, complaints, incidents, and ratings', () => {
     const board = server.fleetDashboard(created.fleet.id)
     expect(board.carsOnline).toBe(1)
     expect(board.earningsCents).toBe(done.totalCents)
-    expect(board.ratingCount).toBe(1)
-    expect(board.ratingAverageMilli).toBe(5000)
+    expect(board.ratingCount).toBe(2)
+    expect(board.ratingAverageMilli).toBe(3000)
+    expect(() => server.recordFleetCancel({ fleetId: created.fleet.id, tripId: done.id })).toThrow(/accepted/)
     expect(board.incidents[0]?.overdue).toBe(true)
   })
 })

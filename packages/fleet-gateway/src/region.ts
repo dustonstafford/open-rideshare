@@ -51,6 +51,7 @@ const usCaCheckpoint: RegionAutonomousCheckpoint = {
         reasons: [
           'Record the CPUC driverless deployment permit id and expiry.',
           'Record the California DMV driverless deployment permit id and expiry.',
+          'Record the TCP number.',
         ],
         riderLabel: null,
       }
@@ -69,6 +70,7 @@ const usCaCheckpoint: RegionAutonomousCheckpoint = {
         input.now,
       ),
     )
+    if (permits.tcpNumber.trim().length === 0) reasons.push('Record the TCP number.')
     return { eligible: reasons.length === 0, reasons, riderLabel: null }
   },
 }

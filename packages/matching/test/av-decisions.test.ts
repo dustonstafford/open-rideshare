@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { memoryCarLock } from '../src/cars.js'
-import { autonomousDriver, directRequest, humanDriver, rider, world } from './harness.js'
+import { agreeToDriverless, autonomousDriver, directRequest, humanDriver, rider, world } from './harness.js'
 
 describe('vehicle filter', () => {
   it('defaults to any and can keep only humans or only self-driving cars', () => {
@@ -101,6 +101,8 @@ describe('one car, several operators', () => {
     expect(westOpen.ride.offers.map((offer) => offer.driverId).sort()).toEqual(['ada', 'bot-west'])
 
     const eastOpen = east.session.openRequest({ operatorId: 'east', rider, request: directRequest() })
+    agreeToDriverless(east)
+    agreeToDriverless(west)
     const booked = east.session.pick(eastOpen.ride.rideId, 'bot')
     expect(booked.ride.phase).toBe('grace')
     expect(booked.ride.vehicleId).toBe(eastDriver.vehicle.vehicleId)

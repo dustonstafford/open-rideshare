@@ -4,6 +4,7 @@ import type { ActiveTrip, Place, RideService, ServiceSettings, SharedTrip } from
 import { cameras } from '../data/mock/area'
 import type { LngLat } from '../domain/geo'
 import { defaultFilters, listRides, type RideCandidate, type RideListFilters, type RideOption } from '../domain/match'
+import { agreeToDriverlessRide, consentBlocksBooking, type DriverlessConsent } from '../domain/driverlessConsent'
 import type { LaunchParams } from '../platform/launch'
 import { watchPosition } from '../platform'
 
@@ -31,6 +32,8 @@ interface RideState {
   results: Place[]
   shareUrl: string | null
   shared: SharedTrip | null
+  driverlessConsent: DriverlessConsent | null
+  consentForId: string | null
 }
 
 function blank(settings: ServiceSettings): RideState {
@@ -59,6 +62,8 @@ function blank(settings: ServiceSettings): RideState {
     results: [],
     shareUrl: null,
     shared: null,
+    driverlessConsent: null,
+    consentForId: null,
   }
 }
 
@@ -196,6 +201,14 @@ export function useRide(launch: LaunchParams) {
     }))
   }
 
+  async function lockIfConsented(option: { id: string; vehicleKind?: 'human' | 'autonomous' }) {
+    if (consentBlocksBooking(option.vehicleKind, stateRef.current.driverlessConsent)) {
+      setState((current) => ({ ...current, consentForId: option.id }))
+      return
+    }
+    await lockIn(option.id)
+  }
+
   async function lockIn(id: string) {
     const trip = await service.book(id, new Date())
     setState((current) => ({
@@ -306,12 +319,22 @@ export function useRide(launch: LaunchParams) {
         }))
         return
       }
-      await lockIn(result.option.id)
+      await lockIfConsented(result.option)
     },
     async acceptPrice() {
       const option = stateRef.current.reprice
       if (!option) return
-      await lockIn(option.id)
+      const kind = stateRef.current.pool.find((item) => item.id === option.id)?.vehicleKind
+      await lockIfConsented({ id: option.id, vehicleKind: kind })
+    },
+    agreeDriverless() {
+      const agreed = agreeToDriverlessRide(new Date())
+      const id = stateRef.current.consentForId
+      setState((current) => ({ ...current, driverlessConsent: agreed }))
+      if (!id) return
+      void lockIn(id).then(() => {
+        setState((current) => ({ ...current, consentForId: null }))
+      })
     },
     declinePrice() {
       setState((current) => ({ ...current, phase: 'request', reprice: null }))
@@ -466,7 +489,8 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
     screen === 'stops' ||
     screen === 'schedule' ||
     screen === 'schedule-due' ||
-    screen === 'fleet'
+    screen === 'fleet' ||
+    screen === 'av-consent'
   if (stayHome) return state
 
   const now = demoClock(launch.freeze)

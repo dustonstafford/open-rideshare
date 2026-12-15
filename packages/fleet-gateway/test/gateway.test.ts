@@ -5,7 +5,7 @@ import { NONE_RIDER_LABEL, regionCheckpoint } from '../src/region.js'
 import { applyAutonomousFilter, autonomousBadge, fareListFleetName } from '../src/rider.js'
 import { proposition22Comparison, ridesForProposition22 } from '../src/wage.js'
 import { RecordingTransport } from '../src/webhook.js'
-import type { Clock, ServiceAreaPolygon, UsCaFleetPermits } from '../src/types.js'
+import type { Clock, ServiceAreaPolygon } from '../src/types.js'
 
 const area: ServiceAreaPolygon = {
   type: 'Polygon',
@@ -54,10 +54,11 @@ class ManualClock implements Clock {
   }
 }
 
-function permits(expiresOn: string): UsCaFleetPermits {
+function permits(expiresOn: string) {
   return {
+    tcpNumber: 'PSG001234',
     cpucDriverlessDeployment: { id: 'CPUC-DRIVERLESS-1', expiresOn },
-    caDmvDriverlessDeployment: { id: 'DMV-OL321A-1', expiresOn },
+    caDmvDriverlessDeployment: { id: 'DMV-OL321A-1', expiresOn, reviewOn: null },
   }
 }
 

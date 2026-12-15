@@ -75,6 +75,10 @@ export function humanDriver(driverId: string, patch: Partial<DriverRecord> = {})
   }
 }
 
+export function agreeToDriverless(box: World, atMs = box.clock.nowMs()): void {
+  box.session.recordDriverlessConsent(rider.riderId, atMs)
+}
+
 export function autonomousDriver(driverId: string, patch: Partial<DriverRecord> = {}): DriverRecord {
   const { vehicle: vehiclePatch, ...rest } = patch
   return humanDriver(driverId, {

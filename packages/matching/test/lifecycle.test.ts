@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MatchingError } from '../src/errors.js'
-import { PICKUP, T0, autonomousDriver, directRequest, humanDriver, kinds, rider, world } from './harness.js'
+import { PICKUP, T0, agreeToDriverless, autonomousDriver, directRequest, humanDriver, kinds, rider, world } from './harness.js'
 
 function open(box: ReturnType<typeof world>, request = directRequest()) {
   return box.session.openRequest({ operatorId: 'city', rider, request })
@@ -223,6 +223,7 @@ describe('human engaged time and fleets', () => {
     expect(human.offers).toHaveLength(0)
 
     const fleet = world({ drivers: [autonomousDriver('bot')] })
+    agreeToDriverless(fleet)
     const trip = bookFirst(fleet)
     expect(trip.ride.vehicleKind).toBe('autonomous')
     expect(trip.ride.fleetId).toBe('fleet-a')
@@ -237,6 +238,7 @@ describe('human engaged time and fleets', () => {
     expect(fleet.ends).toHaveLength(0)
 
     const kept = world({ drivers: [autonomousDriver('bot')] })
+    agreeToDriverless(kept)
     const booked = bookFirst(kept)
     kept.session.accept(booked.ride.rideId)
     expect(kept.closes[0]?.outcome).toBe('accepted')
@@ -260,6 +262,7 @@ describe('human engaged time and fleets', () => {
   it('treats a silent autonomous vehicle as a free decline', () => {
     const box = world({ drivers: [autonomousDriver('bot'), humanDriver('ada')] })
     const opened = open(box)
+    agreeToDriverless(box)
     const booked = box.session.pick(opened.ride.rideId, 'bot')
     expect(booked.ride.vehicleKind).toBe('autonomous')
     box.clock.set(booked.ride.graceEndsAtMs!)

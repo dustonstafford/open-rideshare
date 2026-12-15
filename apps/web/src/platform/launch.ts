@@ -38,6 +38,7 @@ export type DemoScreen =
   | 'schedule'
   | 'schedule-due'
   | 'av-ride'
+  | 'av-consent'
   | 'fleet'
 
 export type DriverStatus = 'none' | 'pending' | 'approved'
@@ -92,6 +93,7 @@ const screens = new Set<DemoScreen>([
   'schedule',
   'schedule-due',
   'av-ride',
+  'av-consent',
   'fleet',
 ])
 

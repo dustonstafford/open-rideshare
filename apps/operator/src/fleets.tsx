@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { expiryWarnings, incidentOverdue } from '../../../packages/fleet-gateway/src/compliance'
+import { reviewDateError } from '../../../packages/fleet-gateway/src/permitExpiry'
 
 export const FLEET_NOW = new Date('2026-12-15T12:00:00.000Z')
 
@@ -17,6 +18,7 @@ interface OperatorFleet {
   id: string
   name: string
   status: FleetStatus
+  tcpNumber: string | null
   policyNumber: string | null
   insuranceExpiresOn: string | null
   permits: { label: string; expiresOn: string }[]
@@ -29,6 +31,7 @@ const sampleFleets: OperatorFleet[] = [
     id: 'northline',
     name: 'Northline',
     status: 'pending',
+    tcpNumber: 'PSG441290',
     policyNumber: 'POL-441',
     insuranceExpiresOn: '2027-06-01',
     permits: [
@@ -42,6 +45,7 @@ const sampleFleets: OperatorFleet[] = [
     id: 'harbor',
     name: 'Harbor',
     status: 'approved',
+    tcpNumber: 'PSG220018',
     policyNumber: 'POL-220',
     insuranceExpiresOn: '2027-01-04',
     permits: [
@@ -68,6 +72,7 @@ const sampleFleets: OperatorFleet[] = [
     id: 'coast',
     name: 'Coast',
     status: 'paused',
+    tcpNumber: 'PSG009100',
     policyNumber: 'POL-009',
     insuranceExpiresOn: '2026-12-01',
     permits: [{ label: 'CPUC driverless deployment permit', expiresOn: '2027-06-01' }],
@@ -78,6 +83,7 @@ const sampleFleets: OperatorFleet[] = [
     id: 'mesa',
     name: 'Mesa',
     status: 'pending',
+    tcpNumber: null,
     policyNumber: null,
     insuranceExpiresOn: null,
     permits: [],
@@ -123,6 +129,8 @@ export function FleetDesk({ admin }: { admin: boolean }) {
                   ? `Insurance ${fleet.policyNumber}, expires ${fleet.insuranceExpiresOn}`
                   : 'Proof of insurance is required.'}
               </p>
+              <p>{fleet.tcpNumber ? `TCP ${fleet.tcpNumber}` : 'TCP number is required for California.'}</p>
+              {fleet.id === 'mesa' && <DmvReviewFields />}
               {warnings.map((warning) => (
                 <p key={warning.label} className="callout" role="status">
                   {warning.label} expires in {warning.daysLeft} days ({warning.expiresOn}).
@@ -179,5 +187,31 @@ export function FleetDesk({ admin }: { admin: boolean }) {
         })}
       </ul>
     </section>
+  )
+}
+
+function DmvReviewFields() {
+  const [tcp, setTcp] = useState('')
+  const [reviewOn, setReviewOn] = useState('')
+  const error = reviewOn ? reviewDateError(reviewOn, FLEET_NOW) : null
+  return (
+    <div>
+      <label>
+        TCP number
+        <input aria-label="TCP number" value={tcp} onChange={(event) => setTcp(event.target.value)} />
+      </label>
+      <label>
+        DMV review date
+        <input
+          aria-label="DMV review date"
+          type="date"
+          value={reviewOn}
+          onChange={(event) => setReviewOn(event.target.value)}
+        />
+      </label>
+      <p>When the DMV permit has no printed expiry, this review date is the expiry. It can be at most 1 year out.</p>
+      {error ? <p role="alert">{error}</p> : null}
+      {tcp && reviewOn && !error ? <p>Review date {reviewOn} is the expiry for TCP {tcp}.</p> : null}
+    </div>
   )
 }

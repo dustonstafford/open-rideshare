@@ -184,6 +184,7 @@ export function runSimulation(): SimulationReport {
       fallbacksUsed += opened.ride.fallbacksUsed
       continue
     }
+    session.recordDriverlessConsent(spec.rider.riderId, now)
     let step = session.pick(opened.ride.rideId, opened.ride.preselectedDriverId)
     countEngaged(step.events, starts, stops)
     if (index % 4 === 0 && step.ride.phase === 'grace') {

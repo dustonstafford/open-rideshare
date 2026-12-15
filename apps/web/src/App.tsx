@@ -32,6 +32,8 @@ import { TabBar, type TabId } from './components/TabBar'
 import { TipPrompt } from './components/TipPrompt'
 import { TripCard } from './components/TripCard'
 import { FleetDashboard } from './components/FleetDashboard'
+import { DriverlessConsentScreen } from './components/DriverlessConsent'
+import { agreeToDriverlessRide } from './domain/driverlessConsent'
 import { OperatorCheckLabel } from './components/OperatorCheckLabel'
 import { riderLabelFor } from './regions/active'
 import { roleFromDriverStatus } from './auth/roles'
@@ -80,6 +82,30 @@ function readEmergency(): { name: string; phone: string } {
   } catch {
     return { name: '', phone: '' }
   }
+}
+
+function consentVehicle(
+  pool: { id: string; make: string; model: string; fleetName?: string | null }[],
+  id: string,
+) {
+  const option = pool.find((item) => item.id === id)
+  return {
+    name: option ? `${option.make} ${option.model}` : 'Self-driving car',
+    fleetName: option?.fleetName ?? null,
+  }
+}
+
+function DriverlessConsentDemo() {
+  const [agreedAt, setAgreedAt] = useState<string | null>(null)
+  return (
+    <DriverlessConsentScreen
+      vehicleName="Northline S4"
+      fleetName="Northline"
+      photoUrl="/vehicles/northline.svg"
+      agreedAt={agreedAt}
+      onAgree={() => setAgreedAt(agreeToDriverlessRide(new Date()).agreedAt)}
+    />
+  )
 }
 
 export function App() {
@@ -592,7 +618,10 @@ export function App() {
         {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && launch.screen === 'fleet' && (
           <FleetDashboard />
         )}
-        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && launch.screen !== 'fleet' && (
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && launch.screen === 'av-consent' && (
+          <DriverlessConsentDemo />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && launch.screen !== 'fleet' && launch.screen !== 'av-consent' && (
           <HomeCard
             pickup={ride.pickup}
             dropoff={ride.dropoff}
@@ -638,7 +667,16 @@ export function App() {
             onConfirm={() => void ride.confirmSpot()}
           />
         )}
-        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'request' && (
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.consentForId && ride.phase !== 'booked' && (
+          <DriverlessConsentScreen
+            vehicleName={consentVehicle(ride.pool, ride.consentForId).name}
+            fleetName={consentVehicle(ride.pool, ride.consentForId).fleetName}
+            photoUrl="/vehicles/northline.svg"
+            agreedAt={ride.driverlessConsent?.agreedAt ?? null}
+            onAgree={() => ride.agreeDriverless()}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'request' && !ride.consentForId && (
           <RequestCard
             standbySeconds={ride.settings.standbyWindowSeconds}
             remainingSeconds={ride.remainingSeconds}

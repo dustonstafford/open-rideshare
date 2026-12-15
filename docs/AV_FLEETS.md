@@ -108,9 +108,9 @@ The CPUC's [application guidance for AV programs](https://www.cpuc.ca.gov/regula
 
 The DMV authority to deploy on public roads is [Vehicle Code section 38750](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=VEH&sectionNum=38750). The department's regulations page is [California Autonomous Vehicle Regulations](https://www.dmv.ca.gov/portal/vehicle-industry-services/autonomous-vehicles/california-autonomous-vehicle-regulations/). The adopted Article 3.8 text linked there defines a Deployment Permit as form OL 321A and the application as form OL 321. The application PDF is [OL 321](https://www.dmv.ca.gov/portal/file/application-for-permit-to-deploy-autonomous-vehicles-on-public-streets-ol-321-pdf/). A [DMV news release on April 28, 2026](https://www.dmv.ca.gov/portal/news-and-media/new-autonomous-vehicle-regulations-strengthen-oversight-and-enforcement-authorize-trucks-and-transit/) says a manufacturer tests with a safety driver, then tests without a driver, before applying for commercial deployment. Those sources do not use the title "driverless deployment permit" for a DMV form. The field in this software is the deployment permit for a fleet whose vehicles do not need a person in the driver's seat. That is the DMV deployment authority the CPUC table points at for a fare-charging driverless service.
 
-The CPUC guidance also requires TCP authority, and it describes a passenger notice that says the ride is driverless and asks the passenger to consent. This build does not store a TCP number, and the Autonomous badge is not that consent. Both are open. See [question 95](OPEN_QUESTIONS.md) and [question 96](OPEN_QUESTIONS.md).
+The CPUC guidance also requires TCP authority, and it describes a passenger notice that says the ride is driverless and asks the passenger to consent. This build stores the TCP number. The consent screen is separate from the fare-list badge. See [Decisions](DECISIONS.md#dmv-review) and [Decisions](DECISIONS.md#driverless-consent).
 
-A fixed end date on the DMV deployment permit was not found in the Article 3.8 text read for this note. The department can suspend or revoke the permit. The software still requires an expiry the operator enters, so a lapsed record cannot stay approved forever. What date to type when the paper has none is [question 95](OPEN_QUESTIONS.md).
+A fixed end date on the DMV deployment permit was not found in the Article 3.8 text read for this note. The department can suspend or revoke the permit. When the permit prints no expiry, the operator enters a review date at most one year out. That date is the expiry for the 30-day warning and the auto-pause. A printed expiry is used when the permit has one.
 
 ### none
 
@@ -147,10 +147,10 @@ These are the choices the code makes so a fleet can run. The settled batch is al
 5. A cleaning claim must equal the locked cap, after a completed pet trip, with at least one photo. A damage claim is stored and not charged.
 6. Proposition 22 tracking skips `vehicleKind: 'autonomous'`. Human rides use the existing wage comparison with the same inputs.
 7. The rider filter is Any, Human only, or Self-driving only. The default is Any. The badge text is `Self-driving`, plus the fleet name. A rating on a completed self-driving trip attaches to the fleet, not to a person.
-8. `us-ca` blocks approval and going online until both permit ids and a future expiry are recorded. `none` has no permit field. Every region requires a policy number and an unexpired insurance expiry before approval. A date-only expiry lasts through the end of that UTC day. The operator is warned 30 days before a permit or the insurance expires. On the expiry date's end, an approved fleet is paused and its cars go offline.
-9. API keys are stored as SHA-256 hashes. The webhook signing secret is separate. The reference server holds it in memory. The draft table stores a secret-manager name.
+8. `us-ca` blocks approval and going online until both permit ids, a TCP number, and a future expiry are recorded. When the DMV deployment permit prints no expiry, the operator enters a review date at most one year out, and that date is the expiry. `none` has no permit field. Every region requires a policy number and an unexpired insurance expiry before approval. A date-only expiry lasts through the end of that UTC day. The operator is warned 30 days before a permit, a review date, or the insurance expires. On that date's end, an approved fleet is paused and its cars go offline.
+9. API keys are stored as SHA-256 hashes. The webhook signing secret is separate. It is stored in Supabase Vault and the fleet row stores the vault name. Rotation keeps the previous secret valid for 24 hours, the same window as an API key.
 10. Seats are passenger seats, from 1 to 16. That range is a data check. It is not the California personal-vehicle cap. See [question 92](OPEN_QUESTIONS.md).
-11. One current API key per fleet. Issuing another leaves the previous key working for 24 hours. Revoke cuts a key off immediately.
+11. One current API key per fleet. Issuing another leaves the previous key working for 24 hours. Revoke cuts a key off immediately. A webhook secret uses that same 24-hour window. The old secret keeps verifying until its own window ends.
 12. Operator approve, suspend, reinstate, permit entry, insurance entry, and ramp verification are methods on the server. They are not routes on the fleet API key. Unlock, honk, remote assistance, and an emergency alert are also operator webhooks, signed the same way as an offer.
 13. A fleet can be online for several operators. A car booked on one operator is unavailable everywhere else. Matching holds the car at assignment. One database also refuses a second row for the same car key.
 14. Fleets set their own rates and appear in the same fare list as human drivers. Matching does not prefer a person or a fleet.
@@ -158,14 +158,16 @@ These are the choices the code makes so a fleet can run. The settled batch is al
 16. A rider complaint about a self-driving trip starts with the fleet. The operator can take it over.
 17. A fleet reports a crash or other incident to the operator within 24 hours. The operator fleet page lists incidents and flags a report that is later than that.
 18. The fleet dashboard shows cars online, active trips, completed trip totals, incidents, ratings, and the same hot areas a driver sees once 5 or more riders are there. The operator collects the rider's fare, deducts the self-driving operator fee, and pays the rest to the fleet when that payment succeeds. A human driver is paid the same way, with the human-trip fee. A breakdown replacement is recorded against the fleet. `none` still sets the informational label and does not call an agency.
+19. Before the first driverless ride, the rider sees a screen that says the vehicle is driverless, shows a photo, and requires an agree tap. The time of that tap is stored. Booking a self-driving car is blocked until then. One agreement covers later driverless trips.
+20. A rider cancels a driverless trip under the same rules as a human trip. A fleet cancel after accept is one automatic star on the fleet. A decline inside the accept window is not.
 
 ## Open questions
 
-Who can cancel a driverless trip stays [question 91](OPEN_QUESTIONS.md). Which operator's permit and insurance cover a waiting, unbooked car stays [question 94](OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](OPEN_QUESTIONS.md). Who pays the processor fee for paying out immediately is [question 109](OPEN_QUESTIONS.md).
+Which operator's permit and insurance cover a waiting, unbooked car stays [question 94](OPEN_QUESTIONS.md). How long a fleet location point is kept, and who may see it, stays [question 98](OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](OPEN_QUESTIONS.md). Who pays the processor fee for paying out immediately is [question 109](OPEN_QUESTIONS.md).
 
 ## Draft schema
 
-This SQL is a sketch for a later migration. It is not in `supabase/`. Do not run it as the operator schema until the backend that owns those tables adopts it. API-key secrets and webhook signing secrets do not appear as columns. The key table stores a hash. The webhook table stores a secret-manager reference.
+This SQL is a sketch for a later migration. It is not in `supabase/`. Do not run it as the operator schema until the backend that owns those tables adopts it. API-key secrets and webhook signing secrets do not appear as columns. The key table stores a hash. The applied fleet migration stores the Supabase Vault name for the webhook secret. The secret value is not a column.
 
 ```sql
 -- Draft only. Not applied. Fleet gateway persistence sketch.

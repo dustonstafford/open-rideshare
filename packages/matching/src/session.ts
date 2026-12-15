@@ -117,6 +117,8 @@ export class MatchingSession {
   private readonly cars: CarAssignmentLock | null
   private readonly settings: MatchingSettings
   private readonly pickupAllowed: ((pickup: LatLng) => boolean) | null
+  /** Rider id to the time they agreed to a driverless ride. One agreement covers later trips. */
+  private readonly driverlessConsentAtMs = new Map<string, number>()
 
   constructor(deps: MatchingDeps) {
     this.clock = deps.clock
@@ -175,6 +177,14 @@ export class MatchingSession {
     return this.present(ride, events)
   }
 
+  /** Stores the time the rider agreed to a driverless ride. One agreement covers later trips. */
+  recordDriverlessConsent(riderId: string, atMs: number): void {
+    if (!riderId.trim() || !Number.isSafeInteger(atMs) || atMs <= 0) {
+      throw new MatchingError('BAD_CONSENT', 'consent time is not valid')
+    }
+    this.driverlessConsentAtMs.set(riderId, atMs)
+  }
+
   pick(rideId: string, driverId: string): StepResult {
     const ride = this.load(rideId)
     this.assertPhase(ride, ['offers_shown'], 'pick')
@@ -188,6 +198,7 @@ export class MatchingSession {
       return this.holdForPrice(ride, driverId, listed.totalFareCents, fresh.totalFareCents, events, now)
     }
     const driver = this.store.getDriver(driverId)
+    this.requireDriverlessConsent(ride, driver)
     if (!driver || !this.book(ride, driver, fresh, events, now)) {
       return this.unavailable(ride, driverId, events, now)
     }
@@ -208,6 +219,7 @@ export class MatchingSession {
       return this.holdForPrice(ride, driverId, listed.totalFareCents, fresh.totalFareCents, events, now)
     }
     const driver = this.store.getDriver(driverId)
+    this.requireDriverlessConsent(ride, driver)
     if (!driver || !this.book(ride, driver, fresh, events, now)) {
       return this.unavailable(ride, driverId, events, now)
     }
@@ -663,6 +675,7 @@ export class MatchingSession {
     this.releaseAssignment(ride, events, now, offline)
     this.clearAssignment(ride)
     ride.settlement = settlement
+    if (ride.vehicleKind === 'autonomous' && ride.fleetId) ride.fleetCancelStars = 1
     this.enter(ride, 'driver_cancelled', now)
     events.push({
       type: 'closed',
@@ -791,6 +804,16 @@ export class MatchingSession {
     return this.present(ride, [])
   }
 
+  private missingDriverlessConsent(ride: RideRecord, driver: DriverRecord): boolean {
+    return driver.vehicleKind === 'autonomous' && !this.driverlessConsentAtMs.has(ride.rider.riderId)
+  }
+
+  private requireDriverlessConsent(ride: RideRecord, driver: DriverRecord | null): void {
+    if (driver && this.missingDriverlessConsent(ride, driver)) {
+      throw new MatchingError('CONSENT_REQUIRED', 'Agree to a driverless ride before booking.')
+    }
+  }
+
   private book(
     ride: RideRecord,
     driver: DriverRecord,
@@ -798,6 +821,7 @@ export class MatchingSession {
     events: MatchingEvent[],
     now: number,
   ): boolean {
+    if (this.missingDriverlessConsent(ride, driver)) return false
     const identityKind = offer.vehicleKind
     const slot: 'primary' | 'chain' =
       driver.activeRideId && driver.activePhase === 'in_trip' && !driver.chainedRideId ? 'chain' : 'primary'
@@ -1356,6 +1380,7 @@ function emptyRide(
     paidByFleetId: null,
     replacesRideId: null,
     riderChargeCents: null,
+    fleetCancelStars: null,
     standbyNoticeCount: 0,
     standbyNoticeDriverIds: [],
     fallbacksUsed: 0,
@@ -1406,6 +1431,7 @@ function toView(ride: RideRecord, riderNoShowWaitSeconds: number): RideView {
     paidByFleetId: ride.paidByFleetId,
     replacesRideId: ride.replacesRideId,
     riderChargeCents: ride.riderChargeCents,
+    fleetCancelStars: ride.fleetCancelStars,
     standbyNoticeCount: ride.standbyNoticeCount,
     fallbacksUsed: ride.fallbacksUsed,
     incidents: ride.incidents.map((incident) => ({ ...incident })),

@@ -50,10 +50,36 @@ export interface PermitRecord {
   expiresOn: string
 }
 
-/** Both permits are required before a fleet can be approved in region `us-ca`. */
-export interface UsCaFleetPermits {
+/**
+ * What the operator types for the DMV deployment permit.
+ * `expiresOn` is the date printed on the permit.
+ * When that permit prints no expiry, `expiresOn` is empty and `reviewOn` is required.
+ */
+export interface DmvPermitInput {
+  id: string
+  expiresOn?: string | null
+  reviewOn?: string | null
+}
+
+/** Stored DMV permit. `expiresOn` is the printed date, or the review date when none is printed. */
+export interface DmvDeploymentPermit {
+  id: string
+  expiresOn: string
+  expirySource: 'printed' | 'review'
+}
+
+/** Permit entry for region `us-ca`, before the review date is resolved. */
+export interface UsCaPermitInput {
+  tcpNumber: string
   cpucDriverlessDeployment: PermitRecord
-  caDmvDriverlessDeployment: PermitRecord
+  caDmvDriverlessDeployment: DmvPermitInput
+}
+
+/** Both permits, the TCP number, and an effective DMV expiry are required in region `us-ca`. */
+export interface UsCaFleetPermits {
+  tcpNumber: string
+  cpucDriverlessDeployment: PermitRecord
+  caDmvDriverlessDeployment: DmvDeploymentPermit
 }
 
 export interface FleetRecord {
@@ -61,6 +87,14 @@ export interface FleetRecord {
   name: string
   status: FleetStatus
   webhookUrl: string | null
+  /**
+   * Name of the current webhook signing secret in Supabase Vault.
+   * The secret value is not stored on this record.
+   */
+  webhookSecretName: string
+  /** Previous vault name, while that secret is still inside the rotation window. */
+  previousWebhookSecretName: string | null
+  previousWebhookSecretRetiresAt: string | null
   permits: UsCaFleetPermits | null
   /** Required before approval. Null until the operator records it. */
   insurance: InsuranceRecord | null
@@ -193,9 +227,12 @@ export interface FleetRating {
   id: string
   fleetId: string
   tripId: string
+  /** Empty when the rating is automatic. */
   riderId: string
   stars: number
   note: string
+  /** A fleet cancel after accept. A rider did not type this rating. */
+  automatic: boolean
   at: string
 }
 
