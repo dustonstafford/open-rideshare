@@ -4,3 +4,4 @@ deploy/out/
 !.env.example
 supabase/.temp/
 supabase/.branches/
+.setup/

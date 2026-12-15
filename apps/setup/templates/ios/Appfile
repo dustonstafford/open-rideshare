@@ -1,0 +1,4 @@
+# Bundle id from the operator's own Apple account.
+# The wizard does not rewrite appIds in operator.config.ts.
+app_identifier(ENV.fetch("IOS_BUNDLE_ID"))
+team_id(ENV.fetch("APPLE_TEAM_ID"))
