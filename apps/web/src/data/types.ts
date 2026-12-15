@@ -1,3 +1,4 @@
+import type { RouteLeg } from '../maps/contract'
 import type { LngLat } from '../domain/geo'
 import type { RideCandidate, RideOption } from '../domain/match'
 import type { Receipt } from '../domain/receipt'
@@ -9,11 +10,8 @@ export interface Place extends LngLat {
   subtitle: string
 }
 
-export interface RouteEstimate {
-  points: LngLat[]
-  meters: number
-  minutes: number
-}
+/** @deprecated Use RouteLeg. Kept as the name RideService already publishes. */
+export type RouteEstimate = RouteLeg
 
 export interface ServiceSettings {
   standbyWindowSeconds: number
@@ -97,15 +95,15 @@ export interface RideService {
 }
 
 /**
- * Geocoder boundary. The mock searches sample places.
- * Photon or Nominatim can replace it without changing the screens.
+ * Geocoder boundary. Photon is the default. Pelias is the second adapter.
+ * Screens call this interface. They do not name a provider.
  */
 export interface Geocoder {
   search(query: string): Promise<Place[]>
   reverse(point: LngLat): Promise<Place>
 }
 
-/** Routing boundary. Valhalla, OSRM, or GraphHopper can replace the mock. */
+/** Routing boundary. Valhalla is the default. OSRM is the second adapter. */
 export interface Router {
   route(from: LngLat, to: LngLat): Promise<RouteEstimate>
 }

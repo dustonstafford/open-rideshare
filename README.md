@@ -109,6 +109,7 @@ npm run typecheck
 - [Reviews](docs/design/REVIEWS.md) — who can rate a driver
 - [Cancellation](docs/design/CANCELLATION.md) — who is charged when a trip is cancelled, and how an off-app cancel is flagged
 - [Routing](docs/design/ROUTING.md) — the operator's Valhalla service, driver speeds, and GPS gaps when the driver app is backgrounded
+- [Maps](docs/MAPS.md) — map tiles, routing, and address search: the provider ids, costs, and keys
 - [Privacy](docs/design/PRIVACY.md) — live location is shared only from booking until pickup
 - [Payments](docs/design/PAYMENTS.md) — Stripe Connect by default, and a small provider interface
 - [Self-hosting](docs/design/SELF_HOSTING.md) — Supabase, sign-in, and the operator's own app

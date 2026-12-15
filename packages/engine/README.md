@@ -99,7 +99,7 @@ This is not a platform surge multiplier. `rawPremiumPpm` is 0 at or below the th
 
 ## Measurement
 
-`measureTrack` uses haversine for a normal segment. A gap longer than 30 seconds, or faster than 45 m/s, is filled with the distance along the route polyline. If the route has fewer than two points, the straight-line distance is the fallback. Time is the clock delta, including the gap. This is the route estimate filling miles where a background position is missing.
+`measureTrack` uses haversine for a normal segment. A gap longer than 30 seconds, or faster than 45 m/s, is filled with the distance along the route polyline. If the route has fewer than two points, the straight-line distance is the fallback. Time is the clock delta, including the gap, unless the caller passes `plannedSeconds`. Then an on-route gap uses that duration scaled by distance. `routedGaps` is a detour already filled by the operator's router: the engine stores those meters and seconds and does not choose a routing provider. This is the route estimate filling miles where a background position is missing.
 
 ## Defaults
 

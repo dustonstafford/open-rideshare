@@ -229,6 +229,7 @@ The pickup area is a setting, above. The driver's dropoff zone is a personal cho
 - [Regional rules](design/REGIONAL_RULES.md) — the region, the rate floors, the engaged-time tracker, and transportation network company insurance
 - [Insurance](design/INSURANCE.md) — California periods, the recommended fleet arrangement, and cost estimates
 - [Routing](design/ROUTING.md) — Valhalla, driver speeds, and GPS gaps
+- [Maps](MAPS.md) — which map, router, and geocoder this deployment uses
 - [Reviews](design/REVIEWS.md) — ratings, new users, and automatic reviews
 - [Cancellation](design/CANCELLATION.md) — the rule outside the grace window
 - [Privacy](design/PRIVACY.md) — live location until pickup, and the engaged-time aggregates

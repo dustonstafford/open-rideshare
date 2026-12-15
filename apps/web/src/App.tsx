@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { operator } from '../operator.config'
+import { mapStyleUrl } from './maps/styles'
 import { createAuthService } from './auth/createAuthService'
 import type { Session } from './auth/types'
 import { backendConfig } from './backend/config'
@@ -231,7 +232,7 @@ export function App() {
     return () => observer.disconnect()
   }, [accountView, after, pathname, receiptId, ride.phase, ride.ready, showDrive, tab])
 
-  const styleUrl = dark ? operator.map.darkStyleUrl : operator.map.lightStyleUrl
+  const styleUrl = mapStyleUrl(operator.maps.tiles, dark)
   const pinMode = ride.phase === 'pickup' || ride.phase === 'dropoff'
   const onTrip = Boolean(ride.trip) && ride.phase === 'booked'
   const showTabs = !pinMode && !ride.shared && !after

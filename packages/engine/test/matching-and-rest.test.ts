@@ -271,6 +271,31 @@ describe('gps gaps', () => {
     expect(measured.segments[0]?.kind).toBe('route_filled')
     expect(measured.meters).toBeGreaterThan(straight * 2)
   })
+
+  it('uses a supplied router fill for a detour and the planned duration on the route', () => {
+    const start = { lat: 0, lng: 0 }
+    const end = { lat: 0, lng: 0.01 }
+    const detour = measureTrack(
+      [
+        { ...start, tSeconds: 0 },
+        { ...end, tSeconds: 120 },
+      ],
+      [start, end],
+      { routedGaps: [{ at: 1, meters: 10, seconds: 7 }] },
+    )
+    expect(detour.segments[0]).toEqual({ kind: 'route_filled', meters: 10, seconds: 7 })
+
+    const planned = measureTrack(
+      [
+        { ...start, tSeconds: 0 },
+        { ...end, tSeconds: 120 },
+      ],
+      [start, end],
+      { plannedSeconds: 40 },
+    )
+    expect(planned.segments[0]?.kind).toBe('route_filled')
+    expect(planned.segments[0]?.seconds).toBe(40)
+  })
 })
 
 describe('no I/O', () => {

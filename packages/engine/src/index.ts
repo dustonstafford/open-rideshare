@@ -21,7 +21,15 @@ export {
   sumCents,
 } from './money.js'
 export { haversineMeters, measureTrack, projectOntoRoute } from './measure.js'
-export type { LatLng, MeasureOptions, MeasuredSegment, SegmentKind, TrackMeasurement, TrackPoint } from './measure.js'
+export type {
+  LatLng,
+  MeasureOptions,
+  MeasuredSegment,
+  RoutedGap,
+  SegmentKind,
+  TrackMeasurement,
+  TrackPoint,
+} from './measure.js'
 export {
   AREA_RATE_MINIMUM_SAMPLE,
   DEFAULT_FREE_PICKUP_WAIT_MINUTES,

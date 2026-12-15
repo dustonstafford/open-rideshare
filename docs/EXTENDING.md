@@ -55,6 +55,56 @@ A region is the switch for compliance modules. Selecting `us-ca` turns on driver
 - Add a test for the rules and the copy.
 - Leave `none` as the empty region.
 
+## Maps, routing and address search
+
+The operator chooses three provider ids in `apps/web/operator.config.ts`. The setup wizard writes the same strings. Do not rename a registered id.
+
+| Family | Config field | Registered ids | Default |
+| --- | --- | --- | --- |
+| Map tiles | `maps.tiles` | `openfreemap`, `protomaps`, `maptiler`, `stadia`, `style-url` | `openfreemap` |
+| Routing | `maps.routing` | `valhalla`, `osrm` | `valhalla` |
+| Address search | `maps.search` | `photon`, `pelias` | `photon` |
+
+The setup wizard writes `maps.tiles`, `maps.routing`, and `maps.search`. Do not rename those fields. `protomaps`, `maptiler`, `stadia`, and `style-url` are one style-URL adapter. The wizard writes the first three. `style-url` is the same adapter when you edit the file by hand. An unknown id fails `npm run dev` and `npm run build`. The error lists the registered ids. There is no silent default.
+
+These ids are not registered. Selecting one fails the build until you add the adapter. The wizard writes `nominatim`, `graphhopper`, `google`, and `mapbox`. The license table also names `google-routes`, `google-geocoding`, `mapbox-directions`, and `mapbox-geocoding`. Google and Mapbox stay community extensions. This repository does not ship those adapters. Stadia routing is not registered. Stadia tiles are.
+
+### The route contract
+
+Every router returns a `RouteLeg` from `apps/web/src/maps/contract.ts`:
+
+- `meters`, integer, half away from zero. Valhalla's length is converted from kilometers, or from miles when the response says so, and rounded once. OSRM's `distance` is already meters.
+- `milliMiles`, the engine's thousandths of an international mile: `round(meters * 1_000_000 / 1_609_344)`, half away from zero. One mile is 1,609.344 meters.
+- `seconds`, integer, half away from zero.
+- `minutes`, those seconds divided by 60, half away from zero. This is the display minute. The fare uses `seconds`. Ninety seconds is two display minutes and one and a half billed minutes.
+- `polyline`, longitude then latitude, decoded from a precision-6 polyline, including the start and the end.
+
+`quoteTrip`, `fillMeasuredFare`, and `quoteReturnDrive` in `apps/web/src/maps/trip.ts` take the operator's router. They do not name Valhalla or OSRM. `measureTrack` in `packages/engine` stays free of network calls. A detour passes `routedGaps` from that same router. An on-route gap can pass `plannedSeconds` so the filled time is the planned duration scaled by distance, not the clock.
+
+The in-memory ride stand-in in `quoteMath.ts` still draws sample fares for the GitHub Pages demo. It is not the operator quote.
+
+### Add an adapter
+
+1. Pick a stable id, lowercase words separated by hyphens, such as `nominatim`.
+2. Add a folder under `apps/web/src/maps/` and normalize the response into `RouteLeg`, or into `Place` for address search.
+3. Register the id in `apps/web/src/maps/registry.ts`.
+4. Add a row to `licenseRows` in `apps/web/src/maps/licenses.ts`, with an `https` terms link, whether results may be stored, and which map may show them.
+5. Read any key from the environment. A browser-safe URL uses a `VITE_` name. A secret does not, and it is added only in `supabase/functions/maps-proxy`. Never put a key in `operator.config.ts`.
+6. Record a fixture response and run it through the parser in `apps/web/src/maps/contract.test.ts`. The pricing test must still show one fixture route producing one fare.
+7. Point `createRouter` or `createGeocoder` at the adapter.
+
+### Checklist
+
+- The id is stable and registered. An unknown id fails the build and names the registered ids.
+- The adapter returns the shared units. It does not round to minutes before the fare.
+- Quote, route fill, and return hold call the router they are given.
+- The license row cites the current terms. A forbidden combination warns at build time.
+- Keys stay out of git and out of `operator.config.ts`. A server key goes through the proxy stub.
+- The GitHub Pages defaults stay `openfreemap`, `valhalla`, and `photon`, with `VITE_DEMO=true` so the preview does not call a private server.
+- Do not ship a Google or Mapbox client in this repository. Document the warning and leave the adapter to the community.
+
+Costs, self-host versus a keyed service, and which keys are safe in a browser build are in [Maps, routing and address search](MAPS.md).
+
 ## Other extension points
 
 These are the boundaries on `main` today. A parallel change is replacing the mocks with a backend. The notes below describe the interfaces that exist now, not that backend.
@@ -67,15 +117,9 @@ These are the boundaries on `main` today. A parallel change is replacing the moc
 
 `RideService` in `apps/web/src/data/types.ts` is the rider app's data boundary: settings, search, routing, quotes, booking, the trip, history, and the receipt. Screens call this interface. `createRideService` in `apps/web/src/data/createRideService.ts` returns `MockRideService`. Quote math stays inside the mock so a pricing engine can replace it without changing the screens.
 
-### Maps and geocoding
+### Maps, routing, and address search
 
-The booking map is `MapView` in `apps/web/src/components/MapView.tsx`. It uses MapLibre GL. The style URLs are `operator.map.lightStyleUrl` and `operator.map.darkStyleUrl`. The defaults are OpenFreeMap and need no key. Point them at a Protomaps style to self-host.
-
-`Geocoder` in `apps/web/src/data/types.ts` is `search` and `reverse`. `MockGeocoder` searches the sample places. The design uses Photon, with Nominatim only as a separate process. See [Routing](design/ROUTING.md).
-
-### Routing
-
-`Router` in `apps/web/src/data/types.ts` is one method, `route(from, to)`, and it returns the path, the meters, and the minutes. `MockRouter` draws a stand-in path. The design integrates with Valhalla. An operator may run OSRM or GraphHopper instead. See [Routing](design/ROUTING.md).
+See [Maps, routing and address search](#maps-routing-and-address-search) above, and the operator guide [Maps](MAPS.md). The booking map is still `MapView`. It reads the provider id, not a style URL in `operator.config.ts`.
 
 ### Payments
 

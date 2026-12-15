@@ -181,7 +181,7 @@ export function useRide(launch: LaunchParams) {
       phase: 'request',
       pickup,
       dropoff,
-      route: route.points,
+      route: route.polyline,
       pool: opened.options,
       askedCount: opened.askedCount,
       selectedId: listRides(opened.options, filters)[0]?.id ?? null,
@@ -412,7 +412,7 @@ export function useRide(launch: LaunchParams) {
         ...current,
         pickup,
         dropoff,
-        route: route.points,
+        route: route.polyline,
         phase: 'home',
         trip: null,
         notice: 'Filled in. Request the ride when you are ready.',
@@ -442,7 +442,7 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
     state.shared = shared
     if (shared) {
       const route = await service.route(shared.pickup, shared.dropoff)
-      state.route = route.points
+      state.route = route.polyline
       state.driverPoint = shared.driver
     }
     return state
@@ -489,7 +489,7 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
   state.dropoff = dropoff
   state.pool = opened.options
   state.askedCount = opened.askedCount
-  state.route = route.points
+  state.route = route.polyline
   state.selectedId = listRides(opened.options, state.filters)[0]?.id ?? null
 
   if (screen === 'standby') {

@@ -8,6 +8,7 @@ import '@fontsource/outfit/700.css'
 import { operator } from '../operator.config'
 import { applyBrand } from './brand/applyBrand'
 import './regions/active'
+import './maps/active'
 import { App } from './App'
 import './styles/app.css'
 

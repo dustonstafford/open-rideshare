@@ -5,9 +5,32 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { operator } from './operator.config'
 import { brandStyleBlock } from './src/brand/applyBrand'
+import { licenseWarnings } from './src/maps/licenses'
+import { assertKnownGeocoder, assertKnownMap, assertKnownRouter } from './src/maps/registry'
+import { tileNeedsStyleUrl } from './src/maps/styles'
 import { assertKnownRegion } from './src/regions/registry'
 
 assertKnownRegion(operator.region)
+assertKnownMap(operator.maps.tiles)
+assertKnownRouter(operator.maps.routing)
+assertKnownGeocoder(operator.maps.search)
+for (const warning of licenseWarnings({
+  map: operator.maps.tiles,
+  mapVendor: 'osm',
+  router: operator.maps.routing,
+  geocoder: operator.maps.search,
+})) {
+  console.warn(warning)
+}
+if (tileNeedsStyleUrl(operator.maps.tiles)) {
+  const light = process.env.VITE_MAP_LIGHT_STYLE_URL?.trim() ?? ''
+  const dark = process.env.VITE_MAP_DARK_STYLE_URL?.trim() ?? ''
+  if (!light || !dark) {
+    console.warn(
+      'maps.tiles needs VITE_MAP_LIGHT_STYLE_URL and VITE_MAP_DARK_STYLE_URL. Do not put those URLs in operator.config.ts.',
+    )
+  }
+}
 
 const pages = process.env.GITHUB_PAGES === 'true'
 const base = pages ? '/open-rideshare/' : '/'

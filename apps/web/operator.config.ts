@@ -3,13 +3,15 @@
  * Change this file, then rebuild. The app reads it at build time.
  * Do not put a Stripe secret key, a Supabase service-role key, or a map API key here.
  *
- * Map styles are MapLibre style JSON. The defaults are OpenFreeMap and need
- * no API key. To self-host later, point them at a Protomaps style.
+ * Map tiles, routing, and address search are provider ids. The defaults are
+ * OpenFreeMap, Valhalla, and Photon. Keys stay in the environment.
+ * See docs/MAPS.md. Do not put an API key in this file.
  *
  * Do not add driver-age, vehicle-age, vehicle-year, make, or model limits here.
  * No region can set a vehicle-age limit either. This demo uses us-ca.
  * An unknown or missing region fails the build. There is no default.
  */
+import type { GeocoderId, MapProviderId, RouterId } from './src/maps/registry'
 import type { RegionId } from './src/regions/registry'
 
 export interface OperatorConfig {
@@ -41,19 +43,16 @@ export interface OperatorConfig {
     /** Splash and PWA background. */
     splash: string
   }
-  map: {
-    lightStyleUrl: string
-    darkStyleUrl: string
-  }
   /**
    * Tiles, routing, and address search. The setup wizard writes these ids.
-   * Adapters are not connected yet. API keys stay in the operator's .env.
    * Defaults are OpenFreeMap, self-hosted Valhalla, and Photon.
+   * Style URLs for protomaps, maptiler, stadia, and style-url stay in the environment.
+   * Do not put an API key in this file. See docs/MAPS.md.
    */
   maps: {
-    tiles: string
-    routing: string
-    search: string
+    tiles: MapProviderId
+    routing: RouterId
+    search: GeocoderId
   }
   support: {
     /** Help is hidden until this is true. */
@@ -148,10 +147,6 @@ export const operator: OperatorConfig = {
     accent: '#1F5FE0',
     onAccent: '#FFFFFF',
     splash: '#12151A',
-  },
-  map: {
-    lightStyleUrl: 'https://tiles.openfreemap.org/styles/positron',
-    darkStyleUrl: 'https://tiles.openfreemap.org/styles/dark',
   },
   maps: {
     tiles: 'openfreemap',

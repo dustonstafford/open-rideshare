@@ -11,8 +11,7 @@ Set:
 - `appName`, `shortName`, `description`, `domain`, and `urlScheme`
 - `logo` and `icons` (favicon, apple touch, 192, 512, maskable). Replace the files in `apps/web/public/brand/`
 - `colors.accent`, `colors.onAccent`, and `colors.splash`
-- `map.lightStyleUrl` and `map.darkStyleUrl`
-- `maps.tiles`, `maps.routing`, and `maps.search`. Defaults are `openfreemap`, `valhalla`, and `photon`. The wizard writes those ids. Map API keys stay in `.env`. Adapters are not connected yet
+- `maps.tiles`, `maps.routing`, and `maps.search`. Defaults are `openfreemap`, `valhalla`, and `photon`. The wizard writes those ids. See [Maps](MAPS.md)
 - `support.enabled`, plus email, phone, and help URL. Help stays hidden while support is off
 - `legal.termsUrl` and `legal.privacyUrl`. Empty values hide the links
 - `service.standbyWindowSeconds`, `service.maxPickupMinutes`, `service.reviewsBeforeRated` (default 5), and `service.tipsEnabled`
@@ -27,7 +26,7 @@ Set `region` to a registered region id. This repository uses `us-ca` so the GitH
 
 The default name in that file is a neutral placeholder. Ship a different name and icon before publishing.
 
-Map styles are MapLibre style JSON. The defaults are [OpenFreeMap](https://openfreemap.org) and need no API key. To self-host later, point the two style URLs at a Protomaps style.
+Map tiles, routing, and address search are the ids in `maps`. The defaults are [OpenFreeMap](https://openfreemap.org), Valhalla, and Photon, and they need no API key. Protomaps, MapTiler, Stadia, and `style-url` share one style-URL adapter. Those URLs stay in the environment. See [Maps](MAPS.md).
 
 `apps/web/capacitor.config.ts` reads the same file for the app id and name.
 
