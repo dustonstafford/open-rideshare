@@ -35,7 +35,7 @@ Roles are `rider`, `pending_driver`, and `driver`. The app reads `app_metadata.a
 
 `apply_to_drive()` moves the signed-in rider to `pending_driver` and opens an approval row. It cannot grant `driver`. Approving the row, which staff do from the operator tables, sets `driver` and seeds an empty vehicle, driver profile, and zero rates. A stale rider token cannot apply twice, and it cannot move a driver back to pending.
 
-A saved ride is a reminder and a demand count. Saving one does not book a trip and does not add a fare. Drivers can see a hotspot when an area has at least 5 live requests or at least 5 future saved rides. The saved-ride count is a count of rows. The push that would send the reminder and delete the row is not scheduled in this phase, so the row stays and the app can still show it.
+A saved ride is a reminder and a demand count. Saving one does not book a trip and does not add a fare. Drivers can see a hotspot when an area has at least 5 distinct riders with a live request, or at least 5 distinct riders with a future saved ride. Five reminders from one person stay hidden. The live-request threshold stays 5, and that count is distinct riders, not request rows. The push that would send the reminder and delete the row is not scheduled in this phase, so the row stays and the app can still show it.
 
 Rates are stored as integer microcents, the unit `packages/engine` uses. One cent is `1_000_000` microcents. Receipt lines and earnings stay integer cents. Publishing a rate checks the engine's non-negative rule. The wage module is off, so that check does not apply a pay floor. The rate assistant on the screen still uses the in-app suggestion, then stores the result through the engine unit.
 

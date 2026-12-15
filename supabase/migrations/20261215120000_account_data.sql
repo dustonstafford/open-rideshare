@@ -214,7 +214,10 @@ create policy vehicles_operator_read on public.vehicles
   for select to authenticated
   using (public.is_operator());
 
--- Saved-ride clusters of 5 or more are a demand signal. No rider id is on the row.
+-- Both counts are distinct riders, and the threshold for each stays 5.
+-- rider_count is distinct riders with a live request. It is not a count of request rows.
+-- saved_ride_count is distinct riders with a future saved ride. Five reminders
+-- from one person stay hidden. The hotspot row has no rider id.
 drop policy hotspots_aggregated on public.hotspots;
 create policy hotspots_aggregated on public.hotspots
   for select to authenticated
@@ -222,6 +225,11 @@ create policy hotspots_aggregated on public.hotspots
     public.current_app_role() = 'driver'
     and (rider_count >= 5 or saved_ride_count >= 5)
   );
+
+comment on column public.hotspots.rider_count is
+  'Distinct riders with a live request in this area. The visibility threshold is 5. This is not a count of request rows.';
+comment on column public.hotspots.saved_ride_count is
+  'Distinct riders with a future saved ride in this area. The visibility threshold is 5.';
 
 revoke all on public.driver_profiles from anon, authenticated;
 revoke all on public.driver_rates from anon, authenticated;
@@ -309,7 +317,11 @@ begin
   values (
     area,
     0,
-    (select count(*) from public.saved_rides where area_id = area and depart_at > now())
+    (
+      select count(distinct user_id)::integer
+      from public.saved_rides
+      where area_id = area and depart_at > now()
+    )
   )
   on conflict (area_id) do update
   set saved_ride_count = excluded.saved_ride_count;

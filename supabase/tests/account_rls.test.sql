@@ -10,7 +10,7 @@ grant usage on schema extensions to anon, authenticated;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path to public, extensions, pg_temp;
 
-select plan(62);
+select plan(65);
 
 create function pg_temp.make_user(uid uuid, email text, app_role text, full_name text)
 returns void
@@ -75,6 +75,15 @@ select pg_temp.make_user('a3333333-3333-4333-8333-333333333333', 'rls-driver@exa
 select pg_temp.make_user('a4444444-4444-4444-8444-444444444444', 'rls-other-driver@example.com', 'driver', 'Pat');
 select pg_temp.make_user('a5555555-5555-4555-8555-555555555555', 'rls-pending@example.com', 'pending_driver', 'Pending');
 select pg_temp.make_user('a6666666-6666-4666-8666-666666666666', 'rls-staff@example.com', 'rider', 'Staff');
+select pg_temp.make_user('d4111111-1111-4111-8111-111111111111', 'rls-h1@example.com', 'rider', 'H1');
+select pg_temp.make_user('d4222222-2222-4222-8222-222222222222', 'rls-h2@example.com', 'rider', 'H2');
+select pg_temp.make_user('d4333333-3333-4333-8333-333333333333', 'rls-h3@example.com', 'rider', 'H3');
+select pg_temp.make_user('d4444444-4444-4444-8444-444444444444', 'rls-h4@example.com', 'rider', 'H4');
+select pg_temp.make_user('d5111111-1111-4111-8111-111111111111', 'rls-d1@example.com', 'rider', 'D1');
+select pg_temp.make_user('d5222222-2222-4222-8222-222222222222', 'rls-d2@example.com', 'rider', 'D2');
+select pg_temp.make_user('d5333333-3333-4333-8333-333333333333', 'rls-d3@example.com', 'rider', 'D3');
+select pg_temp.make_user('d5444444-4444-4444-8444-444444444444', 'rls-d4@example.com', 'rider', 'D4');
+select pg_temp.make_user('d5555555-5555-4555-8555-555555555555', 'rls-d5@example.com', 'rider', 'D5');
 
 update public.profiles
 set emergency_phone = '555-0100'
@@ -132,15 +141,16 @@ select
 from generate_series(1, 5);
 
 insert into public.saved_rides (user_id, pickup_label, dropoff_label, depart_at, latitude, longitude, area_id)
-select
-  'a1111111-1111-4111-8111-111111111111',
-  'North Park',
-  'Airport',
-  now() + interval '1 day',
-  32.75,
-  -117.13,
-  'rls-four'
-from generate_series(1, 4);
+values
+  ('d4111111-1111-4111-8111-111111111111', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-four'),
+  ('d4222222-2222-4222-8222-222222222222', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-four'),
+  ('d4333333-3333-4333-8333-333333333333', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-four'),
+  ('d4444444-4444-4444-8444-444444444444', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-four'),
+  ('d5111111-1111-4111-8111-111111111111', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-distinct'),
+  ('d5222222-2222-4222-8222-222222222222', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-distinct'),
+  ('d5333333-3333-4333-8333-333333333333', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-distinct'),
+  ('d5444444-4444-4444-8444-444444444444', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-distinct'),
+  ('d5555555-5555-4555-8555-555555555555', 'North Park', 'Airport', now() + interval '1 day', 32.75, -117.13, 'rls-distinct');
 
 insert into public.hotspots (area_id, rider_count, saved_ride_count) values ('rls-live', 5, 0);
 insert into public.operator_rates (floor_per_mile_cents) values (37);
@@ -262,9 +272,14 @@ select lives_ok(
   $$update public.vehicles set plate = 'hacked' where driver_user_id = 'a4444444-4444-4444-8444-444444444444'$$,
   'updating another vehicle changes nothing'
 );
-select is((select saved_ride_count from public.hotspots where area_id = 'rls-five'), 5, 'five saved rides in one area are visible');
-select is_empty($$select 1 from public.hotspots where area_id = 'rls-four'$$, 'four saved rides stay hidden');
-select is((select rider_count from public.hotspots where area_id = 'rls-live'), 5, 'a live cluster of five riders stays visible');
+select is_empty($$select 1 from public.hotspots where area_id = 'rls-five'$$, 'one rider with five saved rides does not light the cell');
+select is_empty($$select 1 from public.hotspots where area_id = 'rls-four'$$, 'four distinct riders stay hidden');
+select is((select saved_ride_count from public.hotspots where area_id = 'rls-distinct'), 5, 'five distinct riders make the saved-ride cell visible');
+select is((select rider_count from public.hotspots where area_id = 'rls-live'), 5, 'a live cluster of five distinct riders stays visible');
+
+reset role;
+select is((select saved_ride_count from public.hotspots where area_id = 'rls-five'), 1, 'five reminders from one rider count as one');
+select is((select saved_ride_count from public.hotspots where area_id = 'rls-four'), 4, 'four distinct riders are stored as four');
 
 reset role;
 select pg_temp.assume_user('a6666666-6666-4666-8666-666666666666', 'rider', 'aal2', 'operator_admin');

@@ -4,7 +4,7 @@ import type { AppRole } from './roles'
  * Row rules mirrored by supabase/migrations/20261208120000_app_roles.sql.
  * A driver may read their own rider rows when they switch back to riding.
  * A driver may not read another person's history, payment, saved places, or saved rides.
- * Offered trips are a column-limited view. Hotspots are counts of 5 or more live riders or saved rides.
+ * Offered trips are a column-limited view. Hotspots need 5 or more distinct live riders, or 5 or more distinct riders with a future saved ride.
  */
 export type AccessTable =
   | 'saved_places'
