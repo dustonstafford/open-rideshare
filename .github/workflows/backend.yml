@@ -1,0 +1,41 @@
+name: Backend
+
+on:
+  push:
+    paths:
+      - "apps/web/**"
+      - "packages/engine/**"
+      - "supabase/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "packages/engine/**"
+      - "supabase/**"
+      - ".github/workflows/backend.yml"
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  rls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - run: supabase start
+      - run: supabase test db

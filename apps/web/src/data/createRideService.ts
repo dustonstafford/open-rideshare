@@ -1,7 +1,14 @@
 import type { RideService } from './types'
+import { createGeocoder, createRouter } from './createPorts'
 import { MockRideService } from './mock/MockRideService'
 
-/** Swap this factory for a Supabase-backed RideService when the backend lands. */
+/**
+ * Live matching stays on the in-memory stand-in.
+ * Profile, saved places, saved rides, receipts, vehicles, rates, and earnings
+ * are createDataRepositories(). Payments are createPaymentProvider().
+ * Geocoding and routing are createGeocoder() and createRouter().
+ * Demo mode, or a missing Supabase URL, keeps every one of those on its mock.
+ */
 export function createRideService(): RideService {
-  return new MockRideService()
+  return new MockRideService(() => new Date(), createGeocoder(), createRouter())
 }

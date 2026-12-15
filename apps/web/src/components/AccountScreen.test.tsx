@@ -2,7 +2,13 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { AccountScreen } from './AccountScreen'
 
-const session = { userId: 'u1', name: 'Alex Rivera', email: 'alex.rivera@gmail.com', provider: 'google' as const }
+const session = {
+  userId: 'u1',
+  name: 'Alex Rivera',
+  email: 'alex.rivera@gmail.com',
+  provider: 'google' as const,
+  role: 'rider' as const,
+}
 
 function renderAccount(role: 'rider' | 'pending_driver' | 'driver') {
   render(

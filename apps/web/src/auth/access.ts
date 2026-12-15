@@ -4,7 +4,7 @@ import type { AppRole } from './roles'
  * Row rules mirrored by supabase/migrations/20261208120000_app_roles.sql.
  * A driver may read their own rider rows when they switch back to riding.
  * A driver may not read another person's history, payment, saved places, or saved rides.
- * Offered trips are a column-limited view. Hotspots are counts, and only at 5 or more.
+ * Offered trips are a column-limited view. Hotspots are counts of 5 or more live riders or saved rides.
  */
 export type AccessTable =
   | 'saved_places'
@@ -25,11 +25,15 @@ export function canRead(input: {
   actorId: string
   ownerId?: string
   hotspotRiders?: number
+  hotspotSavedRides?: number
 }): boolean {
   const own = input.ownerId !== undefined && input.ownerId === input.actorId
   if (input.table === 'trip_offers') return false
   if (input.table === 'driver_offers') return input.role === 'driver'
-  if (input.table === 'hotspots') return input.role === 'driver' && (input.hotspotRiders ?? 0) >= 5
+  if (input.table === 'hotspots') {
+    const visible = (input.hotspotRiders ?? 0) >= 5 || (input.hotspotSavedRides ?? 0) >= 5
+    return input.role === 'driver' && visible
+  }
   if (input.table === 'driver_earnings') return input.role === 'driver' && own
   if (input.table === 'vehicles') return input.role === 'driver' && own
   if (input.table === 'saved_places' || input.table === 'saved_rides' || input.table === 'payments' || input.table === 'rider_history') {

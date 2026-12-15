@@ -242,6 +242,9 @@ export function useRide(launch: LaunchParams) {
         return { ...current, draft: place, draftReady: true }
       })
     },
+    setPickup(place: Place) {
+      setState((current) => ({ ...current, pickup: place, phase: 'home' }))
+    },
     openPickup() {
       setState((current) => ({
         ...current,

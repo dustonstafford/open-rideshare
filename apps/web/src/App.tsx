@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { operator } from '../operator.config'
-import { createAuthService } from './auth/MockAuthService'
+import { createAuthService } from './auth/createAuthService'
 import type { Session } from './auth/types'
+import { backendConfig } from './backend/config'
 import { applyBrand } from './brand/applyBrand'
 import { AccountScreen } from './components/AccountScreen'
 import { ChooseSpotSheet } from './components/ChooseSpotSheet'
@@ -32,6 +33,9 @@ import { TripCard } from './components/TripCard'
 import { OperatorCheckLabel } from './components/OperatorCheckLabel'
 import { riderLabelFor } from './regions/active'
 import { roleFromDriverStatus } from './auth/roles'
+import { createDataRepositories } from './data/createRepositories'
+import type { EarningRecord, HistoryRecord, SavedPlaceRecord, VehicleRecord } from './data/records'
+import type { Receipt } from './domain/receipt'
 import { DemoBar } from './components/DemoBar'
 import { demoMode, driverStatusKey } from './demo/preview'
 import { ignoreSavedRide, type SavedRide } from './domain/driverWork'
@@ -79,6 +83,8 @@ export function App() {
   const launch = useMemo(() => parseLaunchUrl(window.location.href), [])
   const initialPath = entryPath()
   const auth = useRef(createAuthService()).current
+  const data = useRef(createDataRepositories()).current
+  const backend = useRef(backendConfig()).current
   const ride = useRide(launch)
   const mapRef = useRef<MapHandle>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
@@ -108,13 +114,19 @@ export function App() {
   const [emergency, setEmergency] = useState(readEmergency)
   const [notifyPerm, setNotifyPerm] = useState<NotifyPermission | null>(null)
   const [authError, setAuthError] = useState('')
+  const [authNotice, setAuthNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [savedPlaces, setSavedPlaces] = useState<SavedPlaceRecord[]>([])
+  const [liveHistory, setLiveHistory] = useState<HistoryRecord[] | null>(null)
+  const [liveReceipts, setLiveReceipts] = useState<Record<string, Receipt>>({})
+  const [liveVehicle, setLiveVehicle] = useState<VehicleRecord | null>(null)
+  const [liveEarnings, setLiveEarnings] = useState<EarningRecord[] | null>(null)
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
   const [planner, setPlanner] = useState<'stops' | 'schedule' | 'due' | null>(
     launch.screen === 'stops' ? 'stops' : launch.screen === 'schedule' ? 'schedule' : launch.screen === 'schedule-due' ? 'due' : null,
   )
   const [savedRides, setSavedRides] = useState<SavedRide[]>([])
-  const role = roleFromDriverStatus(driverStatus)
+  const role = backend.kind === 'mock' ? roleFromDriverStatus(driverStatus) : (session?.role ?? 'rider')
   const guard = driveGuard(role, pathname)
   const showDrive = guard.allowed && guard.page !== null && Boolean(session)
 
@@ -125,11 +137,11 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    if (guard.allowed) return
+    if (!authReady || guard.allowed) return
     window.history.replaceState({}, '', `${withBase('/')}${window.location.search}`)
     setPathname('/')
     setGuardNotice('That page is for approved drivers.')
-  }, [guard.allowed])
+  }, [authReady, guard.allowed])
 
   useEffect(() => {
     const target = drivePathForScreen(launch.screen)
@@ -152,6 +164,9 @@ export function App() {
 
   useEffect(() => {
     let cancel = false
+    const stop = auth.subscribe((next) => {
+      if (!cancel) setSession(next)
+    })
     void (async () => {
       if (launch.screen === 'signin') {
         await auth.signOut()
@@ -161,31 +176,24 @@ export function App() {
         }
         return
       }
-      const existing = auth.current()
+      const existing = await auth.restore()
+      if (cancel) return
       if (existing || launch.trip) {
-        if (!cancel) {
-          setSession(existing)
-          setAuthReady(true)
-        }
-        return
-      }
-      if (launch.screen || isDrivePath(initialPath) || demoMode) {
-        const next = await auth.signInWithGoogle()
-        if (!cancel) {
-          setSession(next)
-          setAuthReady(true)
-        }
-        return
-      }
-      if (!cancel) {
-        setSession(null)
+        setSession(existing)
         setAuthReady(true)
+        return
       }
+      if (backend.kind === 'mock' && (launch.screen || isDrivePath(initialPath) || demoMode)) {
+        const next = await auth.signInWithGoogle()
+        if (!cancel && next.status === 'session') setSession(next.session)
+      }
+      if (!cancel) setAuthReady(true)
     })()
     return () => {
       cancel = true
+      stop()
     }
-  }, [auth, initialPath, launch.screen, launch.trip])
+  }, [auth, backend.kind, initialPath, launch.screen, launch.trip])
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -237,8 +245,63 @@ export function App() {
   function saveEmergency(name: string, phone: string) {
     const next = { name, phone }
     setEmergency(next)
-    localStorage.setItem(emergencyKey, JSON.stringify(next))
+    if (backend.kind === 'mock') {
+      localStorage.setItem(emergencyKey, JSON.stringify(next))
+      return
+    }
+    if (!session) return
+    void data.profile.save({
+      displayName: session.name,
+      emergencyName: name,
+      emergencyPhone: phone,
+    })
   }
+
+  useEffect(() => {
+    if (!session || backend.kind === 'mock') return
+    let cancel = false
+    void data.profile.get().then((profile) => {
+      if (cancel || !profile) return
+      setEmergency({ name: profile.emergencyName, phone: profile.emergencyPhone })
+    })
+    void data.savedPlaces.list().then((places) => {
+      if (!cancel) setSavedPlaces(places)
+    })
+    void data.savedRides.list().then((rows) => {
+      if (cancel) return
+      setSavedRides(
+        rows.map((row) => ({
+          id: row.id,
+          when: row.when,
+          pickupLabel: row.pickupLabel,
+          dropoffLabel: row.dropoffLabel,
+          latitude: row.latitude,
+          longitude: row.longitude,
+        })),
+      )
+    })
+    void data.history.list().then(async (items) => {
+      if (cancel) return
+      setLiveHistory(items)
+      const receipts: Record<string, Receipt> = {}
+      for (const item of items) {
+        const receipt = await data.history.receipt(item.id)
+        if (receipt) receipts[item.id] = receipt
+      }
+      if (!cancel) setLiveReceipts(receipts)
+    })
+    if (session.role === 'driver') {
+      void data.driver.vehicle().then((vehicle) => {
+        if (!cancel) setLiveVehicle(vehicle)
+      })
+      void data.driver.earnings().then((rows) => {
+        if (!cancel) setLiveEarnings(rows)
+      })
+    }
+    return () => {
+      cancel = true
+    }
+  }, [backend.kind, data, session])
 
   const trip = ride.trip
   const sosPoint =
@@ -257,7 +320,16 @@ export function App() {
         })
       : ''
 
-  const openReceipt = receiptId ? ride.service.receipt(receiptId) : null
+  const driveEarnings = useMemo(
+    () => (backend.kind === 'mock' ? undefined : (liveEarnings ?? [])),
+    [backend.kind, liveEarnings],
+  )
+  const historyItems = backend.kind === 'mock' ? ride.service.history() : (liveHistory ?? [])
+  const openReceipt = receiptId
+    ? backend.kind === 'mock'
+      ? ride.service.receipt(receiptId)
+      : (liveReceipts[receiptId] ?? null)
+    : null
   const showSignIn = authReady && !session && !launch.trip
 
   return (
@@ -326,21 +398,30 @@ export function App() {
             privacyUrl={operator.legal.privacyUrl}
             busy={busy}
             error={authError}
+            notice={authNotice}
             onGoogle={() => {
               setBusy(true)
               setAuthError('')
+              setAuthNotice('')
               void auth
                 .signInWithGoogle()
-                .then(setSession)
+                .then((result) => {
+                  if (result.status === 'session') setSession(result.session)
+                  if (result.status === 'redirect') setAuthNotice('Continue in the Google window.')
+                })
                 .catch(() => setAuthError('Google sign-in is unavailable.'))
                 .finally(() => setBusy(false))
             }}
             onEmail={(email) => {
               setBusy(true)
               setAuthError('')
+              setAuthNotice('')
               void auth
                 .signInWithEmail(email)
-                .then(setSession)
+                .then((result) => {
+                  if (result.status === 'session') setSession(result.session)
+                  if (result.status === 'link_sent') setAuthNotice('Check your email for a sign-in link.')
+                })
                 .catch(() => setAuthError('Check the email and try again.'))
                 .finally(() => setBusy(false))
             }}
@@ -401,6 +482,37 @@ export function App() {
             acceptStops={launch.screen === 'driver-stop'}
             reviewsBeforeRated={operator.service.reviewsBeforeRated}
             onNavigate={openDrive}
+            vehicle={liveVehicle ?? undefined}
+            vehicleLabel={
+              liveVehicle && (liveVehicle.make || liveVehicle.model)
+                ? `${liveVehicle.make} ${liveVehicle.model}${liveVehicle.color ? ` · ${liveVehicle.color}` : ''}`.trim()
+                : undefined
+            }
+            onVehicleChange={
+              backend.kind === 'mock'
+                ? undefined
+                : (next) => {
+                    const current = liveVehicle ?? {
+                      ...next,
+                      make: '',
+                      model: '',
+                      color: '',
+                      modelYear: null,
+                      plate: '',
+                    }
+                    const patch = { ...current, ...next }
+                    setLiveVehicle(patch)
+                    void data.driver.saveVehicle(patch).then(setLiveVehicle).catch(() => setAuthError('Could not save the vehicle.'))
+                  }
+            }
+            earnings={driveEarnings}
+            onPublishRates={
+              backend.kind === 'mock'
+                ? undefined
+                : (rates) => {
+                    void data.driver.saveRates(rates).catch(() => setAuthError('Could not save the rates.'))
+                  }
+            }
           />
         )}
         {!showSignIn && !ride.shared && !after && !showDrive && tab === 'ride' && ride.phase === 'home' && planner === 'stops' && (
@@ -419,7 +531,34 @@ export function App() {
         {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && planner === 'schedule' && (
           <ScheduleRide
             saved={savedRides}
-            onSave={(saved) => setSavedRides((current) => [...current, saved])}
+            onSave={(saved) => {
+              if (backend.kind === 'mock') {
+                setSavedRides((current) => [...current, saved])
+                return
+              }
+              void data.savedRides
+                .save({
+                  when: saved.when,
+                  pickupLabel: saved.pickupLabel,
+                  dropoffLabel: saved.dropoffLabel,
+                  latitude: saved.latitude,
+                  longitude: saved.longitude,
+                  areaId: 'little-italy',
+                })
+                .then((row) =>
+                  setSavedRides((current) => [
+                    ...current,
+                    {
+                      id: row.id,
+                      when: row.when,
+                      pickupLabel: row.pickupLabel,
+                      dropoffLabel: row.dropoffLabel,
+                      latitude: row.latitude,
+                      longitude: row.longitude,
+                    },
+                  ]),
+                )
+            }}
             onClose={() => setPlanner(null)}
           />
         )}
@@ -451,6 +590,18 @@ export function App() {
             onWheelchairAccessibleOnly={(wheelchairAccessibleOnly) =>
               ride.setFilters({ ...ride.filters, wheelchairAccessibleOnly })
             }
+            savedPlaces={savedPlaces.map((place) => ({ id: place.id, name: place.name }))}
+            onPickSaved={(id) => {
+              const place = savedPlaces.find((item) => item.id === id)
+              if (!place) return
+              ride.setPickup({
+                id: place.id,
+                name: place.name,
+                subtitle: place.subtitle,
+                lat: place.latitude,
+                lng: place.longitude,
+              })
+            }}
           />
         )}
         {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && pinMode && (
@@ -525,7 +676,7 @@ export function App() {
           />
         )}
         {!showSignIn && !ride.shared && !after && !showDrive && tab === 'history' && !openReceipt && (
-          <HistoryScreen items={ride.service.history()} timeZone={ride.settings.timezone} onOpen={setReceiptId} />
+          <HistoryScreen items={historyItems} timeZone={ride.settings.timezone} onOpen={setReceiptId} />
         )}
         {!showSignIn && !ride.shared && !after && !showDrive && tab === 'history' && openReceipt && (
           <ReceiptView
@@ -554,9 +705,20 @@ export function App() {
             appName={operator.appName}
             status={driverStatus === 'approved' ? 'none' : driverStatus}
             onRequestApproval={() => {
-              localStorage.setItem(driverStatusKey, 'pending')
-              setDriverStatus('pending')
-              setAccountView('main')
+              if (backend.kind === 'mock') {
+                localStorage.setItem(driverStatusKey, 'pending')
+                setDriverStatus('pending')
+                setAccountView('main')
+                return
+              }
+              void data.driver
+                .applyToDrive()
+                .then(() => auth.refresh())
+                .then((next) => {
+                  setSession(next)
+                  setAccountView('main')
+                })
+                .catch(() => setAuthError('Could not send the driver application.'))
             }}
             onBackToRider={() => setAccountView('main')}
           />

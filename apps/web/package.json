@@ -13,6 +13,8 @@
   "dependencies": {
     "@capacitor/core": "^7.4.3",
     "@fontsource/outfit": "^5.2.6",
+    "@open-rideshare/engine": "file:../../packages/engine",
+    "@supabase/supabase-js": "^2.120.0",
     "maplibre-gl": "^5.6.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

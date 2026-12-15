@@ -85,5 +85,6 @@ npm run typecheck
 - [Privacy](docs/design/PRIVACY.md) — live location is shared only from booking until pickup
 - [Payments](docs/design/PAYMENTS.md) — Stripe Connect by default, and a small provider interface
 - [Self-hosting](docs/design/SELF_HOSTING.md) — Supabase, sign-in, and the operator's own app
+- [Backend](docs/BACKEND.md) — AuthService, data repositories, and how to swap the Supabase implementation
 - [Roadmap](docs/ROADMAP.md) — a one-command operator deploy
 - [Driver records](docs/design/DRIVER_DATA.md) — ledger, identity fingerprint, documents, and access
