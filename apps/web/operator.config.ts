@@ -7,7 +7,7 @@
  * no API key. To self-host later, point them at a Protomaps style.
  *
  * Do not add driver-age, vehicle-age, vehicle-year, make, or model limits here.
- * Only the selected region may set those. This demo uses us-ca.
+ * No region can set a vehicle-age limit either. This demo uses us-ca.
  * An unknown or missing region fails the build. There is no default.
  */
 import type { RegionId } from './src/regions/registry'

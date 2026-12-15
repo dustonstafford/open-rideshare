@@ -50,12 +50,10 @@ export function DriverGate({
         Rider mode only needed a sign-in. Driving on {appName} starts with setup, then your operator approves the
         account.
       </p>
-      <ol className="steps">
-        <li>Profile</li>
-        <li>Vehicle</li>
-        <li>Documents and insurance</li>
-        <li>Inspection</li>
-        <li>Pending operator approval</li>
+      <ol className="steps" aria-label="Become a driver steps">
+        {driverSteps(region).map((step) => (
+          <li key={step}>{step}</li>
+        ))}
       </ol>
       {region.driverCopy.length > 0 && (
         <ul className="plain-list" aria-label="Driver eligibility">
@@ -71,4 +69,15 @@ export function DriverGate({
       </button>
     </section>
   )
+}
+
+/** Inspection is a region's rule. A region with no inspection, including none, does not list that step. */
+export function driverSteps(region: RegionModule): string[] {
+  return [
+    'Profile',
+    'Vehicle',
+    'Documents and insurance',
+    ...(region.eligibility?.inspection ? ['Inspection'] : []),
+    'Pending operator approval',
+  ]
 }

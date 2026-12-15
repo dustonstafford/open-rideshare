@@ -65,6 +65,11 @@ export function validateRegion(region: RegionModule): void {
       throw new Error(`Region "${region.id}" turns on unknown compliance module "${moduleId}".`)
     }
   }
+  if (region.eligibility && Object.prototype.hasOwnProperty.call(region.eligibility, 'vehicleAgeLimit')) {
+    throw new Error(
+      `Region "${region.id}" sets a vehicle-age limit. No region can, and an operator cannot either.`,
+    )
+  }
 }
 
 for (const region of regions) {

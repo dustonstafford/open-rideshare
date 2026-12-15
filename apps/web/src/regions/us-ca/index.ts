@@ -4,7 +4,7 @@ import type { RegionModule } from '../types'
 /**
  * California eligibility from General Order 157-E and the CPUC basics PDF.
  * These numbers are the region's rules. An operator cannot edit them.
- * There is no vehicle-age limit in that order.
+ * There is no vehicle-age field. No region can set one, and General Order 157-E does not either.
  *
  * driverWage, insurance, and backgroundCheck are on for this region.
  * This folder does not ship wage floors or insurance amounts. The operator enters those.
@@ -20,7 +20,6 @@ export const usCaEligibility: EligibilityRules = {
     everyMiles: 50_000,
   },
   maxSeatsIncludingDriver: 8,
-  vehicleAgeLimit: null,
   personalVehicleOnly: true,
 }
 

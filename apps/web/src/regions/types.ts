@@ -31,7 +31,10 @@ export interface RegionModule {
    * The region does not fill wage or insurance amounts. The operator enters those.
    */
   modules: readonly ComplianceModuleId[]
-  /** Null means no eligibility rules. */
+  /**
+   * Null means no eligibility rules.
+   * There is no vehicle-age field. No region can set one.
+   */
   eligibility: EligibilityRules | null
   /** Driver-facing lines, such as onboarding. */
   driverCopy: readonly string[]

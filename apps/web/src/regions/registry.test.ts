@@ -42,6 +42,19 @@ describe('region registry', () => {
     expect(() => assertKnownRegion('us-ny')).toThrow(/us-ca, none/)
   })
 
+  it('refuses a vehicle-age limit on any region', () => {
+    const withLimit = { ...usCaEligibility }
+    Object.assign(withLimit, { vehicleAgeLimit: 10 })
+    const withNull = { ...usCaEligibility }
+    Object.assign(withNull, { vehicleAgeLimit: null })
+    expect(() => validateRegion({ ...usCaRegion, id: 'us-xx', eligibility: withLimit })).toThrow(
+      /vehicle-age limit/,
+    )
+    expect(() => validateRegion({ ...usCaRegion, id: 'us-xx', eligibility: withNull })).toThrow(
+      /vehicle-age limit/,
+    )
+  })
+
   it('refuses a region that turns rules on without a cited law', () => {
     const bare: RegionModule = {
       ...noneRegion,

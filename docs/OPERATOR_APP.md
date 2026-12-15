@@ -20,7 +20,7 @@ Set:
 - `appIds.ios` and `appIds.android` for a native wrap
 - `pwa.display`, `pwa.startUrl`, and `pwa.scope`
 
-Set `region` to a registered region id. This repository uses `us-ca` so the GitHub Pages demo keeps today's California behavior. `none` has no eligibility rules and turns every legal module off. Do not add driver-age, vehicle-age, vehicle-year, make, or model limits to that file. Only the selected region may set those. See [Extending](EXTENDING.md).
+Set `region` to a registered region id. This repository uses `us-ca` so the GitHub Pages demo keeps today's California behavior. `us-ca` turns on driver wage, insurance, and background check. `none` has no eligibility rules and turns every legal module off. Do not add driver-age, vehicle-age, vehicle-year, make, or model limits to that file. No region can set a vehicle-age limit either. See [Extending](EXTENDING.md).
 
 The default name in that file is a neutral placeholder. Ship a different name and icon before publishing.
 

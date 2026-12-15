@@ -26,9 +26,9 @@ describe('California eligibility', () => {
         everyMiles: 50_000,
       },
       maxSeatsIncludingDriver: 8,
-      vehicleAgeLimit: null,
       personalVehicleOnly: true,
     })
+    expect(usCaEligibility).not.toHaveProperty('vehicleAgeLimit')
   })
 
   it('accepts a street-legal personal vehicle regardless of model year', () => {
@@ -55,15 +55,8 @@ describe('California eligibility', () => {
     expect(summary).toContain('21')
     expect(summary).toContain('display only')
     expect(summary).toContain('no vehicle-age limit')
+    expect(summary).not.toMatch(/years old or newer/)
     expect(summary).not.toMatch(/operator/i)
-  })
-
-  it('applies a vehicle-age limit only when that region sets one', () => {
-    const aged = { ...usCaEligibility, vehicleAgeLimit: 10 }
-    expect(eligibilityFailures({ ...ready, vehicleYear: 2000 }, aged, 2026).join(' ')).toMatch(/10 years old or newer/)
-    expect(eligibilityFailures({ ...ready, vehicleYear: 2020 }, aged, 2026)).toEqual([])
-    expect(eligibilityFailures({ ...ready, vehicleYear: null }, aged, 2026).join(' ')).toMatch(/model year/)
-    expect(eligibilityFailures({ ...ready, vehicleYear: 2000 }, usCaEligibility, 2026)).toEqual([])
   })
 })
 

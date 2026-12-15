@@ -2,7 +2,7 @@
 
 The software has to work anywhere. Matching, pricing, and booking do not assume a country.
 
-Local law is a setting the operator turns on. It is not a rule hardcoded into the software. A region is a place an operator selects, such as a city, a state, or a country. Selecting a region does not turn on a compliance module and does not fill its values. Driver wage rules, insurance requirements, and background checks are modules. Each one is off until the operator turns it on. The platform does not turn one on from a location. See [Compliance modules](COMPLIANCE_MODULES.md).
+Local law is a region the operator selects. It is not a rule hardcoded for every deployment, and it is not detected from a map. A region is a place an operator selects, such as a city, a state, or a country. Selecting a region turns on the compliance modules that region's law requires. It does not fill wage floors or insurance amounts. The operator enters those. Driver wage rules, insurance requirements, and background checks are the modules. `us-ca` turns on all three. `none` turns on none. The platform does not turn a module on from a GPS location, a pickup, or a drop-off. See [Compliance modules](COMPLIANCE_MODULES.md).
 
 A place with no contributed rules has none. The software does not invent any. Where a place has none of these duties, the operator runs with the modules off and with no extra fields.
 
@@ -43,7 +43,7 @@ The California example preset's documents and checks are in [Driver onboarding](
 
 ## Driver and vehicle eligibility
 
-The California example preset includes these eligibility limits. The operator applies the preset only by choosing it. It is not a default, and a location does not turn it on. The limits below are not operator settings. The operator cannot raise them, lower them, or replace them with a vehicle year, a make, a model, or a door count. With the preset unused, the software does not apply them.
+The California region includes these eligibility limits. The operator applies them by selecting `us-ca`. They are not a default, and a map location does not turn them on. The limits below are not operator settings. The operator cannot raise them, lower them, or replace them with a vehicle year, a vehicle age, a make, a model, or a door count. With `none` selected, the software does not apply them.
 
 The text is General Order 157-E, sections 4.05, 11.08, 11.09, and 11.10, and the Commission's [basic information for transportation network companies](https://www.cpuc.ca.gov/-/media/cpuc-website/files/uploadedfiles/cpuc_public_website/content/licensing/transportation_network_companies/basicinformationfortncs.pdf). The order is at [General Order 157-E](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M322/K150/322150628.pdf). This is not legal advice.
 
@@ -55,7 +55,7 @@ The vehicle has 8 or fewer seats, including the driver. That is the driver plus 
 
 Before the vehicle is first used, and every 12 months or 50,000 miles, whichever comes first, it passes the 19-point inspection in section 4.05 at a facility licensed by the California Bureau of Automotive Repair. The basics PDF states the same inspection. The checklist is the 19 items in section 4.05. The operator does not substitute a different list.
 
-General Order 157-E and the basics PDF do not set a vehicle age or a model year. A company's own rule, such as Lyft requiring a 2013 or newer vehicle, is that company's rule. It is not the Commission's, and it is not a setting in this software.
+General Order 157-E and the basics PDF do not set a vehicle age or a model year. No region can set a vehicle-age limit, and an operator cannot either. The region interface has no vehicle-age field. Model year stays on the vehicle profile for display. A company's own rule, such as Lyft requiring a 2013 or newer vehicle, is that company's rule. It is not the Commission's, and it is not a setting in this software.
 
 An insurer may still require an age or a vehicle limit. That requirement stays with the insurer. It is not an operator setting.
 
@@ -84,7 +84,7 @@ A driver can see their own totals for the period: engaged minutes, engaged miles
 
 ## Transportation network company insurance
 
-The insurance requirements module is off until the operator turns it on. While it is off, drivers do not upload a policy, and an expired policy does not take a driver offline. The screen does not ask for limits.
+The insurance requirements module is on when the selected region turns it on. `us-ca` turns it on. `none` leaves it off. The region does not fill the amounts. While it is off, drivers do not upload a policy, and an expired policy does not take a driver offline. The screen does not ask for limits.
 
 California Public Utilities Code section 5433, as amended by SB 371, effective January 1, 2026, is the text of an example preset. The operator applies it only by choosing it. It is not a default. The text is at [section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433). The periods, the recommended arrangement, and the cost estimates are in [Insurance](INSURANCE.md).
 
@@ -191,7 +191,7 @@ The same preset overrides the network default for a zero-tolerance complaint. Th
 ## See also
 
 - [Insurance](INSURANCE.md) — California periods, the recommended fleet arrangement, and cost estimates
-- [Compliance modules](COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks start off
+- [Compliance modules](COMPLIANCE_MODULES.md) — a region turns on the modules its law requires; `none` leaves them off
 - [Operator settings](../OPERATOR_SETTINGS.md) — the rate floors, the earnings period, the tracker, and the insurance split
 - [Open questions](../OPEN_QUESTIONS.md) — the cost of operator transportation network company policies
 - [Privacy](PRIVACY.md) — the tracker stores ride and period aggregates, not a location trail

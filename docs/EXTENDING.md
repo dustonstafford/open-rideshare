@@ -16,9 +16,9 @@ The id is lowercase words separated by hyphens, such as `us-ca`. The folder expo
 
 That object declares:
 
-- Eligibility rules for drivers and vehicles, or `null` when the place has none. Null fields inside the rules are not limits. `us-ca` requires a driver who is 21 or older with one year of driving history, a 19-point inspection before the first trip and every 12 months or 50,000 miles, and a street-legal personal vehicle with 8 or fewer seats including the driver. It sets no vehicle-age limit. Make, model, and door count are never eligibility rules.
-- Which compliance modules it turns on. The modules are `driverWage` (a Proposition 22 style earnings floor), `insurance`, and `backgroundCheck`. An empty list means every legal module is off. `us-ca` turns all three on. `none` turns on none. The region does not fill wage floors or insurance amounts. The operator enters those. This app does not ask for them yet. The flags are what those flows will read.
-- Rider-facing and driver-facing copy. `us-ca` keeps the California onboarding lines and does not add a line to the fare list. `none` has no eligibility lines. On the fare list and on the driver details, `none` shows whether the operator has a background check on file and whether the vehicle was inspected. That sentence is informational. It does not block a driver.
+- Eligibility rules for drivers and vehicles, or `null` when the place has none. Null fields inside the rules are not limits. `us-ca` requires a driver who is 21 or older with one year of driving history, a 19-point inspection before the first trip and every 12 months or 50,000 miles, and a street-legal personal vehicle with 8 or fewer seats including the driver. There is no vehicle-age field. No region can add one. Make, model, and door count are never eligibility rules. The become-a-driver Inspection step is shown only when the region defines an inspection rule. `none` hides it.
+- Which compliance modules it turns on. The modules are `driverWage` (a Proposition 22 style earnings floor), `insurance`, and `backgroundCheck`. A region turns on the modules its law requires. An empty list means every legal module is off. `us-ca` turns all three on. `none` turns on none. The region does not fill wage floors or insurance amounts. The operator enters those. This app does not ask for them yet. The flags are what those flows will read.
+- Rider-facing and driver-facing copy. `us-ca` keeps the California onboarding lines and does not add a line to the fare list. `none` has no eligibility lines. On the fare list and on the driver details, `none` shows whether the operator has a background check on file and whether the vehicle was inspected. That sentence is informational. It does not block a driver. The wording is "Background check on file. Vehicle inspected." and the three other combinations.
 
 Register the folder with one entry in `apps/web/src/regions/registry.ts`:
 
@@ -38,9 +38,9 @@ region: 'us-ca',
 
 This repository sets `us-ca`, so the [GitHub Pages demo](https://dustonstafford.github.io/open-rideshare/) behaves as it does today. There is no default. If `region` is missing or is not a registered id, `npm run dev` and `npm run build` stop. The error names the registered ids.
 
-An operator cannot add a driver age, a vehicle age, a model year, a make, a model, or a door count. Those are not fields on the operator config. A region may set an eligibility number only when the law it cites has that number. `us-ca` leaves vehicle age unset because General Order 157-E does not set one.
+An operator cannot add a driver age, a vehicle age, a model year, a make, a model, or a door count. Those are not fields on the operator config. A region may set an eligibility number only when the law it cites has that number. Vehicle age is the exception: no region can set one, even when a statute names a model year. `us-ca` does not, and the interface has no field for it.
 
-The design pages still say that choosing a region does not turn a compliance module on, and that the operator turns each module on. The region module in this app is the switch instead. See [Regional rules](design/REGIONAL_RULES.md) and [Compliance modules](design/COMPLIANCE_MODULES.md).
+A region is the switch for compliance modules. Selecting `us-ca` turns on driver wage, insurance, and background check. Selecting `none` leaves them off. The platform does not turn a module on from a map. See [Regional rules](design/REGIONAL_RULES.md) and [Compliance modules](design/COMPLIANCE_MODULES.md).
 
 ### Checklist for a new region
 
@@ -48,6 +48,7 @@ The design pages still say that choosing a region does not turn a compliance mod
 - Add `apps/web/src/regions/<id>/index.ts` and register it in `apps/web/src/regions/registry.ts`.
 - Cite every legal source with a title and an `https` link. A region that turns on eligibility rules or a compliance module and cites nothing fails at startup.
 - Do not ship a wage, insurance, or fee number you have not checked against the current law. Leave those amounts for the operator.
+- Do not add a vehicle-age field. No region can set one, and operators cannot either.
 - Do not add operator settings for driver age, vehicle age, vehicle year, make, model, or door count.
 - Say which of `driverWage`, `insurance`, and `backgroundCheck` the region turns on.
 - Write the driver copy, and any rider copy, in the region folder.

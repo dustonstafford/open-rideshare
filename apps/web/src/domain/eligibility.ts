@@ -2,6 +2,7 @@
  * Driver and vehicle eligibility.
  * The numbers come from the selected region. They are not fields on operator.config.ts.
  * An operator cannot set a driver age, a vehicle age, or an allowed make or model.
+ * No region can set a vehicle-age limit either. Model year is display only.
  * Passing null rules means the region has no eligibility limits.
  */
 
@@ -24,11 +25,9 @@ export interface EligibilityRules {
   /** Seats includes the driver. */
   maxSeatsIncludingDriver: number | null
   /**
-   * Maximum vehicle age in years. Null means this region sets no vehicle-age limit.
-   * Make, model, and door count are never eligibility rules.
+   * Street-legal personal vehicle, and not a taxi or limousine.
+   * Make, model, door count, and vehicle age are never eligibility rules.
    */
-  vehicleAgeLimit: number | null
-  /** Street-legal personal vehicle, and not a taxi or limousine. */
   personalVehicleOnly: boolean
 }
 
@@ -43,8 +42,7 @@ export interface DriverApplication {
   inspectionCurrent: boolean
   /**
    * Model year shown on the vehicle profile.
-   * Read only when the region's vehicleAgeLimit is a number.
-   * California leaves that limit null, so this field is display only there.
+   * Eligibility never reads it. No region can set a vehicle-age limit.
    */
   vehicleYear?: number | null
 }
@@ -52,7 +50,6 @@ export interface DriverApplication {
 export function eligibilityFailures(
   application: DriverApplication,
   rules: EligibilityRules | null,
-  asOfYear?: number,
 ): string[] {
   if (!rules) return []
   const failures: string[] = []
@@ -84,23 +81,11 @@ export function eligibilityFailures(
       `The vehicle must have ${rules.maxSeatsIncludingDriver} or fewer seats, including the driver.`,
     )
   }
-  if (rules.vehicleAgeLimit != null) {
-    const year = application.vehicleYear
-    if (year == null) {
-      failures.push('A vehicle model year is required.')
-    } else if ((asOfYear ?? new Date().getFullYear()) - year > rules.vehicleAgeLimit) {
-      failures.push(`The vehicle must be ${rules.vehicleAgeLimit} years old or newer.`)
-    }
-  }
   return failures
 }
 
-export function eligible(
-  application: DriverApplication,
-  rules: EligibilityRules | null,
-  asOfYear?: number,
-): boolean {
-  return eligibilityFailures(application, rules, asOfYear).length === 0
+export function eligible(application: DriverApplication, rules: EligibilityRules | null): boolean {
+  return eligibilityFailures(application, rules).length === 0
 }
 
 /** Driver-facing lines for a region's rules. The region decides whether to show them. */
@@ -130,15 +115,9 @@ export function eligibilitySummary(rules: EligibilityRules): string[] {
 
   if (rules.inspection) lines.push(inspectionSentence(rules.inspection))
 
-  if (rules.vehicleAgeLimit == null) {
-    lines.push(
-      'Model year is recorded for display only. There is no vehicle-age limit, and make and model are not eligibility limits.',
-    )
-  } else {
-    lines.push(
-      `The vehicle must be ${rules.vehicleAgeLimit} years old or newer. Make and model are not eligibility limits.`,
-    )
-  }
+  lines.push(
+    'Model year is recorded for display only. There is no vehicle-age limit, and make and model are not eligibility limits.',
+  )
   return lines
 }
 

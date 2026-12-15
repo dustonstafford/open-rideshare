@@ -46,11 +46,11 @@ A rating or a written review of a driver can come from a rider who completed a t
 
 License, background check, and any other driver check that is not an age or a vehicle limit are built into the software. Each of those is optional. The local operator switches it on or off, because requirements differ by place. See [Driver flow](design/DRIVER_FLOW.md).
 
-There is no operator setting for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. A state preset can include legal minimums, and those minimums cannot be edited. The California example is in [Regional rules](design/REGIONAL_RULES.md).
+There is no operator setting for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. No region can set a vehicle-age limit. A region can include the other legal minimums, and those minimums cannot be edited. The California region is in [Regional rules](design/REGIONAL_RULES.md).
 
-The background check is decided. It is a compliance module, and it starts off. The operator turns it on only after researching the place they operate. License checks, and any other driver check that is not an age or a vehicle limit, still have no on or off default. [Operator settings](OPERATOR_SETTINGS.md) marks those TBD.
+The background check is decided. It is a compliance module. The selected region turns it on when that place's law requires it. `us-ca` turns it on. `none` leaves it off. The region does not fill a validity length. The operator enters that. License checks, and any other driver check that is not an age or a vehicle limit, still have no on or off default. [Operator settings](OPERATOR_SETTINGS.md) marks those TBD.
 
-Insurance requirements are a module too. The module starts off. When the operator turns it on, they define policies by attributes and the required types and limits for each period, or they apply the California section 5433 example preset. The preset is not a default. The fallback chain is the driver's verified policy, then the operator's policy, then a block for that period. The older accept, require, or always-provide choice is a shortcut for that chain. No default is recorded for the shortcut. Unknown verification counts as not covered. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md).
+Insurance requirements are a module too. The selected region turns it on when that place's law requires it. `us-ca` turns it on. `none` leaves it off. The region does not fill the amounts. When it is on, the operator defines policies by attributes and the required types and limits for each period, or applies the California section 5433 example for those amounts. The amounts are not a default. The fallback chain is the driver's verified policy, then the operator's policy, then a block for that period. The older accept, require, or always-provide choice is a shortcut for that chain. No default is recorded for the shortcut. Unknown verification counts as not covered. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md).
 
 ## 11. Do riders get a cancel grace window?
 
@@ -238,7 +238,7 @@ Decided. Leaving with an unpaid balance is discouraged. The balance stays on the
 
 ## 45. How do compliance modules work for an operator who covers more than one jurisdiction?
 
-Not decided. Driver wage rules, insurance requirements, and background checks are modules. Each one is off until the operator turns it on. The platform does not turn a module on from a location, and selecting a region does not fill it. One set of values per operator is what the setup does today. Whether an operator who spans more than one place needs a separate copy of a module per region is open. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+Not decided. Driver wage rules, insurance requirements, and background checks are modules. The selected region turns on the ones its law requires and does not fill wage or insurance amounts. The platform does not turn a module on from a GPS location. One set of values per operator is what the setup does today. Whether an operator who spans more than one place needs a separate copy of a module per region is open. See [Compliance modules](design/COMPLIANCE_MODULES.md).
 
 ## 46. What audit trail is kept when an operator changes a compliance module?
 
