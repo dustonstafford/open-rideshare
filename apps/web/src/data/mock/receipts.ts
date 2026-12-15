@@ -60,4 +60,24 @@ export const historyReceipts: Receipt[] = [
       line('Servers and hosting', 20, 'Servers and hosting'),
     ],
   }),
+  buildReceipt({
+    id: 'sd-wait',
+    completedAt: '2026-12-08T16:40:00.000Z',
+    pickupLabel: 'North Park',
+    dropoffLabel: 'Balboa Park',
+    car: 'Honda Civic',
+    quotedTotalCents: 2000,
+    holdReleaseCents: 0,
+    tipCents: 0,
+    driverLines: [
+      line('Pickup wait', 200),
+      line('Per-minute', 800),
+      line('Per-mile', 600),
+      line('Pickup drive', 200),
+    ],
+    operatorLines: [
+      line('Ride-period insurance', 150, 'Ride-period insurance'),
+      line('Card processing', 50, 'Card processing'),
+    ],
+  }),
 ]

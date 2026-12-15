@@ -27,6 +27,8 @@ export interface MatchingSupply extends MatchingProviderHook {
   perMileMicrocents: number
   perMinuteMicrocents: number
   minimumFareCents: number | null
+  pickupGraceMinutes: number
+  maxExtraPickupWaitMinutes: number
   lng: number
   lat: number
 }
@@ -51,6 +53,8 @@ export function toMatchingSupply(fleet: FleetRecord, vehicle: VehicleRecord): Ma
     perMileMicrocents: vehicle.rates.perMileMicrocents,
     perMinuteMicrocents: vehicle.rates.perMinuteMicrocents,
     minimumFareCents: vehicle.rates.minimumFareCents,
+    pickupGraceMinutes: vehicle.pickupGraceMinutes,
+    maxExtraPickupWaitMinutes: vehicle.maxExtraPickupWaitMinutes,
     lng: vehicle.location.lng,
     lat: vehicle.location.lat,
   }

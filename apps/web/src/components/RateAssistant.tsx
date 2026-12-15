@@ -12,6 +12,7 @@ import {
 } from '../domain/money'
 import {
   DEFAULT_FREE_PICKUP_WAIT_MINUTES,
+  DEFAULT_MAX_EXTRA_PICKUP_WAIT_MINUTES,
   DEFAULT_LOADING_MINUTES,
   DEFAULT_TURNAROUND_MINUTES,
   checkPublishedRates,
@@ -70,7 +71,8 @@ interface RateForm {
   profit: string
   selfEmployment: string
   incomeTax: string
-  freeWait: string
+  grace: string
+  maxExtra: string
   loading: string
   turnaround: string
   cleaningMode: 'ride' | 'month'
@@ -108,7 +110,8 @@ function emptyForm(): RateForm {
     profit: '',
     selfEmployment: '15.3',
     incomeTax: '0',
-    freeWait: String(DEFAULT_FREE_PICKUP_WAIT_MINUTES),
+    grace: String(DEFAULT_FREE_PICKUP_WAIT_MINUTES),
+    maxExtra: String(DEFAULT_MAX_EXTRA_PICKUP_WAIT_MINUTES),
     loading: String(DEFAULT_LOADING_MINUTES),
     turnaround: String(DEFAULT_TURNAROUND_MINUTES),
     cleaningMode: 'ride',
@@ -211,7 +214,8 @@ function buildInput(form: RateForm, bounds: RateBounds): { input: RateAssistantI
   const profit = parseCents(form.profit)
   const selfEmployment = parsePercentToPpm(form.selfEmployment)
   const incomeTax = parsePercentToPpm(form.incomeTax)
-  const freeWait = parseWhole(form.freeWait)
+  const grace = parseWhole(form.grace)
+  const maxExtra = parseWhole(form.maxExtra)
   const loading = parseWhole(form.loading)
   const turnaround = parseWhole(form.turnaround)
   const miles = optionalScaled(form.miles, 1000)
@@ -230,7 +234,8 @@ function buildInput(form: RateForm, bounds: RateBounds): { input: RateAssistantI
     profit === null ||
     selfEmployment === null ||
     incomeTax === null ||
-    freeWait === null ||
+    grace === null ||
+    maxExtra === null ||
     loading === null ||
     turnaround === null ||
     miles === 'bad' ||
@@ -269,6 +274,9 @@ function buildInput(form: RateForm, bounds: RateBounds): { input: RateAssistantI
     depreciation = { valueNowCents: now, valueLaterCents: later, milliMiles: span }
   }
 
+  if (grace < 0 || grace > 5) return { error: 'Free pickup grace is 0 to 5 minutes.' }
+  if (maxExtra < 0 || maxExtra > 20) return { error: 'Max extra wait is 0 to 20 minutes.' }
+
   const otherMonthly: NamedMonthlyCost[] = monthly.rows.map((row) => ({ name: row.name, centsPerMonth: row.cents }))
   const otherPerRide: NamedPerRideCost[] = perRide.rows.map((row) => ({ name: row.name, centsPerRide: row.cents }))
 
@@ -293,7 +301,7 @@ function buildInput(form: RateForm, bounds: RateBounds): { input: RateAssistantI
       depreciation,
       selfEmploymentTaxPpm: selfEmployment,
       incomeTaxPpm: incomeTax,
-      freePickupWaitMinutes: freeWait,
+      freePickupWaitMinutes: grace,
       loadingMinutes: loading,
       turnaroundMinutes: turnaround,
       cleaningCentsPerRide,
@@ -383,10 +391,14 @@ export function RateAssistant({
   }
 
   function publish(mile: number, minute: number, minimumCents: number | null) {
+    const graceMinutes = parseWhole(form.grace)
+    const maxExtraMinutes = parseWhole(form.maxExtra)
     onPublishRates?.({
       perMileMicrocents: mile,
       perMinuteMicrocents: minute,
       minimumFareCents: minimumCents,
+      pickupGraceMinutes: graceMinutes ?? DEFAULT_FREE_PICKUP_WAIT_MINUTES,
+      maxExtraPickupWaitMinutes: maxExtraMinutes ?? DEFAULT_MAX_EXTRA_PICKUP_WAIT_MINUTES,
     })
   }
 
@@ -402,6 +414,22 @@ export function RateAssistant({
       <h1 id="rates-title">Rate assistant</h1>
       {vehicleLabel ? <p className="car">{vehicleLabel}</p> : null}
       <p className="lede">Suggested from your costs. You can use it, or type a different rate.</p>
+      <MinuteStepper
+        label="Free pickup grace, minutes"
+        value={form.grace}
+        min={0}
+        max={5}
+        help="Riders see this before they book. After it, waiting at the pickup is billed as Pickup wait at your per-minute rate. Default 2. The 5-minute no-show wait is separate and has no fee."
+        onChange={(grace) => patch({ grace })}
+      />
+      <MinuteStepper
+        label="Max extra wait a rider can buy, minutes"
+        value={form.maxExtra}
+        min={0}
+        max={20}
+        help="A rider can add 2, 5, or 10 minutes at your per-minute rate. 0 hides that button. Default 10. You do not approve each request."
+        onChange={(maxExtra) => patch({ maxExtra })}
+      />
       {suggestion ? (
         <p className="note">
           Suggested {formatRateMicrocents(suggestion.perMileMicrocents)} per mile and{' '}
@@ -606,12 +634,10 @@ export function RateAssistant({
         fee and the operator's insurance are on the operator line. This is not a base fee. The minimum stays off until
         you accept it. There is no minimum trip distance.
       </p>
-      <MoneyField
-        label="Free pickup wait, minutes"
-        value={form.freeWait}
-        onChange={(freeWait) => patch({ freeWait })}
-        help="Estimate: 5 minutes, the default free pickup wait. It is unpaid. How that wait is paid is still open. Change it if your operator set a different wait."
-      />
+      <p className="note">
+        The free pickup grace above is the unpaid time in this minimum. Minutes after it are the Pickup wait fare line,
+        so they are not in the minimum.
+      </p>
       <MoneyField
         label="Loading and unloading, minutes"
         value={form.loading}
@@ -783,6 +809,52 @@ function VehicleAccessFields({
         />
         Carries a folding wheelchair
       </label>
+    </div>
+  )
+}
+
+function MinuteStepper({
+  label,
+  value,
+  min,
+  max,
+  help,
+  onChange,
+}: {
+  label: string
+  value: string
+  min: number
+  max: number
+  help: string
+  onChange: (next: string) => void
+}) {
+  const parsed = Number(value)
+  const current = Number.isInteger(parsed) ? parsed : min
+  return (
+    <div>
+      <div className="wait-stepper" role="group" aria-label={label}>
+        <span>{label}</span>
+        <button
+          type="button"
+          aria-label={`Decrease ${label}`}
+          disabled={current <= min}
+          onClick={() => onChange(String(Math.max(min, current - 1)))}
+        >
+          −
+        </button>
+        <strong>
+          {current} min
+        </strong>
+        <button
+          type="button"
+          aria-label={`Increase ${label}`}
+          disabled={current >= max}
+          onClick={() => onChange(String(Math.min(max, current + 1)))}
+        >
+          +
+        </button>
+      </div>
+      <p className="note">{help}</p>
     </div>
   )
 }

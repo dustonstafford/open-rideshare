@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { locationSharing } from '../domain/locationSharing'
 import type { ActiveTrip } from '../data/types'
 import { OperatorCheckLabel } from './OperatorCheckLabel'
+import { PickupWaitPanel } from './PickupWaitPanel'
 import { Timeline } from './Timeline'
 
 export function TripCard({
@@ -27,12 +28,14 @@ export function TripCard({
   const [confirming, setConfirming] = useState(false)
   const share = locationSharing(trip.leg)
   const waiting = trip.leg === 'to-pickup'
+  const atPickup = waiting && trip.pickupWait
   return (
     <section className="sheet" aria-labelledby="trip-title">
-      <p className="eyebrow">{waiting ? 'Driver is on the way' : 'On the trip'}</p>
+      <p className="eyebrow">{atPickup ? 'At the pickup' : waiting ? 'Driver is on the way' : 'On the trip'}</p>
       <h1 id="trip-title">
         {trip.option.firstName} · {trip.option.make} {trip.option.model}
       </h1>
+      {trip.pickupWait && <PickupWaitPanel wait={trip.pickupWait} />}
       <p className="plate-row">
         <span className="plate" aria-label={`Plate ${trip.plate}`}>
           {trip.plate}

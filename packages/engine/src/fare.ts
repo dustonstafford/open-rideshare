@@ -31,6 +31,11 @@ export interface TripUsage {
   returnExtraSeconds: number
   /** Billed stop-wait seconds, already limited to the driver's max wait. */
   stopWaitSeconds: number
+  /**
+   * Billed pickup-wait seconds, already past the driver's free grace.
+   * Unknown at booking, so a quote leaves this at 0 and settlement does not cap it.
+   */
+  pickupWaitSeconds: number
 }
 
 export interface DriverFareRates {
@@ -120,6 +125,7 @@ function checkTrip(trip: TripUsage): void {
   assertNonNegativeInt(trip.returnExtraMilliMiles, 'returnExtraMilliMiles')
   assertNonNegativeInt(trip.returnExtraSeconds, 'returnExtraSeconds')
   assertNonNegativeInt(trip.stopWaitSeconds, 'stopWaitSeconds')
+  assertNonNegativeInt(trip.pickupWaitSeconds, 'pickupWaitSeconds')
 }
 
 const DRIVER_LINE_IDS = [
@@ -138,6 +144,8 @@ const DRIVER_LINE_IDS = [
  * Receipt lines are integer cents and sum to `totalCents`.
  * The high-demand adjustment is its own line and is entirely driver earnings.
  * A stop wait is the driver's per-minute rate. It is not an operator fee.
+ * Pickup wait is the same rate, for seconds already past the driver's free grace.
+ * It is not an operator fee. A quote does not include it, and settlement does not cap it.
  * Card processing and an optional operator margin are their own lines.
  */
 export function priceFare(input: FareInput): PricedFare {
@@ -182,13 +190,16 @@ export function priceFare(input: FareInput): PricedFare {
     usageCents(minuteChargeMicro(input.driver.perMinuteMicrocents, input.trip.stopWaitSeconds)),
     input.caps,
   )
+  const pickupWait = usageCents(
+    minuteChargeMicro(input.driver.perMinuteMicrocents, input.trip.pickupWaitSeconds),
+  )
   const returnMicro =
     mileChargeMicro(input.driver.perMileMicrocents, input.trip.returnExtraMilliMiles) +
     (input.returnChargesPerMinute
       ? minuteChargeMicro(input.driver.perMinuteMicrocents, input.trip.returnExtraSeconds)
       : 0n)
   const returnHold = cap('driver-return', usageCents(returnMicro), input.caps)
-  const usageSum = occupiedMile + occupiedMinute + pickup + stopWait + returnHold
+  const usageSum = occupiedMile + occupiedMinute + pickup + stopWait + pickupWait + returnHold
   const minimum = input.driver.minimumFareCents
   let minimumLift = minimum !== null && usageSum < minimum ? minimum - usageSum : 0
   minimumLift = cap('driver-minimum', minimumLift, input.caps)
@@ -202,7 +213,7 @@ export function priceFare(input: FareInput): PricedFare {
     throw new EngineError('BAD_RETURN', 'earned return cannot exceed the hold')
   }
 
-  const demandBase = occupiedMile + occupiedMinute + pickup + stopWait + minimumLift + earnedReturn
+  const demandBase = occupiedMile + occupiedMinute + pickup + stopWait + pickupWait + minimumLift + earnedReturn
   const demand = cap('driver-demand', applyPpm(demandBase, input.demandPremiumPpm), input.caps)
 
   const lines: ReceiptLine[] = []
@@ -213,6 +224,7 @@ export function priceFare(input: FareInput): PricedFare {
   add({ id: 'driver-occupied-minute', label: 'Time', side: 'driver', costType: null, cents: occupiedMinute })
   add({ id: 'driver-pickup', label: 'Pickup drive', side: 'driver', costType: null, cents: pickup })
   add({ id: 'driver-stop-wait', label: 'Stop wait', side: 'driver', costType: null, cents: stopWait })
+  add({ id: 'driver-pickup-wait', label: 'Pickup wait', side: 'driver', costType: null, cents: pickupWait })
   add({ id: 'driver-minimum', label: 'Minimum fare', side: 'driver', costType: null, cents: minimumLift })
   add({ id: 'driver-return', label: 'Return', side: 'driver', costType: null, cents: returnHold })
   add({
@@ -351,7 +363,10 @@ export function priceFare(input: FareInput): PricedFare {
 }
 
 export interface Quote extends PricedFare {
-  /** The booking total. Settlement of the fare cannot exceed this. Tips are extra. */
+  /**
+   * The booking total of the quoted lines. Those lines cannot exceed it.
+   * Pickup wait is measured after arrival and is not part of this cap. Tips are extra.
+   */
   maxCents: number
   driver: DriverFareRates
   trip: TripUsage
@@ -396,7 +411,7 @@ export interface SettleInput {
   measured: Pick<
     TripUsage,
     'occupiedMilliMiles' | 'occupiedSeconds' | 'pickupMilliMiles' | 'pickupSeconds'
-  > & { stopWaitSeconds?: number }
+  > & { stopWaitSeconds?: number; pickupWaitSeconds?: number }
   returnEarnedCents: number
   tipCents?: number
   cardFeeAppliesToTip?: boolean
@@ -419,6 +434,7 @@ export function settleFare(input: SettleInput): PricedFare {
     pickupMilliMiles: input.measured.pickupMilliMiles,
     pickupSeconds: input.measured.pickupSeconds,
     stopWaitSeconds: input.measured.stopWaitSeconds ?? input.quote.trip.stopWaitSeconds,
+    pickupWaitSeconds: input.measured.pickupWaitSeconds ?? input.quote.trip.pickupWaitSeconds,
   }
   return priceFare({
     driver: input.quote.driver,

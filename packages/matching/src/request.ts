@@ -29,6 +29,10 @@ export function normalizeRequest(request: RideRequest): NormalizedRequest {
   const minimumSeats = request.minimumSeats ?? 1
   whole(requestedWaitSeconds, 'requestedWaitSeconds')
   whole(stopWaitSeconds, 'stopWaitSeconds')
+  const scheduledPickupAtMs = request.scheduledPickupAtMs ?? null
+  if (scheduledPickupAtMs !== null && !Number.isSafeInteger(scheduledPickupAtMs)) {
+    throw new MatchingError('BAD_REQUEST', 'scheduledPickupAtMs must be an integer timestamp')
+  }
   whole(minimumSeats, 'minimumSeats')
   if (request.maxPickupSeconds !== null && request.maxPickupSeconds !== undefined) {
     whole(request.maxPickupSeconds, 'maxPickupSeconds')
@@ -50,5 +54,6 @@ export function normalizeRequest(request: RideRequest): NormalizedRequest {
     excludeAutonomous: request.excludeAutonomous ?? false,
     mode: request.mode,
     fallback: request.fallback ?? 'return_to_list',
+    scheduledPickupAtMs,
   }
 }

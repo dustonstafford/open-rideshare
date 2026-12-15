@@ -1,5 +1,10 @@
 import {
+  billablePickupWaitSeconds,
+  canBuyPickupWaitExtension,
   confirmStopChange,
+  isPickupWaitExtension,
+  pickupWaitClockStartMs,
+  pickupWaitExtensionCents,
   ratingState,
   scheduledRideReminder,
   settleCancellation,
@@ -135,7 +140,7 @@ export class MatchingSession {
   }
 
   getRide(rideId: string): RideView {
-    return toView(this.load(rideId))
+    return toView(this.load(rideId), this.settings.riderNoShowWaitSeconds)
   }
 
   /** Driver ids to notify during the standby window. The rider list does not include them. */
@@ -360,11 +365,64 @@ export class MatchingSession {
     return this.present(ride, events)
   }
 
+  /**
+   * The rider buys more time at the pin. The price shown is the per-minute rate
+   * times the minutes. The receipt later bills only the minutes actually waited.
+   * The driver's no-show point moves back by those minutes. There is no approval step.
+   */
+  extendPickupWait(rideId: string, addMinutes: number): StepResult {
+    const ride = this.load(rideId)
+    this.assertPhase(ride, ['arrived'], 'extend pickup wait')
+    if (!isPickupWaitExtension(addMinutes)) {
+      throw new MatchingError('BAD_REQUEST', 'extra wait must be 2, 5, or 10 minutes')
+    }
+    const now = this.now()
+    const start = this.pickupClockStart(ride)
+    if (start === null || now < start) {
+      throw new MatchingError('WAIT_OPEN', 'the pickup wait has not started')
+    }
+    const deadline = this.riderNoShowAtMs(ride)
+    if (deadline === null || now >= deadline) {
+      throw new MatchingError('WAIT_FINISHED', 'the pickup wait has ended')
+    }
+    if (
+      !canBuyPickupWaitExtension({
+        purchasedExtraSeconds: ride.purchasedExtraSeconds,
+        maxExtraSeconds: ride.maxExtraPickupWaitSeconds,
+        addMinutes,
+      })
+    ) {
+      throw new MatchingError('EXTRA_WAIT', 'that extra wait is past the maximum this driver allows')
+    }
+    const addedSeconds = addMinutes * 60
+    ride.purchasedExtraSeconds += addedSeconds
+    const driverId = ride.assignedDriverId
+    if (!driverId) throw new MatchingError('NO_DRIVER', 'no driver is assigned')
+    const driver = this.store.getDriver(driverId)
+    const quoteCents = pickupWaitExtensionCents(driver?.perMinuteMicrocents ?? 0, addMinutes)
+    const noShowAt = this.riderNoShowAtMs(ride)
+    if (noShowAt === null) throw new MatchingError('WAIT_OPEN', 'the pickup wait has not started')
+    const events: MatchingEvent[] = [
+      {
+        type: 'pickup_wait_extended',
+        rideId: ride.rideId,
+        driverId,
+        addedSeconds,
+        purchasedExtraSeconds: ride.purchasedExtraSeconds,
+        riderNoShowAtMs: noShowAt,
+        quoteCents,
+        atMs: now,
+      },
+    ]
+    return this.present(ride, events)
+  }
+
   noteLeftPickup(rideId: string): StepResult {
     const ride = this.load(rideId)
     this.assertPhase(ride, ['arrived'], 'leave pickup')
     const now = this.now()
-    if (ride.arrivedAtMs === null || now >= ride.arrivedAtMs + this.settings.riderNoShowWaitSeconds * 1000) {
+    const deadline = this.riderNoShowAtMs(ride)
+    if (deadline !== null && now >= deadline) {
       throw new MatchingError('WAIT_FINISHED', 'the free wait has ended')
     }
     ride.leftPickup = true
@@ -375,9 +433,11 @@ export class MatchingSession {
     const ride = this.load(rideId)
     this.assertPhase(ride, ['arrived'], 'rider no-show')
     const now = this.now()
-    if (ride.arrivedAtMs === null || now < ride.arrivedAtMs + this.settings.riderNoShowWaitSeconds * 1000) {
+    const deadline = this.riderNoShowAtMs(ride)
+    if (deadline === null || now < deadline) {
       throw new MatchingError('WAIT_OPEN', 'the free wait has not ended')
     }
+    ride.pickupWaitSeconds = 0
     const events: MatchingEvent[] = []
     const voided = ride.leftPickup
     const settlement = this.settle(ride, voided ? 'rider_no_show_driver_left' : 'rider_no_show', false, 0)
@@ -404,6 +464,15 @@ export class MatchingSession {
     this.assertPhase(ride, ['arrived'], 'start trip')
     const now = this.now()
     this.enter(ride, 'in_trip', now)
+    if (ride.arrivedAtMs !== null) {
+      ride.pickupWaitSeconds = billablePickupWaitSeconds({
+        arrivedAtMs: ride.arrivedAtMs,
+        endedAtMs: now,
+        scheduledPickupAtMs: ride.request.scheduledPickupAtMs,
+        graceSeconds: ride.pickupGraceSeconds,
+        noShow: false,
+      })
+    }
     const driverId = ride.assignedDriverId
     if (driverId) {
       const driver = this.store.getDriver(driverId)
@@ -635,6 +704,10 @@ export class MatchingSession {
     ride.fleetTrack = 'none'
     ride.locked = lockFare(offer)
     ride.bookedAtMs = now
+    ride.pickupGraceSeconds = driver.pickupGraceSeconds
+    ride.maxExtraPickupWaitSeconds = driver.maxExtraPickupWaitSeconds
+    ride.purchasedExtraSeconds = 0
+    ride.pickupWaitSeconds = 0
     ride.graceEndsAtMs = now + this.settings.declineGraceSeconds * 1000
     ride.acceptedAtMs = null
     ride.noShowClockStartedAtMs = null
@@ -1032,6 +1105,8 @@ export class MatchingSession {
     ride.noShowClockStartedAtMs = null
     ride.startedTowardPickup = false
     ride.engagedOpen = false
+    ride.purchasedExtraSeconds = 0
+    ride.pickupWaitSeconds = 0
     ride.pendingConfirmDriverId = null
   }
 
@@ -1072,10 +1147,24 @@ export class MatchingSession {
     return ride
   }
 
+  private pickupClockStart(ride: RideRecord): number | null {
+    if (ride.arrivedAtMs === null) return null
+    return pickupWaitClockStartMs({
+      arrivedAtMs: ride.arrivedAtMs,
+      scheduledPickupAtMs: ride.request.scheduledPickupAtMs,
+    })
+  }
+
+  private riderNoShowAtMs(ride: RideRecord): number | null {
+    const start = this.pickupClockStart(ride)
+    if (start === null) return null
+    return start + (this.settings.riderNoShowWaitSeconds + ride.purchasedExtraSeconds) * 1000
+  }
+
   private present(ride: RideRecord, events: MatchingEvent[]): StepResult {
     this.store.saveRide(ride)
     return {
-      ride: toView(ride),
+      ride: toView(ride, this.settings.riderNoShowWaitSeconds),
       events: events.map((event) => ({ ...event })),
     }
   }
@@ -1123,6 +1212,10 @@ function emptyRide(
     acceptedAtMs: null,
     arrivedAtMs: null,
     noShowClockStartedAtMs: null,
+    pickupGraceSeconds: 0,
+    maxExtraPickupWaitSeconds: 0,
+    purchasedExtraSeconds: 0,
+    pickupWaitSeconds: 0,
     locked: null,
     settlement: null,
     standbyNoticeCount: 0,
@@ -1141,7 +1234,16 @@ function emptyRide(
   }
 }
 
-function toView(ride: RideRecord): RideView {
+function toView(ride: RideRecord, riderNoShowWaitSeconds: number): RideView {
+  const clockStart =
+    ride.arrivedAtMs === null
+      ? null
+      : pickupWaitClockStartMs({
+          arrivedAtMs: ride.arrivedAtMs,
+          scheduledPickupAtMs: ride.request.scheduledPickupAtMs,
+        })
+  const noShowAt =
+    clockStart === null ? null : clockStart + (riderNoShowWaitSeconds + ride.purchasedExtraSeconds) * 1000
   return {
     rideId: ride.rideId,
     operatorId: ride.operatorId,
@@ -1168,5 +1270,11 @@ function toView(ride: RideRecord): RideView {
     pendingStopTotalCents: ride.pendingStop?.totalCents ?? null,
     rebookOffered: ride.rebookOffered,
     mutualProposal: ride.mutualProposal,
+    pickupGraceSeconds: ride.pickupGraceSeconds,
+    maxExtraPickupWaitSeconds: ride.maxExtraPickupWaitSeconds,
+    purchasedExtraSeconds: ride.purchasedExtraSeconds,
+    pickupWaitSeconds: ride.pickupWaitSeconds,
+    pickupWaitClockStartMs: clockStart,
+    riderNoShowAtMs: noShowAt,
   }
 }

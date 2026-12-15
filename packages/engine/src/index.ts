@@ -123,6 +123,25 @@ export type {
   VerificationStatus,
 } from './cost.js'
 export { priceFare, quoteFare, settleFare, settlementSplit } from './fare.js'
+export {
+  DEFAULT_MAX_EXTRA_PICKUP_WAIT_MINUTES,
+  DEFAULT_PICKUP_GRACE_MINUTES,
+  MAX_MAX_EXTRA_PICKUP_WAIT_MINUTES,
+  MAX_PICKUP_GRACE_MINUTES,
+  MIN_MAX_EXTRA_PICKUP_WAIT_MINUTES,
+  MIN_PICKUP_GRACE_MINUTES,
+  PICKUP_WAIT_EXTENSION_MINUTES,
+  assertMaxExtraPickupWaitMinutes,
+  assertMaxExtraPickupWaitSeconds,
+  assertPickupGraceMinutes,
+  assertPickupGraceSeconds,
+  billablePickupWaitSeconds,
+  canBuyPickupWaitExtension,
+  isPickupWaitExtension,
+  pickupWaitClockStartMs,
+  pickupWaitExtensionCents,
+} from './pickup-wait.js'
+export type { BillablePickupWaitInput, PickupWaitExtensionMinutes } from './pickup-wait.js'
 export type {
   CardFee,
   DriverFareRates,

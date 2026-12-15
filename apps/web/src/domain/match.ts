@@ -25,6 +25,8 @@ export interface RideOption {
   pickupAt: string
   rideMinutes: number
   dropoffAt: string
+  /** Free minutes at the pickup before Pickup wait is billed. Riders see this before booking. */
+  pickupGraceMinutes: number
   /** Kept on the option so a region label can read it. The us-ca list does not render it. */
   operatorChecks: OperatorChecks
 }
@@ -88,6 +90,7 @@ const VIEW_KEYS = [
   'pickupAt',
   'rideMinutes',
   'dropoffAt',
+  'pickupGraceMinutes',
   'operatorChecks',
 ] as const
 
@@ -109,6 +112,7 @@ export function toRideOption(candidate: RideCandidate): RideOption {
     pickupAt: candidate.pickupAt,
     rideMinutes: candidate.rideMinutes,
     dropoffAt: candidate.dropoffAt,
+    pickupGraceMinutes: candidate.pickupGraceMinutes,
     operatorChecks: candidate.operatorChecks,
   }
 }

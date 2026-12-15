@@ -17,7 +17,8 @@ function fillSample() {
 describe('rate assistant', () => {
   it('starts empty, leaves the minimum off, and does not offer a trip-length refusal or a base fee', () => {
     render(<RateAssistant demo onBack={() => undefined} />)
-    expect(screen.getByLabelText('Free pickup wait, minutes')).toHaveValue('5')
+    expect(screen.getByRole('group', { name: 'Free pickup grace, minutes' })).toHaveTextContent('2 min')
+    expect(screen.getByRole('group', { name: 'Max extra wait a rider can buy, minutes' })).toHaveTextContent('10 min')
     expect(screen.getByLabelText('Loading and unloading, minutes')).toHaveValue('2')
     expect(screen.getByLabelText('Turnaround after drop-off, minutes')).toHaveValue('2')
     expect(screen.getByRole('checkbox', { name: 'Also spread per-ride time into my rates' })).not.toBeChecked()
@@ -34,11 +35,11 @@ describe('rate assistant', () => {
     render(<RateAssistant demo onBack={() => undefined} />)
     fillSample()
     expect(screen.getByText(/Suggested \$0\.450 per mile and \$0\.418 per minute/)).toBeInTheDocument()
-    expect(screen.getByText(/Suggested minimum \$4\.50/)).toBeInTheDocument()
+    expect(screen.getByText(/Suggested minimum \$3\.25/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Use suggestion' }))
     expect(screen.getByText(/Minimum fare is off/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Use this minimum' }))
-    expect(screen.getByText(/Minimum fare \$4\.50/)).toBeInTheDocument()
+    expect(screen.getByText(/Minimum fare \$3\.25/)).toBeInTheDocument()
   })
 
   it('leaves per-ride minutes out of the minimum when they are spread into the rate', () => {
@@ -49,7 +50,7 @@ describe('rate assistant', () => {
     expect(screen.getAllByText(/does not pay them twice/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Per-ride time, spread into the rate/)).toBeInTheDocument()
     expect(screen.getByText(/Suggested minimum \$0\.75/)).toBeInTheDocument()
-    expect(screen.queryByText(/Suggested minimum \$4\.50/)).toBeNull()
+    expect(screen.queryByText(/Suggested minimum \$3\.25/)).toBeNull()
   })
 
   it('computes an electric cost per mile and hides a small area sample', () => {

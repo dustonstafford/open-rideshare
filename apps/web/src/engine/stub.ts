@@ -7,6 +7,7 @@
 
 import type { AreaRateAggregate } from '../../../../packages/engine/src/rates'
 
+export { DEFAULT_MAX_EXTRA_PICKUP_WAIT_MINUTES } from '../../../../packages/engine/src/pickup-wait'
 export {
   AREA_RATE_MINIMUM_SAMPLE,
   DEFAULT_FREE_PICKUP_WAIT_MINUTES,

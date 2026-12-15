@@ -21,7 +21,7 @@ When the module is on, the floors stay manual so the operator can set them high 
 Zero top-up checklist, inside the driver wage module:
 
 1. Set the per-minute floor at or above 120 percent of the highest applicable minimum wage inside the pickup area, per engaged minute. Set the per-mile floor at or above the current per-engaged-mile rate. For 2026, $21.30 an hour in the City of San Diego is $0.355 a minute, and $20.28 an hour statewide is $0.338 a minute. The per-engaged-mile rate is $0.37. If no pickup area is set, use the highest applicable wage of the places where pickups happen. The operator enters these amounts.
-2. Bill all engaged time at no less than the floor. That includes the drive to the pickup and the free pickup wait. If the wait stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. How the wait is paid is still open. See [question 25](../OPEN_QUESTIONS.md).
+2. Bill all engaged time at no less than the floor. That includes the drive to the pickup and the unpaid pickup grace. Minutes after the grace are a rider-paid Pickup wait line. Those billed minutes are not added again into the operator's engaged-minute scopes. If the grace stays unpaid, the per-minute floor on the other engaged time has to cover those minutes. How that unpaid time is handled is [question 49](../OPEN_QUESTIONS.md). The billed wait itself is decided in [question 25](../OPEN_QUESTIONS.md).
 3. Keep cost pass-throughs on the operator line. They are not taken from the driver line. There is no driver subscription and no sign-up fee. A charge taken from the driver line would still reduce net earnings under the conservative reading, and the floors would have to be raised by that amount. The design has no such charge.
 
 An optional warning when a floor is below the checklist amounts the operator entered does not block saving and does not change the floor. This is not legal advice.
@@ -212,7 +212,7 @@ The IRS business standard mileage rate is shown on the screen and is not used in
 
 The suggested minimum uses only per-ride costs that are not already billed.
 
-1. Free pickup wait, in minutes. Unpaid. The editable default is 5, the operator's default free wait before a rider no-show. It is labeled an estimate. [Question 25](../OPEN_QUESTIONS.md) stays open. This does not add a wait line and does not decide that question.
+1. Free pickup grace, in minutes. Unpaid. The driver's own setting. The default is 2, and the range is 0 to 5. Minutes after it are the Pickup wait line and are not in this minimum. [Question 25](../OPEN_QUESTIONS.md) is decided.
 2. Loading and unloading minutes that the route time does not include. The editable default is 2. That is a planning estimate, not a measurement.
 3. Turnaround minutes after a drop-off: pulling over, finishing up, and getting ready for the next request. The editable default is 2. That is a planning estimate, not a measurement.
 4. Cleaning and supplies per ride. The driver can type it per ride, or type a monthly amount that is divided by the rides they expect. That monthly amount is not also added to the washes line.

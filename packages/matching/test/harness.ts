@@ -51,6 +51,8 @@ export function humanDriver(driverId: string, patch: Partial<DriverRecord> = {})
     cleaningCapCents: 4000,
     acceptsStops: true,
     maxStopWaitSeconds: 10 * 60,
+    pickupGraceSeconds: 2 * 60,
+    maxExtraPickupWaitSeconds: 10 * 60,
     rating: { reviewCount: 12, averageMilliStars: 4700 },
     minimumRiderRatingMilliStars: null,
     includeNewRiders: true,

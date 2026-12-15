@@ -41,6 +41,7 @@ const trip = {
   returnExtraMilliMiles: 0,
   returnExtraSeconds: 0,
   stopWaitSeconds: 0,
+  pickupWaitSeconds: 0,
 }
 
 class ManualClock implements Clock {
@@ -421,5 +422,40 @@ describe('rider list and Proposition 22', () => {
     expect(ridesForProposition22([human, autonomous])).toEqual([human])
     expect(proposition22Comparison({ moduleEnabled: false, rides: [human, autonomous], ...floors })).toBeNull()
     expect(wageComparison({ moduleEnabled: false, rides: [human], ...floors })).toBeNull()
+  })
+
+  it('lets a fleet set its own pickup grace and a max extra wait of zero', () => {
+    const { server, created } = readyFleet('none')
+    server.approveFleet(created.fleet.id)
+    const vehicle = server.registerVehicle(created.fleet.id, {
+      name: 'S4',
+      make: 'Northline',
+      model: 'S4',
+      seats: 4,
+      wheelchairAccessible: false,
+      petPolicy: 'no_pets',
+      petFeeCents: 0,
+      cleaningCapCents: null,
+      serviceArea: area,
+    })
+    expect(vehicle.pickupGraceMinutes).toBe(2)
+    expect(vehicle.maxExtraPickupWaitMinutes).toBe(10)
+    const published = server.setRates(created.fleet.id, vehicle.id, {
+      perMileMicrocents: 80_000_000,
+      perMinuteMicrocents: 20_000_000,
+      minimumFareCents: null,
+      pickupGraceMinutes: 0,
+      maxExtraPickupWaitMinutes: 0,
+    })
+    expect(published.pickupGraceMinutes).toBe(0)
+    expect(published.maxExtraPickupWaitMinutes).toBe(0)
+    expect(() =>
+      server.setRates(created.fleet.id, vehicle.id, {
+        perMileMicrocents: 80_000_000,
+        perMinuteMicrocents: 20_000_000,
+        minimumFareCents: null,
+        pickupGraceMinutes: 6,
+      }),
+    ).toThrow(/0 to 5/)
   })
 })

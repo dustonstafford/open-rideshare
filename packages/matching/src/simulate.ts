@@ -63,6 +63,8 @@ function driverAt(index: number, observedAtMs: number): DriverRecord {
     cleaningCapCents: null,
     acceptsStops: false,
     maxStopWaitSeconds: null,
+    pickupGraceSeconds: 2 * 60,
+    maxExtraPickupWaitSeconds: 10 * 60,
     rating:
       index === 3
         ? { reviewCount: 1, averageMilliStars: null }

@@ -8,10 +8,11 @@ import { sampleEarnings, sampleHotspots, sampleRequests } from '../driver/sample
 import type { DriverRatesRecord, EarningRecord } from '../data/records'
 import type { VehicleAccess } from '../domain/vehicle'
 import { demoMode } from '../demo/preview'
+import { PickupWaitPanel } from './PickupWaitPanel'
 import { PrimaryButton } from './PrimaryButton'
 import { RateAssistant } from './RateAssistant'
 
-export type DriverView = 'home' | 'offer' | 'navigate' | 'trip' | 'earnings' | 'rates' | 'hotspots'
+export type DriverView = 'home' | 'offer' | 'navigate' | 'arrived' | 'trip' | 'earnings' | 'rates' | 'hotspots'
 
 const ratingChoices: { value: number | null; label: string }[] = [
   { value: null, label: 'Any' },
@@ -62,7 +63,7 @@ export function DriverDesk({
     maxWaitMinutes: acceptStops ? 15 : 10,
   }))
   const [accepted, setAccepted] = useState<RiderRequest | null>(
-    initialView === 'navigate' || initialView === 'trip' ? sampleRequests[0] ?? null : null,
+    initialView === 'navigate' || initialView === 'arrived' || initialView === 'trip' ? sampleRequests[0] ?? null : null,
   )
   const [earned, setEarned] = useState(earnings ?? sampleEarnings)
   useEffect(() => {
@@ -125,6 +126,25 @@ export function DriverDesk({
           onStart={() => setView('trip')}
           onBack={() => setView('home')}
         />
+      )}
+      {view === 'arrived' && accepted && (
+        <section className="sheet" aria-labelledby="driver-arrived-title">
+          <p className="eyebrow">At the pickup</p>
+          <h1 id="driver-arrived-title">{accepted.riderName}</h1>
+          <PickupWaitPanel
+            wait={{
+              graceSeconds: 120,
+              elapsedSeconds: 72,
+              perMinuteMicrocents: 40_000_000,
+              maxExtraMinutes: 10,
+              purchasedExtraMinutes: 5,
+              riderNoShowWaitSeconds: 300,
+              role: 'driver',
+              notice: 'Rider added 5 minutes. You can mark a no-show at 4:22 PM.',
+            }}
+          />
+          <p className="lede">{accepted.pickupLabel}</p>
+        </section>
       )}
       {view === 'trip' && accepted && (
         <section className="sheet" aria-labelledby="driver-trip-title">

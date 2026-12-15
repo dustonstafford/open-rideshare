@@ -33,6 +33,21 @@ export interface ActiveTrip {
   dropoffPoint: LngLat
   pickupLabel: string
   dropoffLabel: string
+  /** Present once the driver is at the pickup pin and the wait clock is running. */
+  pickupWait?: PickupWaitView
+}
+
+/** What the rider and the driver see while waiting at the pickup pin. */
+export interface PickupWaitView {
+  graceSeconds: number
+  elapsedSeconds: number
+  perMinuteMicrocents: number
+  maxExtraMinutes: number
+  purchasedExtraMinutes: number
+  riderNoShowWaitSeconds: number
+  role: 'rider' | 'driver'
+  notice?: string | null
+  sheetOpen?: boolean
 }
 
 export interface HistoryItem {

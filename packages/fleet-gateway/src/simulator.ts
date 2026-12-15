@@ -42,6 +42,7 @@ export const SAMPLE_TRIP: TripUsage = {
   returnExtraMilliMiles: 0,
   returnExtraSeconds: 0,
   stopWaitSeconds: 0,
+  pickupWaitSeconds: 0,
 }
 
 const INSIDE = { lng: -122.4, lat: 37.78 }

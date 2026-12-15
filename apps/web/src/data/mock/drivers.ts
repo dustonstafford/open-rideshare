@@ -10,6 +10,8 @@ export interface DriverRecord {
   plate: string
   perMileCents: number
   perMinuteCents: number
+  /** Free minutes at pickup. Default 2 when omitted. 0 to 5. */
+  pickupGraceMinutes?: number
   /** Included in the total. The booking list does not break it out. */
   highDemandCents: number
   lng: number

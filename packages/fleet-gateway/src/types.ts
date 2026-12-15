@@ -14,6 +14,12 @@ export type TripPhase = 'accepted' | 'en_route' | 'arrived' | 'in_trip' | 'compl
 
 export type TripStatusPush = 'en_route' | 'arrived' | 'in_trip' | 'completed' | 'vehicle_fault' | 'remote_assist'
 
+/** Published fares plus the fleet's pickup-wait settings. Omitted wait fields keep the vehicle's current values. */
+export interface FleetRateInput extends DriverFareRates {
+  pickupGraceMinutes?: number
+  maxExtraPickupWaitMinutes?: number
+}
+
 export type ClaimKind = 'cleaning' | 'damage'
 
 export interface LngLat {
@@ -70,6 +76,10 @@ export interface VehicleRecord {
   cleaningCapCents: number | null
   serviceArea: ServiceAreaPolygon
   rates: DriverFareRates | null
+  /** Free pickup grace in whole minutes, 0 to 5. Default 2. */
+  pickupGraceMinutes: number
+  /** Extra pickup wait a rider can buy, in whole minutes, 0 to 20. Default 10. Zero is allowed. */
+  maxExtraPickupWaitMinutes: number
   online: boolean
   busy: boolean
   location: (LngLat & { at: string }) | null

@@ -30,7 +30,10 @@ export type DemoScreen =
   | 'driver-trip'
   | 'driver-earnings'
   | 'driver-rates'
+  | 'driver-arrived'
   | 'driver-hotspots'
+  | 'pickup-wait'
+  | 'pickup-extend'
   | 'stops'
   | 'schedule'
   | 'schedule-due'
@@ -79,7 +82,10 @@ const screens = new Set<DemoScreen>([
   'driver-trip',
   'driver-earnings',
   'driver-rates',
+  'driver-arrived',
   'driver-hotspots',
+  'pickup-wait',
+  'pickup-extend',
   'stops',
   'schedule',
   'schedule-due',

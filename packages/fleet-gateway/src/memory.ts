@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto'
 import {
   EngineError,
+  assertMaxExtraPickupWaitMinutes,
+  assertPickupGraceMinutes,
   checkPublishedRates,
   quoteFare,
   type CardFee,
-  type DriverFareRates,
   type RateBounds,
   type RateLine,
   type TripUsage,
@@ -20,6 +21,7 @@ import type {
   ClaimKind,
   ClaimRecord,
   Clock,
+  FleetRateInput,
   FleetRecord,
   FleetStatus,
   LngLat,
@@ -319,6 +321,8 @@ export class InMemoryFleetGateway implements FleetGateway {
     const vehicle = this.requireVehicle(fleetId, vehicleId)
     const next = this.buildVehicle(fleetId, input, vehicle.id)
     next.rates = vehicle.rates
+    next.pickupGraceMinutes = vehicle.pickupGraceMinutes
+    next.maxExtraPickupWaitMinutes = vehicle.maxExtraPickupWaitMinutes
     next.online = vehicle.online
     next.busy = vehicle.busy
     next.location = vehicle.location && pointInPolygon(vehicle.location, next.serviceArea) ? vehicle.location : null
@@ -328,11 +332,29 @@ export class InMemoryFleetGateway implements FleetGateway {
     return clone(next)
   }
 
-  setRates(fleetId: string, vehicleId: string, rates: DriverFareRates): VehicleRecord {
+  setRates(fleetId: string, vehicleId: string, rates: FleetRateInput): VehicleRecord {
     const vehicle = this.requireVehicle(fleetId, vehicleId)
     const check = checkPublishedRates(rates, this.bounds)
     if (!check.ok) {
       throw new FleetGatewayError('RATES_REJECTED', check.reasons.join(' '), 422)
+    }
+    if (rates.pickupGraceMinutes !== undefined) {
+      try {
+        assertPickupGraceMinutes(rates.pickupGraceMinutes)
+      } catch (error) {
+        const message = error instanceof EngineError ? error.message : 'pickup grace is not valid'
+        throw new FleetGatewayError('RATES_REJECTED', message, 422)
+      }
+      vehicle.pickupGraceMinutes = rates.pickupGraceMinutes
+    }
+    if (rates.maxExtraPickupWaitMinutes !== undefined) {
+      try {
+        assertMaxExtraPickupWaitMinutes(rates.maxExtraPickupWaitMinutes)
+      } catch (error) {
+        const message = error instanceof EngineError ? error.message : 'max extra pickup wait is not valid'
+        throw new FleetGatewayError('RATES_REJECTED', message, 422)
+      }
+      vehicle.maxExtraPickupWaitMinutes = rates.maxExtraPickupWaitMinutes
     }
     vehicle.rates = {
       perMileMicrocents: rates.perMileMicrocents,
@@ -781,6 +803,8 @@ export class InMemoryFleetGateway implements FleetGateway {
       cleaningCapCents,
       serviceArea: clone(input.serviceArea),
       rates: null,
+      pickupGraceMinutes: 2,
+      maxExtraPickupWaitMinutes: 10,
       online: false,
       busy: false,
       location: null,

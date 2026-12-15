@@ -28,6 +28,7 @@ export function trip(partial: Partial<TripUsage> = {}): TripUsage {
     returnExtraMilliMiles: 0,
     returnExtraSeconds: 0,
     stopWaitSeconds: 0,
+    pickupWaitSeconds: 0,
     ...partial,
   }
 }

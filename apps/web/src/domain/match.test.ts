@@ -23,6 +23,7 @@ function candidate(
     pickupAt: '2026-12-08T23:00:00.000Z',
     rideMinutes: 12,
     dropoffAt: '2026-12-08T23:12:00.000Z',
+    pickupGraceMinutes: 2,
     wheelchairAccessible: false,
     wavVerified: false,
     carriesFoldingWheelchair: true,

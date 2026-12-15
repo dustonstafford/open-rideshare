@@ -265,7 +265,7 @@ describe('minimum fare', () => {
     expect(suggestion.minimumFare.spreadIntoRates).toBe(false)
     expect(suggestion.breakdown.find((line) => line.code === 'per-ride-spread')).toBeUndefined()
     expect(suggestion.minimumFare.lines.map((line) => line.label)).toEqual([
-      'Free pickup wait',
+      'Free pickup grace',
       'Loading and unloading',
       'Turnaround after drop-off',
       'Cleaning and supplies',
@@ -279,13 +279,13 @@ describe('minimum fare', () => {
       base({
         desiredProfitCentsPerHour: 3600,
         selfEmploymentTaxPpm: 0,
-        freePickupWaitMinutes: 10,
+        freePickupWaitMinutes: 5,
         loadingMinutes: 0,
         turnaroundMinutes: 0,
       }),
     )
     expect(suggestion.allInPerMinuteMicrocents).toBe(60_000_000)
-    expect(suggestion.minimumFare.cents).toBe(600)
+    expect(suggestion.minimumFare.cents).toBe(300)
     expect(suggestion.minimumFare.roundUpMicrocents).toBe(0)
   })
 
@@ -308,7 +308,7 @@ describe('minimum fare', () => {
       base({
         desiredProfitCentsPerHour: 3600,
         selfEmploymentTaxPpm: 0,
-        freePickupWaitMinutes: 10,
+        freePickupWaitMinutes: 5,
         loadingMinutes: 0,
         turnaroundMinutes: 0,
         cleaningCentsPerRide: 25,
@@ -321,7 +321,7 @@ describe('minimum fare', () => {
       base({
         desiredProfitCentsPerHour: 3600,
         selfEmploymentTaxPpm: 0,
-        freePickupWaitMinutes: 10,
+        freePickupWaitMinutes: 5,
         loadingMinutes: 0,
         turnaroundMinutes: 0,
         cleaningCentsPerRide: 25,
@@ -331,17 +331,17 @@ describe('minimum fare', () => {
       }),
     )
     expect(off.perMinuteMicrocents).toBe(60_000_000)
-    expect(off.minimumFare.minutesInMinimum).toBe(10)
-    expect(off.minimumFare.timeMicrocents).toBe(600_000_000)
-    expect(off.minimumFare.cents).toBe(625)
-    expect(on.perMinuteMicrocents).toBe(70_000_000)
+    expect(off.minimumFare.minutesInMinimum).toBe(5)
+    expect(off.minimumFare.timeMicrocents).toBe(300_000_000)
+    expect(off.minimumFare.cents).toBe(325)
+    expect(on.perMinuteMicrocents).toBe(65_000_000)
     expect(on.minimumFare.minutesInMinimum).toBe(0)
     expect(on.minimumFare.timeMicrocents).toBe(0)
     expect(on.minimumFare.cashCents).toBe(25)
     expect(on.minimumFare.cents).toBe(25)
-    expect(on.breakdown.find((line) => line.code === 'per-ride-spread')?.perMinuteMicrocents).toBe(10_000_000)
-    const recovered = minuteChargeMicro(10_000_000, 100 * 3600)
-    const monthOfMinutes = BigInt(off.allInPerMinuteMicrocents) * 10n * 100n
+    expect(on.breakdown.find((line) => line.code === 'per-ride-spread')?.perMinuteMicrocents).toBe(5_000_000)
+    const recovered = minuteChargeMicro(5_000_000, 100 * 3600)
+    const monthOfMinutes = BigInt(off.allInPerMinuteMicrocents) * 5n * 100n
     expect(recovered).toBe(monthOfMinutes)
     expect(on.minimumFare.timeMicrocents).toBe(0)
   })
@@ -358,6 +358,24 @@ describe('minimum fare', () => {
         }),
       ),
     ).toThrow(/rides you expect/)
+  })
+
+  it('uses the driver grace in the minimum and refuses a grace outside 0 to 5', () => {
+    const suggestion = suggestDriverRates(
+      base({
+        desiredProfitCentsPerHour: 3600,
+        selfEmploymentTaxPpm: 0,
+        freePickupWaitMinutes: 2,
+        loadingMinutes: 2,
+        turnaroundMinutes: 2,
+      }),
+    )
+    expect(suggestion.minimumFare.perRideMinutes).toBe(6)
+    expect(suggestion.minimumFare.minutesInMinimum).toBe(6)
+    expect(suggestion.minimumFare.lines.map((line) => line.code)).not.toContain('driver-pickup-wait')
+    expect(suggestion.minimumFare.lines.find((line) => line.code === 'pickup-grace')?.detail).toMatch(/Pickup wait/)
+    expect(() => suggestDriverRates(base({ freePickupWaitMinutes: 6 }))).toThrow(/0 to 5/)
+    expect(() => suggestDriverRates(base({ freePickupWaitMinutes: -1 }))).toThrow(/0 to 5/)
   })
 
   it('uses the documented minute estimates when the driver leaves them unset', () => {

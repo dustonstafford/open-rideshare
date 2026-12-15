@@ -2,7 +2,7 @@
 
 A rider uses each operator's own white-label app. That is the decision in [question 77](../OPEN_QUESTIONS.md). Many local services are how prices stay low. A rider who wants another operator installs that operator's app. There is no shared account and no shared dispatch. This note is not legal advice.
 
-How far the software itself is peer-to-peer is a different question. That is [open question 2](../OPEN_QUESTIONS.md).
+Each operator runs its own server. That is decided in [question 2](../OPEN_QUESTIONS.md).
 
 ## Rejected options
 

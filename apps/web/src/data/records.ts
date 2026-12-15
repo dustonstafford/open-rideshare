@@ -61,6 +61,10 @@ export interface DriverRatesRecord {
   perMileMicrocents: number
   perMinuteMicrocents: number
   minimumFareCents: number | null
+  /** Free minutes at pickup before Pickup wait is billed. 0 to 5. Default 2. */
+  pickupGraceMinutes?: number
+  /** Extra minutes a rider may buy. 0 hides the button. 0 to 20. Default 10. */
+  maxExtraPickupWaitMinutes?: number
 }
 
 export interface EarningRecord {

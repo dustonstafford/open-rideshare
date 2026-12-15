@@ -591,6 +591,16 @@ components:
           type: integer
           minimum: 0
           nullable: true
+        pickupGraceMinutes:
+          type: integer
+          minimum: 0
+          maximum: 5
+          description: Free minutes at the pickup before Pickup wait is billed. Default 2 when omitted.
+        maxExtraPickupWaitMinutes:
+          type: integer
+          minimum: 0
+          maximum: 20
+          description: Extra minutes a rider can buy. Default 10 when omitted. Zero hides the rider button.
     VehicleInput:
       type: object
       required: [name, make, model, seats, wheelchairAccessible, petPolicy, serviceArea]

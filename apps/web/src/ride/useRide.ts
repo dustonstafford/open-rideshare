@@ -517,6 +517,18 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
   if (!top) return state
   const trip = await service.book(top, now)
   const active = screen === 'ontrip' ? await service.enterCar(trip.id) : trip
+  if (screen === 'pickup-wait' || screen === 'pickup-extend') {
+    active.pickupWait = {
+      graceSeconds: 120,
+      elapsedSeconds: 72,
+      perMinuteMicrocents: 40_000_000,
+      maxExtraMinutes: 10,
+      purchasedExtraMinutes: 0,
+      riderNoShowWaitSeconds: 300,
+      role: 'rider',
+      sheetOpen: screen === 'pickup-extend',
+    }
+  }
   state.phase = 'booked'
   state.trip = active
   state.driverPoint = active.driver

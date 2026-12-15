@@ -1,4 +1,5 @@
 import { EngineError } from './errors.js'
+import { assertPickupGraceMinutes } from './pickup-wait.js'
 import {
   assertInt,
   assertNonNegativeInt,
@@ -30,10 +31,12 @@ export const AREA_RATE_MINIMUM_SAMPLE = 10
 export const MINIMUM_FARE_STEP_CENTS = 25
 
 /**
- * Starting point for the free pickup wait, which is unpaid today.
- * This is the operator's default wait, not a measurement. Question 25 is open.
+ * Unpaid minutes at the pickup that the suggested minimum may cover.
+ * This is the driver's free pickup grace, default 2, from 0 to 5.
+ * It is not the operator's 5-minute rider no-show wait.
+ * Minutes after the grace are billed as Pickup wait and are not in the minimum.
  */
-export const DEFAULT_FREE_PICKUP_WAIT_MINUTES = 5
+export const DEFAULT_FREE_PICKUP_WAIT_MINUTES = 2
 
 /** Planning estimate. Not measured. The driver can change it. */
 export const DEFAULT_LOADING_MINUTES = 2
@@ -160,7 +163,11 @@ export interface RateAssistantInput extends RateBounds {
   selfEmploymentTaxPpm?: number
   /** The driver types this. Default 0. The assistant does not estimate it. */
   incomeTaxPpm?: number
-  /** Default {@link DEFAULT_FREE_PICKUP_WAIT_MINUTES}. Whole minutes. */
+  /**
+   * The driver's free pickup grace, in whole minutes from 0 to 5.
+   * Default {@link DEFAULT_FREE_PICKUP_WAIT_MINUTES}.
+   * These unpaid minutes can sit in the minimum. Billed pickup wait is not included.
+   */
   freePickupWaitMinutes?: number
   /** Default {@link DEFAULT_LOADING_MINUTES}. Whole minutes. */
   loadingMinutes?: number
@@ -544,7 +551,7 @@ export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
   const freeWait = input.freePickupWaitMinutes ?? DEFAULT_FREE_PICKUP_WAIT_MINUTES
   const loading = input.loadingMinutes ?? DEFAULT_LOADING_MINUTES
   const turnaround = input.turnaroundMinutes ?? DEFAULT_TURNAROUND_MINUTES
-  assertNonNegativeInt(freeWait, 'freePickupWaitMinutes')
+  assertPickupGraceMinutes(freeWait)
   assertNonNegativeInt(loading, 'loadingMinutes')
   assertNonNegativeInt(turnaround, 'turnaroundMinutes')
   const cleaningPerRide = input.cleaningCentsPerRide ?? 0
@@ -735,11 +742,11 @@ export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
   const minimumLines: MinimumFareLine[] = []
   const minuteBuckets = [
     {
-      code: 'free-wait',
-      label: 'Free pickup wait',
+      code: 'pickup-grace',
+      label: 'Free pickup grace',
       minutes: freeWait,
       detail:
-        'Unpaid minutes at the pickup. Question 25 is still open. This is not a wait line on the receipt. The drive to the pickup is already billed and is not in this.',
+        'Unpaid minutes at the pickup. This is the driver\'s grace. Minutes after it are billed as Pickup wait and are not in this minimum. The drive to the pickup is already billed and is not in this.',
     },
     {
       code: 'loading',

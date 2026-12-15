@@ -126,11 +126,11 @@ The driver sees the rider's pickup pin and the rider's live location. The driver
 
 ## Rider no-show
 
-The driver can tap Arrived only when GPS shows them at the point they chose. That tap starts a free wait and pings the rider. The default wait is 5 minutes. The operator sets the length. See [Operator settings](../OPERATOR_SETTINGS.md).
+The driver can tap Arrived only when GPS shows them at the point they chose. That tap starts the pickup-wait clock and pings the rider. The driver's free grace defaults to 2 minutes. After it, waiting is Pickup wait. The operator's no-show wait defaults to 5 minutes and has no fee. See [Operator settings](../OPERATOR_SETTINGS.md) and [open question 25](../OPEN_QUESTIONS.md).
 
 During the wait, the driver stays GPS-tracked and must stay at that pickup. If the driver leaves the pickup area before the wait ends, the driver loses the right to mark a no-show, and the rider pays nothing.
 
-After the wait, if the driver has stayed, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's per-mile rate times the miles of that drive, plus the driver's per-minute rate times the predicted minutes. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md). The free wait counts as Proposition 22 engaged time. How that time is paid is [open question 25](../OPEN_QUESTIONS.md).
+After the wait, if the driver has stayed, the driver can mark a no-show. The rider pays only the driver's empty drive to the pickup. The charge is the driver's per-mile rate times the miles of that drive, plus the driver's per-minute rate times the predicted minutes. There is no wait-time charge and no fee. See [Cancellation](CANCELLATION.md). The operator's no-show wait has no fee. The driver's free pickup grace is separate. It defaults to 2 minutes. Minutes after it are Pickup wait, and a no-show does not bill them. See [open question 25](../OPEN_QUESTIONS.md). Unpaid grace under a wage floor is [open question 49](../OPEN_QUESTIONS.md).
 
 The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic.
 
