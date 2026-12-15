@@ -562,13 +562,42 @@ img { max-width: 100%; }
 .compare article { border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
 .compare h2 { margin: 0 0 6px; text-align: left; }
 .rate-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 14px; }
+.rate-field label { display: flex; flex-direction: column; gap: 4px; }
 .rate-field input {
   border: 1px solid var(--line);
   border-radius: 12px;
   min-height: 44px;
   padding: 8px 12px;
   background: transparent;
+  color: inherit;
 }
+.rates-sheet { max-height: calc(100dvh - 128px); }
+.shell.is-demo .rates-sheet { max-height: calc(100dvh - 196px); }
+.rates-sheet h2 { text-align: left; }
+.choice-row { display: flex; gap: 8px; margin: 8px 0; }
+.choice-row button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  padding: 8px;
+}
+.choice-row button.is-on { background: var(--accent); color: #fff; border-color: transparent; }
+.band {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  margin: 8px 0 12px;
+}
+.other-row { display: grid; grid-template-columns: 1fr 7.5rem; gap: 8px; align-items: end; }
+.breakdown { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 12px; }
+.breakdown th, .breakdown td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.breakdown th:not(:first-child), .breakdown td:not(:first-child) { text-align: right; white-space: nowrap; }
+.breakdown .detail, .plain-list .detail { display: block; color: var(--muted); font-weight: 400; white-space: normal; margin-top: 4px; }
+.plain-list { list-style: none; margin: 8px 0; padding: 0; }
+.plain-list li { margin: 10px 0; }
 
 .sr-only {
   position: absolute;

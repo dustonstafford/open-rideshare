@@ -9,6 +9,38 @@ import {
   roundDivHalfAway,
 } from './money.js'
 
+/**
+ * 12.4% Social Security plus 2.9% Medicare.
+ * IRS, "Self-employment tax," reviewed November 27, 2026.
+ * The page address is in docs/design/PRICING.md.
+ */
+export const DEFAULT_SELF_EMPLOYMENT_TAX_PPM = 153_000
+
+/**
+ * Business standard mileage rate for July 1 through December 31, 2026.
+ * Announcement 2026-11. Informational only. Not used in the math.
+ * The page address is in docs/design/PRICING.md.
+ */
+export const IRS_BUSINESS_MILEAGE_CENTS_PER_MILE = 76
+
+/** Hide a nearby-rate comparison below this many other drivers. */
+export const AREA_RATE_MINIMUM_SAMPLE = 10
+
+/** Suggested minimum fares round up to this step. $0.25. */
+export const MINIMUM_FARE_STEP_CENTS = 25
+
+/**
+ * Starting point for the free pickup wait, which is unpaid today.
+ * This is the operator's default wait, not a measurement. Question 25 is open.
+ */
+export const DEFAULT_FREE_PICKUP_WAIT_MINUTES = 5
+
+/** Planning estimate. Not measured. The driver can change it. */
+export const DEFAULT_LOADING_MINUTES = 2
+
+/** Planning estimate. Not measured. The driver can change it. */
+export const DEFAULT_TURNAROUND_MINUTES = 2
+
 export interface RateBounds {
   wageModuleEnabled: boolean
   floorPerMileMicrocents: number
@@ -69,21 +101,81 @@ function clampRate(value: number, floor: number, ceiling: number | null): number
   return next
 }
 
+export interface NamedMonthlyCost {
+  name: string
+  centsPerMonth: number
+}
+
+export interface NamedPerRideCost {
+  name: string
+  centsPerRide: number
+}
+
+/** Optional. Separate from the car payment. */
+export interface DepreciationInput {
+  valueNowCents: number
+  valueLaterCents: number
+  /** Miles driven between those two values. */
+  milliMiles: number
+}
+
 export interface RateAssistantInput extends RateBounds {
-  /** Fuel or energy, microcents per mile. */
+  /** Fuel or energy, microcents per mile. Direct entry, or the fuel helper's result. */
   fuelMicrocentsPerMile: number
   /** Maintenance and wear, microcents per mile. */
   maintenanceMicrocentsPerMile: number
   carPaymentCentsPerMonth: number
   personalInsuranceCentsPerMonth: number
   otherFixedCentsPerMonth: number
+  phoneDataCentsPerMonth?: number
+  registrationFeesCentsPerMonth?: number
+  /** Monthly washes spread into the rates. Not the per-ride cleaning amount. */
+  cleaningCentsPerMonth?: number
+  wavOrPetSetupCentsPerMonth?: number
+  otherMonthlyCosts?: readonly NamedMonthlyCost[]
   /** Thousandths of a mile the driver expects to drive engaged this month. */
   expectedEngagedMilliMiles: number | null
   /** Engaged seconds the driver expects this month. */
   expectedEngagedSeconds: number | null
+  /**
+   * Take-home profit per hour of online time. Grossed up by the tax rates.
+   * Unpaid waiting, when its share is above 0, raises the per-minute amount
+   * so paid minutes cover that waiting. Default waiting share is 0.
+   */
   desiredProfitCentsPerHour: number
   /** Ppm of fixed monthly cost placed on miles when both usages are set. Default 50%. */
   fixedCostMileSharePpm?: number
+  /**
+   * Share of miles that are repositioning no rider pays for.
+   * Not a pickup, and not a billed return. Default 0. Ppm.
+   */
+  unbilledRepositioningSharePpm?: number
+  /**
+   * Share of online time spent waiting between rides with no request.
+   * Not the drive to a pickup. Default 0. Ppm.
+   */
+  unbilledWaitingSharePpm?: number
+  depreciation?: DepreciationInput | null
+  /** Default {@link DEFAULT_SELF_EMPLOYMENT_TAX_PPM}. Set 0 to skip the gross-up. */
+  selfEmploymentTaxPpm?: number
+  /** The driver types this. Default 0. The assistant does not estimate it. */
+  incomeTaxPpm?: number
+  /** Default {@link DEFAULT_FREE_PICKUP_WAIT_MINUTES}. Whole minutes. */
+  freePickupWaitMinutes?: number
+  /** Default {@link DEFAULT_LOADING_MINUTES}. Whole minutes. */
+  loadingMinutes?: number
+  /** Default {@link DEFAULT_TURNAROUND_MINUTES}. Whole minutes. */
+  turnaroundMinutes?: number
+  /** Cash per ride on the minimum only. Default 0. */
+  cleaningCentsPerRide?: number
+  otherPerRideCosts?: readonly NamedPerRideCost[]
+  /**
+   * When true, per-ride minutes are spread into the per-minute rate and left
+   * out of the minimum. Default false.
+   */
+  spreadPerRideTimeIntoRates?: boolean
+  /** Rides the driver expects this month. Required when the spread is on. */
+  expectedRidesPerMonth?: number | null
 }
 
 export interface RateBreakdownLine {
@@ -104,6 +196,51 @@ export interface RateSuggestion {
   clampedToCeiling: boolean
   /** The driver may type another pair. Those rates still have to pass `checkPublishedRates`. */
   overridable: true
+  /** Pickup and a billed return are not folded into these rates. */
+  includesBilledEmptyMiles: false
+  /**
+   * Cost plus profit per minute, after the tax gross-up and the unpaid-waiting
+   * gross-up, before per-ride minutes are spread and before operator clamps.
+   */
+  allInPerMinuteMicrocents: number
+  preTaxProfitCentsPerHour: number
+  /** True when a car payment and a positive depreciation cost are both set. */
+  loanOverlap: boolean
+  /** True when monthly washes and a per-ride cleaning amount are both set. */
+  cleaningOverlap: boolean
+  taxNote: string
+  mileageNote: string
+  minimumFare: MinimumFareSuggestion
+}
+
+export interface MinimumFareLine {
+  code: string
+  label: string
+  detail: string
+  /** Exact microcents of this line before the quarter-dollar round-up. */
+  microcents: number
+}
+
+export interface MinimumFareSuggestion {
+  /**
+   * 0 means there is nothing to suggest, so the minimum stays off.
+   * A positive amount is still not applied until the driver accepts it.
+   */
+  cents: number
+  appliedByDefault: false
+  /** This is not a per-ride base fee. That question is still open. */
+  isBaseFee: false
+  spreadIntoRates: boolean
+  /** Minutes priced into the minimum. 0 when those minutes are spread into the rates. */
+  minutesInMinimum: number
+  perRideMinutes: number
+  /** Exact microcents of the minutes included in the minimum. */
+  timeMicrocents: number
+  cashCents: number
+  /** Microcents added so the suggestion lands on the next $0.25. 0 when it already does. */
+  roundUpMicrocents: number
+  stepCents: number
+  lines: MinimumFareLine[]
 }
 
 function microPerMileFromMonthly(cents: number, milliMiles: number): number {
@@ -116,10 +253,262 @@ function microPerMinuteFromMonthly(cents: number, seconds: number): number {
   return Number(roundDivHalfAway(centsToMicro(cents) * 60n, BigInt(seconds)))
 }
 
+function asSafeInt(value: bigint, name: string): number {
+  if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < BigInt(Number.MIN_SAFE_INTEGER)) {
+    throw new EngineError('OVERFLOW', `${name} is not a safe integer`)
+  }
+  return Number(value)
+}
+
+function assertCostName(name: string, label: string): string {
+  const trimmed = name.trim()
+  if (trimmed.length === 0) throw new EngineError('BAD_INPUT', `${label} needs a name`)
+  if (trimmed.length > 80) throw new EngineError('BAD_INPUT', `${label} name is too long`)
+  return trimmed
+}
+
+function assertShare(ppm: number, name: string): number {
+  assertNonNegativeInt(ppm, name)
+  if (ppm >= PPM_SCALE) throw new EngineError('BAD_INPUT', `${name} must be below 100%`)
+  return ppm
+}
+
+/** Raise an amount so billed units also cover the unbilled share. Share 0 leaves it unchanged. */
+function grossShare(amount: number, sharePpm: number): number {
+  if (sharePpm === 0) return amount
+  return asSafeInt(
+    roundDivHalfAway(BigInt(amount) * BigInt(PPM_SCALE), BigInt(PPM_SCALE - sharePpm)),
+    'gross-up',
+  )
+}
+
+function formatPercent(ppm: number): string {
+  const hundredths = Math.round(ppm / 100)
+  const whole = Math.floor(hundredths / 100)
+  const frac = hundredths % 100
+  if (frac === 0) return `${whole}%`
+  if (frac % 10 === 0) return `${whole}.${frac / 10}%`
+  return `${whole}.${frac.toString().padStart(2, '0')}%`
+}
+
+function milesLabel(milliMiles: number): string {
+  const whole = Math.floor(milliMiles / 1000)
+  const frac = milliMiles % 1000
+  if (frac === 0) return String(whole)
+  return `${whole}.${frac.toString().padStart(3, '0')}`
+}
+
+function hoursLabel(seconds: number): string {
+  const whole = Math.floor(seconds / 3600)
+  const rem = seconds % 3600
+  if (rem === 0) return String(whole)
+  const tenths = Math.round(rem / 360)
+  if (tenths >= 10) return String(whole + 1)
+  return `${whole}.${tenths}`
+}
+
+export function rateAssistantTaxNote(selfEmploymentTaxPpm: number, incomeTaxPpm: number): string {
+  return (
+    `This is not tax advice. Take-home profit is grossed up by ${formatPercent(selfEmploymentTaxPpm)} ` +
+    `self-employment tax and ${formatPercent(incomeTaxPpm)} income tax. The statutory self-employment ` +
+    `rate is 15.3% for 2026, 12.4% Social Security and 2.9% Medicare. The Social Security part applies ` +
+    `to the first $184,500 of combined wages and net earnings. This gross-up uses the percentages above ` +
+    `on the whole hourly amount. It does not multiply net earnings by 92.35% the way Schedule SE does, ` +
+    `it does not deduct half of the self-employment tax, and it does not stop at that wage base. ` +
+    `The income-tax percentage is the one you enter.`
+  )
+}
+
+export function standardMileageNote(): string {
+  return (
+    `The IRS business standard mileage rate is ${IRS_BUSINESS_MILEAGE_CENTS_PER_MILE} cents a mile ` +
+    `from July 1, 2026 through December 31, 2026. From January 1 through June 30, 2026 it was 72.5 cents. ` +
+    `That rate is a deduction on a tax return. It is not subtracted here. This is not tax advice.`
+  )
+}
+
+function preTaxHourlyCents(afterTaxCents: number, selfEmploymentTaxPpm: number, incomeTaxPpm: number): number {
+  const combined = selfEmploymentTaxPpm + incomeTaxPpm
+  if (combined >= PPM_SCALE) {
+    throw new EngineError('BAD_INPUT', 'self-employment tax plus income tax must be under 100%')
+  }
+  if (combined === 0) return afterTaxCents
+  return asSafeInt(
+    roundDivHalfAway(BigInt(afterTaxCents) * BigInt(PPM_SCALE), BigInt(PPM_SCALE - combined)),
+    'pre-tax profit',
+  )
+}
+
+function depreciationPerMile(input: DepreciationInput | null | undefined): number {
+  if (input == null) return 0
+  assertNonNegativeInt(input.valueNowCents, 'valueNowCents')
+  assertNonNegativeInt(input.valueLaterCents, 'valueLaterCents')
+  assertNonNegativeInt(input.milliMiles, 'depreciationMilliMiles')
+  if (input.valueLaterCents > input.valueNowCents) {
+    throw new EngineError('BAD_INPUT', 'expected value cannot exceed the value now')
+  }
+  if (input.milliMiles <= 0) throw new EngineError('NO_USAGE', 'depreciation miles must be above 0')
+  const drop = input.valueNowCents - input.valueLaterCents
+  if (drop === 0) return 0
+  return asSafeInt(roundDivHalfAway(centsToMicro(drop) * 1000n, BigInt(input.milliMiles)), 'depreciation')
+}
+
+function roundUpToQuarterCents(totalMicrocents: bigint): number {
+  if (totalMicrocents <= 0n) return 0
+  const stepMicro = BigInt(MINIMUM_FARE_STEP_CENTS) * BigInt(MICROCENTS_PER_CENT)
+  const steps = (totalMicrocents + stepMicro - 1n) / stepMicro
+  return asSafeInt(steps * BigInt(MINIMUM_FARE_STEP_CENTS), 'minimum fare')
+}
+
+export type FuelHelperInput =
+  | { kind: 'direct'; microcentsPerMile: number }
+  | { kind: 'gas'; centsPerGallon: number; milliMilesPerGallon: number }
+  | { kind: 'electric'; microcentsPerKwh: number; milliMilesPerKwh: number }
+
+/** Per-mile fuel or energy. The driver can still pass a typed per-mile cost as `direct`. */
+export function fuelMicrocentsPerMile(input: FuelHelperInput): number {
+  if (input.kind === 'direct') {
+    assertNonNegativeInt(input.microcentsPerMile, 'microcentsPerMile')
+    return input.microcentsPerMile
+  }
+  if (input.kind === 'gas') {
+    assertNonNegativeInt(input.centsPerGallon, 'centsPerGallon')
+    assertNonNegativeInt(input.milliMilesPerGallon, 'milliMilesPerGallon')
+    if (input.milliMilesPerGallon <= 0) {
+      throw new EngineError('NO_USAGE', 'miles per gallon must be above 0')
+    }
+    return asSafeInt(
+      roundDivHalfAway(centsToMicro(input.centsPerGallon) * 1000n, BigInt(input.milliMilesPerGallon)),
+      'fuel per mile',
+    )
+  }
+  assertNonNegativeInt(input.microcentsPerKwh, 'microcentsPerKwh')
+  assertNonNegativeInt(input.milliMilesPerKwh, 'milliMilesPerKwh')
+  if (input.milliMilesPerKwh <= 0) {
+    throw new EngineError('NO_USAGE', 'miles per kilowatt-hour must be above 0')
+  }
+  return asSafeInt(
+    roundDivHalfAway(BigInt(input.microcentsPerKwh) * 1000n, BigInt(input.milliMilesPerKwh)),
+    'energy per mile',
+  )
+}
+
+/** Cents per ride from a monthly amount. That monthly amount is not also a rate input. */
+export function perRideCentsFromMonthly(monthlyCents: number, rides: number): number {
+  assertNonNegativeInt(monthlyCents, 'monthlyCents')
+  assertNonNegativeInt(rides, 'rides')
+  if (rides <= 0) throw new EngineError('NO_USAGE', 'expected rides must be above 0')
+  return asSafeInt(roundDivHalfAway(BigInt(monthlyCents), BigInt(rides)), 'per-ride cents')
+}
+
+export interface RatePercentileBand {
+  p25Microcents: number
+  medianMicrocents: number
+  p75Microcents: number
+}
+
 /**
- * Suggest a per-mile rate and a per-minute rate from the driver's own costs
- * and the hourly profit they want. The suggestion is clamped to the operator
- * floors and ceilings. The driver can still type a different rate.
+ * Aggregated published rates for other drivers in one area.
+ * No driver id and no individual rate. The query is in docs/design/PRICING.md.
+ */
+export interface AreaRateAggregate {
+  sampleSize: number
+  perMile: RatePercentileBand | null
+  perMinute: RatePercentileBand | null
+}
+
+/** What the backend adapter implements. Demo mode supplies a mock. The engine does not call a database. */
+export interface AreaRateSummarySource {
+  loadAreaRateSummary(areaId: string): AreaRateAggregate
+}
+
+export type AreaRatePosition = 'below' | 'inside' | 'above'
+
+export type AreaRateComparison =
+  | { visible: false; minimumSampleSize: number; reason: string }
+  | {
+      visible: true
+      minimumSampleSize: number
+      sampleSize: number
+      perMile: { suggestionMicrocents: number; band: RatePercentileBand; position: AreaRatePosition }
+      perMinute: { suggestionMicrocents: number; band: RatePercentileBand; position: AreaRatePosition }
+    }
+
+function assertBand(band: RatePercentileBand, name: string): void {
+  assertNonNegativeInt(band.p25Microcents, `${name} p25`)
+  assertNonNegativeInt(band.medianMicrocents, `${name} median`)
+  assertNonNegativeInt(band.p75Microcents, `${name} p75`)
+  if (band.p25Microcents > band.medianMicrocents || band.medianMicrocents > band.p75Microcents) {
+    throw new EngineError('BAD_INPUT', `${name} percentile band is out of order`)
+  }
+}
+
+function bandPosition(value: number, band: RatePercentileBand): AreaRatePosition {
+  if (value < band.p25Microcents) return 'below'
+  if (value > band.p75Microcents) return 'above'
+  return 'inside'
+}
+
+/**
+ * Compare a suggestion with an aggregate. Below the minimum sample the result
+ * has no percentiles and no exact count, so one driver's rate cannot be read off it.
+ */
+export function compareWithAreaRates(
+  suggestion: { perMileMicrocents: number; perMinuteMicrocents: number },
+  aggregate: AreaRateAggregate,
+  minimumSampleSize = AREA_RATE_MINIMUM_SAMPLE,
+): AreaRateComparison {
+  assertNonNegativeInt(suggestion.perMileMicrocents, 'perMileMicrocents')
+  assertNonNegativeInt(suggestion.perMinuteMicrocents, 'perMinuteMicrocents')
+  assertNonNegativeInt(aggregate.sampleSize, 'sampleSize')
+  assertNonNegativeInt(minimumSampleSize, 'minimumSampleSize')
+  if (minimumSampleSize < 2) {
+    throw new EngineError('BAD_CONFIG', 'area comparison needs a minimum sample of at least 2')
+  }
+  if (aggregate.sampleSize < minimumSampleSize) {
+    return {
+      visible: false,
+      minimumSampleSize,
+      reason: `Fewer than ${minimumSampleSize} other drivers have published a rate in this area, so there is no comparison. A smaller group could reveal one driver's rate.`,
+    }
+  }
+  if (aggregate.perMile === null || aggregate.perMinute === null) {
+    return {
+      visible: false,
+      minimumSampleSize,
+      reason: 'The area summary did not include both percentile bands, so there is no comparison.',
+    }
+  }
+  assertBand(aggregate.perMile, 'per-mile')
+  assertBand(aggregate.perMinute, 'per-minute')
+  return {
+    visible: true,
+    minimumSampleSize,
+    sampleSize: aggregate.sampleSize,
+    perMile: {
+      suggestionMicrocents: suggestion.perMileMicrocents,
+      band: aggregate.perMile,
+      position: bandPosition(suggestion.perMileMicrocents, aggregate.perMile),
+    },
+    perMinute: {
+      suggestionMicrocents: suggestion.perMinuteMicrocents,
+      band: aggregate.perMinute,
+      position: bandPosition(suggestion.perMinuteMicrocents, aggregate.perMinute),
+    },
+  }
+}
+
+interface MonthlyItem {
+  code: string
+  label: string
+  cents: number
+}
+
+/**
+ * Suggest a per-mile rate, a per-minute rate, and an optional minimum fare
+ * from the driver's own costs. Pickup miles and a billed return are not inputs.
+ * The rates are clamped to the operator floors and ceilings. The driver can
+ * still type a different pair. The minimum stays off until the driver accepts it.
  */
 export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
   assertNonNegativeInt(input.fuelMicrocentsPerMile, 'fuelMicrocentsPerMile')
@@ -128,90 +517,203 @@ export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
   assertNonNegativeInt(input.personalInsuranceCentsPerMonth, 'personalInsuranceCentsPerMonth')
   assertNonNegativeInt(input.otherFixedCentsPerMonth, 'otherFixedCentsPerMonth')
   assertNonNegativeInt(input.desiredProfitCentsPerHour, 'desiredProfitCentsPerHour')
+  const phone = input.phoneDataCentsPerMonth ?? 0
+  const registration = input.registrationFeesCentsPerMonth ?? 0
+  const washes = input.cleaningCentsPerMonth ?? 0
+  const wav = input.wavOrPetSetupCentsPerMonth ?? 0
+  assertNonNegativeInt(phone, 'phoneDataCentsPerMonth')
+  assertNonNegativeInt(registration, 'registrationFeesCentsPerMonth')
+  assertNonNegativeInt(washes, 'cleaningCentsPerMonth')
+  assertNonNegativeInt(wav, 'wavOrPetSetupCentsPerMonth')
   const mileShare = input.fixedCostMileSharePpm ?? 500_000
-  if (mileShare < 0 || mileShare > PPM_SCALE) {
+  if (!Number.isSafeInteger(mileShare) || mileShare < 0 || mileShare > PPM_SCALE) {
     throw new EngineError('BAD_CONFIG', 'fixed cost mile share must be from 0% to 100%')
   }
+  const repositionShare = assertShare(input.unbilledRepositioningSharePpm ?? 0, 'unbilledRepositioningSharePpm')
+  const waitingShare = assertShare(input.unbilledWaitingSharePpm ?? 0, 'unbilledWaitingSharePpm')
+  const selfEmploymentTaxPpm = input.selfEmploymentTaxPpm ?? DEFAULT_SELF_EMPLOYMENT_TAX_PPM
+  const incomeTaxPpm = input.incomeTaxPpm ?? 0
+  assertNonNegativeInt(selfEmploymentTaxPpm, 'selfEmploymentTaxPpm')
+  assertNonNegativeInt(incomeTaxPpm, 'incomeTaxPpm')
   if (input.expectedEngagedMilliMiles !== null) {
     assertNonNegativeInt(input.expectedEngagedMilliMiles, 'expectedEngagedMilliMiles')
   }
   if (input.expectedEngagedSeconds !== null) {
     assertNonNegativeInt(input.expectedEngagedSeconds, 'expectedEngagedSeconds')
   }
+  const freeWait = input.freePickupWaitMinutes ?? DEFAULT_FREE_PICKUP_WAIT_MINUTES
+  const loading = input.loadingMinutes ?? DEFAULT_LOADING_MINUTES
+  const turnaround = input.turnaroundMinutes ?? DEFAULT_TURNAROUND_MINUTES
+  assertNonNegativeInt(freeWait, 'freePickupWaitMinutes')
+  assertNonNegativeInt(loading, 'loadingMinutes')
+  assertNonNegativeInt(turnaround, 'turnaroundMinutes')
+  const cleaningPerRide = input.cleaningCentsPerRide ?? 0
+  assertNonNegativeInt(cleaningPerRide, 'cleaningCentsPerRide')
+  const spread = input.spreadPerRideTimeIntoRates ?? false
+  if (input.expectedRidesPerMonth != null) {
+    assertNonNegativeInt(input.expectedRidesPerMonth, 'expectedRidesPerMonth')
+  }
 
-  const fixedCents =
-    input.carPaymentCentsPerMonth +
-    input.personalInsuranceCentsPerMonth +
-    input.otherFixedCentsPerMonth
+  const monthly: MonthlyItem[] = [
+    { code: 'car-payment', label: 'Car payment', cents: input.carPaymentCentsPerMonth },
+    { code: 'insurance', label: 'Personal insurance', cents: input.personalInsuranceCentsPerMonth },
+    { code: 'phone', label: 'Phone and data', cents: phone },
+    { code: 'registration', label: 'Registration and fees', cents: registration },
+    { code: 'washes', label: 'Washes and cleaning', cents: washes },
+    { code: 'wav-pet', label: 'Wheelchair-accessible or pet setup', cents: wav },
+    { code: 'other-fixed', label: 'Other fixed costs', cents: input.otherFixedCentsPerMonth },
+  ]
+  for (const other of input.otherMonthlyCosts ?? []) {
+    monthly.push({
+      code: 'other-monthly',
+      label: assertCostName(other.name, 'monthly cost'),
+      cents: other.centsPerMonth,
+    })
+    assertNonNegativeInt(other.centsPerMonth, 'otherMonthlyCents')
+  }
+  const perRideCash: { label: string; cents: number }[] = []
+  if (cleaningPerRide > 0) perRideCash.push({ label: 'Cleaning and supplies', cents: cleaningPerRide })
+  for (const other of input.otherPerRideCosts ?? []) {
+    const name = assertCostName(other.name, 'per-ride cost')
+    assertNonNegativeInt(other.centsPerRide, 'otherPerRideCents')
+    if (other.centsPerRide > 0) perRideCash.push({ label: name, cents: other.centsPerRide })
+  }
+
+  const fixedCents = monthly.reduce((sum, item) => sum + item.cents, 0)
   const miles = input.expectedEngagedMilliMiles
   const seconds = input.expectedEngagedSeconds
   if (fixedCents > 0 && (miles === null || miles === 0) && (seconds === null || seconds === 0)) {
     throw new EngineError('NO_USAGE', 'fixed monthly costs need expected engaged miles or hours')
   }
 
+  const depreciation = depreciationPerMile(input.depreciation)
+  const loanOverlap = input.carPaymentCentsPerMonth > 0 && depreciation > 0
+  const cleaningOverlap = washes > 0 && cleaningPerRide > 0
   const breakdown: RateBreakdownLine[] = []
-  let perMile = input.fuelMicrocentsPerMile + input.maintenanceMicrocentsPerMile
-  let perMinute = 0
 
+  const fuelGross = grossShare(input.fuelMicrocentsPerMile, repositionShare)
+  const maintenanceGross = grossShare(input.maintenanceMicrocentsPerMile, repositionShare)
+  const depreciationGross = grossShare(depreciation, repositionShare)
   breakdown.push({
     code: 'fuel',
     label: 'Fuel or energy',
-    detail: 'Entered per mile, charged per mile',
+    detail: 'Per mile, before the unbilled-repositioning gross-up. A pickup and a billed return are not in this.',
     perMileMicrocents: input.fuelMicrocentsPerMile,
     perMinuteMicrocents: 0,
   })
   breakdown.push({
     code: 'maintenance',
     label: 'Maintenance and wear',
-    detail: 'Entered per mile, charged per mile',
+    detail: 'Per mile, before the unbilled-repositioning gross-up.',
     perMileMicrocents: input.maintenanceMicrocentsPerMile,
     perMinuteMicrocents: 0,
   })
+  const depreciationDetail = input.depreciation == null
+    ? 'Not entered. Optional, and separate from the car payment. A loan payment pays down the car, so the full payment plus the full drop in value counts that drop twice.'
+    : loanOverlap
+      ? `${formatDollars(input.depreciation.valueNowCents - input.depreciation.valueLaterCents)} drop ÷ ${milesLabel(input.depreciation.milliMiles)} miles. A car payment is also entered. The full payment plus this drop counts the drop twice, unless the payment is interest only.`
+      : `${formatDollars((input.depreciation.valueNowCents) - input.depreciation.valueLaterCents)} drop ÷ ${milesLabel(input.depreciation.milliMiles)} miles. Separate from the car payment.`
+  breakdown.push({
+    code: 'depreciation',
+    label: 'Depreciation',
+    detail: depreciationDetail,
+    perMileMicrocents: depreciation,
+    perMinuteMicrocents: 0,
+  })
 
-  if (fixedCents > 0) {
+  let fixedPerMile = 0
+  let fixedPerMinute = 0
+  for (const item of monthly) {
+    if (item.cents <= 0) continue
     const both = miles !== null && miles > 0 && seconds !== null && seconds > 0
     let mileCents = 0
     let timeCents = 0
     if (both) {
-      mileCents = Number(roundDivHalfAway(BigInt(fixedCents) * BigInt(mileShare), BigInt(PPM_SCALE)))
-      timeCents = fixedCents - mileCents
+      mileCents = Number(roundDivHalfAway(BigInt(item.cents) * BigInt(mileShare), BigInt(PPM_SCALE)))
+      timeCents = item.cents - mileCents
     } else if (miles !== null && miles > 0) {
-      mileCents = fixedCents
+      mileCents = item.cents
     } else {
-      timeCents = fixedCents
+      timeCents = item.cents
     }
     const mileMicro = mileCents > 0 && miles !== null ? microPerMileFromMonthly(mileCents, miles) : 0
     const minuteMicro = timeCents > 0 && seconds !== null ? microPerMinuteFromMonthly(timeCents, seconds) : 0
-    perMile += mileMicro
-    perMinute += minuteMicro
+    fixedPerMile += mileMicro
+    fixedPerMinute += minuteMicro
     const mileDetail =
       miles !== null && mileCents > 0
-        ? `${formatDollars(mileCents)} per month ÷ ${miles / 1000} engaged miles`
-        : 'No fixed cost on miles'
+        ? `${formatDollars(mileCents)} per month ÷ ${milesLabel(miles)} engaged miles`
+        : 'No amount on miles'
     const timeDetail =
       seconds !== null && timeCents > 0
-        ? `${formatDollars(timeCents)} per month ÷ ${seconds / 3600} engaged hours`
-        : 'No fixed cost on time'
+        ? `${formatDollars(timeCents)} per month ÷ ${hoursLabel(seconds)} engaged hours`
+        : 'No amount on time'
     breakdown.push({
-      code: 'fixed',
-      label: 'Fixed monthly costs',
-      detail: `${mileDetail}. ${timeDetail}. Car payment, personal insurance, and other fixed costs.`,
+      code: item.code,
+      label: item.label,
+      detail: `${mileDetail}. ${timeDetail}. Spread over engaged miles and hours only. Unbilled miles do not gross a monthly bill up.`,
       perMileMicrocents: mileMicro,
       perMinuteMicrocents: minuteMicro,
     })
   }
 
-  const profitMicro = Number(
-    roundDivHalfAway(centsToMicro(input.desiredProfitCentsPerHour), 60n),
-  )
-  perMinute += profitMicro
+  const preTax = preTaxHourlyCents(input.desiredProfitCentsPerHour, selfEmploymentTaxPpm, incomeTaxPpm)
+  const profitBase = Number(roundDivHalfAway(centsToMicro(preTax), 60n))
+  const profitGross = grossShare(profitBase, waitingShare)
+  const waitingExtra = profitGross - profitBase
   breakdown.push({
     code: 'profit',
-    label: 'Desired hourly profit',
-    detail: `${formatDollars(input.desiredProfitCentsPerHour)} per engaged hour ÷ 60`,
+    label: 'Take-home hourly profit',
+    detail: `${formatDollars(input.desiredProfitCentsPerHour)} take-home per hour ÷ (1 − ${formatPercent(selfEmploymentTaxPpm)} − ${formatPercent(incomeTaxPpm)}) = ${formatDollars(preTax)} per hour, then ÷ 60. Before the unpaid-waiting gross-up.`,
     perMileMicrocents: 0,
-    perMinuteMicrocents: profitMicro,
+    perMinuteMicrocents: profitBase,
   })
+
+  const repositionExtra = fuelGross - input.fuelMicrocentsPerMile + (maintenanceGross - input.maintenanceMicrocentsPerMile) + (depreciationGross - depreciation)
+  breakdown.push({
+    code: 'unbilled-repositioning',
+    label: 'Unbilled repositioning',
+    detail:
+      repositionShare === 0
+        ? 'Default 0%. Not an estimate of your city. A pickup and a billed return are already charged on the trip, so they are not in this. Raise it only for miles no rider pays for.'
+        : `${formatPercent(repositionShare)} of miles are repositioning no rider pays for. Fuel, maintenance, and depreciation are grossed up by 1 ÷ (1 − that share). A pickup and a billed return are not in this share.`,
+    perMileMicrocents: repositionExtra,
+    perMinuteMicrocents: 0,
+  })
+  breakdown.push({
+    code: 'unpaid-waiting',
+    label: 'Unpaid waiting between rides',
+    detail:
+      waitingShare === 0
+        ? 'Default 0%. Not an estimate of your city. This is online time with no request. The drive to a pickup is billed, so it is not in this.'
+        : `${formatPercent(waitingShare)} of online time is waiting with no request. Paid minutes are grossed up so that waiting is covered. The drive to a pickup is not in this share.`,
+    perMileMicrocents: 0,
+    perMinuteMicrocents: waitingExtra,
+  })
+
+  const allInPerMinute = fixedPerMinute + profitGross
+  const perRideMinutes = freeWait + loading + turnaround
+  let spreadPerMinute = 0
+  if (spread && perRideMinutes > 0) {
+    if (input.expectedRidesPerMonth == null || input.expectedRidesPerMonth <= 0) {
+      throw new EngineError('NO_USAGE', 'spreading per-ride time needs the rides you expect this month')
+    }
+    if (seconds === null || seconds <= 0) {
+      throw new EngineError('NO_USAGE', 'spreading per-ride time needs expected engaged hours')
+    }
+    const monthlyMicro = BigInt(allInPerMinute) * BigInt(perRideMinutes) * BigInt(input.expectedRidesPerMonth)
+    spreadPerMinute = asSafeInt(roundDivHalfAway(monthlyMicro * 60n, BigInt(seconds)), 'per-ride spread')
+    breakdown.push({
+      code: 'per-ride-spread',
+      label: 'Per-ride time, spread into the rate',
+      detail: `${perRideMinutes} minutes × ${input.expectedRidesPerMonth} rides, priced at the all-in per-minute amount, spread across ${hoursLabel(seconds)} engaged hours. Left out of the minimum so a short ride does not pay it twice.`,
+      perMileMicrocents: 0,
+      perMinuteMicrocents: spreadPerMinute,
+    })
+  }
+
+  const perMile = input.fuelMicrocentsPerMile + input.maintenanceMicrocentsPerMile + depreciation + repositionExtra + fixedPerMile
+  const perMinute = allInPerMinute + spreadPerMinute
 
   const mileFloor = activeFloor(input.floorPerMileMicrocents, input.wageModuleEnabled)
   const minuteFloor = activeFloor(input.floorPerMinuteMicrocents, input.wageModuleEnabled)
@@ -223,11 +725,74 @@ export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
     breakdown.push({
       code: 'clamp',
       label: 'Operator floor and ceiling',
-      detail: clampedToFloor
-        ? 'Raised to the operator floor'
-        : 'Lowered to the operator ceiling',
+      detail: clampedToFloor ? 'Raised to the operator floor' : 'Lowered to the operator ceiling',
       perMileMicrocents: clampedMile - perMile,
       perMinuteMicrocents: clampedMinute - perMinute,
+    })
+  }
+
+  const minutesInMinimum = spread ? 0 : perRideMinutes
+  const minimumLines: MinimumFareLine[] = []
+  const minuteBuckets = [
+    {
+      code: 'free-wait',
+      label: 'Free pickup wait',
+      minutes: freeWait,
+      detail:
+        'Unpaid minutes at the pickup. Question 25 is still open. This is not a wait line on the receipt. The drive to the pickup is already billed and is not in this.',
+    },
+    {
+      code: 'loading',
+      label: 'Loading and unloading',
+      minutes: loading,
+      detail: 'Minutes at the curb that the route time does not include. Estimate unless you change it.',
+    },
+    {
+      code: 'turnaround',
+      label: 'Turnaround after drop-off',
+      minutes: turnaround,
+      detail: 'Minutes after the drop-off before the next request. Pulling over and finishing up. Estimate unless you change it.',
+    },
+  ]
+  let timeMicro = 0n
+  for (const bucket of minuteBuckets) {
+    if (spread) {
+      minimumLines.push({
+        code: bucket.code,
+        label: bucket.label,
+        detail: `${bucket.minutes} minutes are spread into the per-minute rate. Not in the minimum, so a short ride does not pay them twice. ${bucket.detail}`,
+        microcents: 0,
+      })
+      continue
+    }
+    const micro = BigInt(allInPerMinute) * BigInt(bucket.minutes)
+    timeMicro += micro
+    minimumLines.push({
+      code: bucket.code,
+      label: bucket.label,
+      detail: `${bucket.minutes} minutes × the all-in per-minute amount. ${bucket.detail}`,
+      microcents: asSafeInt(micro, bucket.code),
+    })
+  }
+  let cashCents = 0
+  for (const cash of perRideCash) {
+    cashCents += cash.cents
+    minimumLines.push({
+      code: 'per-ride-cash',
+      label: cash.label,
+      detail: 'Per ride, on the minimum only. Not spread into the per-mile or per-minute rate.',
+      microcents: asSafeInt(centsToMicro(cash.cents), cash.label),
+    })
+  }
+  const totalMicro = timeMicro + centsToMicro(cashCents)
+  const minimumCents = roundUpToQuarterCents(totalMicro)
+  const roundUpMicro = BigInt(minimumCents) * BigInt(MICROCENTS_PER_CENT) - totalMicro
+  if (roundUpMicro > 0n) {
+    minimumLines.push({
+      code: 'round-up',
+      label: 'Rounded up to the next $0.25',
+      detail: 'An amount already on a $0.25 step stays there. This is not a base fee.',
+      microcents: asSafeInt(roundUpMicro, 'round-up'),
     })
   }
 
@@ -240,6 +805,26 @@ export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
     clampedToFloor,
     clampedToCeiling,
     overridable: true,
+    includesBilledEmptyMiles: false,
+    allInPerMinuteMicrocents: allInPerMinute,
+    preTaxProfitCentsPerHour: preTax,
+    loanOverlap,
+    cleaningOverlap,
+    taxNote: rateAssistantTaxNote(selfEmploymentTaxPpm, incomeTaxPpm),
+    mileageNote: standardMileageNote(),
+    minimumFare: {
+      cents: minimumCents,
+      appliedByDefault: false,
+      isBaseFee: false,
+      spreadIntoRates: spread,
+      minutesInMinimum,
+      perRideMinutes,
+      timeMicrocents: asSafeInt(timeMicro, 'minimum time'),
+      cashCents,
+      roundUpMicrocents: asSafeInt(roundUpMicro, 'round-up'),
+      stepCents: MINIMUM_FARE_STEP_CENTS,
+      lines: minimumLines,
+    },
   }
 }
 

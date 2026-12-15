@@ -144,7 +144,7 @@ The free wait before a rider no-show defaults to 5 minutes. The operator sets th
 
 Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
 
-One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For an operator who applied a wage preset and wants no top-up, the free wait still counts as engaged time while the wage module is on. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). Unpaid engaged time on a cancel, a no-show, and this free wait is question 49. A wait line appears on the receipt only if this question resolves into a charged wait. This is not legal advice.
+One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For an operator who applied a wage preset and wants no top-up, the free wait still counts as engaged time while the wage module is on. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). Unpaid engaged time on a cancel, a no-show, and this free wait is question 49. A wait line appears on the receipt only if this question resolves into a charged wait. The rate assistant can put those free-wait minutes into the suggested minimum, or, if the driver turns the spread on, into the per-minute rate. That does not add a wait line and it does not decide this question. This is not legal advice.
 
 ## 26. What do operator transportation network company policies cost?
 
@@ -499,6 +499,17 @@ Not decided. The API key secret is stored only as a SHA-256 hash. A hash cannot 
 ## 98. How long may a fleet location point be kept, and who may see it?
 
 Not decided. The gateway keeps the latest point for each vehicle and does not keep a trail. A human driver's live location is shared with the rider from booking until pickup, and raw GPS traces used for road speeds are deleted within 7 days. That trace rule is [question 82](#82-how-long-are-raw-driver-gps-traces-kept). A point the fleet posts on its own is not that trace. Whether the rider sees it on the same schedule, and whether it may be used as a road speed, is not chosen. See [Privacy](design/PRIVACY.md) and [Routing](design/ROUTING.md).
+## 99. Should the rate assistant apply the Schedule SE net-earnings factor, the half deduction, the Social Security wage base, and Additional Medicare?
+
+Not decided. The assistant grosses take-home profit up by the percentages the driver enters. The self-employment default is 15.3%, which is 12.4% Social Security plus 2.9% Medicare, on the whole hourly amount. Schedule SE multiplies net earnings by 92.35% before those rates, and it deducts half of the self-employment tax. The Social Security part stops at the wage base, $184,500 for 2026. Additional Medicare is 0.9% above the thresholds on Form 8959. Applying those steps would change the suggested per-minute rate. The current gross-up does not apply them. This is not tax advice. See [Pricing](design/PRICING.md).
+
+## 100. What measured defaults should replace the planning estimates for loading, turnaround, and unbilled shares?
+
+Not decided. Loading and unloading defaults to 2 minutes. Turnaround after a drop-off defaults to 2 minutes. Both are planning estimates, not measurements, and the driver can change them. The unbilled repositioning share and the unpaid waiting share default to 0%. That 0% is not an estimate of a city. A non-zero default needs a measured source. The free pickup wait default of 5 minutes is the operator's unpaid wait, and question 25 still decides how that wait is paid. See [Pricing](design/PRICING.md).
+
+## 101. What does "nearby" mean for a published-rate comparison, and how fresh must a rate be?
+
+Not decided. The comparison uses the median and the 25th to 75th percentile of other drivers' published rates, and it stays hidden below 10 other drivers. The area those drivers belong to, and how recently a rate must have been published, are not set. The screen must not show an individual rate or a count small enough to reveal one. See [Pricing](design/PRICING.md) and [Privacy](design/PRIVACY.md).
 
 ## Lawyer questions
 
@@ -524,7 +535,7 @@ These parts of it are still open:
 
 - Rider matching. The rider might pick the driver, the app might auto-pick, or auto-pick might come with an option to choose. The rider flow today is a list the rider picks from, plus Best Match. A planned rank by the expected cost after the return hold is questions 30 and 31. Whether rate-setting changes that is open.
 - How often a driver can change rates. A driver can change rates at any time today, and a change waits 30 seconds. Whether a limit is needed so a driver cannot surge their own price, and what that limit would be, is open.
-- A base fee, and the minimum fare. A driver may set an optional minimum fare today. Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open.
+- A base fee. A driver may set an optional minimum fare. The rate assistant can suggest that minimum from unbilled per-ride costs. The suggestion is not a base fee, and there is no minimum trip distance. Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. Do not treat the minimum suggestion as that fee.
 
 When that design is done, revisit the weighting of a return's distance part and time part. The rule for now weights those parts in proportion to the driver's own per-mile rate and per-minute rate. It is not a fixed 50/50. See [Return hold](design/RETURN_HOLD.md) and the [decisions log](DECISIONS.md).
 

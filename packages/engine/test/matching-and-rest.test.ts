@@ -35,6 +35,7 @@ describe('rates', () => {
       expectedEngagedMilliMiles: 1_000_000,
       expectedEngagedSeconds: 36_000,
       desiredProfitCentsPerHour: 3000,
+      selfEmploymentTaxPpm: 0,
     })
     expect(suggestion.perMileMicrocents).toBe(centsRate(30))
     expect(suggestion.perMinuteMicrocents).toBe(centsRate(75))

@@ -80,17 +80,27 @@ describe('hotspots and reminders', () => {
 describe('engine stand-in', () => {
   it('suggests rates from driver costs and compares a wait with two rides', () => {
     const suggestion = suggestDriverRates({
-      fuelCentsPerMile: 15,
-      maintenanceCentsPerMile: 8,
+      wageModuleEnabled: false,
+      floorPerMileMicrocents: 0,
+      floorPerMinuteMicrocents: 0,
+      ceilingPerMileMicrocents: null,
+      ceilingPerMinuteMicrocents: null,
+      fuelMicrocentsPerMile: 15_000_000,
+      maintenanceMicrocentsPerMile: 8_000_000,
       carPaymentCentsPerMonth: 20000,
       personalInsuranceCentsPerMonth: 10000,
       otherFixedCentsPerMonth: 0,
-      expectedMiles: 1000,
-      expectedHours: 80,
+      expectedEngagedMilliMiles: 1_000_000,
+      expectedEngagedSeconds: 80 * 3600,
       desiredProfitCentsPerHour: 1800,
+      selfEmploymentTaxPpm: 0,
+      freePickupWaitMinutes: 0,
+      loadingMinutes: 0,
+      turnaroundMinutes: 0,
     })
-    expect(suggestion.perMileCents).toBeGreaterThan(15)
-    expect(suggestion.perMinuteCents).toBeGreaterThan(0)
+    expect(suggestion.perMileMicrocents).toBeGreaterThan(15_000_000)
+    expect(suggestion.perMinuteMicrocents).toBeGreaterThan(0)
+    expect(suggestion.includesBilledEmptyMiles).toBe(false)
     const compared = compareRoundTrip({
       perMileCents: 100,
       perMinuteCents: 30,

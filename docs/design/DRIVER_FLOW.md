@@ -50,7 +50,7 @@ A dropoff outside the driver's zone does not get a skip control. The return char
 
 ## Price
 
-A driver can change their price at any time. Changing the price means the driver changes their own rates. A rate cannot go below the operator's floor for that rate when that floor is above 0. The recommended floor is 0. The platform does not add surge. See [Pricing](PRICING.md).
+A driver can change their price at any time. Changing the price means the driver changes their own rates. The rate assistant suggests a per-mile rate, a per-minute rate, and an optional minimum fare from the driver's costs. The driver can use a suggestion or type a rate. A rate cannot go below the operator's floor for that rate when that floor is above 0. The recommended floor is 0. The minimum fare stays off until the driver sets it. There is no minimum trip distance, so a driver cannot refuse a ride because the trip is short. The platform does not add surge. See [Pricing](PRICING.md).
 
 Earnings and trip details show two lines for every fare. The driver line is the driver's charge from the driver's own rates, at or above the floors. The operator line is the operator's charge. Operator money is not in the driver line, and driver money is not in the operator line.
 
@@ -227,7 +227,7 @@ The current driver app is a web page. An operator can wrap that build with Capac
 
 ## Deferred
 
-A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md).
+A maximum pickup distance is still not specified. It waits. It is not an open question. The operator pickup area is a setting. It is not this deferred item. See [Operator settings](../OPERATOR_SETTINGS.md). A minimum trip distance will not be built. Drivers cannot refuse a ride by trip length.
 
 - A maximum pickup distance
 

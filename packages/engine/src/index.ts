@@ -22,13 +22,40 @@ export {
 } from './money.js'
 export { haversineMeters, measureTrack, projectOntoRoute } from './measure.js'
 export type { LatLng, MeasureOptions, MeasuredSegment, SegmentKind, TrackMeasurement, TrackPoint } from './measure.js'
-export { checkPublishedRates, suggestDriverRates, trueCostPerMile } from './rates.js'
+export {
+  AREA_RATE_MINIMUM_SAMPLE,
+  DEFAULT_FREE_PICKUP_WAIT_MINUTES,
+  DEFAULT_LOADING_MINUTES,
+  DEFAULT_SELF_EMPLOYMENT_TAX_PPM,
+  DEFAULT_TURNAROUND_MINUTES,
+  IRS_BUSINESS_MILEAGE_CENTS_PER_MILE,
+  MINIMUM_FARE_STEP_CENTS,
+  checkPublishedRates,
+  compareWithAreaRates,
+  fuelMicrocentsPerMile,
+  perRideCentsFromMonthly,
+  rateAssistantTaxNote,
+  standardMileageNote,
+  suggestDriverRates,
+  trueCostPerMile,
+} from './rates.js'
 export type {
+  AreaRateAggregate,
+  AreaRateComparison,
+  AreaRatePosition,
+  AreaRateSummarySource,
+  DepreciationInput,
+  FuelHelperInput,
+  MinimumFareLine,
+  MinimumFareSuggestion,
+  NamedMonthlyCost,
+  NamedPerRideCost,
   PublishedRates,
   RateAssistantInput,
   RateBreakdownLine,
   RateBounds,
   RateCheck,
+  RatePercentileBand,
   RateSuggestion,
   TrueCostInput,
   TrueCostPart,
