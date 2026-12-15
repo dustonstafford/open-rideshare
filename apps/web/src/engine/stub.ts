@@ -1,48 +1,75 @@
 /**
- * Stand-in for `@open-rideshare/engine` (pull request #39).
- * The names match the engine's driver-cost, hotspot, stop, and rating ideas.
- * Swap these functions for the package once that pull request is on main.
+ * Stand-in for `@open-rideshare/engine`.
+ * Rate math is the engine. Hotspot and stop helpers below stay here until the
+ * web app imports the package everywhere. Area samples are demo data only.
+ * They are not a database query, and they do not live under src/data.
  */
+
+import type { AreaRateAggregate } from '../../../../packages/engine/src/rates'
+
+export {
+  AREA_RATE_MINIMUM_SAMPLE,
+  DEFAULT_FREE_PICKUP_WAIT_MINUTES,
+  DEFAULT_LOADING_MINUTES,
+  DEFAULT_SELF_EMPLOYMENT_TAX_PPM,
+  DEFAULT_TURNAROUND_MINUTES,
+  IRS_BUSINESS_MILEAGE_CENTS_PER_MILE,
+  MINIMUM_FARE_STEP_CENTS,
+  checkPublishedRates,
+  compareWithAreaRates,
+  fuelMicrocentsPerMile,
+  perRideCentsFromMonthly,
+  suggestDriverRates,
+} from '../../../../packages/engine/src/rates'
+export type {
+  AreaRateAggregate,
+  AreaRateComparison,
+  AreaRateSummarySource,
+  DepreciationInput,
+  NamedMonthlyCost,
+  NamedPerRideCost,
+  RateAssistantInput,
+  RateBounds,
+  RateSuggestion,
+} from '../../../../packages/engine/src/rates'
 
 export const REVIEWS_BEFORE_RATED = 5
 export const HOTSPOT_MINIMUM = 5
 
-export interface RateAssistantInput {
-  fuelCentsPerMile: number
-  maintenanceCentsPerMile: number
-  carPaymentCentsPerMonth: number
-  personalInsuranceCentsPerMonth: number
-  otherFixedCentsPerMonth: number
-  expectedMiles: number
-  expectedHours: number
-  desiredProfitCentsPerHour: number
-}
+/** A rate no nearby sample should ever show. Used to prove the hidden state leaks nothing. */
+const HIDDEN_SAMPLE_MICROCENTS = 999_000_000
 
-export interface RateSuggestion {
-  perMileCents: number
-  perMinuteCents: number
-  lines: { label: string; detail: string }[]
-}
-
-/** Suggest per-mile and per-minute rates from the driver's own costs. The driver can still type another pair. */
-export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
-  const miles = Math.max(1, Math.round(input.expectedMiles))
-  const minutes = Math.max(1, Math.round(input.expectedHours * 60))
-  const fixed =
-    input.carPaymentCentsPerMonth + input.personalInsuranceCentsPerMonth + input.otherFixedCentsPerMonth
-  const fixedPerMile = Math.round(fixed / 2 / miles)
-  const fixedPerMinute = Math.round(fixed / 2 / minutes)
-  const profitPerMinute = Math.round(input.desiredProfitCentsPerHour / 60)
-  return {
-    perMileCents: input.fuelCentsPerMile + input.maintenanceCentsPerMile + fixedPerMile,
-    perMinuteCents: fixedPerMinute + profitPerMinute,
-    lines: [
-      { label: 'Fuel or energy', detail: 'Per mile' },
-      { label: 'Maintenance', detail: 'Per mile' },
-      { label: 'Fixed monthly costs', detail: 'Split across expected miles and hours' },
-      { label: 'Desired profit', detail: 'Per hour, shown per minute' },
-    ],
+/**
+ * Demo aggregate only. `shown` has 24 drivers. `hidden` is under the minimum
+ * and carries a planted rate the screen must not render.
+ */
+export function demoAreaRateAggregate(mode: 'shown' | 'hidden'): AreaRateAggregate {
+  if (mode === 'hidden') {
+    return {
+      sampleSize: 3,
+      perMile: {
+        p25Microcents: HIDDEN_SAMPLE_MICROCENTS,
+        medianMicrocents: HIDDEN_SAMPLE_MICROCENTS,
+        p75Microcents: HIDDEN_SAMPLE_MICROCENTS,
+      },
+      perMinute: {
+        p25Microcents: HIDDEN_SAMPLE_MICROCENTS,
+        medianMicrocents: HIDDEN_SAMPLE_MICROCENTS,
+        p75Microcents: HIDDEN_SAMPLE_MICROCENTS,
+      },
+    }
   }
+  return {
+    sampleSize: 24,
+    perMile: { p25Microcents: 80_000_000, medianMicrocents: 110_000_000, p75Microcents: 150_000_000 },
+    perMinute: { p25Microcents: 25_000_000, medianMicrocents: 35_000_000, p75Microcents: 50_000_000 },
+  }
+}
+
+export const demoAreaRateSource = {
+  loadAreaRateSummary(areaId: string): AreaRateAggregate {
+    return demoAreaRateAggregate(areaId === 'demo-hidden' ? 'hidden' : 'shown')
+  },
 }
 
 export function showsNewRider(reviewCount: number, reviewsBeforeRated = REVIEWS_BEFORE_RATED): boolean {

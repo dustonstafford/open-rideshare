@@ -3,12 +3,13 @@ import { formatCents } from '../domain/money'
 import { defaultDriverFilters, requestPasses, type DriverFilters, type RiderRequest } from '../domain/driverWork'
 import { appleMapsNavigate, googleMapsNavigate } from '../domain/navigation'
 import { driverVisibleRider } from '../domain/visibility'
-import { groupedHotspots, suggestDriverRates, type RateAssistantInput } from '../engine/stub'
+import { groupedHotspots } from '../engine/stub'
 import { sampleEarnings, sampleHotspots, sampleRequests } from '../driver/samples'
-import { microcentsFromCents } from '../data/rates'
 import type { DriverRatesRecord, EarningRecord } from '../data/records'
-import { defaultVehicleAccess, setWheelchairAccessible, wavClaim, type VehicleAccess } from '../domain/vehicle'
+import type { VehicleAccess } from '../domain/vehicle'
+import { demoMode } from '../demo/preview'
 import { PrimaryButton } from './PrimaryButton'
+import { RateAssistant } from './RateAssistant'
 
 export type DriverView = 'home' | 'offer' | 'navigate' | 'trip' | 'earnings' | 'rates' | 'hotspots'
 
@@ -149,6 +150,7 @@ export function DriverDesk({
       {view === 'earnings' && <EarningsCard rows={earned} onBack={() => onNavigate('home')} />}
       {view === 'rates' && (
         <RateAssistant
+          demo={demoMode}
           vehicle={vehicle}
           vehicleLabel={vehicleLabel}
           onVehicleChange={onVehicleChange}
@@ -332,147 +334,6 @@ function EarningsCard({
         Back
       </button>
     </section>
-  )
-}
-
-const starterRates: RateAssistantInput = {
-  fuelCentsPerMile: 18,
-  maintenanceCentsPerMile: 9,
-  carPaymentCentsPerMonth: 28000,
-  personalInsuranceCentsPerMonth: 14000,
-  otherFixedCentsPerMonth: 2000,
-  expectedMiles: 800,
-  expectedHours: 60,
-  desiredProfitCentsPerHour: 2000,
-}
-
-function RateAssistant({
-  onBack,
-  vehicle: vehicleProp,
-  vehicleLabel,
-  onVehicleChange,
-  onPublishRates,
-}: {
-  onBack: () => void
-  vehicle?: VehicleAccess
-  vehicleLabel?: string
-  onVehicleChange?: (next: VehicleAccess) => void
-  onPublishRates?: (rates: DriverRatesRecord) => void
-}) {
-  const [input, setInput] = useState(starterRates)
-  const [perMile, setPerMile] = useState<number | null>(null)
-  const [perMinute, setPerMinute] = useState<number | null>(null)
-  const [localVehicle, setLocalVehicle] = useState<VehicleAccess>(defaultVehicleAccess)
-  const vehicle = vehicleProp ?? localVehicle
-  function setVehicle(next: VehicleAccess) {
-    if (onVehicleChange) onVehicleChange(next)
-    else setLocalVehicle(next)
-  }
-  const suggestion = suggestDriverRates(input)
-  const claim = wavClaim(vehicle)
-
-  function setNumber(key: keyof RateAssistantInput, value: string) {
-    const parsed = Number(value)
-    if (!Number.isFinite(parsed)) return
-    setInput((current) => ({ ...current, [key]: Math.round(parsed * 100) }))
-  }
-
-  return (
-    <section className="sheet" aria-labelledby="rates-title">
-      <h1 id="rates-title">Rate assistant</h1>
-      <p className="lede">Suggested from your costs. You can type a different rate.</p>
-      {vehicleLabel && <p className="car">{vehicleLabel}</p>}
-      <VehicleAccessFields vehicle={vehicle} onChange={setVehicle} claim={claim} />
-      <p className="note">
-        Suggested {formatCents(suggestion.perMileCents)} per mile and {formatCents(suggestion.perMinuteCents)} per minute.
-      </p>
-      <RateField label="Fuel per mile" dollars={input.fuelCentsPerMile} onChange={(value) => setNumber('fuelCentsPerMile', value)} />
-      <RateField label="Maintenance per mile" dollars={input.maintenanceCentsPerMile} onChange={(value) => setNumber('maintenanceCentsPerMile', value)} />
-      <RateField label="Car payment per month" dollars={input.carPaymentCentsPerMonth} onChange={(value) => setNumber('carPaymentCentsPerMonth', value)} />
-      <RateField label="Insurance per month" dollars={input.personalInsuranceCentsPerMonth} onChange={(value) => setNumber('personalInsuranceCentsPerMonth', value)} />
-      <RateField label="Other fixed per month" dollars={input.otherFixedCentsPerMonth} onChange={(value) => setNumber('otherFixedCentsPerMonth', value)} />
-      <label className="rate-field">
-        Expected miles this month
-        <input
-          inputMode="decimal"
-          value={input.expectedMiles}
-          onChange={(event) => setInput((current) => ({ ...current, expectedMiles: Number(event.target.value) || 0 }))}
-        />
-      </label>
-      <label className="rate-field">
-        Expected hours this month
-        <input
-          inputMode="decimal"
-          value={input.expectedHours}
-          onChange={(event) => setInput((current) => ({ ...current, expectedHours: Number(event.target.value) || 0 }))}
-        />
-      </label>
-      <RateField label="Profit per hour" dollars={input.desiredProfitCentsPerHour} onChange={(value) => setNumber('desiredProfitCentsPerHour', value)} />
-      <PrimaryButton
-        onClick={() => {
-          setPerMile(suggestion.perMileCents)
-          setPerMinute(suggestion.perMinuteCents)
-          onPublishRates?.({
-            perMileMicrocents: microcentsFromCents(suggestion.perMileCents),
-            perMinuteMicrocents: microcentsFromCents(suggestion.perMinuteCents),
-            minimumFareCents: null,
-          })
-        }}
-      >
-        Use suggestion
-      </PrimaryButton>
-      {perMile !== null && perMinute !== null && (
-        <p className="note">Published {formatCents(perMile)} per mile, {formatCents(perMinute)} per minute.</p>
-      )}
-      <button type="button" className="text-button" onClick={onBack}>
-        Back
-      </button>
-    </section>
-  )
-}
-
-function VehicleAccessFields({
-  vehicle,
-  onChange,
-  claim,
-}: {
-  vehicle: VehicleAccess
-  onChange: (next: VehicleAccess) => void
-  claim: ReturnType<typeof wavClaim>
-}) {
-  return (
-    <div className="filters">
-      <label className="switch-row">
-        <input
-          type="checkbox"
-          checked={vehicle.wheelchairAccessible}
-          onChange={(event) => onChange(setWheelchairAccessible(vehicle, event.target.checked))}
-        />
-        My car is wheelchair-accessible (ramp or lift)
-      </label>
-      {claim === 'pending' && (
-        <p className="note" role="status">
-          Pending verification. An operator confirms this at the vehicle inspection or during onboarding.
-        </p>
-      )}
-      <label className="switch-row">
-        <input
-          type="checkbox"
-          checked={vehicle.carriesFoldingWheelchair}
-          onChange={(event) => onChange({ ...vehicle, carriesFoldingWheelchair: event.target.checked })}
-        />
-        Carries a folding wheelchair
-      </label>
-    </div>
-  )
-}
-
-function RateField({ label, dollars, onChange }: { label: string; dollars: number; onChange: (value: string) => void }) {
-  return (
-    <label className="rate-field">
-      {label}
-      <input inputMode="decimal" defaultValue={(dollars / 100).toFixed(2)} onBlur={(event) => onChange(event.target.value)} />
-    </label>
   )
 }
 

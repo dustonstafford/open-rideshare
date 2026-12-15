@@ -362,7 +362,7 @@ export function App() {
         </div>
       )}
       {onTrip && <SosButton onClick={() => setSosOpen(true)} />}
-      {!pinMode && !onTrip && (
+      {!pinMode && !onTrip && !(showDrive && guard.page === 'rates') && (
         <div className="topbar">
           <span />
           <IconButton label="Recenter" onClick={() => mapRef.current?.flyTo(ride.camera.center, ride.camera.zoom)}>

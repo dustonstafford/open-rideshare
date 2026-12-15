@@ -113,9 +113,9 @@ The rider or the driver controls these. The operator does not. Sorting, and the 
 
 | Setting | Default | Who sets it | Reason |
 | --- | --- | --- | --- |
-| Per-mile rate | None | Driver | The driver sets the rate. The calculator suggests one. There is no shipped rate. The rate cannot go below the operator's per-mile floor when that floor is above 0. |
-| Per-minute rate | None | Driver | The driver sets the rate. The calculator does not suggest one. The rate cannot go below the operator's per-minute floor when that floor is above 0. |
-| Minimum fare | Unset | Driver | Optional. When it is set, the quoted total is at least this amount. It is separate from the operator's rate floors. How a base fee relates to this minimum is open. See [open questions](OPEN_QUESTIONS.md). |
+| Per-mile rate | None | Driver | The driver sets the rate. The rate assistant suggests one from the driver's costs. There is no shipped rate. The rate cannot go below the operator's per-mile floor when that floor is above 0. |
+| Per-minute rate | None | Driver | The driver sets the rate. The rate assistant suggests one from the same costs. There is no shipped rate. The rate cannot go below the operator's per-minute floor when that floor is above 0. |
+| Minimum fare | Unset | Driver | Optional, and off until the driver sets it. The assistant can suggest one from unbilled per-ride costs. Accepting that suggestion is a separate control from using the mile and minute suggestion. When it is set, the quoted total is at least this amount. It is separate from the operator's rate floors. There is no minimum trip distance. A base fee is still open and is not this minimum. See [open questions](OPEN_QUESTIONS.md). |
 | Dropoff/idle geofence | None | Driver | The usual return target is the nearest edge of this zone. The rider pays only the extra distance. No default zone is given. This is the driver's own zone. It is not the operator's pickup area, and it does not limit where a rider may be dropped off. |
 | Ride chaining | Off | Driver | Opt-in. While on a trip, the driver can be booked for a next pickup near the coming dropoff. It stays off until the driver turns it on. |
 | Chaining radius | TBD | Driver | The driver chooses how far from the dropoff a next pickup may be. No radius is given. |

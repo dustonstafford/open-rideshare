@@ -12,7 +12,7 @@ The driver sets the rates before going online, and can change them at any time. 
 
 The per-minute rate is there so a driver does not have to pad the per-mile rate for the worst traffic. A slow trip has more predicted minutes. A fast trip has fewer. The average fare is lower because the per-mile rate can stay at the cost of a mile.
 
-The cost calculator suggests the per-mile rate. That suggestion is the cost basis for the driver's rate: the true cost of the vehicle per mile, plus the earnings the driver wants. It is not an arbitrary number. The driver can use the suggestion or type a rate. The calculator does not suggest the per-minute rate, and it does not suggest the minimum fare. The driver sets those. See [True cost per mile](#true-cost-per-mile) below.
+The rate assistant suggests a per-mile rate and a per-minute rate from the driver's own costs, and it can suggest an optional minimum fare. The driver can use a suggestion or type a rate. A typed per-mile or per-minute rate still has to sit inside the operator floors and ceilings. True cost per mile, below, stays a per-mile figure. It does not suggest a per-minute rate, and it does not fold empty miles into the rate. The 2026-12-08 decision already has the assistant suggest both rates. The minimum suggestion is the 2026-12-14 decision. See [Rate assistant](#rate-assistant).
 
 The driver wage module is on when the selected region turns it on. `us-ca` turns it on. `none` leaves it off. While it is off, there is no per-minute floor and no per-mile floor. The app does not look up a floor from the pickup point, and it does not turn the module on from a GPS location. The region does not fill the floors. When the module is on, the operator sets both floors in that module's setup. A driver cannot publish a rate below a floor that is above 0. The floors are operator settings, not core rules. The California Proposition 22 text is an example preset the operator may apply. It describes the duty, including that the pickup location's wage covers the drive to the pickup and the ride, even across a city line, and that an operator who sets the floors below that duty must compensate drivers for the difference. Engaged minutes and miles stay on for cost allocation. The shortfall report, and the service-area tag, run only while the wage module is on. The operator assigns service areas to that module. The app does not look up a jurisdiction. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [Regional rules](REGIONAL_RULES.md).
 
@@ -34,7 +34,7 @@ The occupied trip on the quote is the per-mile rate times the expected miles fro
 
 The pickup empty drive is added. The return empty drive is added when the trip leaves the driver farther from the target than they started. Both are described below.
 
-If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is separate from the operator's rate floors. See [Regional rules](REGIONAL_RULES.md). Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. See [open questions](../OPEN_QUESTIONS.md).
+If the driver set a minimum fare, and the sum of the trip and the empty drives is lower, the quoted total is the minimum fare. That lift does not change the return charge, which is still held on its own. The minimum fare is the driver's. It is optional, and it stays off until the driver sets it. It is separate from the operator's rate floors. There is no minimum trip distance. A driver cannot refuse a ride because the trip is short. Whether the rate also has a base fee, and how that fee relates to the minimum fare, is open. The suggested minimum is not a base fee. See [Regional rules](REGIONAL_RULES.md) and [open questions](../OPEN_QUESTIONS.md).
 
 The booking view shows each option's total fare, the car's make and model, and the time timeline. The total fare is the only price, and it is the maximum that can be charged. It does not show the driver line or the operator line. There is no setting to add that split. The total locks on booking. A stop change during the ride can replace that total, and only after the rider confirms the new price. Who is charged when a trip is cancelled is in [Cancellation](CANCELLATION.md).
 
@@ -173,9 +173,80 @@ Whatever the empty-drive charge is, it locks with the rest of the quote. The ret
 
 An optional operator pickup area can limit where a ride is picked up. It does not limit drop-offs. There is no operator drop-off area. See [Rider flow](RIDER_FLOW.md). A maximum pickup distance is still not part of this. It remains deferred in [Driver flow](DRIVER_FLOW.md).
 
+## Rate assistant
+
+The rate assistant is the screen where a driver sets rates. It suggests a per-mile rate, a per-minute rate, and an optional minimum fare. Use suggestion copies the per-mile and per-minute amounts. It does not turn the minimum on. A separate control accepts the minimum. Until then the minimum stays unset. A typed pair is checked against the floors and ceilings. The check rejects a pair outside the bounds. It does not change the numbers. The suggestion itself is clamped into those bounds. Floors apply only while the wage module is on.
+
+Each cost is shown per mile and per minute, and the lines add up to the unclamped rates. Riders do not see this sheet. They see the quote.
+
+### Costs that are already billed
+
+The pickup drive, the occupied trip's miles and minutes, a stop wait, and a billed return are their own driver lines. The card fee and the operator's insurance are on the operator line. None of those go into the suggested rates as a second copy, and none of them go into the minimum.
+
+Two shares cover costs no rider is billed for. Both default to 0%. That 0% is not an estimate of a city. The driver can change either share.
+
+- Unbilled repositioning is miles no rider pays for. It is not a pickup and not a billed return. When the share is above 0, fuel, maintenance, and depreciation are grossed up by 1 divided by 1 minus that share. A monthly bill is not grossed up. Those dollars are already spread across the engaged miles and hours the driver expects.
+- Unpaid waiting is online time between rides when no one has requested one. It is not the drive to a pickup. When the share is above 0, the profit per minute, after the tax gross-up, is grossed up the same way. The fixed monthly amount on the minute is not grossed up.
+
+### Fuel, depreciation, and monthly costs
+
+Fuel can be typed per mile. The helper can also divide a price per gallon by miles per gallon, or a price per kilowatt-hour by miles per kilowatt-hour. The helper only fills the per-mile number.
+
+Depreciation is optional and separate from the car payment. It is the value now, minus the expected value later, divided by the miles between those values. A loan payment pays the car down. Entering the full payment and the full drop counts that drop twice, unless the payment is interest only. The screen says so when both are set. Both amounts are still counted. The driver chooses which one to leave out.
+
+Monthly costs each have their own line: car payment, personal insurance, phone and data, registration and fees, washes and cleaning, a wheelchair-accessible or pet setup, and any other named monthly cost. When both engaged miles and engaged hours are set, half of each monthly amount goes to miles and half to minutes. That is the existing fixed-cost split. The rates are the sum of the lines. Rounding each line on its own can differ by a microcent from rounding the sum once.
+
+### Take-home profit and tax
+
+The hourly amount the driver enters is take-home. It is grossed up before it is divided by 60:
+
+pre-tax hourly cents = take-home hourly cents × 1,000,000 ÷ (1,000,000 − self-employment ppm − income-tax ppm)
+
+The self-employment default is 15.3% (153,000 ppm). That is 12.4% Social Security plus 2.9% Medicare. The IRS page "Self-employment tax (Social Security and Medicare taxes)" was reviewed November 27, 2026: [https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes](https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes). The driver can change the percentage. Income tax is the percentage the driver types. The default is 0%. The assistant does not estimate it. A combined rate of 100% or more is rejected.
+
+This gross-up uses those percentages on the whole hourly amount. It does not multiply net earnings by 92.35% the way Schedule SE does, it does not deduct half of the self-employment tax, and it does not stop the Social Security part at the wage base. For 2026 that wage base is $184,500, and Additional Medicare is 0.9% above the thresholds on Form 8959. Schedule SE is [https://www.irs.gov/pub/irs-pdf/f1040sse.pdf](https://www.irs.gov/pub/irs-pdf/f1040sse.pdf). Whether a later version should apply those steps is [question 99](../OPEN_QUESTIONS.md). This is not tax advice.
+
+The IRS business standard mileage rate is shown on the screen and is not used in the math. It is a deduction on a tax return. From January 1 through June 30, 2026 the business rate was 72.5 cents a mile (Notice 2026-10). From July 1 through December 31, 2026 it is 76 cents a mile (Announcement 2026-11, Internal Revenue Bulletin 2026-29). The rate page is [https://www.irs.gov/tax-professionals/standard-mileage-rates](https://www.irs.gov/tax-professionals/standard-mileage-rates). The bulletin is [https://www.irs.gov/irb/2026-29_IRB](https://www.irs.gov/irb/2026-29_IRB). This is not tax advice.
+
+### Minimum fare
+
+The suggested minimum uses only per-ride costs that are not already billed.
+
+1. Free pickup wait, in minutes. Unpaid. The editable default is 5, the operator's default free wait before a rider no-show. It is labeled an estimate. [Question 25](../OPEN_QUESTIONS.md) stays open. This does not add a wait line and does not decide that question.
+2. Loading and unloading minutes that the route time does not include. The editable default is 2. That is a planning estimate, not a measurement.
+3. Turnaround minutes after a drop-off: pulling over, finishing up, and getting ready for the next request. The editable default is 2. That is a planning estimate, not a measurement.
+4. Cleaning and supplies per ride. The driver can type it per ride, or type a monthly amount that is divided by the rides they expect. That monthly amount is not also added to the washes line.
+5. Any other named per-ride cash cost.
+
+Suggested minimum = (minutes 1 + 2 + 3) × the all-in per-minute amount + the cash costs (4 + 5). The all-in per-minute amount is the fixed time cost plus the tax-grossed profit, including the unpaid-waiting gross-up. It is taken before this spread and before the operator clamp. The total is rounded up to the next $0.25. An amount already on a $0.25 step stays there. A suggestion of $0 leaves the minimum off.
+
+The minimum only lifts a short ride. On a long ride these minutes are not charged unless the driver also spreads them into the rates. The control is "Also spread per-ride time into my rates". It defaults to off. When it is on, the per-ride minutes are priced at the all-in per-minute amount, multiplied by the rides expected that month, and spread across the engaged hours. They go on the per-minute rate only, not on the 50/50 mile split, because they are a time cost. They are left out of the minimum, so a short ride does not pay them twice. The cash costs stay on the minimum. The spread needs an expected ride count and expected engaged hours.
+
+A per-ride base fee is still an open question. This suggestion is not that fee, and the screen does not build one.
+
+### Nearby published rates
+
+The assistant can compare the suggestion with other drivers' published rates in the same area. The comparison uses aggregates only: the median and the 25th to 75th percentile, for the per-mile rate and for the per-minute rate. The requesting driver is excluded. Below 10 other drivers the comparison is hidden. The hidden result has no sample size and no rates, because a smaller group could reveal one driver's rate. The engine does not query a database. Demo mode supplies a mock behind the same shape. The backend query should return one row and no driver id:
+
+```sql
+select
+  count(*)::int as sample_size,
+  case when count(*) >= 10 then percentile_cont(0.25) within group (order by per_mile_microcents) end as per_mile_p25,
+  case when count(*) >= 10 then percentile_cont(0.50) within group (order by per_mile_microcents) end as per_mile_median,
+  case when count(*) >= 10 then percentile_cont(0.75) within group (order by per_mile_microcents) end as per_mile_p75,
+  case when count(*) >= 10 then percentile_cont(0.25) within group (order by per_minute_microcents) end as per_minute_p25,
+  case when count(*) >= 10 then percentile_cont(0.50) within group (order by per_minute_microcents) end as per_minute_median,
+  case when count(*) >= 10 then percentile_cont(0.75) within group (order by per_minute_microcents) end as per_minute_p75
+from published_rates
+where area_id = $1
+  and driver_id <> $2;
+```
+
+What "nearby" means, and how fresh a published rate must be, is [question 101](../OPEN_QUESTIONS.md). The screen still hides a sample under 10 even if a query returned the percentiles.
+
 ## Showing the cost
 
-The true cost per mile, and the suggested per-mile rate, are shown on the same screen where the driver sets the rates, in the same view, before they confirm. The point is that underpricing is obvious. Riders do not see this cost. They see the quote.
+The breakdown, the suggested per-mile rate, the suggested per-minute rate, and the suggested minimum are shown on the same screen where the driver sets the rates, in the same view, before they confirm. The point is that underpricing is obvious. Riders do not see this cost. They see the quote.
 
 ## See also
 

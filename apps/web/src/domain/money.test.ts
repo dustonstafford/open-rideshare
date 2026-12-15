@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCents, formatDiscount, sumCents } from './money'
+import { formatCents, formatDiscount, formatRateMicrocents, parseCents, parsePercentToPpm, parseRateMicrocents, sumCents } from './money'
 
 describe('money', () => {
   it('formats exact cents', () => {
@@ -15,5 +15,15 @@ describe('money', () => {
 
   it('sums cents without rounding slack', () => {
     expect(sumCents([840, 756, 318, 126, 186, 94, 40])).toBe(2360)
+  })
+
+  it('parses blank money as zero and keeps a rate exact to one microcent', () => {
+    expect(parseCents('')).toBe(0)
+    expect(parseCents('4.50')).toBe(450)
+    expect(parseCents('4.501')).toBeNull()
+    expect(parseRateMicrocents('0.418333')).toBe(41_833_300)
+    expect(parsePercentToPpm('15.3')).toBe(153_000)
+    expect(formatRateMicrocents(41_833_334)).toBe('$0.418')
+    expect(formatRateMicrocents(45_000_000)).toBe('$0.450')
   })
 })
