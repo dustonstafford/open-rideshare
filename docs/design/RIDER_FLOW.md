@@ -34,13 +34,15 @@ Tapping a driver, in Best Match or in the list, re-checks that driver's current 
 
 ## What each listing shows
 
-The booking view is minimalist. This is a core rule. Each driver option, including Best Match, shows only three things.
+The booking view is minimalist. This is a core rule. Each driver option, including Best Match, shows the fare, the car, and the timeline below. An autonomous vehicle adds the labels in the paragraph after the list. Those labels are not part of the price.
 
 - The total fare. That is the only price. It is the maximum that can be charged.
 - The car's make and model.
 - A progress line, drawn as a timeline, in this order: the time until pickup, the pickup clock time, the ride length in time, and the drop-off clock time.
 
 Nothing else about the price is on that view. There is no driver line, no operator line, and no setting to add them. The times come from the [routing](ROUTING.md) estimate, and the timeline shows them as estimates. Until the roads on that trip have speeds from this service, the estimate uses OpenStreetMap default speeds. Whether a small "likely lower" hint fits this view is open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
+
+An autonomous vehicle adds two labels on that same list item. The badge text is Autonomous. Next to it is the fleet name. Those labels are not a price split. A rider can hide autonomous vehicles. The default is to show them. See [Autonomous fleets](../AV_FLEETS.md).
 
 ## Animals and wheelchairs
 

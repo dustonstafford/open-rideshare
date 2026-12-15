@@ -53,6 +53,18 @@ npm test
 npm run typecheck
 ```
 
+## Autonomous fleet gateway
+
+A fleet of self-driving cars can register on an operator's network and take the same kind of trip a human driver takes. The gateway, the reference server, and a five-car simulator are in [`packages/fleet-gateway`](packages/fleet-gateway/README.md). The plain-language note is [Autonomous fleets](docs/AV_FLEETS.md).
+
+```bash
+cd packages/fleet-gateway
+npm install
+npm test
+npm run typecheck
+npm run simulate
+```
+
 ## License
 
 [Apache License 2.0](LICENSE).
@@ -73,6 +85,7 @@ npm run typecheck
 - [Driver onboarding](docs/design/DRIVER_ONBOARDING.md) — California preset documents, who checks them, and published prices
 - [More than one operator](docs/design/MULTI_OPERATOR.md) — separate white-label apps, and a driver online for several operators
 - [Compliance modules](docs/design/COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks, off until the operator turns them on
+- [Autonomous fleets](docs/AV_FLEETS.md) — a robotaxi fleet on the operator's network
 - [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules
 - [Operator app](docs/OPERATOR_APP.md) — rebrand, deploy the PWA, and optionally wrap it for the stores
 - [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator

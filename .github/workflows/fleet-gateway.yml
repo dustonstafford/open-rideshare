@@ -1,0 +1,37 @@
+name: Fleet gateway
+
+on:
+  push:
+    paths:
+      - "packages/fleet-gateway/**"
+      - "packages/engine/**"
+      - ".github/workflows/fleet-gateway.yml"
+  pull_request:
+    paths:
+      - "packages/fleet-gateway/**"
+      - "packages/engine/**"
+      - ".github/workflows/fleet-gateway.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/fleet-gateway
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/fleet-gateway/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Test
+        run: npm test
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Simulate
+        run: npm run simulate

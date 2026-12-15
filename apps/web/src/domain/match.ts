@@ -29,7 +29,14 @@ export interface RideOption {
   operatorChecks: OperatorChecks
 }
 
-export interface RideCandidate extends RideOption, VehicleAccess {}
+export type VehicleKind = 'human' | 'autonomous'
+
+export interface RideCandidate extends RideOption, VehicleAccess {
+  /** Absent means a human driver. The fare-list badge is read from this field. */
+  vehicleKind?: VehicleKind
+  /** Shown next to the Autonomous badge. Absent for a human driver. */
+  fleetName?: string | null
+}
 
 export interface RideListFilters {
   mode: MatchMode
@@ -42,6 +49,23 @@ export interface RideListFilters {
   reviewsBeforeRated: number
   /** When on, the list includes only vehicles with a verified ramp or lift. */
   wheelchairAccessibleOnly: boolean
+  /**
+   * When true, autonomous cars are left off the list.
+   * Omitted or false keeps them shown.
+   */
+  hideAutonomous?: boolean
+}
+
+/** Badge text for an autonomous fare-list item. A human driver has none. */
+export function autonomousBadge(option: { vehicleKind?: VehicleKind }): 'Autonomous' | null {
+  return option.vehicleKind === 'autonomous' ? 'Autonomous' : null
+}
+
+/** Fleet name beside the badge. A human driver has none. */
+export function fareListFleetName(option: { vehicleKind?: VehicleKind; fleetName?: string | null }): string | null {
+  if (option.vehicleKind !== 'autonomous') return null
+  const name = option.fleetName?.trim() ?? ''
+  return name.length > 0 ? name : null
 }
 
 export const RATING_FILTERS: { label: string; value: number | null }[] = [
@@ -95,6 +119,7 @@ export function isFareRow(option: RideOption): boolean {
 }
 
 function allowed(option: RideCandidate, filters: RideListFilters): boolean {
+  if (filters.hideAutonomous && option.vehicleKind === 'autonomous') return false
   if (!vehicleMatchesWav(option, filters.wheelchairAccessibleOnly)) return false
   if (option.minutesUntilPickup > filters.maxPickupMinutes) return false
   if (option.seats < filters.minSeats) return false
@@ -133,5 +158,6 @@ export function defaultFilters(input: {
     includeNewDrivers: true,
     reviewsBeforeRated: input.reviewsBeforeRated,
     wheelchairAccessibleOnly: false,
+    hideAutonomous: false,
   }
 }
