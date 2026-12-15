@@ -2,6 +2,15 @@ import { vehicleMatchesWav, type VehicleAccess } from './vehicle'
 
 export type MatchMode = 'cheapest' | 'quickest' | 'best'
 
+/**
+ * Operator records for one driver.
+ * A region may show them on the fare list. They do not change the fare or block the driver.
+ */
+export interface OperatorChecks {
+  backgroundCheckOnFile: boolean
+  vehicleInspectionOnFile: boolean
+}
+
 export interface RideOption {
   id: string
   totalCents: number
@@ -16,6 +25,8 @@ export interface RideOption {
   pickupAt: string
   rideMinutes: number
   dropoffAt: string
+  /** Kept on the option so a region label can read it. The us-ca list does not render it. */
+  operatorChecks: OperatorChecks
 }
 
 export interface RideCandidate extends RideOption, VehicleAccess {}
@@ -53,6 +64,7 @@ const VIEW_KEYS = [
   'pickupAt',
   'rideMinutes',
   'dropoffAt',
+  'operatorChecks',
 ] as const
 
 export function showsNewBadge(reviewCount: number, reviewsBeforeRated: number): boolean {
@@ -73,6 +85,7 @@ export function toRideOption(candidate: RideCandidate): RideOption {
     pickupAt: candidate.pickupAt,
     rideMinutes: candidate.rideMinutes,
     dropoffAt: candidate.dropoffAt,
+    operatorChecks: candidate.operatorChecks,
   }
 }
 

@@ -21,6 +21,7 @@ function option(partial: Partial<RideOption> & Pick<RideOption, 'id' | 'totalCen
     pickupAt: '2026-12-08T23:00:00.000Z',
     rideMinutes: 12,
     dropoffAt: '2026-12-08T23:18:00.000Z',
+    operatorChecks: { backgroundCheckOnFile: true, vehicleInspectionOnFile: true },
     ...partial,
   }
 }
@@ -90,6 +91,7 @@ describe('request filters', () => {
     expect(screen.getByRole('radio', { name: 'Cheapest' })).toBeChecked()
     expect(screen.queryByText(/specific car model/i)).not.toBeInTheDocument()
     expect(screen.getAllByTestId('ride-option')).toHaveLength(2)
+    expect(screen.queryByTestId('operator-checks')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Sam/ }))
     expect(onSelect).toHaveBeenCalledWith('b')
   })

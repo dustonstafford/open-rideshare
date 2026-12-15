@@ -5,6 +5,9 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { operator } from './operator.config'
 import { brandStyleBlock } from './src/brand/applyBrand'
+import { assertKnownRegion } from './src/regions/registry'
+
+assertKnownRegion(operator.region)
 
 const pages = process.env.GITHUB_PAGES === 'true'
 const base = pages ? '/open-rideshare/' : '/'

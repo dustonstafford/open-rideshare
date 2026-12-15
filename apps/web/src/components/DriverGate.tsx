@@ -1,5 +1,6 @@
-import { eligibilitySummary } from '../domain/eligibility'
 import type { DriverStatus } from '../platform/launch'
+import { activeRegion } from '../regions/active'
+import type { RegionModule } from '../regions/types'
 import { PrimaryButton } from './PrimaryButton'
 
 export function DriverGate({
@@ -7,11 +8,14 @@ export function DriverGate({
   status,
   onRequestApproval,
   onBackToRider,
+  region = activeRegion,
 }: {
   appName: string
   status: DriverStatus
   onRequestApproval: () => void
   onBackToRider: () => void
+  /** Defaults to the region selected in operator.config.ts. */
+  region?: RegionModule
 }) {
   if (status === 'approved') {
     return (
@@ -46,23 +50,34 @@ export function DriverGate({
         Rider mode only needed a sign-in. Driving on {appName} starts with setup, then your operator approves the
         account.
       </p>
-      <ol className="steps">
-        <li>Profile</li>
-        <li>Vehicle</li>
-        <li>Documents and insurance</li>
-        <li>Inspection</li>
-        <li>Pending operator approval</li>
-      </ol>
-      <ul className="plain-list" aria-label="California eligibility">
-        {eligibilitySummary().map((rule) => (
-          <li key={rule}>{rule}</li>
+      <ol className="steps" aria-label="Become a driver steps">
+        {driverSteps(region).map((step) => (
+          <li key={step}>{step}</li>
         ))}
-      </ul>
-      <p className="fine">These are California legal minimums. An operator cannot change them.</p>
+      </ol>
+      {region.driverCopy.length > 0 && (
+        <ul className="plain-list" aria-label="Driver eligibility">
+          {region.driverCopy.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      )}
+      {region.driverNote && <p className="fine">{region.driverNote}</p>}
       <PrimaryButton onClick={onRequestApproval}>Request approval</PrimaryButton>
       <button type="button" className="text-btn" onClick={onBackToRider}>
         Stay a rider
       </button>
     </section>
   )
+}
+
+/** Inspection is a region's rule. A region with no inspection, including none, does not list that step. */
+export function driverSteps(region: RegionModule): string[] {
+  return [
+    'Profile',
+    'Vehicle',
+    'Documents and insurance',
+    ...(region.eligibility?.inspection ? ['Inspection'] : []),
+    'Pending operator approval',
+  ]
 }

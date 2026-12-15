@@ -20,6 +20,13 @@ export interface DriverRecord {
   standby: boolean
   /** Added only when the rider confirms, so a changed fare can be accepted. */
   priceBumpCents: number
+  /**
+   * Operator record. The none region shows this on the fare list.
+   * It does not block the driver.
+   */
+  backgroundCheckOnFile: boolean
+  /** Operator record of a vehicle inspection. Shown with the background check. Not a gate. */
+  vehicleInspectionOnFile: boolean
   /** Ramp or lift. Off until the driver claims it. */
   wheelchairAccessible?: boolean
   /** Operator confirmation. A claim alone does not set this. */
@@ -47,6 +54,8 @@ export const drivers: DriverRecord[] = [
     zoneLat: 32.75,
     standby: false,
     priceBumpCents: 0,
+    backgroundCheckOnFile: true,
+    vehicleInspectionOnFile: true,
   },
   {
     id: 'corolla',
@@ -66,6 +75,8 @@ export const drivers: DriverRecord[] = [
     zoneLat: 32.76,
     standby: false,
     priceBumpCents: 0,
+    backgroundCheckOnFile: true,
+    vehicleInspectionOnFile: false,
   },
   {
     id: 'prius',
@@ -85,6 +96,8 @@ export const drivers: DriverRecord[] = [
     zoneLat: 32.74,
     standby: true,
     priceBumpCents: 0,
+    backgroundCheckOnFile: true,
+    vehicleInspectionOnFile: true,
   },
   {
     id: 'elantra',
@@ -104,6 +117,8 @@ export const drivers: DriverRecord[] = [
     zoneLat: 32.75,
     standby: false,
     priceBumpCents: 0,
+    backgroundCheckOnFile: false,
+    vehicleInspectionOnFile: true,
   },
   {
     id: 'crosstrek',
@@ -123,6 +138,8 @@ export const drivers: DriverRecord[] = [
     zoneLat: 32.76,
     standby: true,
     priceBumpCents: 0,
+    backgroundCheckOnFile: false,
+    vehicleInspectionOnFile: false,
   },
   {
     id: 'camry',
@@ -142,6 +159,8 @@ export const drivers: DriverRecord[] = [
     zoneLat: 32.755,
     standby: false,
     priceBumpCents: 80,
+    backgroundCheckOnFile: true,
+    vehicleInspectionOnFile: true,
   },
   {
     id: 'maverick',
@@ -161,6 +180,8 @@ export const drivers: DriverRecord[] = [
     zoneLat: 32.75,
     standby: false,
     priceBumpCents: 0,
+    backgroundCheckOnFile: false,
+    vehicleInspectionOnFile: false,
   },
   {
     id: 'mx5',
@@ -180,5 +201,7 @@ export const drivers: DriverRecord[] = [
     zoneLat: 32.74,
     standby: false,
     priceBumpCents: 0,
+    backgroundCheckOnFile: true,
+    vehicleInspectionOnFile: false,
   },
 ]

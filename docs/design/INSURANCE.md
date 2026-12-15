@@ -1,6 +1,6 @@
 # Insurance
 
-This note is about California transportation network company coverage. It is an example. It is not a default, and the software does not turn it on from a location. The insurance requirements module stays off until the operator turns it on. The amounts below are the statute. They are not a coverage opinion. This is not legal advice.
+This note is about California transportation network company coverage. It is an example of the amounts. It is not a default, and the software does not turn it on from a GPS location. The `us-ca` region turns the insurance requirements module on. `none` leaves it off. The region does not fill these amounts. They are the statute. They are not a coverage opinion. This is not legal advice.
 
 The statute is [Public Utilities Code section 5433](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433), as amended by [SB 371](https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB371), effective January 1, 2026. Occupational accident coverage is [Business and Professions Code section 7455](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7455). The written disclosure is [Public Utilities Code section 5432](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5432).
 
@@ -72,7 +72,7 @@ Ways a broker may price a fleet policy lower, without a promised saving:
 
 - [Operator settings](../OPERATOR_SETTINGS.md) — the insurance module and the disclosure setting
 - [Regional rules](REGIONAL_RULES.md) — the California example preset
-- [Compliance modules](COMPLIANCE_MODULES.md) — the module stays off until the operator turns it on
+- [Compliance modules](COMPLIANCE_MODULES.md) — `us-ca` turns the module on; `none` leaves it off; the region does not fill the amounts
 - [Cost engine](COST_ENGINE.md) — how an operator policy becomes fare lines
 - [Open questions](../OPEN_QUESTIONS.md) — questions 26 and 60 through 63
 - [Decisions](../DECISIONS.md)

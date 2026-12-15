@@ -1,32 +1,32 @@
 # Compliance modules
 
-Three compliance tools are separate modules. Each one is off until the operator turns it on.
+Three compliance tools are separate modules. A region turns on the ones its law requires. `us-ca` turns on driver wage, insurance, and background check. `none` turns on none. A region does not fill wage floors or insurance amounts. The operator enters those.
 
 - Driver wage rules. A minimum earnings floor in the style of California Proposition 22: a per-engaged-minute floor, a per-engaged-mile floor, an averaging period, the pass-through exclusions, and the top-up checklist.
 - Insurance requirements. Transportation network company coverage per period, the required limits, proof documents, and expiry monitoring.
-- Background checks. A check before a driver can go online, when the operator turns this module on.
+- Background checks. A check before a driver can go online, when the selected region turns this module on.
 
-License checks stay their own switch. Whether that switch starts on or off is still open. There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. See [open question 10](../OPEN_QUESTIONS.md).
+License checks stay their own switch. Whether that switch starts on or off is still open. There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. No region can set a vehicle-age limit either. See [open question 10](../OPEN_QUESTIONS.md).
 
 The platform does not determine the legal requirements for a service. The operator researches the place where they carry passengers. This is not legal advice.
 
-## Off until the operator turns one on
+## Off when the region leaves them off
 
-Every module starts off. A new operator can run with all three off. No wage field, no policy upload, and no background-check field is required. Drivers are not blocked for a missing proof the operator did not ask for. Expiry monitoring does not run. Rate floors are not applied. There is no earnings-period field and no top-up report.
+`none`, and any region that does not list a module, leaves that module off. An operator on `none` runs with all three off. No wage field, no policy upload, and no background-check field is required. Drivers are not blocked for a missing proof the region did not turn on. Expiry monitoring does not run. Rate floors are not applied. There is no earnings-period field and no top-up report.
 
-The platform never turns a module on by itself. It never turns one on from the operator's location, a driver's location, a pickup, a drop-off, or a ride that crosses a city line. It never fills a module from a map. Choosing a region does not turn a module on and does not fill its values. There is no jurisdiction dataset and no automatic lookup.
+The platform never turns a module on from the operator's GPS location, a driver's location, a pickup, a drop-off, or a ride that crosses a city line. It never fills a module's amounts from a map. The selected region is what turns a module on. That region does not fill wage floors or insurance amounts. There is no jurisdiction dataset and no automatic lookup.
 
 Turning a module off again removes that module's required fields. The cost engine is separate. An operator who has an insurance bill can still enter that bill. Each driver's costs stay on that driver's own fares. The driver line and the operator line stay separate. See [Cost engine](COST_ENGINE.md) and [Pricing](PRICING.md).
 
 ## Turning a module on
 
-Each module has its own guided setup. The setup asks only for the values that module uses. Other modules stay off.
+When the selected region turns a module on, that module has its own guided setup. The setup asks only for the values that module uses. Modules the region leaves off stay off.
 
 Every setup shows this note, in neutral words:
 
 > This platform does not determine the legal requirements for your service. You are responsible for learning the rules where you operate.
 
-The operator confirms they have researched those rules. The confirmation is an acknowledgement. It does not pick a place, a statute, or a number for them. The module stays off until they finish the setup.
+The operator confirms they have researched those rules. The confirmation is an acknowledgement. It does not pick a place, a statute, or a number for them. The region has already turned the module on. The amounts stay unset until the operator finishes the setup.
 
 An example preset is offered by name. The operator applies it only by choosing it. A preset is not a default. Leaving the preset unused means the operator types the values themselves.
 
@@ -38,7 +38,7 @@ How an operator who covers more than one jurisdiction would use a module per reg
 
 When this module is off, a driver may publish any per-minute rate and any per-mile rate. The engaged-time tracker still records minutes, miles, and earnings, because the cost engine uses those totals. It does not compare them with a wage floor, and it does not show a top-up.
 
-When the operator turns it on, the setup asks for:
+When the selected region turns it on, the setup asks for:
 
 - the per-engaged-minute floor
 - the per-engaged-mile floor
@@ -116,11 +116,11 @@ Whether standby is logged on and available stays [open question 32](../OPEN_QUES
 
 When this module is off, a driver is not asked for a background check, and a missing check does not block going online.
 
-When the operator turns it on, the setup asks for how long a completed check stays valid. No length is shipped. The driver provides the result. The operator records it. A driver whose check is missing or past the validity the operator set cannot go online. A check the onboarding record still marks valid is reused. It is not run again. See [Driver flow](DRIVER_FLOW.md).
+When the selected region turns it on, the setup asks for how long a completed check stays valid. No length is shipped. The driver provides the result. The operator records it. A driver whose check is missing or past the validity the operator set cannot go online. A check the onboarding record still marks valid is reused. It is not run again. See [Driver flow](DRIVER_FLOW.md).
 
 The cost of a check the operator pays is still an onboarding cost on that driver's own rides, through the cost engine. The module does not add a fee to join.
 
-The California example for this module is an optional preset. It is not a default, and a location does not apply it. If the operator applies it, the record stores a last-check date and a due date for each required check. The criminal screen is repeated at least once a year for as long as the driver is authorized, by a screener accredited by the National Association of Professional Background Screeners, or by the operator if the operator is accredited. That duty is [Decision 17-11-010](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M199/K073/199073743.pdf) and [General Order 157-E, part 11.03](https://docs.cpuc.ca.gov/PublishedDocs/SupDoc/I2112001/6012/508069584.pdf). A driving record is pulled before the driver begins service and quarterly after that, under part 11.06 of the same order. The operator enrolls in the Department of Motor Vehicles Employer Pull Notice program under [Public Utilities Code section 5444](https://www.cpuc.ca.gov/regulatory-services/licensing/transportation-licensing-and-analysis-branch/transportation-network-companies/tnc-dmv-records-check-requirements) and part 11.17. The department's published commercial fees are $5 for each enrolled driver and $1 for each annual report and each activity report, on the [Employer Pull Notice page](https://www.dmv.ca.gov/portal/vehicle-industry-services/motor-carrier-services-mcs/employer-pull-notice-epn-program/commercial-employers/). Those costs continue while the driver is authorized, including while the driver is dormant. They are that driver's per-driver costs. Continuous monitoring after the first consent is allowed by [Business and Professions Code section 7458](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7458) and is off unless the operator turns it on. A Live Scan fingerprint check through TrustLine is not part of this ordinary preset. [Decision 24-12-004](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M549/K477/549477126.PDF) requires that fingerprint check, which TrustLine takes at a Live Scan site, only for a driver who will transport an unaccompanied minor, and the operator pays it. This is not legal advice.
+The California schedule for this module applies when the operator selects `us-ca`. A map location does not apply it. The region turns the module on and does not fill how long a check stays valid. The operator enters that. On `us-ca`, the record stores a last-check date and a due date for each required check. The criminal screen is repeated at least once a year for as long as the driver is authorized, by a screener accredited by the National Association of Professional Background Screeners, or by the operator if the operator is accredited. That duty is [Decision 17-11-010](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M199/K073/199073743.pdf) and [General Order 157-E, part 11.03](https://docs.cpuc.ca.gov/PublishedDocs/SupDoc/I2112001/6012/508069584.pdf). A driving record is pulled before the driver begins service and quarterly after that, under part 11.06 of the same order. The operator enrolls in the Department of Motor Vehicles Employer Pull Notice program under [Public Utilities Code section 5444](https://www.cpuc.ca.gov/regulatory-services/licensing/transportation-licensing-and-analysis-branch/transportation-network-companies/tnc-dmv-records-check-requirements) and part 11.17. The department's published commercial fees are $5 for each enrolled driver and $1 for each annual report and each activity report, on the [Employer Pull Notice page](https://www.dmv.ca.gov/portal/vehicle-industry-services/motor-carrier-services-mcs/employer-pull-notice-epn-program/commercial-employers/). Those costs continue while the driver is authorized, including while the driver is dormant. They are that driver's per-driver costs. Continuous monitoring after the first consent is allowed by [Business and Professions Code section 7458](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7458) and is off unless the operator turns it on. A Live Scan fingerprint check through TrustLine is not part of this ordinary preset. [Decision 24-12-004](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M549/K477/549477126.PDF) requires that fingerprint check, which TrustLine takes at a Live Scan site, only for a driver who will transport an unaccompanied minor, and the operator pays it. This is not legal advice.
 
 ## What does not change
 

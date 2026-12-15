@@ -1,6 +1,6 @@
 # Driver onboarding
 
-This note is the California example preset's list of documents and checks. The operator applies the preset only by choosing it. It is not a default, and a location does not turn it on. The operator cannot add a driver age, a vehicle age, a make, a model, or a door count. Those limits are fixed in the preset, and the code that checks them is `apps/web/src/domain/eligibility.ts`. That file records model year for display and does not use it as an eligibility test. There is no vehicle-age limit in the file. This note is not legal advice.
+This note is the California region's list of documents and checks. The operator applies it by selecting `us-ca`. It is not a default, and a map location does not turn it on. The operator cannot add a driver age, a vehicle age, a make, a model, or a door count. No region can set a vehicle-age limit. The other limits are fixed in the region, and the code that checks them is `apps/web/src/domain/eligibility.ts`. That file records model year for display and does not use it as an eligibility test. This note is not legal advice.
 
 The order is [General Order 157-E](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M322/K150/322150628.pdf). The criminal-check statute is [Public Utilities Code section 5445.2](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5445.2). Insurance for Period 1 is in [Insurance](INSURANCE.md).
 

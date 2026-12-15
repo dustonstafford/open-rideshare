@@ -29,6 +29,8 @@ import { SosButton, SosSheet } from './components/SosSheet'
 import { TabBar, type TabId } from './components/TabBar'
 import { TipPrompt } from './components/TipPrompt'
 import { TripCard } from './components/TripCard'
+import { OperatorCheckLabel } from './components/OperatorCheckLabel'
+import { riderLabelFor } from './regions/active'
 import { roleFromDriverStatus } from './auth/roles'
 import { DemoBar } from './components/DemoBar'
 import { demoMode, driverStatusKey } from './demo/preview'
@@ -493,6 +495,7 @@ export function App() {
             <p className="car">
               {ride.reprice.firstName} · {ride.reprice.make} {ride.reprice.model}
             </p>
+            <OperatorCheckLabel label={riderLabelFor(ride.reprice.operatorChecks)} />
             <PrimaryButton onClick={() => void ride.acceptPrice()}>
               Confirm {formatCents(ride.reprice.totalCents)}
             </PrimaryButton>
@@ -505,6 +508,7 @@ export function App() {
           <TripCard
             trip={trip}
             timeZone={ride.settings.timezone}
+            checkLabel={riderLabelFor(trip.option.operatorChecks)}
             onShare={() => void ride.share()}
             onEnteredCar={() => void ride.enterCar()}
             onEnd={() => {
