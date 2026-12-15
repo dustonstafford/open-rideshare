@@ -1,1 +1,6 @@
 deploy/out/
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/

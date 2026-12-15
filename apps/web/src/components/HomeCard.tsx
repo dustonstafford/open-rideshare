@@ -13,6 +13,8 @@ export function HomeCard({
   onSchedule,
   wheelchairAccessibleOnly,
   onWheelchairAccessibleOnly,
+  savedPlaces,
+  onPickSaved,
 }: {
   pickup: Place | null
   dropoff: Place | null
@@ -24,6 +26,8 @@ export function HomeCard({
   onSchedule: () => void
   wheelchairAccessibleOnly: boolean
   onWheelchairAccessibleOnly: (value: boolean) => void
+  savedPlaces?: { id: string; name: string }[]
+  onPickSaved?: (id: string) => void
 }) {
   return (
     <section className="sheet" aria-labelledby="where-title">
@@ -62,6 +66,18 @@ export function HomeCard({
         />
         Wheelchair-accessible only
       </label>
+      {savedPlaces && savedPlaces.length > 0 && (
+        <>
+          <h2>Saved places</h2>
+          <div className="link-row">
+            {savedPlaces.map((place) => (
+              <button key={place.id} type="button" onClick={() => onPickSaved?.(place.id)}>
+                {place.name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <div className="link-row">
         <button type="button" onClick={onAddStops}>
           Add stops

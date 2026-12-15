@@ -52,7 +52,7 @@ A rider can save a time, a pickup, and a destination. That save is a reminder an
 
 At the saved time the rider gets a push notification. Tapping it opens a normal booking with the trip filled in. The price is the live price at that moment. If the rider ignores the notification, nothing happens. There is no charge, no hold, no card check, no guarantee, no driver claim, no fee, and no operator action.
 
-Drivers do not see the saved rider. They see a grouped hotspot only when at least 5 saved rides fall in that group. Saved rides do not count toward the high-demand adjustment. A saved trip is deleted after the reminder time passes. See [Driver flow](DRIVER_FLOW.md).
+Drivers do not see the saved rider. They see a grouped hotspot only when at least 5 distinct riders have a future saved ride in that group. Five reminders from one rider stay hidden. Saved rides do not count toward the high-demand adjustment. A saved trip is deleted after the reminder time passes. See [Driver flow](DRIVER_FLOW.md).
 
 ## Stops
 

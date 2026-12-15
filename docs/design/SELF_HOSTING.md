@@ -2,6 +2,8 @@
 
 An operator runs their own service. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client that operator owns. Phone SMS sign-in needs a paid SMS provider. It is not a default.
 
+The database and auth go through the interfaces in [Backend](../BACKEND.md): `AuthService`, `DataRepositories`, and `RideService`, with `PaymentProvider`, `Geocoder`, and `Router` ready for a later payments provider and for Valhalla. Supabase is the default implementation. Its client code stays in `apps/web/src/backend/supabase`. Replacing Supabase means a new implementation of those interfaces, not a change to the screens. Local setup, env vars, Google OAuth, and the migrations are in that note.
+
 The database, auth, and storage are Supabase. The software an operator runs themselves has no license fee. Hosted Supabase is a separate bill. On the [pricing page](https://supabase.com/pricing), checked 2026-12-08, the hosted free plan includes a 500 MB database per project, and a free project can be paused after a week of inactivity. Hosted Pro starts at $25 a month. Those are hosted prices, not a claim that a hosted plan is free. The pausing note is also in the [free-project pausing guide](https://supabase.com/docs/guides/platform/free-project-pausing).
 
 A scheduled ride reminder is a database job. On Supabase that job can be pg_cron. Another Postgres can use the same kind of scheduled job. The job sends a web push and then deletes the saved trip. It does not add a fare line. See [Rider flow](RIDER_FLOW.md).

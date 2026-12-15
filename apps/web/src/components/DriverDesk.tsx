@@ -5,6 +5,8 @@ import { appleMapsNavigate, googleMapsNavigate } from '../domain/navigation'
 import { driverVisibleRider } from '../domain/visibility'
 import { groupedHotspots, suggestDriverRates, type RateAssistantInput } from '../engine/stub'
 import { sampleEarnings, sampleHotspots, sampleRequests } from '../driver/samples'
+import { microcentsFromCents } from '../data/rates'
+import type { DriverRatesRecord, EarningRecord } from '../data/records'
 import { defaultVehicleAccess, setWheelchairAccessible, wavClaim, type VehicleAccess } from '../domain/vehicle'
 import { PrimaryButton } from './PrimaryButton'
 
@@ -25,6 +27,11 @@ export function DriverDesk({
   focusRequestId,
   acceptStops,
   onNavigate,
+  vehicle,
+  vehicleLabel,
+  onVehicleChange,
+  earnings,
+  onPublishRates,
 }: {
   initialView: DriverView
   page: 'home' | 'earnings' | 'rates' | 'hotspots'
@@ -33,6 +40,11 @@ export function DriverDesk({
   focusRequestId?: string
   acceptStops?: boolean
   onNavigate: (page: 'home' | 'earnings' | 'rates' | 'hotspots') => void
+  vehicle?: VehicleAccess
+  vehicleLabel?: string
+  onVehicleChange?: (next: VehicleAccess) => void
+  earnings?: EarningRecord[]
+  onPublishRates?: (rates: DriverRatesRecord) => void
 }) {
   const [view, setView] = useState<DriverView>(initialView)
   useEffect(() => {
@@ -51,7 +63,10 @@ export function DriverDesk({
   const [accepted, setAccepted] = useState<RiderRequest | null>(
     initialView === 'navigate' || initialView === 'trip' ? sampleRequests[0] ?? null : null,
   )
-  const [earned, setEarned] = useState(sampleEarnings)
+  const [earned, setEarned] = useState(earnings ?? sampleEarnings)
+  useEffect(() => {
+    if (earnings) setEarned(earnings)
+  }, [earnings])
 
   const visible = useMemo(
     () => (online ? sampleRequests.filter((request) => requestPasses(request, filters)) : []),
@@ -132,7 +147,15 @@ export function DriverDesk({
         </section>
       )}
       {view === 'earnings' && <EarningsCard rows={earned} onBack={() => onNavigate('home')} />}
-      {view === 'rates' && <RateAssistant onBack={() => onNavigate('home')} />}
+      {view === 'rates' && (
+        <RateAssistant
+          vehicle={vehicle}
+          vehicleLabel={vehicleLabel}
+          onVehicleChange={onVehicleChange}
+          onPublishRates={onPublishRates}
+          onBack={() => onNavigate('home')}
+        />
+      )}
       {view === 'hotspots' && <HotspotCard onBack={() => onNavigate('home')} />}
     </>
   )
@@ -323,11 +346,28 @@ const starterRates: RateAssistantInput = {
   desiredProfitCentsPerHour: 2000,
 }
 
-function RateAssistant({ onBack }: { onBack: () => void }) {
+function RateAssistant({
+  onBack,
+  vehicle: vehicleProp,
+  vehicleLabel,
+  onVehicleChange,
+  onPublishRates,
+}: {
+  onBack: () => void
+  vehicle?: VehicleAccess
+  vehicleLabel?: string
+  onVehicleChange?: (next: VehicleAccess) => void
+  onPublishRates?: (rates: DriverRatesRecord) => void
+}) {
   const [input, setInput] = useState(starterRates)
   const [perMile, setPerMile] = useState<number | null>(null)
   const [perMinute, setPerMinute] = useState<number | null>(null)
-  const [vehicle, setVehicle] = useState<VehicleAccess>(defaultVehicleAccess)
+  const [localVehicle, setLocalVehicle] = useState<VehicleAccess>(defaultVehicleAccess)
+  const vehicle = vehicleProp ?? localVehicle
+  function setVehicle(next: VehicleAccess) {
+    if (onVehicleChange) onVehicleChange(next)
+    else setLocalVehicle(next)
+  }
   const suggestion = suggestDriverRates(input)
   const claim = wavClaim(vehicle)
 
@@ -341,6 +381,7 @@ function RateAssistant({ onBack }: { onBack: () => void }) {
     <section className="sheet" aria-labelledby="rates-title">
       <h1 id="rates-title">Rate assistant</h1>
       <p className="lede">Suggested from your costs. You can type a different rate.</p>
+      {vehicleLabel && <p className="car">{vehicleLabel}</p>}
       <VehicleAccessFields vehicle={vehicle} onChange={setVehicle} claim={claim} />
       <p className="note">
         Suggested {formatCents(suggestion.perMileCents)} per mile and {formatCents(suggestion.perMinuteCents)} per minute.
@@ -371,6 +412,11 @@ function RateAssistant({ onBack }: { onBack: () => void }) {
         onClick={() => {
           setPerMile(suggestion.perMileCents)
           setPerMinute(suggestion.perMinuteCents)
+          onPublishRates?.({
+            perMileMicrocents: microcentsFromCents(suggestion.perMileCents),
+            perMinuteMicrocents: microcentsFromCents(suggestion.perMinuteCents),
+            minimumFareCents: null,
+          })
         }}
       >
         Use suggestion

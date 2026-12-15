@@ -10,6 +10,7 @@ export function SignInCard({
   privacyUrl,
   busy,
   error,
+  notice,
   onGoogle,
   onEmail,
 }: {
@@ -20,6 +21,7 @@ export function SignInCard({
   privacyUrl: string
   busy: boolean
   error: string | null
+  notice?: string | null
   onGoogle: () => void
   onEmail: (email: string) => void
 }) {
@@ -67,6 +69,11 @@ export function SignInCard({
       {(localError || error) && (
         <p className="note warn" role="alert">
           {localError || error}
+        </p>
+      )}
+      {notice && !localError && !error && (
+        <p className="note" role="status">
+          {notice}
         </p>
       )}
       {legal && (

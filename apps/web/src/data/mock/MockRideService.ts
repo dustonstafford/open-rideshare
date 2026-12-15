@@ -5,11 +5,13 @@ import { buildReceipt, chargedCents, type Receipt, type ReceiptLine } from '../.
 import { tripShareUrl } from '../../domain/share'
 import type {
   ActiveTrip,
+  Geocoder,
   HistoryItem,
   Place,
   Rating,
   RideService,
   RouteEstimate,
+  Router,
   ServiceSettings,
   SharedTrip,
 } from '../types'
@@ -45,8 +47,8 @@ interface StoredTrip extends ActiveTrip {
  * Screens only see the RideService methods.
  */
 export class MockRideService implements RideService {
-  private readonly geocoder = new MockGeocoder()
-  private readonly router = new MockRouter()
+  private readonly geocoder: Geocoder
+  private readonly router: Router
   private readonly quotes = new Map<string, StoredQuote>()
   private readonly trips = new Map<string, StoredTrip>()
   private readonly receipts = new Map<string, Receipt>(historyReceipts.map((receipt) => [receipt.id, receipt]))
@@ -55,7 +57,14 @@ export class MockRideService implements RideService {
   private readonly shares = new Map<string, string>()
   private tripSerial = 1
 
-  constructor(private readonly now: () => Date = () => new Date()) {}
+  constructor(
+    private readonly now: () => Date = () => new Date(),
+    geocoder: Geocoder = new MockGeocoder(),
+    router: Router = new MockRouter(),
+  ) {
+    this.geocoder = geocoder
+    this.router = router
+  }
 
   settings(): ServiceSettings {
     return {

@@ -88,7 +88,7 @@ Going offline still waits 30 seconds, including when the driver chooses standby.
 
 A standby driver does not appear on the rider's booking list until that driver is online. There is no separate listing for a driver who is still offline. Once the driver is online, the listing is the usual one, and the time until pickup includes the time to come online. See [Rider flow](RIDER_FLOW.md).
 
-Saved rides show up only as grouped upcoming hotspots. A hotspot is shown when at least 5 saved rides fall in that group. The driver does not see an individual rider, a name, or a pickup pin from a save. A save is not a request and does not count toward the high-demand adjustment. While that adjustment is on, standby drivers are notified the same way as for a live request. See [Pricing](PRICING.md).
+Saved rides show up only as grouped upcoming hotspots. A hotspot is shown when at least 5 distinct riders have a future saved ride in that group. Five reminders from one rider stay hidden. The driver does not see an individual rider, a name, or a pickup pin from a save. A save is not a request and does not count toward the high-demand adjustment. While that adjustment is on, standby drivers are notified the same way as for a live request. See [Pricing](PRICING.md).
 
 ## Stops
 
