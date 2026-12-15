@@ -82,6 +82,18 @@ export interface OperatorConfig {
     tipsEnabled: boolean
     timezone: string
   }
+  /**
+   * Where the separate operator app is published.
+   * subdomain: https://ops.<domain>
+   * path: https://<domain><path> on the same site as the rider app.
+   */
+  ops: {
+    placement: 'subdomain' | 'path'
+    /** Hostname label in front of domain when placement is subdomain. */
+    subdomain: string
+    /** Site path when placement is path. A leading slash, no query. */
+    path: string
+  }
 }
 
 export const operator: OperatorConfig = {
@@ -142,4 +154,19 @@ export const operator: OperatorConfig = {
     tipsEnabled: true,
     timezone: 'America/Los_Angeles',
   },
+  ops: {
+    placement: 'subdomain',
+    subdomain: 'ops',
+    path: '/ops',
+  },
+}
+
+/** Public base path for the operator app. The Pages preview stays at /operator/. */
+export function operatorSiteBase(env: { githubPages?: boolean } = {}): string {
+  if (env.githubPages) return '/open-rideshare/operator/'
+  if (operator.ops.placement === 'path') {
+    const path = operator.ops.path.startsWith('/') ? operator.ops.path : `/${operator.ops.path}`
+    return path.endsWith('/') ? path : `${path}/`
+  }
+  return '/'
 }

@@ -47,6 +47,8 @@ Preview links can open a state directly, for example `/?screen=dropoff&theme=dar
 
 Host `dist` on any static HTTPS host, on the operator's domain. Configure the host to serve `index.html` for unknown paths so the app loads on refresh. Use the operator's own accounts. Domain, hosting, and any later store fees are the operator's.
 
+The operator dashboard is a second static app. It is built from `apps/operator` and is not inside the rider bundle. The default address is `https://ops.<domain>`. Set `ops.placement` to `path` in `operator.config.ts` to serve it at `/ops` on the rider domain instead. `scripts/deploy-static.ts` builds both apps and can publish them to Cloudflare Pages, Netlify, or GitHub Pages. An optional Cloudflare Access gate in front of the ops site is described in [Self-hosting](design/SELF_HOSTING.md).
+
 ## Optional store wrap
 
 The app stays a PWA. An operator who wants the Apple App Store or Google Play can wrap the same build with Capacitor. No app code change is required. Geolocation, notifications, and incoming links already go through `src/platform`, which uses the browser on the web and Capacitor plugins when those packages are installed.

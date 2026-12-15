@@ -12,6 +12,49 @@ Each operator white-labels the app, wraps it with Capacitor, and publishes their
 
 A one-command deploy is a roadmap goal. See [Roadmap](../ROADMAP.md).
 
+## Two static sites
+
+The rider and driver app and the operator dashboard are built separately. The dashboard code stays in `apps/operator`. It is not imported by `apps/web`.
+
+`apps/web/operator.config.ts` sets where the dashboard is published:
+
+- `ops.placement: 'subdomain'` is the default. The rider app is `https://<domain>`. The dashboard is `https://ops.<domain>`, from `ops.subdomain`.
+- `ops.placement: 'path'` publishes the dashboard at `https://<domain>/ops/` on the same site. Change `ops.path` to use a different path.
+
+One script builds both apps and can publish them:
+
+```bash
+node --experimental-strip-types scripts/deploy-static.ts
+STATIC_HOST=cloudflare node --experimental-strip-types scripts/deploy-static.ts
+STATIC_HOST=netlify node --experimental-strip-types scripts/deploy-static.ts
+STATIC_HOST=github-pages node --experimental-strip-types scripts/deploy-static.ts
+```
+
+With no `STATIC_HOST`, the script writes `deploy/out` and stops. The host is free-tier static hosting. Supabase, a custom domain, and any later paid seat are separate.
+
+Cloudflare Pages uses two projects when placement is subdomain: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and optional `CLOUDFLARE_RIDER_PROJECT` and `CLOUDFLARE_OPS_PROJECT`. Path placement uploads one project. Attach `domain` to the rider project and `ops.domain` to the ops project in the Cloudflare dashboard.
+
+Netlify uses `NETLIFY_AUTH_TOKEN`, `NETLIFY_RIDER_SITE_ID`, and, for a subdomain, `NETLIFY_OPS_SITE_ID`. Path placement uploads the one rider site. The script writes a `_redirects` file so `/ops` is served by the operator app and other paths fall back to the rider app.
+
+GitHub Pages serves one site per repository. Path placement fits that: the script writes one directory, and Pages must build with GitHub Actions. Do not choose "Deploy from a branch." Subdomain placement needs a second repository. Set `OPS_PAGES_REPO` to that repository and publish `deploy/out/ops` from it, or switch `ops.placement` to `path`. This repository's public preview is a separate case. It keeps the demo dashboard at `/operator/` on the one Pages site, with a fake authenticator step, so the preview does not move to `/ops`.
+
+Staff sign in with the same Supabase project as riders. Set `auth.supabaseUrl` and `auth.supabaseAnonKey` in `operator.config.ts`. The anon key is public. The service-role key stays out of that file. An admin sets `app_metadata.operator_role` to `operator_admin` or `operator_support` with the service role. The first sign-in enrolls a TOTP authenticator. Policies in `supabase/migrations/20261208180000_operator_access.sql` require that claim and `aal2`. A lost authenticator is reset by an admin in the Supabase dashboard. There is no bypass code.
+
+## Optional Cloudflare Access gate
+
+Cloudflare Access can sit in front of the ops hostname. It is optional. It does not replace the Supabase role claim or the authenticator requirement. Leave the rider app off this gate so riders and drivers can open it.
+
+On the [Zero Trust plans page](https://www.cloudflare.com/plans/zero-trust-services/), checked 2026-12-08, the Free plan is $0 and is described for teams under 50 users. Access, the Zero Trust network access product, is included on that plan. A person consumes a seat when they authenticate to an Access application. Past 50 users, the published Pay-as-you-go price on that page is $7 per user per month.
+
+To add the gate:
+
+1. Put the ops hostname on Cloudflare and proxy it.
+2. In Zero Trust, create a self-hosted Access application for that hostname only.
+3. Allow the staff email addresses. Everyone else stops at Cloudflare, before the operator app loads.
+4. Keep Supabase MFA enrolled. Access is a second door, not the role check.
+
+The rider hostname stays a normal public site.
+
 ## See also
 
 - [Driver records](DRIVER_DATA.md) — the records sign-in attaches to

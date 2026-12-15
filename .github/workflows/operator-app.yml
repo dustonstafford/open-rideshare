@@ -4,10 +4,16 @@ on:
   push:
     paths:
       - "apps/operator/**"
+      - "apps/web/operator.config.ts"
+      - "supabase/migrations/**"
+      - "scripts/deploy-static.ts"
       - ".github/workflows/operator-app.yml"
   pull_request:
     paths:
       - "apps/operator/**"
+      - "apps/web/operator.config.ts"
+      - "supabase/migrations/**"
+      - "scripts/deploy-static.ts"
       - ".github/workflows/operator-app.yml"
 
 jobs:

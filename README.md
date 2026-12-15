@@ -34,7 +34,7 @@ A public preview of this app, with fake trips, is published from `main`: [https:
 
 ## Operator dashboard
 
-The desktop dashboard is in `apps/operator`. It shows aggregate market signals and has no live map.
+The desktop dashboard is in `apps/operator`. It is a separate site from the rider app. The default address is `https://ops.<domain>`. It shows aggregate market signals and has no live map. Staff sign in with Supabase Auth, an `operator_admin` or `operator_support` claim, and an authenticator code. `node --experimental-strip-types scripts/deploy-static.ts` builds both apps. The public preview still serves a demo dashboard, with a fake authenticator step, at [https://dustonstafford.github.io/open-rideshare/operator/](https://dustonstafford.github.io/open-rideshare/operator/).
 
 ```bash
 cd apps/operator

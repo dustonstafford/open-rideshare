@@ -1,0 +1,234 @@
+import { useState } from 'react'
+import { auditRecord, canPerform, type OperatorRole, type PrivilegedAction } from './access'
+import { signals } from './sample'
+
+type Page = 'signals' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'disputes'
+
+const pages: { id: Page; label: string }[] = [
+  { id: 'signals', label: 'Signals' },
+  { id: 'rates', label: 'Rates' },
+  { id: 'fees', label: 'Fees' },
+  { id: 'supply', label: 'Supply' },
+  { id: 'demand', label: 'Demand' },
+  { id: 'safety', label: 'Safety' },
+  { id: 'approvals', label: 'Approvals' },
+  { id: 'disputes', label: 'Disputes' },
+]
+
+export function Dashboard({
+  role,
+  initialPage = 'signals',
+  onPersist,
+}: {
+  role: OperatorRole
+  initialPage?: Page
+  onPersist?: (action: PrivilegedAction) => Promise<void>
+}) {
+  const [page, setPage] = useState<Page>(initialPage)
+  const [notice, setNotice] = useState<string | null>(null)
+  const admin = role === 'operator_admin'
+  function save(action: PrivilegedAction) {
+    if (!canPerform(role, 'aal2', action)) return
+    const entry = auditRecord(role, action)
+    void Promise.resolve(onPersist?.(action))
+      .then(() => {
+        setNotice(
+          onPersist
+            ? `Saved. The audit trigger records ${entry.action}.`
+            : `Demo only. A real admin session records ${entry.action}.`,
+        )
+      })
+      .catch((caught: unknown) => {
+        setNotice(caught instanceof Error ? caught.message : 'The change was refused.')
+      })
+  }
+  return (
+    <div className="desk" data-ready="true">
+      <aside>
+        <p className="mark">Operator</p>
+        <p className="aside-note">{admin ? 'Admin' : 'Support'} · Aggregates only. No live map.</p>
+        <nav aria-label="Dashboard">
+          {pages.map((item) => (
+            <button key={item.id} type="button" className={page === item.id ? 'is-on' : ''} onClick={() => setPage(item.id)}>
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      </aside>
+      <main>
+        {notice && <p className="notice">{notice}</p>}
+        {page === 'signals' && <Signals />}
+        {page === 'rates' && <Rates admin={admin} onSave={() => save('rates.update')} />}
+        {page === 'fees' && <Fees admin={admin} onSave={() => save('fees.update')} />}
+        {page === 'supply' && <Supply />}
+        {page === 'demand' && <Demand />}
+        {page === 'safety' && <Safety />}
+        {page === 'approvals' && <Approvals admin={admin} onSave={() => save('approvals.update')} />}
+        {page === 'disputes' && <Disputes admin={admin} onSave={() => save('disputes.resolve')} />}
+      </main>
+    </div>
+  )
+}
+
+function LockedNote({ admin }: { admin: boolean }) {
+  if (admin) return null
+  return <p className="fine">Support can view this. An admin changes it. The database policy is the same rule.</p>
+}
+
+function Signals() {
+  return (
+    <section>
+      <h1>Market signals</h1>
+      <p className="lede">Counts for this week. A decline here is not an acceptance rate on a profile.</p>
+      <div className="grid">
+        <Stat label="Drivers online" value={String(signals.onlineDrivers)} />
+        <Stat label="Requests" value={String(signals.requests)} />
+        <Stat label="Unmet" value={String(signals.unmet)} />
+        <Stat label="Booked after a quote" value={`${signals.booked} of ${signals.quotesShown}`} />
+      </div>
+    </section>
+  )
+}
+
+function Rates({ admin, onSave }: { admin: boolean; onSave: () => void }) {
+  return (
+    <section>
+      <h1>Published rates</h1>
+      <p className="lede">
+        Drivers in each band, set against a {'$'}
+        {(signals.floorPerMileCents / 100).toFixed(2)} per-mile floor. No driver is named.
+      </p>
+      <LockedNote admin={admin} />
+      <label>
+        Per-mile floor (cents)
+        <input aria-label="Per-mile floor (cents)" type="number" defaultValue={signals.floorPerMileCents} disabled={!admin} />
+      </label>
+      <button type="button" disabled={!admin} onClick={onSave}>
+        Save floor
+      </button>
+      <ul>
+        {signals.rateBuckets.map((bucket) => (
+          <li key={bucket.label}>
+            <strong>{bucket.drivers}</strong> {bucket.label}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Fees({ admin, onSave }: { admin: boolean; onSave: () => void }) {
+  return (
+    <section>
+      <h1>Fees</h1>
+      <p className="lede">Cost-recovery lines. Support can read them. An admin is the only role that can change them.</p>
+      <LockedNote admin={admin} />
+      <label>
+        Booking fee (cents)
+        <input aria-label="Booking fee (cents)" type="number" defaultValue={0} disabled={!admin} />
+      </label>
+      <button type="button" disabled={!admin} onClick={onSave}>
+        Save fee
+      </button>
+    </section>
+  )
+}
+
+function Supply() {
+  return (
+    <section>
+      <h1>Supply by area</h1>
+      <p className="lede">Area buckets with enough trips to show. This is not a street-by-street history.</p>
+      <ul>
+        {signals.areas.map((area) => (
+          <li key={area.area}>
+            <strong>{area.area}</strong> · {area.onlineDrivers} online · {area.requests} requests
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Demand() {
+  return (
+    <section>
+      <h1>Demand</h1>
+      <div className="grid">
+        <Stat label="Unmet requests" value={String(signals.unmet)} />
+        <Stat label="Abandoned" value={String(signals.abandoned)} />
+        <Stat label="Driver declines" value={String(signals.declines)} />
+        <Stat label="Joined" value={`${signals.ridersJoined} riders · ${signals.driversJoined} drivers`} />
+        <Stat label="Left" value={`${signals.ridersLeft} riders · ${signals.driversLeft} drivers`} />
+      </div>
+    </section>
+  )
+}
+
+function Safety() {
+  return (
+    <section>
+      <h1>Safety reports</h1>
+      <p className="lede">Each report is handled directly. This screen has no name and no location trail.</p>
+      <ul>
+        {signals.safety.map((item) => (
+          <li key={`${item.category}-${item.when}`}>
+            <strong>{item.category}</strong> · {item.when} · {item.state === 'waiting' ? 'Waiting' : 'Handled'}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Approvals({ admin, onSave }: { admin: boolean; onSave: () => void }) {
+  return (
+    <section>
+      <h1>Driver approvals</h1>
+      <p className="lede">Pending applications. Support can read the queue. Approval is an admin action.</p>
+      <LockedNote admin={admin} />
+      <ul>
+        <li>
+          <strong>Application 1842</strong> · vehicle on file
+          <span className="row-actions">
+            <button type="button" disabled={!admin} onClick={onSave}>
+              Approve
+            </button>
+            <button type="button" disabled={!admin} onClick={onSave}>
+              Decline
+            </button>
+          </span>
+        </li>
+      </ul>
+    </section>
+  )
+}
+
+function Disputes({ admin, onSave }: { admin: boolean; onSave: () => void }) {
+  return (
+    <section>
+      <h1>Disputes</h1>
+      <p className="lede">Open cases. Support can read them. Resolving one is an admin action and is written to the audit table.</p>
+      <LockedNote admin={admin} />
+      <ul>
+        <li>
+          <strong>Case 1842</strong> · fare question · open
+          <span className="row-actions">
+            <button type="button" disabled={!admin} onClick={onSave}>
+              Mark resolved
+            </button>
+          </span>
+        </li>
+      </ul>
+    </section>
+  )
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <article>
+      <p>{label}</p>
+      <strong>{value}</strong>
+    </article>
+  )
+}
