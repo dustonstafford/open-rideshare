@@ -1,4 +1,4 @@
-import { permitExpiry } from './region.js'
+import { permitExpiry } from './permitExpiry.js'
 
 /** Warn the operator this many days before a permit or a policy ends. */
 export const EXPIRY_WARNING_DAYS = 30
