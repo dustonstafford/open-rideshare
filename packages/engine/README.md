@@ -46,7 +46,7 @@ The fare before the margin is the driver lines (including demand, stop wait, and
 
 A quote that is not booked yet uses the current premium, so it falls as more drivers become available. Booking stores `demandPremiumPpm` on the quote.
 
-`settlementSplit` returns driver, operator, and processor cents. It does not call a processor. `PAYMENT_OPERATIONS` names the four operations a provider implements: charge, transfer, payout, and refund. Payout timing is `daily_batch` by default.
+`settlementSplit` returns driver, operator, and processor cents. It does not call a processor. `PAYMENT_OPERATIONS` names the four operations a provider implements: charge, transfer, payout, and refund. Payout timing is `after_hold` by default, and the hold is 3 days. The engine does not move money.
 
 ## High-demand adjustment
 
@@ -79,7 +79,7 @@ This is not a platform surge multiplier. `rawPremiumPpm` is 0 at or below the th
 - A percentage is a match only when the bill itself states a percentage of that base. A percentage of the driver's trip fares, and a percentage of the charged total, stay allowed. A mismatch still saves. `matched` is false and the public cost report lists it. `applyManualFees` does the same for a typed amount, including a unit that does not match the derived line.
 - `publicCostReport` is produced every period. It includes collected versus actual, the derived rate, mismatches, and the operator margin.
 - A shared bill is split by the usage that matches it (`splitSharedCost`). Miles and minutes each take half when both are present, so the bill is collected once. An equal split per driver is not the API.
-- `collectFixedCost` applies at most the per-ride cap (default 500 cents) and carries the rest on that driver. Front-loaded onboarding uses the same cap. The default window is 5 rides.
+- `collectFixedCost` carries the rest on that driver. A null cap, the default, does not limit one ride. A number still caps that ride. Front-loaded onboarding uses the same rule. The default window is 5 rides.
 - `nextPeriodRate` true-up stays on that driver. The default relative cap is 25%, spread over 3 periods. A previous rate of 0 does not bind the relative cap. Two drivers' calls do not see each other's balances.
 - Expected usage blends a starting guess toward a recency-weighted average. Default weights are 8, 4, 2, 1. After `n` periods the measured history has weight `1 - 1/2^n`.
 
@@ -91,7 +91,7 @@ This is not a platform surge multiplier. `rawPremiumPpm` is 0 at or below the th
 
 ## Rates, matching, cancellation
 
-`suggestDriverRates` suggests a per-mile rate, a per-minute rate, and an optional minimum fare. Pickup miles and a billed return are not inputs. Unbilled repositioning and unpaid waiting default to 0%. Take-home profit is grossed up by the self-employment percentage (15.3% unless the caller sets another) and an income-tax percentage. The minimum uses the driver's free pickup grace, loading, and turnaround minutes, plus per-ride cash, and rounds up to the next $0.25. Spreading those minutes into the per-minute rate leaves them out of the minimum. `checkPublishedRates` rejects an out-of-bounds override. It does not silently clamp. `compareWithAreaRates` hides a sample under 10 and returns no percentiles in that case. `trueCostPerMile` is the per-mile calculator. It does not suggest a per-minute rate. A $20,000 car over 200,000 miles, with resale omitted, is $0.10 per mile. The IRS page addresses for the tax note live in `docs/design/PRICING.md`, not in this package.
+`suggestDriverRates` suggests a per-mile rate, a per-minute rate, and an optional minimum fare. Pickup miles and a billed return are not inputs. Unbilled repositioning and unpaid waiting default to 0%. Take-home profit is grossed up with Schedule SE, plus an income-tax percentage. A self-employment rate of 0 skips that tax. The minimum uses the driver's free pickup grace, loading, and turnaround minutes, plus per-ride cash, and rounds up to the next $0.25. Spreading those minutes into the per-minute rate leaves them out of the minimum. `checkPublishedRates` rejects an out-of-bounds override. It does not silently clamp. `compareWithAreaRates` hides a sample under 10 and returns no percentiles in that case. `trueCostPerMile` is the per-mile calculator. It does not suggest a per-minute rate. A $20,000 car over 200,000 miles, with resale omitted, is $0.10 per mile. The IRS page addresses for the tax note live in `docs/design/PRICING.md`, not in this package.
 
 `matchDrivers` keeps a driver only when both sides' filters pass. Modes are `cheapest`, `fastest_pickup`, `earliest_dropoff`, and `best_match`. Ties break on driver id. Best match adds 1 cent per second of pickup wait and 50 cents per full star below 5. A New person is not scored on stars. A trip that requires stops drops drivers who do not accept them. A wheelchair-accessible vehicle and a pet are separate flags. The caller applies those before this list. They are not make, model, or vehicle-class filters. A pet fee, a pet cleaning charge, and the Access for All ten cents are driver or regulator lines the caller passes in. A service animal adds neither a pet fee nor a cleaning charge.
 
@@ -112,9 +112,9 @@ These are chosen readings where the design docs left a number or a base unset. T
 - The locked quote is a ceiling for the lines known at booking. Settlement of those lines can be lower. Pickup wait is measured after arrival and can raise the total. A tip, and the extra card fee on that tip, can too.
 - The fare before the margin excludes the margin, the card fee, and the tip, as defined above.
 - A percentage of the charged total shares the card gross-up. It includes the tip only when the card fee applies to the tip.
-- The return time part defaults to off.
+- The return time part defaults to on. It charges extra return time only.
 - App-on conversion splits the bill 50/50 onto engaged miles and minutes.
-- The per-ride fixed-cost cap defaults to 500 cents. There is no lifetime cap.
+- The per-ride fixed-cost cap defaults to none. There is no lifetime cap. A caller can still pass a cent cap.
 - Onboarding front-load defaults to 5 rides. True-up uses a 25% relative cap, 3 periods, weights 8/4/2/1, and the blend above. A stated ride count is not weighted by past accuracy.
 - The traffic cushion defaults to 0. It changes a return deadline only.
 - GPS gap defaults are 30 seconds and 45 m/s.

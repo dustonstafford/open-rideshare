@@ -63,7 +63,7 @@ Loading a scenario puts the sample people back and clears the star filter, so th
 2. Mark no-show during the wait. It is refused.
 3. Leave the pickup. The rider pays nothing.
 4. Do it again, stay, and tap +5 min. Mark no-show. The charge is the pickup empty drive only, not the trip fare, and there is no wait fee.
-5. **Move the rider 0.7 mi off the pin.** The card marks open question 22. You can still choose the pin or the live location. Arrived counts at the one you chose.
+5. **Move the rider 0.7 mi off the pin.** The card asks the rider to confirm a new pin. You can still choose the pin or the live location. Arrived counts at the one you chose.
 
 ## Cancel together
 

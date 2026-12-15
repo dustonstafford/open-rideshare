@@ -94,7 +94,7 @@ Types:
 - `departed_writeoff`. The remaining balance when the account is closed, while the profile still exists.
 - `balance_carried_at_deletion`. The one entry kept with the fingerprint after the other ledger rows are erased. Its amount is the sum of those rows.
 
-Onboarding recovery and carry-forward stay on that driver's rides. How many first rides, and the cap, stay open. See [open question 40](../OPEN_QUESTIONS.md) and [open question 43](../OPEN_QUESTIONS.md).
+Onboarding recovery is the driver's first 5 rides. There is no cap on how much of a carried balance one ride can collect. See [question 40](../OPEN_QUESTIONS.md) and [question 43](../OPEN_QUESTIONS.md).
 
 ### Departed, then deleted
 
@@ -123,9 +123,9 @@ There is still no fee to join, no fee to be online, and no direct bill to the dr
 
 The fingerprint is a keyed hash (HMAC) of the normalized license number and the state code. The raw license number is not the key. The hash function is HMAC-SHA256. A secret key acts as the salt. The key lives in the operator's secret store, readable by the server runtime only. The key is never a field in the database, never in client code, and never in the audit log.
 
-The license number is normalized before the hash. Uppercase, stripping spaces, and stripping punctuation, plus the state code, are the open parameters. See [open question 51](../OPEN_QUESTIONS.md).
+The license number is normalized before the hash by uppercasing it and stripping spaces and punctuation. The state code stays a separate hash input. See [question 51](../OPEN_QUESTIONS.md).
 
-Key rotation keeps old key versions. On the next login or lookup the server can re-hash with the new key, or look the fingerprint up under both keys. Which of those, and how long old keys are kept, is [open question 50](../OPEN_QUESTIONS.md).
+Key rotation keeps old key versions. The license number is re-hashed with the current key on the next login. See [question 50](../OPEN_QUESTIONS.md).
 
 The same normalized license number and state produce the same fingerprint for a given key, so signup can look it up. A random salt stored beside the row would make that lookup fail, so the secret key is the only salt. The document id is the hex fingerprint. Lookup is a single read of that id, not a scan. The driver record does not keep a copy.
 

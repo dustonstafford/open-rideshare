@@ -787,14 +787,15 @@ export function applyManualFees(
 
 export function collectFixedCost(input: {
   balanceCents: number
-  capCents: number
+  /** Null means the whole target can go on this ride. */
+  capCents: number | null
   /** This trip's usage-rate charge before the cap. */
   usageChargeCents: number
-  /** When set, onboarding is front-loaded over this many remaining rides, still under the cap. */
+  /** When set, onboarding is front-loaded over this many remaining rides. */
   frontLoadRidesRemaining: number | null
 }): { collectedCents: number; remainingCents: number } {
   assertNonNegativeInt(input.balanceCents, 'balanceCents')
-  assertNonNegativeInt(input.capCents, 'capCents')
+  if (input.capCents !== null) assertNonNegativeInt(input.capCents, 'capCents')
   assertNonNegativeInt(input.usageChargeCents, 'usageChargeCents')
   let target = Math.min(input.balanceCents, input.usageChargeCents)
   if (input.frontLoadRidesRemaining !== null) {
@@ -808,7 +809,8 @@ export function collectFixedCost(input: {
       target = Math.max(target, Math.min(input.balanceCents, slice))
     }
   }
-  const collectedCents = Math.min(input.balanceCents, input.capCents, target)
+  const collectedCents =
+    input.capCents === null ? Math.min(input.balanceCents, target) : Math.min(input.balanceCents, input.capCents, target)
   return { collectedCents, remainingCents: input.balanceCents - collectedCents }
 }
 
@@ -955,7 +957,8 @@ export function rideCountNudge(input: {
   ridesSoFar: number
   reductionCents: number
   periodName: string
-  capCents: number
+  /** Null means a ride can carry the whole remaining fixed cost. */
+  capCents: number | null
 }): {
   ridesNeeded: number | null
   message: string
@@ -965,11 +968,12 @@ export function rideCountNudge(input: {
   assertNonNegativeInt(input.fixedCostCents, 'fixedCostCents')
   assertNonNegativeInt(input.ridesSoFar, 'ridesSoFar')
   assertNonNegativeInt(input.reductionCents, 'reductionCents')
-  assertNonNegativeInt(input.capCents, 'capCents')
+  if (input.capCents !== null) assertNonNegativeInt(input.capCents, 'capCents')
+  const limit = (amount: number): number => (input.capCents === null ? amount : Math.min(input.capCents, amount))
   const perRide = (rides: number): number => {
-    if (rides <= 0) return Math.min(input.capCents, input.fixedCostCents)
+    if (rides <= 0) return limit(input.fixedCostCents)
     const spread = Number(roundDivHalfAway(BigInt(input.fixedCostCents), BigInt(rides)))
-    return Math.min(input.capCents, spread)
+    return limit(spread)
   }
   const now = perRide(Math.max(input.ridesSoFar, 1))
   if (input.reductionCents === 0) {

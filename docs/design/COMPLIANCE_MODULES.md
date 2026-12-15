@@ -6,7 +6,7 @@ Three compliance tools are separate modules. A region turns on the ones its law 
 - Insurance requirements. Transportation network company coverage per period, the required limits, proof documents, and expiry monitoring.
 - Background checks. A check before a driver can go online, when the selected region turns this module on.
 
-License checks stay their own switch. Whether that switch starts on or off is still open. There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. No region can set a vehicle-age limit either. See [open question 10](../OPEN_QUESTIONS.md).
+A license check starts on in every region. The operator can turn it off. That is [question 10](../OPEN_QUESTIONS.md). There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. No region can set a vehicle-age limit either.
 
 The platform does not determine the legal requirements for a service. The operator researches the place where they carry passengers. This is not legal advice.
 
@@ -32,7 +32,7 @@ An example preset is offered by name. The operator applies it only by choosing i
 
 Applying a preset copies that preset's figures into the module. The operator can change copied wage and insurance figures before saving. Driver age, driving history, vehicle type, seat count, and a vehicle inspection interval copied from a preset cannot be changed. The note above stays on screen. The acknowledgement is still required.
 
-How an operator who covers more than one jurisdiction would use a module per region is [open question 45](../OPEN_QUESTIONS.md). A record of later module changes, beyond the acknowledgement at setup, is [open question 46](../OPEN_QUESTIONS.md).
+Each service area has its own region rules. That is [question 45](../OPEN_QUESTIONS.md). Every compliance module change goes into an append-only audit log. That is [question 46](../OPEN_QUESTIONS.md).
 
 ## Driver wage module
 
@@ -104,9 +104,9 @@ The operator's cost of a type its policy covers as primary is passed through to 
 
 The operator sets how far ahead of expiry the warning is sent. No lead time is shipped. The warning goes to the driver and the operator. On the expiry date the chain runs as a lapse.
 
-Each verification, lapse, fallback, block, and re-verification is an append-only audit entry: who acted, when, which policy, which period, and the reason. A later change to the module's settings, such as editing a limit, is still [open question 46](../OPEN_QUESTIONS.md).
+Each verification, lapse, fallback, block, and re-verification is an append-only audit entry: who acted, when, which policy, which period, and the reason. A later change to the module's settings, such as editing a limit, goes into that same append-only log. That is [question 46](../OPEN_QUESTIONS.md).
 
-How often a policy that is still inside its dates must be re-checked, besides a new upload or a lapse, is [open question 48](../OPEN_QUESTIONS.md).
+A policy that is still in force is re-verified only at expiry, plus a new upload and a lapse. That is [question 48](../OPEN_QUESTIONS.md).
 
 The California section 5433 example is an optional preset, labeled as an example. If the operator applies it, the module fills three periods from [Senate Bill 371](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB371), effective January 1, 2026. Period 1 is the app-on wait: at least $50,000 per person and $100,000 per incident for death and personal injury, $30,000 for property damage, and $200,000 excess per occurrence. Periods 2 and 3 are the accepted ride: $1,000,000 primary for death, personal injury, and property damage. Period 3 also includes uninsured and underinsured motorist coverage of $60,000 per person and $300,000 per incident while a passenger is in the vehicle. The statute's own names and the amounts are written in [Regional rules](REGIONAL_RULES.md). A driver-held policy counts for the $1,000,000 primary only when the operator verifies that it is maintained and written for use on the platform, which is [section 5433(b)(4)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5433). The operator's bill for a policy in this preset can include a minimum premium and a deposit premium. Those inputs are in [Cost engine](COST_ENGINE.md). The operator can rename insurance periods, add coverage types, and change these insurance amounts before saving. The eligibility minimums cannot be edited. Those are driver age, driving history, the 19-point inspection, and 8 seats including the driver. The period map, the recommended fleet arrangement, and the cost estimates are in [Insurance](INSURANCE.md).
 

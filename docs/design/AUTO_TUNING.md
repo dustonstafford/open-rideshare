@@ -14,7 +14,7 @@ Each change is a small step. No step size is recorded. A setting changes at most
 
 The new value stays inside the bounds an operator is already allowed. Every change is published.
 
-What is still open is [open question 15](../OPEN_QUESTIONS.md).
+What is still open is [open question 15](../OPEN_QUESTIONS.md). The remaining numbers are set from real trip data later.
 
 ## Traffic cushion
 
@@ -42,7 +42,7 @@ The default length is 45 seconds. The window stays inside the bounds an operator
 
 Auto-tuning of the number of reviews that ends the new-user period is deferred. It will be reconsidered later.
 
-The number stays a market-tuning setting. An operator may move it inside bounds. The number and the bounds are TBD. No goal is recorded for it, so trip data does not move it yet.
+The default is 5. An operator may set it from 1 to 20. No goal is recorded for it, so trip data does not move it yet.
 
 ## Tests
 

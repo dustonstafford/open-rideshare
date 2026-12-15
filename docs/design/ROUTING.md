@@ -76,7 +76,7 @@ A detour is a next fix that does not lie on the planned route. The fill is then 
 
 If the driver never comes back to the app before the dropoff, the maps app does not end the trip. The server keeps the ride in progress. Silence is not arrival. When the driver opens the app, the new fix closes the gap under the rules above. If the trip is ended with no new fix, the remainder from the last good fix to the dropoff is filled from the planned route and marked route-filled.
 
-Opening the maps app is stored with the ride state. A GPS gap after that handoff is not, by itself, a driver no-show. The no-show thresholds stay [open question 19](../OPEN_QUESTIONS.md).
+Opening the maps app is stored with the ride state. A GPS gap after that handoff is not, by itself, a driver no-show. The rider can rebook after 3 minutes without movement, or when the predicted arrival is 10 minutes or more past the quoted pickup. That is [question 19](../OPEN_QUESTIONS.md).
 
 On a return, progress uses good fixes. A route-filled gap does not count as a closer point the driver reached. See [Return hold](RETURN_HOLD.md).
 

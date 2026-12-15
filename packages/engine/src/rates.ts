@@ -1,6 +1,7 @@
 import { EngineError } from './errors.js'
 import { assertPickupGraceMinutes } from './pickup-wait.js'
 import {
+  applyPpm,
   assertInt,
   assertNonNegativeInt,
   centsToMicro,
@@ -11,11 +12,61 @@ import {
 } from './money.js'
 
 /**
- * 12.4% Social Security plus 2.9% Medicare.
+ * 12.4% Social Security plus 2.9% Medicare, before the Schedule SE 92.35% factor.
+ * The assistant does not gross up by this flat rate. Schedule SE does.
  * IRS, "Self-employment tax," reviewed November 27, 2026.
  * The page address is in docs/design/PRICING.md.
  */
 export const DEFAULT_SELF_EMPLOYMENT_TAX_PPM = 153_000
+
+/**
+ * Schedule SE constants for one tax year.
+ * Page addresses for the wage base, Form 8959, and Schedule SE are in docs/design/PRICING.md.
+ */
+export interface ScheduleSeYear {
+  taxYear: number
+  /** 923_500 ppm is 92.35%. Schedule SE multiplies net profit by this before the rates. */
+  netEarningsFactorPpm: number
+  /** 124_000 ppm is 12.4% Social Security. */
+  socialSecurityRatePpm: number
+  /** 29_000 ppm is 2.9% Medicare. No wage cap. */
+  medicareRatePpm: number
+  /** 9_000 ppm is 0.9% Additional Medicare, above the threshold. Not part of the half deduction. */
+  additionalMedicareRatePpm: number
+  /** Social Security stops once net earnings plus Social Security wages reach this. Cents. */
+  socialSecurityWageBaseCents: number
+  /**
+   * Additional Medicare starts above this combined Medicare wages and net earnings.
+   * The 2026 default is the single, head of household, and qualifying surviving spouse amount.
+   */
+  additionalMedicareThresholdCents: number
+  /** Net earnings below this are not subject to self-employment tax. $400. */
+  minimumNetEarningsCents: number
+}
+
+/** 2026 Schedule SE, Social Security wage base, and Form 8959 thresholds. */
+export const SCHEDULE_SE_2026: ScheduleSeYear = {
+  taxYear: 2026,
+  netEarningsFactorPpm: 923_500,
+  socialSecurityRatePpm: 124_000,
+  medicareRatePpm: 29_000,
+  additionalMedicareRatePpm: 9_000,
+  socialSecurityWageBaseCents: 18_450_000,
+  additionalMedicareThresholdCents: 20_000_000,
+  minimumNetEarningsCents: 40_000,
+}
+
+/** Form 8959 threshold for married filing jointly. Not indexed. In force for 2026. */
+export const ADDITIONAL_MEDICARE_THRESHOLD_MARRIED_JOINT_CENTS_2026 = 25_000_000
+
+/** Form 8959 threshold for married filing separately. Not indexed. In force for 2026. */
+export const ADDITIONAL_MEDICARE_THRESHOLD_MARRIED_SEPARATE_CENTS_2026 = 12_500_000
+
+/** Other drivers within this many miles count as nearby. */
+export const AREA_RATE_RADIUS_MILES = 25
+
+/** A published rate older than this many days is left out of the nearby comparison. */
+export const AREA_RATE_MAX_AGE_DAYS = 90
 
 /**
  * Business standard mileage rate for July 1 through December 31, 2026.
@@ -159,8 +210,26 @@ export interface RateAssistantInput extends RateBounds {
    */
   unbilledWaitingSharePpm?: number
   depreciation?: DepreciationInput | null
-  /** Default {@link DEFAULT_SELF_EMPLOYMENT_TAX_PPM}. Set 0 to skip the gross-up. */
+  /**
+   * Set 0 to skip self-employment tax.
+   * Omitting it, or passing any other number, uses Schedule SE.
+   * A flat percentage is not the assistant's method.
+   */
   selfEmploymentTaxPpm?: number
+  /**
+   * Online hours the driver expects in the tax year.
+   * When set, Schedule SE is applied to that year, including the wage base and Additional Medicare.
+   * When omitted, the gross-up assumes the year stays under both thresholds.
+   */
+  expectedAnnualOnlineHours?: number | null
+  /** W-2 Social Security wages already earned this year. Default 0. */
+  socialSecurityWagesCents?: number
+  /** Medicare wages already counted toward Additional Medicare. Default 0. */
+  medicareWagesCents?: number
+  /** Defaults to {@link SCHEDULE_SE_2026}. */
+  scheduleSeYear?: ScheduleSeYear
+  /** Replaces the year's Additional Medicare threshold. Use a filing-status constant. */
+  additionalMedicareThresholdCents?: number
   /** The driver types this. Default 0. The assistant does not estimate it. */
   incomeTaxPpm?: number
   /**
@@ -314,16 +383,270 @@ function hoursLabel(seconds: number): string {
   return `${whole}.${tenths}`
 }
 
-export function rateAssistantTaxNote(selfEmploymentTaxPpm: number, incomeTaxPpm: number): string {
+export function rateAssistantTaxNote(input: {
+  incomeTaxPpm: number
+  skippedSelfEmployment: boolean
+  year: ScheduleSeYear
+  assumedUnderThresholds: boolean
+  socialSecurityCapped: boolean
+  additionalMedicareApplied: boolean
+}): string {
+  if (input.skippedSelfEmployment) {
+    return (
+      `This is not tax advice. Self-employment tax is not applied. Income tax is ` +
+      `${formatPercent(input.incomeTaxPpm)}, the percentage you enter.`
+    )
+  }
+  const year = input.year
+  const wage = formatDollars(year.socialSecurityWageBaseCents)
+  const threshold = formatDollars(year.additionalMedicareThresholdCents)
+  const where = input.assumedUnderThresholds
+    ? `This suggestion assumes the year stays under the ${year.taxYear} Social Security wage base of ${wage} and under the Additional Medicare threshold of ${threshold}.`
+    : input.socialSecurityCapped && input.additionalMedicareApplied
+      ? `This suggestion stops Social Security at the ${year.taxYear} wage base of ${wage} and applies Additional Medicare above ${threshold}.`
+      : input.socialSecurityCapped
+        ? `This suggestion stops Social Security at the ${year.taxYear} wage base of ${wage}. Additional Medicare does not apply at ${threshold}.`
+        : input.additionalMedicareApplied
+          ? `This suggestion applies Additional Medicare above ${threshold}. Social Security is still under the ${year.taxYear} wage base of ${wage}.`
+          : `This suggestion is under the ${year.taxYear} Social Security wage base of ${wage} and under the Additional Medicare threshold of ${threshold}.`
   return (
-    `This is not tax advice. Take-home profit is grossed up by ${formatPercent(selfEmploymentTaxPpm)} ` +
-    `self-employment tax and ${formatPercent(incomeTaxPpm)} income tax. The statutory self-employment ` +
-    `rate is 15.3% for 2026, 12.4% Social Security and 2.9% Medicare. The Social Security part applies ` +
-    `to the first $184,500 of combined wages and net earnings. This gross-up uses the percentages above ` +
-    `on the whole hourly amount. It does not multiply net earnings by 92.35% the way Schedule SE does, ` +
-    `it does not deduct half of the self-employment tax, and it does not stop at that wage base. ` +
-    `The income-tax percentage is the one you enter.`
+    `This is not tax advice. Take-home profit is grossed up with Schedule SE for ${year.taxYear}. ` +
+    `Net profit is multiplied by ${formatPercent(year.netEarningsFactorPpm)}. ` +
+    `Social Security is ${formatPercent(year.socialSecurityRatePpm)} of that amount, only up to the wage base. ` +
+    `Medicare is ${formatPercent(year.medicareRatePpm)} with no wage cap. ` +
+    `Additional Medicare is ${formatPercent(year.additionalMedicareRatePpm)} above the threshold. ` +
+    `Half of the self-employment tax, not including Additional Medicare, is deducted before income tax of ` +
+    `${formatPercent(input.incomeTaxPpm)}. ${where}`
   )
+}
+
+export interface ScheduleSeInput {
+  /** Schedule C net profit for the year, in cents, before the self-employment deduction. */
+  annualNetProfitCents: number
+  year?: ScheduleSeYear
+  /** Replaces the year's Additional Medicare threshold. Use a filing-status constant. */
+  additionalMedicareThresholdCents?: number
+  incomeTaxPpm?: number
+  socialSecurityWagesCents?: number
+  medicareWagesCents?: number
+  /**
+   * When false, the $400 minimum is not applied.
+   * The hourly gross-up uses that so one hour is not treated as a year under $400.
+   */
+  applyMinimumNetEarnings?: boolean
+}
+
+export interface ScheduleSeResult {
+  netEarningsCents: number
+  socialSecurityTaxCents: number
+  medicareTaxCents: number
+  selfEmploymentTaxCents: number
+  deductibleHalfCents: number
+  additionalMedicareTaxCents: number
+  incomeTaxCents: number
+  takeHomeCents: number
+  socialSecurityCapped: boolean
+  additionalMedicareApplied: boolean
+}
+
+function assertScheduleYear(year: ScheduleSeYear): ScheduleSeYear {
+  assertNonNegativeInt(year.taxYear, 'taxYear')
+  if (year.taxYear < 1) throw new EngineError('BAD_INPUT', 'tax year must be at least 1')
+  assertRatePpm(year.netEarningsFactorPpm, 'netEarningsFactorPpm')
+  if (year.netEarningsFactorPpm === 0) throw new EngineError('BAD_INPUT', 'net earnings factor must be above 0')
+  assertRatePpm(year.socialSecurityRatePpm, 'socialSecurityRatePpm')
+  assertRatePpm(year.medicareRatePpm, 'medicareRatePpm')
+  assertRatePpm(year.additionalMedicareRatePpm, 'additionalMedicareRatePpm')
+  assertNonNegativeInt(year.socialSecurityWageBaseCents, 'socialSecurityWageBaseCents')
+  assertNonNegativeInt(year.additionalMedicareThresholdCents, 'additionalMedicareThresholdCents')
+  assertNonNegativeInt(year.minimumNetEarningsCents, 'minimumNetEarningsCents')
+  return year
+}
+
+function assertRatePpm(ppm: number, name: string): void {
+  assertNonNegativeInt(ppm, name)
+  if (ppm > PPM_SCALE) throw new EngineError('BAD_INPUT', `${name} cannot exceed 100%`)
+}
+
+function resolveScheduleYear(input: { year?: ScheduleSeYear; additionalMedicareThresholdCents?: number }): ScheduleSeYear {
+  const base = assertScheduleYear(input.year ?? SCHEDULE_SE_2026)
+  if (input.additionalMedicareThresholdCents === undefined) return base
+  assertNonNegativeInt(input.additionalMedicareThresholdCents, 'additionalMedicareThresholdCents')
+  return { ...base, additionalMedicareThresholdCents: input.additionalMedicareThresholdCents }
+}
+
+/** Schedule SE tax, the half deduction, Additional Medicare, and income tax on one year's net profit. */
+export function scheduleSeTax(input: ScheduleSeInput): ScheduleSeResult {
+  const year = resolveScheduleYear(input)
+  const profit = input.annualNetProfitCents
+  assertNonNegativeInt(profit, 'annualNetProfitCents')
+  const incomeTaxPpm = input.incomeTaxPpm ?? 0
+  assertRatePpm(incomeTaxPpm, 'incomeTaxPpm')
+  if (incomeTaxPpm >= PPM_SCALE) throw new EngineError('BAD_INPUT', 'income tax must be under 100%')
+  const socialSecurityWages = input.socialSecurityWagesCents ?? 0
+  const medicareWages = input.medicareWagesCents ?? 0
+  assertNonNegativeInt(socialSecurityWages, 'socialSecurityWagesCents')
+  assertNonNegativeInt(medicareWages, 'medicareWagesCents')
+  const netEarningsCents = applyPpm(profit, year.netEarningsFactorPpm)
+  const applyMinimum = input.applyMinimumNetEarnings !== false
+  const belowMinimum = applyMinimum && netEarningsCents < year.minimumNetEarningsCents
+  let socialSecurityTaxCents = 0
+  let medicareTaxCents = 0
+  let additionalMedicareTaxCents = 0
+  let socialSecurityCapped = false
+  if (!belowMinimum && netEarningsCents > 0) {
+    const room = Math.max(0, year.socialSecurityWageBaseCents - socialSecurityWages)
+    const socialSecurityBase = Math.min(netEarningsCents, room)
+    socialSecurityCapped = netEarningsCents > room
+    socialSecurityTaxCents = applyPpm(socialSecurityBase, year.socialSecurityRatePpm)
+    medicareTaxCents = applyPpm(netEarningsCents, year.medicareRatePpm)
+    const above = netEarningsCents + medicareWages - year.additionalMedicareThresholdCents
+    if (above > 0) additionalMedicareTaxCents = applyPpm(above, year.additionalMedicareRatePpm)
+  }
+  const selfEmploymentTaxCents = socialSecurityTaxCents + medicareTaxCents
+  const deductibleHalfCents = Number(roundDivHalfAway(BigInt(selfEmploymentTaxCents), 2n))
+  const incomeBase = Math.max(0, profit - deductibleHalfCents)
+  const incomeTaxCents = applyPpm(incomeBase, incomeTaxPpm)
+  const takeHomeCents = profit - selfEmploymentTaxCents - additionalMedicareTaxCents - incomeTaxCents
+  return {
+    netEarningsCents,
+    socialSecurityTaxCents,
+    medicareTaxCents,
+    selfEmploymentTaxCents,
+    deductibleHalfCents,
+    additionalMedicareTaxCents,
+    incomeTaxCents,
+    takeHomeCents,
+    socialSecurityCapped,
+    additionalMedicareApplied: additionalMedicareTaxCents > 0,
+  }
+}
+
+function underCapKeepPpm(year: ScheduleSeYear, incomeTaxPpm: number): number {
+  const combined = year.socialSecurityRatePpm + year.medicareRatePpm
+  const sePpm = Number(roundDivHalfAway(BigInt(year.netEarningsFactorPpm) * BigInt(combined), BigInt(PPM_SCALE)))
+  const halfPpm = Number(roundDivHalfAway(BigInt(sePpm), 2n))
+  const incomePpm = Number(
+    roundDivHalfAway(BigInt(incomeTaxPpm) * (BigInt(PPM_SCALE) - BigInt(halfPpm)), BigInt(PPM_SCALE)),
+  )
+  return PPM_SCALE - sePpm - incomePpm
+}
+
+/**
+ * Smallest net profit whose Schedule SE take-home is at least `takeHomeCents`.
+ * The $400 rule follows `applyMinimumNetEarnings`.
+ */
+export function annualProfitForTakeHome(
+  takeHomeCents: number,
+  options: Omit<ScheduleSeInput, 'annualNetProfitCents'> = {},
+): number {
+  assertNonNegativeInt(takeHomeCents, 'takeHomeCents')
+  if (takeHomeCents === 0) return 0
+  const year = assertScheduleYear(options.year ?? SCHEDULE_SE_2026)
+  const incomeTaxPpm = options.incomeTaxPpm ?? 0
+  assertRatePpm(incomeTaxPpm, 'incomeTaxPpm')
+  if (incomeTaxPpm >= PPM_SCALE) throw new EngineError('BAD_INPUT', 'income tax must be under 100%')
+  const keep = underCapKeepPpm(year, incomeTaxPpm)
+  if (keep <= 0) {
+    throw new EngineError('BAD_INPUT', 'income tax leaves no take-home after self-employment tax')
+  }
+  const at = (profit: number) => scheduleSeTax({ ...options, year, annualNetProfitCents: profit }).takeHomeCents
+  // Below the $400 net-earnings line, take-home equals profit. That is the smallest answer.
+  if (at(takeHomeCents) >= takeHomeCents) return takeHomeCents
+  let hi = Number(roundDivHalfAway(BigInt(takeHomeCents) * BigInt(PPM_SCALE), BigInt(keep))) + 2
+  if (!Number.isSafeInteger(hi) || hi < takeHomeCents) {
+    throw new EngineError('OVERFLOW', 'take-home profit is too large')
+  }
+  let guard = 0
+  while (at(hi) < takeHomeCents) {
+    if (hi > Number.MAX_SAFE_INTEGER / 2) throw new EngineError('OVERFLOW', 'take-home profit is too large')
+    hi *= 2
+    guard += 1
+    if (guard > 40) throw new EngineError('OVERFLOW', 'take-home profit is too large')
+  }
+  let lo = takeHomeCents
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2)
+    if (at(mid) >= takeHomeCents) hi = mid
+    else lo = mid + 1
+  }
+  while (lo > takeHomeCents && at(lo - 1) >= takeHomeCents) lo -= 1
+  return lo
+}
+
+export interface HourlyScheduleSeInput {
+  takeHomeCentsPerHour: number
+  incomeTaxPpm?: number
+  year?: ScheduleSeYear
+  additionalMedicareThresholdCents?: number
+  expectedAnnualOnlineHours?: number | null
+  socialSecurityWagesCents?: number
+  medicareWagesCents?: number
+}
+
+export interface HourlyScheduleSeResult {
+  preTaxCentsPerHour: number
+  year: ScheduleSeYear
+  assumedUnderThresholds: boolean
+  socialSecurityCapped: boolean
+  additionalMedicareApplied: boolean
+}
+
+/** Gross an hourly take-home amount up with Schedule SE. */
+export function hourlyPreTaxFromScheduleSe(input: HourlyScheduleSeInput): HourlyScheduleSeResult {
+  assertNonNegativeInt(input.takeHomeCentsPerHour, 'takeHomeCentsPerHour')
+  const year = resolveScheduleYear(input)
+  const shared = {
+    year,
+    incomeTaxPpm: input.incomeTaxPpm ?? 0,
+    socialSecurityWagesCents: input.socialSecurityWagesCents ?? 0,
+    medicareWagesCents: input.medicareWagesCents ?? 0,
+  }
+  const hours = input.expectedAnnualOnlineHours
+  if (hours == null) {
+    const preTaxCentsPerHour = annualProfitForTakeHome(input.takeHomeCentsPerHour, {
+      ...shared,
+      applyMinimumNetEarnings: false,
+    })
+    const taxed = scheduleSeTax({
+      ...shared,
+      annualNetProfitCents: preTaxCentsPerHour,
+      applyMinimumNetEarnings: false,
+    })
+    const hitThreshold = taxed.socialSecurityCapped || taxed.additionalMedicareApplied
+    return {
+      preTaxCentsPerHour,
+      year,
+      assumedUnderThresholds: !hitThreshold,
+      socialSecurityCapped: taxed.socialSecurityCapped,
+      additionalMedicareApplied: taxed.additionalMedicareApplied,
+    }
+  }
+  assertNonNegativeInt(hours, 'expectedAnnualOnlineHours')
+  if (hours < 1) throw new EngineError('BAD_INPUT', 'annual online hours must be at least 1')
+  if (input.takeHomeCentsPerHour > 0 && hours > Math.floor(Number.MAX_SAFE_INTEGER / input.takeHomeCentsPerHour)) {
+    throw new EngineError('OVERFLOW', 'annual take-home is too large')
+  }
+  const annualTakeHome = input.takeHomeCentsPerHour * hours
+  const annualProfit = annualProfitForTakeHome(annualTakeHome, { ...shared, applyMinimumNetEarnings: true })
+  const taxed = scheduleSeTax({ ...shared, annualNetProfitCents: annualProfit, applyMinimumNetEarnings: true })
+  const preTaxCentsPerHour = Number(roundDivHalfAway(BigInt(annualProfit), BigInt(hours)))
+  return {
+    preTaxCentsPerHour,
+    year,
+    assumedUnderThresholds: false,
+    socialSecurityCapped: taxed.socialSecurityCapped,
+    additionalMedicareApplied: taxed.additionalMedicareApplied,
+  }
+}
+
+/** True when another driver's published rate is close enough and fresh enough to count. */
+export function countsTowardNearbyRates(input: { distanceMiles: number; publishedAgeDays: number }): boolean {
+  if (typeof input.distanceMiles !== 'number' || !Number.isFinite(input.distanceMiles) || input.distanceMiles < 0) {
+    throw new EngineError('BAD_INPUT', 'distanceMiles must be a non-negative finite number')
+  }
+  assertNonNegativeInt(input.publishedAgeDays, 'publishedAgeDays')
+  return input.distanceMiles <= AREA_RATE_RADIUS_MILES && input.publishedAgeDays <= AREA_RATE_MAX_AGE_DAYS
 }
 
 export function standardMileageNote(): string {
@@ -538,10 +861,12 @@ export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
   }
   const repositionShare = assertShare(input.unbilledRepositioningSharePpm ?? 0, 'unbilledRepositioningSharePpm')
   const waitingShare = assertShare(input.unbilledWaitingSharePpm ?? 0, 'unbilledWaitingSharePpm')
-  const selfEmploymentTaxPpm = input.selfEmploymentTaxPpm ?? DEFAULT_SELF_EMPLOYMENT_TAX_PPM
   const incomeTaxPpm = input.incomeTaxPpm ?? 0
-  assertNonNegativeInt(selfEmploymentTaxPpm, 'selfEmploymentTaxPpm')
   assertNonNegativeInt(incomeTaxPpm, 'incomeTaxPpm')
+  const skipSelfEmployment = input.selfEmploymentTaxPpm === 0
+  if (input.selfEmploymentTaxPpm !== undefined && input.selfEmploymentTaxPpm !== 0) {
+    assertNonNegativeInt(input.selfEmploymentTaxPpm, 'selfEmploymentTaxPpm')
+  }
   if (input.expectedEngagedMilliMiles !== null) {
     assertNonNegativeInt(input.expectedEngagedMilliMiles, 'expectedEngagedMilliMiles')
   }
@@ -664,14 +989,30 @@ export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
     })
   }
 
-  const preTax = preTaxHourlyCents(input.desiredProfitCentsPerHour, selfEmploymentTaxPpm, incomeTaxPpm)
+  const tax = skipSelfEmployment
+    ? null
+    : hourlyPreTaxFromScheduleSe({
+        takeHomeCentsPerHour: input.desiredProfitCentsPerHour,
+        incomeTaxPpm,
+        year: input.scheduleSeYear,
+        additionalMedicareThresholdCents: input.additionalMedicareThresholdCents,
+        expectedAnnualOnlineHours: input.expectedAnnualOnlineHours,
+        socialSecurityWagesCents: input.socialSecurityWagesCents,
+        medicareWagesCents: input.medicareWagesCents,
+      })
+  const preTax = tax
+    ? tax.preTaxCentsPerHour
+    : preTaxHourlyCents(input.desiredProfitCentsPerHour, 0, incomeTaxPpm)
   const profitBase = Number(roundDivHalfAway(centsToMicro(preTax), 60n))
   const profitGross = grossShare(profitBase, waitingShare)
   const waitingExtra = profitGross - profitBase
+  const profitDetail = tax
+    ? `${formatDollars(input.desiredProfitCentsPerHour)} take-home per hour, grossed up with Schedule SE and ${formatPercent(incomeTaxPpm)} income tax, is ${formatDollars(preTax)} per hour, then ÷ 60. Before the unpaid-waiting gross-up.`
+    : `${formatDollars(input.desiredProfitCentsPerHour)} take-home per hour. Self-employment tax is not applied. Income tax ${formatPercent(incomeTaxPpm)} gives ${formatDollars(preTax)} per hour, then ÷ 60. Before the unpaid-waiting gross-up.`
   breakdown.push({
     code: 'profit',
     label: 'Take-home hourly profit',
-    detail: `${formatDollars(input.desiredProfitCentsPerHour)} take-home per hour ÷ (1 − ${formatPercent(selfEmploymentTaxPpm)} − ${formatPercent(incomeTaxPpm)}) = ${formatDollars(preTax)} per hour, then ÷ 60. Before the unpaid-waiting gross-up.`,
+    detail: profitDetail,
     perMileMicrocents: 0,
     perMinuteMicrocents: profitBase,
   })
@@ -817,7 +1158,14 @@ export function suggestDriverRates(input: RateAssistantInput): RateSuggestion {
     preTaxProfitCentsPerHour: preTax,
     loanOverlap,
     cleaningOverlap,
-    taxNote: rateAssistantTaxNote(selfEmploymentTaxPpm, incomeTaxPpm),
+    taxNote: rateAssistantTaxNote({
+      incomeTaxPpm,
+      skippedSelfEmployment: tax === null,
+      year: tax?.year ?? SCHEDULE_SE_2026,
+      assumedUnderThresholds: tax?.assumedUnderThresholds ?? false,
+      socialSecurityCapped: tax?.socialSecurityCapped ?? false,
+      additionalMedicareApplied: tax?.additionalMedicareApplied ?? false,
+    }),
     mileageNote: standardMileageNote(),
     minimumFare: {
       cents: minimumCents,

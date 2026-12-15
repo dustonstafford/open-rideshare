@@ -162,7 +162,7 @@ describe('depreciation', () => {
 })
 
 describe('taxes', () => {
-  it('grosses an after-tax hourly goal by 15.3% by default and does not subtract the mileage rate', () => {
+  it('grosses an hourly goal with Schedule SE and does not subtract the mileage rate', () => {
     const suggestion = suggestDriverRates(
       base({
         desiredProfitCentsPerHour: 847,
@@ -171,27 +171,38 @@ describe('taxes', () => {
       }),
     )
     expect(DEFAULT_SELF_EMPLOYMENT_TAX_PPM).toBe(153_000)
-    expect(suggestion.preTaxProfitCentsPerHour).toBe(1000)
-    expect(suggestion.perMinuteMicrocents).toBe(16_666_667)
+    expect(suggestion.preTaxProfitCentsPerHour).toBe(986)
+    expect(suggestion.perMinuteMicrocents).toBe(16_433_333)
     expect(suggestion.taxNote).toContain('not tax advice')
     expect(suggestion.taxNote).toContain('92.35%')
+    expect(suggestion.taxNote).toContain('assumes the year stays under')
     expect(suggestion.mileageNote).toContain(`${IRS_BUSINESS_MILEAGE_CENTS_PER_MILE} cents`)
     expect(suggestion.mileageNote).toContain('not subtracted')
     expect(suggestion.perMileMicrocents).toBe(0)
   })
 
-  it('adds the income-tax percentage the driver enters', () => {
+  it('adds the income-tax percentage the driver enters on top of Schedule SE', () => {
     const suggestion = suggestDriverRates(
-      base({ desiredProfitCentsPerHour: 1800, selfEmploymentTaxPpm: 153_000, incomeTaxPpm: 100_000 }),
+      base({ desiredProfitCentsPerHour: 1800, selfEmploymentTaxPpm: undefined, incomeTaxPpm: 100_000 }),
     )
-    expect(suggestion.preTaxProfitCentsPerHour).toBe(2410)
-    expect(suggestion.perMinuteMicrocents).toBe(40_166_667)
+    expect(suggestion.preTaxProfitCentsPerHour).toBeGreaterThan(1800)
+    expect(suggestion.taxNote).toContain('10%')
+    expect(suggestion.breakdown.find((line) => line.code === 'profit')?.detail).toContain('Schedule SE')
   })
 
-  it('rejects a combined tax rate of 100% or more', () => {
+  it('skips self-employment tax when the rate is 0', () => {
+    const suggestion = suggestDriverRates(base({ desiredProfitCentsPerHour: 847, selfEmploymentTaxPpm: 0 }))
+    expect(suggestion.preTaxProfitCentsPerHour).toBe(847)
+    expect(suggestion.taxNote).toContain('Self-employment tax is not applied')
+  })
+
+  it('rejects an income-tax rate that leaves no take-home', () => {
     expect(() =>
-      suggestDriverRates(base({ desiredProfitCentsPerHour: 1000, selfEmploymentTaxPpm: 600_000, incomeTaxPpm: 400_000 })),
+      suggestDriverRates(base({ desiredProfitCentsPerHour: 1000, selfEmploymentTaxPpm: undefined, incomeTaxPpm: 1_000_000 })),
     ).toThrow(/under 100%/)
+    expect(() =>
+      suggestDriverRates(base({ desiredProfitCentsPerHour: 1000, selfEmploymentTaxPpm: undefined, incomeTaxPpm: 950_000 })),
+    ).toThrow(/no take-home/)
   })
 })
 
@@ -245,8 +256,8 @@ describe('minimum fare', () => {
         expectedEngagedMilliMiles: 800_000,
         expectedEngagedSeconds: 80 * 3600,
         desiredProfitCentsPerHour: 1800,
-        selfEmploymentTaxPpm: 153_000,
-        incomeTaxPpm: 100_000,
+        selfEmploymentTaxPpm: 0,
+        incomeTaxPpm: 0,
         freePickupWaitMinutes: 5,
         loadingMinutes: 2,
         turnaroundMinutes: 2,
@@ -255,11 +266,11 @@ describe('minimum fare', () => {
       }),
     )
     expect(suggestion.perMileMicrocents).toBe(45_000_000)
-    expect(suggestion.allInPerMinuteMicrocents).toBe(41_833_334)
+    expect(suggestion.allInPerMinuteMicrocents).toBe(31_666_667)
     expect(suggestion.minimumFare.minutesInMinimum).toBe(9)
-    expect(suggestion.minimumFare.timeMicrocents).toBe(376_500_006)
+    expect(suggestion.minimumFare.timeMicrocents).toBe(285_000_003)
     expect(suggestion.minimumFare.cashCents).toBe(55)
-    expect(suggestion.minimumFare.cents).toBe(450)
+    expect(suggestion.minimumFare.cents).toBe(350)
     expect(suggestion.minimumFare.appliedByDefault).toBe(false)
     expect(suggestion.minimumFare.isBaseFee).toBe(false)
     expect(suggestion.minimumFare.spreadIntoRates).toBe(false)

@@ -12,7 +12,7 @@ For the per-mile component and the per-minute component, the operator chooses th
 
 ## 2. How is the network run?
 
-Decided. Each operator runs its own lightweight server (Supabase plus the self-hosted services). Costs pass through at cost, with no redistribution. Trust stays: verified identity, proof of insurance, and ratings. A design with no operator server is not the architecture.
+Decided. Each operator runs its own lightweight server (Supabase plus the self-hosted services). A decentralized layer exists only if someone builds it as an extension. Costs pass through at cost, with no redistribution. Trust stays: verified identity, proof of insurance, and ratings. A design with no operator server is not the architecture.
 
 ## 3. How do riders and drivers find each other?
 
@@ -20,11 +20,11 @@ Decided. The operator's server holds the request and the drivers who are online.
 
 ## 4. How do payments work?
 
-Partly decided. The operator is the payment middleman through Stripe Connect. The operator's account is the platform account. Each driver is a connected account. The processor collects what the rider pays and pays the driver. The driver's fare stays separate from a pass-through the rider pays. Payout timing is an operator setting, and the default is one batched payout a day. The app calls four payment operations, and Stripe Connect is the default implementation. Another provider can implement the same operations. The card fee on a short ride is accepted and passed to the rider. See [Payments](design/PAYMENTS.md). When the money moves inside a day, beyond that daily batch, is still open. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). Whether the operator may instead hold rider funds and pay drivers from the operator's own account is question 59. That question needs a lawyer.
+Partly decided. The operator is the payment middleman through Stripe Connect. The operator's account is the platform account. Each driver is a connected account. The processor collects what the rider pays and pays the driver. The driver's fare stays separate from a pass-through the rider pays. Payout timing is an operator setting. The default releases each ride's driver or fleet payout 3 days after the ride. The operator can change that hold length. The app calls four payment operations, and Stripe Connect is the default implementation. Another provider can implement the same operations. The card fee on a short ride is accepted and passed to the rider. See [Payments](design/PAYMENTS.md). A chargeback or dispute that arrives after the hold releases is question 107. Who bears processor payout fees is question 108. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). Whether the operator may instead hold rider funds and pay drivers from the operator's own account is question 59. That question needs a lawyer.
 
 ## 5. How do trust and safety work?
 
-Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check or a background check is a switch the operator sets. There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. See [Driver flow](design/DRIVER_FLOW.md). The background check module and the insurance requirements module start off. Which way the license switch starts is question 10. When the insurance module is on, each driver's split follows that driver's verified policy. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md). What operator policies cost is question 26. Still open is how background checks, bans, and incident response work for an operator running its own server. Licensed local operators and driver cooperatives run that trust layer themselves. Where reviews are stored, and who moderates them, is question 9.
+Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Riders do not get a free cancel window. That is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. There is no starting minimum until the person sets one. That is question 13. Whether the software requires a license check or a background check is a switch the operator sets. There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. See [Driver flow](design/DRIVER_FLOW.md). The background check module and the insurance requirements module start off. A license check starts on, and the operator can turn it off. That is question 10. When the insurance module is on, each driver's split follows that driver's verified policy. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md). What operator policies cost is question 26. Background checks, bans, and incident response are run by each operator. Licensed local operators and driver cooperatives run that trust layer themselves. Reviews are stored on the operator's server. That is question 9.
 
 ## 6. Which platform comes first?
 
@@ -36,11 +36,11 @@ Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. 
 
 ## 8. What is the final name?
 
-Open Rideshare is a working name. The permanent name is undecided.
+Not decided. Open Rideshare stays the working name. The permanent name is decided later.
 
 ## 9. Where are reviews stored, and who moderates them?
 
-A rating or a written review of a driver can come from a rider who completed a trip with that driver. A rider's rating is the same kind of record: reviews from drivers after a completed trip, plus automatic reviews. A cancellation can also leave an automatic 1-star review, marked as automatic. That is decided in [Reviews](design/REVIEWS.md). An automatic 1-star review is removed only when the app's own logs back up a glitch. That is also decided. What is still open is where the operator keeps those reviews, and who can take one down besides that glitch rule.
+A rating or a written review of a driver can come from a rider who completed a trip with that driver. A rider's rating is the same kind of record: reviews from drivers after a completed trip, plus automatic reviews. A cancellation can also leave an automatic 1-star review, marked as automatic. That is decided in [Reviews](design/REVIEWS.md). An automatic 1-star review is removed only when the app's own logs back up a glitch. That is also decided. Reviews are stored on the operator's server. The operator can remove a review for a rule break, such as harassment or personal information. Every removal is logged and can be appealed.
 
 ## 10. What is the recommended default for each driver check?
 
@@ -48,23 +48,23 @@ License, background check, and any other driver check that is not an age or a ve
 
 There is no operator setting for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. No region can set a vehicle-age limit. A region can include the other legal minimums, and those minimums cannot be edited. The California region is in [Regional rules](design/REGIONAL_RULES.md).
 
-The background check is decided. It is a compliance module. The selected region turns it on when that place's law requires it. `us-ca` turns it on. `none` leaves it off. The region does not fill a validity length. The operator enters that. License checks, and any other driver check that is not an age or a vehicle limit, still have no on or off default. [Operator settings](OPERATOR_SETTINGS.md) marks those TBD.
+The background check is decided. It is a compliance module. The selected region turns it on when that place's law requires it. `us-ca` turns it on. `none` leaves it off. The region does not fill a validity length. The operator enters that. A license check starts on in every region. The operator can turn it off. [Operator settings](OPERATOR_SETTINGS.md) records that default. Other driver checks that are not an age or a vehicle limit still have no on or off default.
 
 Insurance requirements are a module too. The selected region turns it on when that place's law requires it. `us-ca` turns it on. `none` leaves it off. The region does not fill the amounts. When it is on, the operator defines policies by attributes and the required types and limits for each period, or applies the California section 5433 example for those amounts. The amounts are not a default. The fallback chain is the driver's verified policy, then the operator's policy, then a block for that period. The older accept, require, or always-provide choice is a shortcut for that chain. No default is recorded for the shortcut. Unknown verification counts as not covered. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md).
 
 ## 11. Do riders get a cancel grace window?
 
-A driver has a decline grace window. See [Driver flow](design/DRIVER_FLOW.md). A rider who cancels is charged the fare only when they are already in the car, and receives an automatic 1-star review either way. See [Cancellation](design/CANCELLATION.md). Whether the rider also gets a grace window is undecided.
+Decided. Riders do not get a free cancel window. A driver has a decline grace window. See [Driver flow](design/DRIVER_FLOW.md). A rider who cancels is charged the fare only when they are already in the car, and receives an automatic 1-star review either way. See [Cancellation](design/CANCELLATION.md).
 
 ## 12. How many reviews end the new-user period?
 
 A rider or a driver counts as new until they reach a number of reviews. While they are new, the other side's accept-new toggle decides the match, and the star minimum does not. See [Reviews](design/REVIEWS.md).
 
-That number is a market-tuning setting. The operator may adjust it only inside tight bounds around a default. The default is 5 reviews. The bounds are still not recorded. [Operator settings](OPERATOR_SETTINGS.md) records the default and leaves the bounds TBD. Auto-tuning of this count is deferred. See [Auto-tuning](design/AUTO_TUNING.md) and the decisions log.
+Decided. The operator sets that count from 1 to 20. The default is 5 reviews. Auto-tuning of this count is deferred. See [Operator settings](OPERATOR_SETTINGS.md), [Auto-tuning](design/AUTO_TUNING.md), and the decisions log.
 
 ## 13. What is the starting minimum rating?
 
-Each person sets the lowest rating they will accept. That minimum is their own setting, not an operator setting. Four stars is an example someone might choose. It is not a default. No starting value is recorded. [Operator settings](OPERATOR_SETTINGS.md) marks it TBD under personal choices.
+Decided. There is no starting minimum. The minimum stays unset until the person sets one. That minimum is their own setting, not an operator setting. Four stars is an example someone might choose. It is not a default. See [Operator settings](OPERATOR_SETTINGS.md).
 
 ## 14. Do empty drives use a separate per-mile rate?
 
@@ -72,7 +72,7 @@ The rider pays for the drive to the pickup, and for the extra distance of a retu
 
 The pickup drive uses the driver's own per-mile rate and the driver's own per-minute rate. A separate pickup rate is not used.
 
-Whether the return is charged per minute as well as per mile is question 16.
+The return is charged per minute as well as per mile. That is question 16.
 
 If the return is charged per mile, whether that charge uses the driver's normal per-mile rate, or a separate return rate, is not decided. The same question covers a per-minute rate if the return has a time part.
 
@@ -80,7 +80,7 @@ If the return is charged per mile, whether that charge uses the driver's normal 
 
 The approach is decided. Each market-tuning setting has its own goal, measured from real paid trips. The safety rules, the cushion target, the goal for k, and the goal for the grace window are in [Auto-tuning](design/AUTO_TUNING.md).
 
-Still open:
+Still open. The remaining numbers are set from real trip data later.
 
 - How many completed paid trips are required before a network is tuned. Below that count the network keeps the defaults. No count is recorded.
 - How large a step a change may take. The step is small, and a setting changes at most once a week. No step size is recorded.
@@ -92,11 +92,7 @@ Tuning the new-user review count is deferred. It is not one of the gaps above. I
 
 ## 16. Are empty drives charged per mile only, or per mile and per minute?
 
-Half decided. The pickup empty drive is charged per mile and per minute, both at the driver's own rates. See [Pricing](design/PRICING.md) and the [decisions log](DECISIONS.md).
-
-Still open: whether the empty return drive also charges per minute. The mile part of a return is the extra distance only. If a time part is charged, it uses that same extra-only rule.
-
-The [return hold](design/RETURN_HOLD.md) assumes a time part exists on the return, so partial pay has a minute side to measure. That assumption is not confirmed.
+Decided. The pickup empty drive is charged per mile and per minute, both at the driver's own rates. The empty return drive is also charged per minute, for the extra time only, at the driver's own per-minute rate. The mile part of a return stays the extra distance only. See [Pricing](design/PRICING.md), [Return hold](design/RETURN_HOLD.md), and the [decisions log](DECISIONS.md).
 
 ## 17. How are the distance part and the time part of a return weighted?
 
@@ -106,37 +102,37 @@ Decided for now. The parts are weighted in proportion to the driver's own per-mi
 
 Decided. Time progress is predicted remaining drive time from the routing engine. It is the prediction at the closest point, compared with the prediction at the dropoff. It is not the minutes the driver has spent. Driving slowly does not earn more. See the [decisions log](DECISIONS.md) and [Return hold](design/RETURN_HOLD.md).
 
-Whether a return time part is charged at all is still question 16. The pickup time part is decided.
+The return time part is charged. That is question 16. The pickup time part is decided.
 
 ## 19. What are the exact thresholds for a driver no-show?
 
-After booking, the app uses GPS to check whether the driver's predicted arrival is shrinking. See [Driver flow](design/DRIVER_FLOW.md). If the driver has not started toward the point they chose within about 2 minutes, or the predicted arrival slips well past the quoted pickup time, the rider can rebook and the driver is put offline. About 2 minutes is a proposed default. The exact thresholds are not set. That includes how far past the quoted pickup time counts.
+Decided. The rider can rebook if the driver has not started moving within 3 minutes, or if the predicted arrival is 10 minutes or more past the quoted pickup. The driver is put offline. See [Driver flow](design/DRIVER_FLOW.md).
 
 ## 20. How does the clock-off check keep the home address private?
 
 A driver can save a home address and a clock-off time. The driver is not offered a ride that would get them home after that time. See [Driver flow](design/DRIVER_FLOW.md).
 
-The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How that is done is open.
+Decided for the clock-off check. The check runs on the driver's device. Only a travel-time estimate is sent. The home address stays on the device.
 
-Heading home uses the same address for the return charge. See [Driver flow](design/DRIVER_FLOW.md). That charge needs a privacy-preserving distance computation. The rider should not learn the driver's home. How to compute that distance is open.
+Heading home uses the same address for the return charge. See [Driver flow](design/DRIVER_FLOW.md). How the return charge measures distance to home without revealing the address is still open.
 
 ## 21. How is a disputed no-show handled?
 
-A driver taps Arrived only when GPS shows them at the point they chose, the rider's pin or the rider's live location. A driver no-show is also read from GPS. See [Driver flow](design/DRIVER_FLOW.md) and [Cancellation](design/CANCELLATION.md). GPS can drift, and the pickup pin can be wrong. How a dispute about that is handled is open.
+Decided. The operator decides a disputed no-show, using the GPS trail and notes from both sides. A driver taps Arrived only when GPS shows them at the point they chose, the rider's pin or the rider's live location. A driver no-show is also read from GPS. See [Driver flow](design/DRIVER_FLOW.md) and [Cancellation](design/CANCELLATION.md). GPS can drift, and the pickup pin can be wrong.
 
 ## 22. What if the rider moves far from the pickup pin?
 
-The driver sees the rider's pickup pin and the rider's live location, and chooses which one to drive to. See [Driver flow](design/DRIVER_FLOW.md). What to do when the rider moves far from the pin is open. No distance is set.
+Decided. The driver gets the rider's live location. If the rider is more than 0.25 miles from the pin, the rider is asked to confirm a new pin. See [Driver flow](design/DRIVER_FLOW.md).
 
 ## 23. How does a safety report work?
 
 Partly decided. A cancel in the middle of a ride that is about safety uses a safety report. It is not a star rating. The network default flags the report for operator review and leaves the account active. The person who was reported can appeal, and the operator reviews the appeal. If the operator applied the California preset, a zero-tolerance complaint suspends the driver when it is filed, pending investigation. Decision 13-09-045, Safety Requirement D, part 3, and General Order 157-E part 11.04 say the company shall promptly suspend the driver for further investigation. An emergency button calls 911 and shares the live trip with a contact the rider chose. See [Operator signals](design/OPERATOR_SIGNALS.md). This is not legal advice.
 
-After a mutual cancel, either person can report that the cancel was pressured. That report is not a review. How it is sent is open.
+Decided. After a mutual cancel, either person can report that the cancel was pressured. That report is not a review. It is sent from the post-ride review screen.
 
 ## 24. Should a profile show how often someone declines reviews?
 
-A person can Decline a cancel or no-show rating that another person wrote. That Decline keeps the review off the star average. See [Reviews](design/REVIEWS.md). Whether the profile shows how often they decline the reviews they get, so the dodging is visible, is open.
+Decided. A profile shows the percentage of reviews a person declines. A person can Decline a cancel or no-show rating that another person wrote. That Decline keeps the review off the star average. See [Reviews](design/REVIEWS.md).
 
 ## 25. How is the free pickup wait paid when it counts as engaged time?
 
@@ -178,13 +174,13 @@ A receipt is always available after the ride. It shows any return-hold release a
 
 ## 30. What data estimates the expected return-hold release for Best Match?
 
-Not decided. A planned Best Match ranks ride options by the upfront total minus the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. The source of that estimate is not chosen. The estimate is not an arbitrary number. It should come from measured demand, and it is a starting point. It is not a location trail of one rider. See [Rider flow](design/RIDER_FLOW.md) and [Return hold](design/RETURN_HOLD.md).
+Not decided. The numbers are set from measured data later. The current starting point stays. A planned Best Match ranks ride options by the upfront total minus the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. The source of that estimate is not chosen. The estimate is not an arbitrary number. It should come from measured demand, and it is a starting point. It is not a location trail of one rider. See [Rider flow](design/RIDER_FLOW.md) and [Return hold](design/RETURN_HOLD.md).
 
 The price shown stays the total fare, the maximum that can be charged. The booking view is that total, the make and model, and the time timeline. Best Match changes order and selection only. Whether a small "likely lower" hint fits that view is also open.
 
 ## 31. Should Best Match be the default way a rider picks?
 
-Not decided. Today a rider can use one-tap Best Match or the list. The planned rank in question 30 does not say which of those is the default. See [Rider flow](design/RIDER_FLOW.md).
+Decided. Riders see the fare list first, with a one-tap Best Match button. The planned rank in question 30 does not change that. See [Rider flow](design/RIDER_FLOW.md).
 
 ## 32. Does offline standby count as the California waiting period for insurance?
 
@@ -192,15 +188,15 @@ Not decided. Offline standby can have the app open and the driver opted into dem
 
 ## 33. How many standby drivers are notified, and in what order?
 
-Not decided. During the rider's standby window, a standby driver is notified when that driver would be a top candidate if online, under the rider's settings and Best Match. The window defaults to 30 seconds. How many of those drivers are notified, and in what order, is not chosen. That is the fairness question. See [Driver flow](design/DRIVER_FLOW.md) and [Rider flow](design/RIDER_FLOW.md).
+Decided. The top 3 standby drivers are notified at once, best candidates first. A standby driver is notified when that driver would be a top candidate if online, under the rider's settings and Best Match. The window defaults to 30 seconds. See [Driver flow](design/DRIVER_FLOW.md) and [Rider flow](design/RIDER_FLOW.md).
 
 ## 34. What is the default idle time before suggesting standby?
 
-Not decided. The operator sets how long a driver is online with no requests before the app suggests offline standby. No default length is given. When a default is chosen, it comes from measured time online with no requests, and it is a starting point. The suggestion does not take the driver offline. See [Operator settings](OPERATOR_SETTINGS.md) and [Driver flow](design/DRIVER_FLOW.md).
+Decided. The app suggests standby after 15 minutes online with no requests. The operator can set a different length. The suggestion does not take the driver offline. See [Operator settings](OPERATOR_SETTINGS.md) and [Driver flow](design/DRIVER_FLOW.md).
 
 ## 35. May the booking list show a driver who is coming online?
 
-Decided. The booking list does not show a driver who is still offline. There is no separate option for a driver who is coming online. After the rider sets the pickup and the drop-off, the rider waits a standby window. The default is 30 seconds, and the operator can change it. That length is question 36. During the window, standby drivers who would be top candidates are notified. One tap puts the driver online and shows that rider's request, with no extra screen. The driver then appears as a normal option: the total fare, the make and model, and the timeline. The time until pickup includes the time to come online. When the window ends, the rider chooses from whoever is available, or Best Match does. Nothing is booked by the window or the notice. The rider does not see an offline driver's name, car, or location. How many are notified, and in what order, is question 33. Whether the prompt is suggested only when online options are few or expensive is question 37. See [Rider flow](design/RIDER_FLOW.md) and [Driver flow](design/DRIVER_FLOW.md).
+Decided. The booking list does not show a driver who is still offline. There is no separate option for a driver who is coming online. After the rider sets the pickup and the drop-off, the rider waits a standby window. The default is 30 seconds, and the operator can change it. That length is question 36. During the window, standby drivers who would be top candidates are notified. One tap puts the driver online and shows that rider's request, with no extra screen. The driver then appears as a normal option: the total fare, the make and model, and the timeline. The time until pickup includes the time to come online. When the window ends, the rider chooses from whoever is available, or Best Match does. Nothing is booked by the window or the notice. The rider does not see an offline driver's name, car, or location. The top 3 are notified at once. That is question 33. The prompt is suggested only when online options are few or expensive. That is question 37. See [Rider flow](design/RIDER_FLOW.md) and [Driver flow](design/DRIVER_FLOW.md).
 
 ## 36. How long does an open rider request last?
 
@@ -208,7 +204,7 @@ Decided. The open request is a standby window. The default is 30 seconds, and th
 
 ## 37. Should the offline-driver prompt be suggested only when online options are few or expensive?
 
-Not decided. The standby window is shown with the list after the pickup and the drop-off are set. It can stand in place of the list when online options are missing or few. The default window is 30 seconds, and that number is a starting point. Whether the app should suggest that prompt only when the online options are few or expensive is open. See [Rider flow](design/RIDER_FLOW.md).
+Decided. The offline-driver option shows only when online options are few or expensive. No numeric cutoff is set for few or for expensive. The default window is 30 seconds. See [Rider flow](design/RIDER_FLOW.md).
 
 ## 38. Should a mismatched fee unit block saving?
 
@@ -216,23 +212,23 @@ Decided. A percentage stays allowed when the bill itself is a percentage of a na
 
 ## 39. How fast do derived cost rates move from one period to the next?
 
-Partly decided. Each period the cost engine compares what was collected in a category with the actual cost, and the next period's rate changes automatically. The move is capped. A true-up larger than what the cap allows in one period is spread over later periods on that driver's own fares. The change is forward only. No money moves between drivers, and a fare already charged is left as it was. The size of the cap, and how many periods a large true-up is spread across, are not chosen. That is question 57. See [Cost engine](design/COST_ENGINE.md).
+Partly decided. Each period the cost engine compares what was collected in a category with the actual cost, and the next period's rate changes automatically. The move is capped. A true-up larger than what the cap allows in one period is spread over later periods on that driver's own fares. The change is forward only. No money moves between drivers, and a fare already charged is left as it was. The size of the cap, and how many periods a large true-up is spread across, are not chosen. Those numbers are set from measured data later. The current starting values stay. That is question 57. See [Cost engine](design/COST_ENGINE.md).
 
 ## 40. Over how many rides is a one-time onboarding cost recovered?
 
-Not decided. A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward onto that driver's later rides. How many rides is not chosen. Each of those rides collects no more than the per-ride cap in question 53. The amount of that cap is not chosen. How much uncovered cost can roll forward is question 43. See [Cost engine](design/COST_ENGINE.md).
+Decided. A one-time onboarding cost, such as a background check, is recovered over that driver's first 5 rides. Recovery is front-loaded, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward onto that driver's later rides. There is no cap on how much of that balance one ride can collect. That is question 53. How much uncovered cost can roll forward is question 43, and that also has no cap. See [Cost engine](design/COST_ENGINE.md).
 
 ## 41. How much measured usage replaces a new operator's usage estimate?
 
-Partly decided. Expected usage for a rate is a recency-weighted rolling average of actual usage of that same unit. Recent periods count more than older ones. A new operator enters a starting guess at setup. That guess is blended toward measured usage as periods accrue. A new driver starts from the network's average driver and is blended toward their own history. A stated ride count, when the driver enters one, takes the place of that average. The weights and the blend schedule are not chosen. That is question 57. See [Cost engine](design/COST_ENGINE.md).
+Partly decided. Expected usage for a rate is a recency-weighted rolling average of actual usage of that same unit. Recent periods count more than older ones. A new operator enters a starting guess at setup. That guess is blended toward measured usage as periods accrue. A new driver starts from the network's average driver and is blended toward their own history. A stated ride count, when the driver enters one, takes the place of that average. The weights and the blend schedule are not chosen. Those numbers are set from measured data later. The current starting values stay. That is question 57. See [Cost engine](design/COST_ENGINE.md).
 
 ## 42. How long with no rides before a driver is dormant?
 
-Not decided. The operator sets the stretch with no rides after which a driver becomes dormant. No default length is given. Where the policy allows, a dormant driver is removed from per-driver costs such as an insurance roster or a per-driver premium. Reactivation is quick and may require insurance proof and the license. It is not a penalty and it does not require a minimum number of hours. Dormant is not standby. See [Driver flow](design/DRIVER_FLOW.md) and [Cost engine](design/COST_ENGINE.md).
+Decided. A driver is dormant after 60 days with no rides. The operator can set a different stretch. Where the policy allows, a dormant driver is removed from per-driver costs such as an insurance roster or a per-driver premium. Reactivation is quick and may require insurance proof and the license. It is not a penalty and it does not require a minimum number of hours. Dormant is not standby. See [Driver flow](design/DRIVER_FLOW.md) and [Cost engine](design/COST_ENGINE.md).
 
 ## 43. What cap applies when a driver's uncovered cost rolls forward?
 
-Not decided. A driver's attributed cost that was not collected in a period rolls onto that driver's later rides. The unpaid part of an onboarding cost is included. While the driver is still on the network, it does not move to another driver. No cap is given. See [Cost engine](design/COST_ENGINE.md).
+Decided. There is no cap on how much uncovered cost or carried balance can be added to one ride. A driver's attributed cost that was not collected in a period rolls onto that driver's later rides. The unpaid part of an onboarding cost is included. While the driver is still on the network, it does not move to another driver. See [Cost engine](design/COST_ENGINE.md).
 
 ## 44. Who absorbs a residual cost a driver does not cover?
 
@@ -240,11 +236,11 @@ Decided. Leaving with an unpaid balance is discouraged. The balance stays on the
 
 ## 45. How do compliance modules work for an operator who covers more than one jurisdiction?
 
-Not decided. Driver wage rules, insurance requirements, and background checks are modules. The selected region turns on the ones its law requires and does not fill wage or insurance amounts. The platform does not turn a module on from a GPS location. One set of values per operator is what the setup does today. Whether an operator who spans more than one place needs a separate copy of a module per region is open. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+Decided. Each service area has its own region rules. Driver wage rules, insurance requirements, and background checks are modules. The selected region turns on the ones its law requires and does not fill wage or insurance amounts. The platform does not turn a module on from a GPS location. See [Compliance modules](design/COMPLIANCE_MODULES.md).
 
 ## 46. What audit trail is kept when an operator changes a compliance module?
 
-Not decided. Turning a module on asks the operator to acknowledge that they researched the rules for their place. That acknowledgement is stored with the setup. The insurance module does keep an append-only trail of verification, lapse, fallback, block, and re-verification. A record of later setting edits, such as who changed a floor, a limit, or a preset, and when, is not designed. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+Decided. Every compliance module change goes into an append-only audit log. Turning a module on asks the operator to acknowledge that they researched the rules for their place. That acknowledgement is stored with the setup. The insurance module also keeps an append-only trail of verification, lapse, fallback, block, and re-verification. See [Compliance modules](design/COMPLIANCE_MODULES.md).
 
 ## 47. May stacked policies meet a coverage requirement, and which one is primary to the insurer?
 
@@ -252,7 +248,7 @@ Not decided. This needs confirmation from counsel and from the insurer. The soft
 
 ## 48. How often is a policy re-verified while it is still in force?
 
-Not decided. A new upload and a lapse run verification again. A status that is unknown is treated as not covered. How often a policy that is still inside its effective and expiry dates must be re-checked, and what proof that check needs, is not chosen. See [Compliance modules](design/COMPLIANCE_MODULES.md).
+Decided. A policy that is still in force is re-verified only at expiry. A new upload and a lapse also run verification again. A status that is unknown is treated as not covered. See [Compliance modules](design/COMPLIANCE_MODULES.md).
 
 ## 49. How is unpaid engaged time paid on a cancel, a no-show, and the free wait when the wage module is on?
 
@@ -272,11 +268,11 @@ Seattle Municipal Code chapter 8.37, New York City's high-volume for-hire driver
 
 ## 50. How does identity-key rotation work?
 
-Not decided. The identity key is a keyed hash (HMAC). A secret key acts as the salt. A rotation keeps old key versions so the next login or lookup can re-hash the normalized license number, or look the fingerprint up under both the old key and the new key. Which of those the software does, and how long old keys are kept, is not chosen. See [Driver flow](design/DRIVER_FLOW.md) and [Privacy](design/PRIVACY.md).
+Decided. The identity key is a keyed hash (HMAC). A secret key acts as the salt. Rotation keeps old key versions. The license number is re-hashed with the current key on the next login. See [Driver flow](design/DRIVER_FLOW.md) and [Privacy](design/PRIVACY.md).
 
 ## 51. How is a license number normalized before the identity hash?
 
-Not decided. The hash input includes the license number and the state code. The number is put into one form before hashing, so the same license produces the same fingerprint. Uppercase, stripping spaces, and stripping punctuation are the parameters still open. The state code is included. The exact character set is not chosen. See [Driver flow](design/DRIVER_FLOW.md).
+Decided. A license number is normalized by uppercasing it and stripping spaces and punctuation. The state code stays a separate hash input. The same license then produces the same fingerprint. See [Driver flow](design/DRIVER_FLOW.md).
 
 ## 52. How is app-on or waiting-period per-minute insurance measured and charged?
 
@@ -284,7 +280,7 @@ Decided. An insurance bill for app-on time or waiting-period time, priced per mi
 
 ## 53. What should be done about the casual-driver price spiral from per-driver fixed costs?
 
-Decided, except the cap amount. A per-driver fixed cost stays on that driver's own fares. The amount applied to any one ride is capped. The cap amount is an open parameter. The remainder carries forward onto that driver's later rides. The existing carry-forward and dormancy rules still apply. Front-loaded onboarding recovery uses the same per-ride cap. The rider sees the total and chooses. See [Cost engine](design/COST_ENGINE.md) and [Driver flow](design/DRIVER_FLOW.md).
+Decided. There is no cap on how much fixed cost or carried balance can be added to one ride. A per-driver fixed cost stays on that driver's own fares. The remainder carries forward onto that driver's later rides. The existing carry-forward and dormancy rules still apply. A one-time onboarding cost is recovered over that driver's first 5 rides. The rider sees the total and chooses. See [Cost engine](design/COST_ENGINE.md) and [Driver flow](design/DRIVER_FLOW.md).
 
 ## 54. May a transportation network company rely on a driver's own policy?
 
@@ -300,11 +296,11 @@ Decided. The driver's own insurance premium is not a separate fare line. The dri
 
 ## 57. What are the weights, the cap, and the blend schedule for expected usage?
 
-Not decided. The method is decided. Expected usage is a recency-weighted rolling average of the actual usage of that rate's own unit. A new operator's starting guess, and a new driver's network average, are blended toward actuals as periods accrue. The rate change from one period to the next is capped, and a large true-up is spread over more than one period on that driver's own fares. The weights, the cap, how the blend shifts, and how many periods a large true-up covers are not chosen. See [Cost engine](design/COST_ENGINE.md).
+Not decided. The method is decided. Expected usage is a recency-weighted rolling average of the actual usage of that rate's own unit. A new operator's starting guess, and a new driver's network average, are blended toward actuals as periods accrue. The rate change from one period to the next is capped, and a large true-up is spread over more than one period on that driver's own fares. The weights, the cap, how the blend shifts, and how many periods a large true-up covers are not chosen. Those numbers are set from measured data later. The current starting values stay. See [Cost engine](design/COST_ENGINE.md).
 
 ## 58. Is a driver's stated ride count weighted by past accuracy?
 
-Not decided. At signup a driver may state how many rides they expect in a period. The field is optional. It seeds that driver's usage estimate in place of the network average. As actual rides accrue, the statement loses weight. Whether it is also weighted by how accurate that driver has been before is not chosen. A driver with no past rides has no accuracy to use. Overstating the count lowers early fares. The shortfall stays on that driver's later rides. See [Driver flow](design/DRIVER_FLOW.md).
+Not decided. The numbers are set from measured data later. The current starting values stay. At signup a driver may state how many rides they expect in a period. The field is optional. It seeds that driver's usage estimate in place of the network average. As actual rides accrue, the statement loses weight. Whether it is also weighted by how accurate that driver has been before is not chosen. A driver with no past rides has no accuracy to use. Overstating the count lowers early fares. The shortfall stays on that driver's later rides. See [Driver flow](design/DRIVER_FLOW.md).
 
 ## 59. If the operator holds rider funds and pays drivers itself, is that money transmission?
 
@@ -503,19 +499,19 @@ Not decided. The API key secret is stored only as a SHA-256 hash. A hash cannot 
 Not decided. The gateway keeps the latest point for each vehicle and does not keep a trail. A human driver's live location is shared with the rider from booking until pickup, and raw GPS traces used for road speeds are deleted within 7 days. That trace rule is [question 82](#82-how-long-are-raw-driver-gps-traces-kept). A point the fleet posts on its own is not that trace. Whether the rider sees it on the same schedule, and whether it may be used as a road speed, is not chosen. See [Privacy](design/PRIVACY.md) and [Routing](design/ROUTING.md).
 ## 99. Should the rate assistant apply the Schedule SE net-earnings factor, the half deduction, the Social Security wage base, and Additional Medicare?
 
-Not decided. The assistant grosses take-home profit up by the percentages the driver enters. The self-employment default is 15.3%, which is 12.4% Social Security plus 2.9% Medicare, on the whole hourly amount. Schedule SE multiplies net earnings by 92.35% before those rates, and it deducts half of the self-employment tax. The Social Security part stops at the wage base, $184,500 for 2026. Additional Medicare is 0.9% above the thresholds on Form 8959. Applying those steps would change the suggested per-minute rate. The current gross-up does not apply them. This is not tax advice. See [Pricing](design/PRICING.md).
+Decided. The rate assistant uses Schedule SE. Net profit is multiplied by 92.35%. Social Security is 12.4% of that amount, only up to the 2026 wage base of $184,500. Medicare is 2.9% of the whole net amount. Additional Medicare is 0.9% above the threshold. The default threshold is $200,000, for single, head of household, and qualifying surviving spouse. Half of the self-employment tax, not including Additional Medicare, is deducted before income tax. Net earnings under $400 have no self-employment tax. An hourly suggestion does not treat one hour as a year under $400. When the driver does not enter expected online hours for the year, the suggestion assumes the year stays under the wage base and under the Additional Medicare threshold. This is not tax advice. See [Pricing](design/PRICING.md).
 
 ## 100. What measured defaults should replace the planning estimates for loading, turnaround, and unbilled shares?
 
-Not decided. Loading and unloading defaults to 2 minutes. Turnaround after a drop-off defaults to 2 minutes. Both are planning estimates, not measurements, and the driver can change them. The unbilled repositioning share and the unpaid waiting share default to 0%. That 0% is not an estimate of a city. A non-zero default needs a measured source. The free pickup grace defaults to 2 minutes. The driver sets it from 0 to 5. Minutes after that grace are billed as Pickup wait and are not in the minimum. Question 25 is decided. See [Pricing](design/PRICING.md).
+Not decided. The numbers are set from measured data later. The starting values stay. Loading and unloading defaults to 2 minutes. Turnaround after a drop-off defaults to 2 minutes. Both are planning estimates, not measurements, and the driver can change them. The unbilled repositioning share and the unpaid waiting share default to 0%. That 0% is not an estimate of a city. A non-zero default needs a measured source. The free pickup grace defaults to 2 minutes. The driver sets it from 0 to 5. Minutes after that grace are billed as Pickup wait and are not in the minimum. Question 25 is decided. See [Pricing](design/PRICING.md).
 
 ## 101. What does "nearby" mean for a published-rate comparison, and how fresh must a rate be?
 
-Not decided. The comparison uses the median and the 25th to 75th percentile of other drivers' published rates, and it stays hidden below 10 other drivers. The area those drivers belong to, and how recently a rate must have been published, are not set. The screen must not show an individual rate or a count small enough to reveal one. See [Pricing](design/PRICING.md) and [Privacy](design/PRIVACY.md).
+Decided. Nearby means other drivers within 25 miles of the driver. Only rates published in the last 90 days count. The comparison uses the median and the 25th to 75th percentile, and it stays hidden below 10 other drivers. The screen does not show an individual rate or a count small enough to reveal one. See [Pricing](design/PRICING.md) and [Privacy](design/PRIVACY.md).
 
 ## 102. How old may an online location be and still be offered?
 
-Not decided. The default is 30 seconds, the same as the list refresh. It is a starting point. A standby location is a base point, not a live trail, so the 30 seconds do not apply to it. A driver whose pickup time comes from a known drop-off during chaining is not hidden for a stale fix on the way to that drop-off. See [Matching](design/MATCHING.md).
+Not decided. The numbers are set from measured data later. The starting value stays 30 seconds, the same as the list refresh. A standby location is a base point, not a live trail, so the 30 seconds do not apply to it. A driver whose pickup time comes from a known drop-off during chaining is not hidden for a stale fix on the way to that drop-off. See [Matching](design/MATCHING.md).
 
 ## 103. Does a chained accept count engaged time twice, and when does its no-show clock start?
 
@@ -533,9 +529,17 @@ Decided. Both settings stay. Both default to off. A maximum pickup distance is s
 
 Decided. There is no extra cap. The filtered list is the limit. The rider's default after a decline is to return to the list, with the next option preselected. Auto-pick stays optional. It books the next option only when that option was already listed at the same price. A changed price waits for the rider. See [Matching](design/MATCHING.md).
 
+## 107. What happens when a chargeback or a dispute arrives after the payout hold releases?
+
+Not decided. Each ride's driver or fleet payout is released after the hold in question 4. A chargeback or a dispute can arrive after that release. What happens to the money is not chosen.
+
+## 108. Who bears processor payout fees?
+
+Not decided. A processor charges a fee to pay a driver or a fleet. Who bears that fee is not chosen. See question 4.
+
 ## Lawyer questions
 
-These are for a lawyer. They are not product decisions. This design does not assert a result. This is not legal advice. Questions that already say they need a lawyer stay at their own numbers.
+These are for a lawyer. They are not product decisions. This design does not assert a result. This is not legal advice. A legal first pass is underway. These questions stay open, and this design does not add a product stopgap for them: 26, 29, 32, 47, 49, 54, 55, 59, 60, 61, 62, 63, 64, 65, 66, 67, 70, 71, 72, 73, 74, 75, 76, 80, 81, 86, and 103. Questions that already say they need a lawyer stay at their own numbers.
 
 ### How do the CCPA and the CPRA treat driver GPS traces used for traffic?
 

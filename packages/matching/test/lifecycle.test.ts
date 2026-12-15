@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MatchingError } from '../src/errors.js'
+import type { MatchingSettings } from '../src/settings.js'
 import { PICKUP, T0, autonomousDriver, directRequest, humanDriver, kinds, rider, world } from './harness.js'
 
 function open(box: ReturnType<typeof world>, request = directRequest()) {
@@ -93,8 +94,8 @@ describe('grace window', () => {
 })
 
 describe('after accept', () => {
-  function accepted() {
-    const box = world({ drivers: [humanDriver('ada'), humanDriver('bea')] })
+  function accepted(settings?: Partial<MatchingSettings>) {
+    const box = world({ drivers: [humanDriver('ada'), humanDriver('bea')], settings })
     const booked = bookFirst(box)
     box.clock.set(booked.ride.graceEndsAtMs!)
     const kept = box.session.tick(booked.ride.rideId)
@@ -120,6 +121,31 @@ describe('after accept', () => {
     expect(missed.events.some((event) => event.type === 'forced_offline' && event.reason === 'driver_no_show')).toBe(
       true,
     )
+  })
+
+  it('lets the rider rebook after 3 minutes without movement', () => {
+    const { box, kept } = accepted({ maxLocationAgeSeconds: 10_000 })
+    box.clock.advance(3 * 60 * 1000 - 1)
+    expect(box.session.tick(kept.ride.rideId).ride.phase).toBe('accepted')
+    box.clock.advance(1)
+    const missed = box.session.tick(kept.ride.rideId)
+    expect(missed.ride.phase).toBe('offers_shown')
+    expect(missed.ride.rebookOffered).toBe(true)
+  })
+
+  it('does not rebook after 3 minutes once the driver has started moving', () => {
+    const { box, kept } = accepted({ maxLocationAgeSeconds: 10_000 })
+    box.session.noteMovement(kept.ride.rideId, true)
+    box.clock.advance(3 * 60 * 1000)
+    expect(box.session.tick(kept.ride.rideId).ride.phase).toBe('accepted')
+  })
+
+  it('lets the rider rebook when the arrival is 10 minutes past the quote', () => {
+    const { box, kept } = accepted({ maxLocationAgeSeconds: 10_000 })
+    expect(box.session.noteArrivalSlip(kept.ride.rideId, 599).ride.phase).toBe('accepted')
+    const missed = box.session.noteArrivalSlip(kept.ride.rideId, 600)
+    expect(missed.ride.phase).toBe('offers_shown')
+    expect(missed.ride.rebookOffered).toBe(true)
     expect(box.store.getDriver('ada')?.availability).toBe('offline')
     expect(box.store.getDriver('ada')?.cancelsInARow).toBe(0)
     expect(missed.events.find((event) => event.type === 'incident')?.totalCents).toBe(0)
@@ -337,6 +363,21 @@ describe('one driver, one ride', () => {
     const opened = open(box)
     expect(opened.ride.offers.map((offer) => offer.driverId)).toEqual(['bea'])
     expect(box.session.standbyNotices(opened.ride.rideId)).toEqual(['ada'])
+  })
+
+  it('notifies the three cheapest standby drivers at once', () => {
+    const box = world({
+      drivers: [
+        humanDriver('online'),
+        humanDriver('ada', { availability: 'standby', perMileMicrocents: 40 * 1_000_000 }),
+        humanDriver('bea', { availability: 'standby', perMileMicrocents: 80 * 1_000_000 }),
+        humanDriver('cam', { availability: 'standby', perMileMicrocents: 120 * 1_000_000 }),
+        humanDriver('dee', { availability: 'standby', perMileMicrocents: 200 * 1_000_000 }),
+      ],
+    })
+    const opened = open(box)
+    expect(opened.ride.offers.map((offer) => offer.driverId)).toEqual(['online'])
+    expect(box.session.standbyNotices(opened.ride.rideId)).toEqual(['ada', 'bea', 'cam'])
   })
 })
 

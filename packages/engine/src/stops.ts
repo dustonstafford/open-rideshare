@@ -129,7 +129,7 @@ export function compareRoundTrip(input: {
   const operatorLines = input.operatorLines ?? []
   const shared = {
     driver: input.driver,
-    returnChargesPerMinute: input.returnChargesPerMinute ?? false,
+    returnChargesPerMinute: input.returnChargesPerMinute ?? true,
     operatorLines,
     demandPremiumPpm: input.demandPremiumPpm ?? 0,
     card: null,
