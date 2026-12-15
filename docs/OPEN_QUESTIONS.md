@@ -448,6 +448,58 @@ Not decided. This needs a lawyer. It is not a product decision. This design does
 
 Decided. Yes. The receipt shows a map of the occupied trip. The exact start and the exact end are trimmed along the path. The trim distance is an operator setting. The default is 0.25 miles at the pickup and 0.25 miles at the dropoff. The distance cannot be 0. The miles and minutes are not trimmed. The drive to the pickup is not drawn. A trip shorter than twice the trim has no route line. The NIST Handbook 44 field list, which includes the start and end locations, stays off until the operator turns it on. What California requires on a receipt besides this map is question 29. See [Routing](design/ROUTING.md) and [Rider flow](design/RIDER_FLOW.md).
 
+## 88. Does Proposition 22 engaged time include an autonomous trip, or a person who remote-assists one?
+
+Not decided. This needs a lawyer. The code leaves a trip out of the engaged-time record when the vehicle kind is autonomous, and it passes human trips into the existing wage comparison unchanged. That is a product skip, not a reading of the statute. This design does not assert a legal result. This is not legal advice. See [Autonomous fleets](AV_FLEETS.md).
+
+Research so far. The sections below were read on 2026-12-15. This is research, not legal advice.
+
+[Business and Professions Code section 7463(a)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7463) defines an app-based driver as an individual who is a DNC courier, a TNC driver, or a TCP driver or permit holder. Section 7463(j) defines engaged time as the period from when an app-based driver accepts a request until that driver completes it. Section 7463(i) defines engaged miles as miles driven during engaged time in a passenger vehicle that is not owned, leased, or rented by the network company. A driverless car has no individual in the driver's seat. A remote assistant is a person, and a fleet-owned car may be owned by the company. Whether either of those facts changes the record is not answered here.
+
+## 89. Which insurance covers a driverless trip on this network?
+
+Not decided. This needs a lawyer and the insurer. California transportation network company periods in section 5433 are written for a driver who logs on. The CPUC autonomous-vehicle passenger programs are a different permit path. This gateway does not pick a policy, a period, or a limit for a driverless trip. This design does not assert a coverage result. This is not legal advice. See [Autonomous fleets](AV_FLEETS.md) and [Insurance](design/INSURANCE.md).
+
+## 90. What does the rider pay if an autonomous vehicle faults before dropoff?
+
+Not decided. The fleet can push a vehicle fault, and that ends the trip in the gateway. The gateway does not reprice the locked fare, and it does not refund. A remote-assist event does not end the trip. Who pays for the miles already driven, and whether the rider is offered another car, is not chosen.
+
+## 91. Who is rated, and who can cancel, when the vehicle has no driver?
+
+Not decided. Reviews, cancellations, and the automatic 1-star rules are written for a person. A fleet name on the fare list does not say who receives a star, who can cancel, or whose acceptance is free inside a grace window. Human-driver rules are unchanged.
+
+## 92. Does the California personal-vehicle seat cap apply to an autonomous vehicle?
+
+Not decided. This needs a lawyer, or a reading from commission staff. Question 80 is the human personal-vehicle count, and it stays there. The gateway stores passenger seats and refuses a count outside 1 to 16. That range is a data check. It is not the 8-seat rule, and it is not a claim that an autonomous vehicle is a personal vehicle under Public Utilities Code section 5431. See [Autonomous fleets](AV_FLEETS.md).
+
+## 93. Does the Access for All fee apply to a driverless trip?
+
+Not decided. This needs a lawyer. The California example preset adds ten cents on a completed trip that originates in a California county. Whether that fee is owed on a driverless trip, and whether a fleet ramp counts toward the wheelchair-accessible service the commission measures, is not answered. The product still flags a verified ramp. This design does not assert a result. See [question 67](#67-can-a-small-operator-meet-access-for-all-by-remitting-the-fee-and-partnering-without-its-own-wheelchair-accessible-fleet) and [Accessibility and pets](design/ACCESSIBILITY_AND_PETS.md).
+
+## 94. May one autonomous fleet be online for several operators at once?
+
+Not decided. A human driver may be online for several operators, and the trip that is accepted belongs to one operator. That is [question 78](#78-may-a-driver-be-online-for-two-operators-at-once). A fleet is a company with many vehicles, and this gateway is built for one operator's deployment. Whether the same fleet may hold a session with two operators, and which operator's permit and insurance cover a waiting vehicle, is not chosen. This is not legal advice.
+
+## 95. What expiry should the operator record when a DMV deployment permit prints none, and should the TCP number be stored too?
+
+Not decided. The `us-ca` check stores two ids and two expiries: the CPUC driverless deployment permit, and the California DMV deployment permit for a driverless fleet. The software does not look them up. A missing or past expiry blocks the fleet.
+
+Research so far. The pages below were read on 2026-12-15. This is research, not legal advice.
+
+The CPUC [AV program application guidance](https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/consumer-protection-and-enforcement-division/documents/tlab/av-programs/av-program-applications--general-guidance-august-2024.pdf), last updated August 16, 2024, says a fare-charging driverless service needs TCP authority plus a Phase I Driverless Deployment permit, and a DMV Manufacturer's Deployment Permit already in good standing. The guidance lists a TCP renewal fee. The DMV [adopted Article 3.8 text](https://www.dmv.ca.gov/portal/file/adopted-regulatory-text-article-3-8-2025-0415-04-pdf/) describes suspension and revocation of a Deployment Permit, form OL 321A. A fixed expiry printed on that permit was not found in that text. What date the operator should type, and whether the TCP number is a third stored field, is not chosen. See [Autonomous fleets](AV_FLEETS.md).
+
+## 96. How does a rider agree to a driverless trip before booking?
+
+Not decided. The fare list shows an Autonomous badge and the fleet name. That is not a signature. The CPUC application guidance, section 5.4 of the August 16, 2024 PDF linked in question 95, says the passenger-facing material must state that the ride is in a driverless vehicle, include a photo of the vehicle, and obtain affirmative consent. No screen collects that consent yet. This is not legal advice.
+
+## 97. Where does a deployment keep the webhook signing secret?
+
+Not decided. The API key secret is stored only as a SHA-256 hash. A hash cannot sign a webhook, so the signing secret is a different value. The reference gateway keeps it in process memory and returns it once when the fleet is created. The draft schema stores a secret-manager name, not the secret. Which manager, how the operator rotates the secret, and how long a fleet must remember old event ids are not chosen. See [Autonomous fleets](AV_FLEETS.md).
+
+## 98. How long may a fleet location point be kept, and who may see it?
+
+Not decided. The gateway keeps the latest point for each vehicle and does not keep a trail. A human driver's live location is shared with the rider from booking until pickup, and raw GPS traces used for road speeds are deleted within 7 days. That trace rule is [question 82](#82-how-long-are-raw-driver-gps-traces-kept). A point the fleet posts on its own is not that trace. Whether the rider sees it on the same schedule, and whether it may be used as a road speed, is not chosen. See [Privacy](design/PRIVACY.md) and [Routing](design/ROUTING.md).
+
 ## Lawyer questions
 
 These are for a lawyer. They are not product decisions. This design does not assert a result. This is not legal advice. Questions that already say they need a lawyer stay at their own numbers.

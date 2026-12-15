@@ -1,0 +1,882 @@
+import { randomBytes } from 'node:crypto'
+import {
+  EngineError,
+  checkPublishedRates,
+  quoteFare,
+  type CardFee,
+  type DriverFareRates,
+  type RateBounds,
+  type RateLine,
+  type TripUsage,
+} from '@open-rideshare/engine'
+import { issueApiKey, issueWebhookSecret, parseApiToken, secretsMatch } from './auth.js'
+import { FleetGatewayError } from './errors.js'
+import { toMatchingSupply, type MatchingSupply } from './matching.js'
+import { pointInPolygon, assertPolygon } from './polygon.js'
+import { regionCheckpoint, type AutonomousEligibility } from './region.js'
+import type {
+  AuditActor,
+  AuditEvent,
+  ClaimKind,
+  ClaimRecord,
+  Clock,
+  FleetRecord,
+  FleetStatus,
+  LngLat,
+  OfferStatus,
+  PetPolicy,
+  RideOffer,
+  ServiceAreaPolygon,
+  SupportMessage,
+  SupportThread,
+  TripEvent,
+  TripPhase,
+  TripRecord,
+  TripStatusPush,
+  UsCaFleetPermits,
+  VehicleRecord,
+} from './types.js'
+import { systemClock } from './types.js'
+import { RecordingTransport, signWebhook, webhookHeaders, type WebhookTransport } from './webhook.js'
+
+export const DEFAULT_ACCEPT_TIMEOUT_SECONDS = 30
+
+const DEFAULT_BOUNDS: RateBounds = {
+  wageModuleEnabled: false,
+  floorPerMileMicrocents: 0,
+  floorPerMinuteMicrocents: 0,
+  ceilingPerMileMicrocents: null,
+  ceilingPerMinuteMicrocents: null,
+}
+
+export interface FleetGatewayOptions {
+  /** Operator region. `us-ca` and `none` are the reference checkpoints. */
+  regionId: string
+  acceptTimeoutSeconds?: number
+  rateBounds?: RateBounds
+  operatorLines?: readonly RateLine[]
+  operatorMarginPpm?: number
+  card?: CardFee | null
+  clock?: Clock
+  transport?: WebhookTransport
+}
+
+export interface CreateFleetResult {
+  fleet: FleetRecord
+  /** Shown once. Later lookups store only the hash. */
+  apiKey: string
+  keyId: string
+  /**
+   * Shown once. The reference gateway keeps it in memory so it can sign webhooks.
+   * A hash cannot sign. A deployment should put this in a secret manager.
+   */
+  webhookSecret: string
+}
+
+export interface RegisterVehicleInput {
+  name: string
+  make: string
+  model: string
+  seats: number
+  wheelchairAccessible: boolean
+  petPolicy: PetPolicy
+  petFeeCents: number
+  cleaningCapCents: number | null
+  serviceArea: ServiceAreaPolygon
+}
+
+export interface CreateOfferInput {
+  vehicleId: string
+  riderId: string
+  pickup: LngLat
+  dropoff: LngLat
+  pickupLabel: string
+  dropoffLabel: string
+  seats: number
+  wheelchairAccessible: boolean
+  pets: boolean
+  serviceAnimal: boolean
+  trip: TripUsage
+  demandPremiumPpm?: number
+}
+
+interface StoredKey {
+  keyId: string
+  fleetId: string
+  secretHash: string
+  revokedAt: string | null
+}
+
+/**
+ * Operator-facing server. Fleet calls go through HTTP. Operator calls are methods on this object.
+ * Persistence is the process memory. A SQL draft lives in docs/AV_FLEETS.md and is not applied here.
+ */
+export interface FleetGateway {
+  createFleet(input: { name: string; webhookUrl?: string | null }): CreateFleetResult
+  rotateApiKey(fleetId: string): { apiKey: string; keyId: string }
+  recordPermits(fleetId: string, permits: UsCaFleetPermits): FleetRecord
+  approveFleet(fleetId: string): FleetRecord
+  suspendFleet(fleetId: string, reason: string): FleetRecord
+  reinstateFleet(fleetId: string): FleetRecord
+  verifyWheelchairAccess(fleetId: string, vehicleId: string, verified: boolean): VehicleRecord
+  createOffer(input: CreateOfferInput): RideOffer
+  openSupport(input: { fleetId: string; riderId: string; tripId?: string | null; body: string }): SupportThread
+  tick(now?: Date): void
+  listAudit(fleetId: string): readonly AuditEvent[]
+  listOnlineSupply(): MatchingSupply[]
+  eligibility(fleetId: string, now?: Date): AutonomousEligibility
+}
+
+export class InMemoryFleetGateway implements FleetGateway {
+  readonly regionId: string
+  readonly acceptTimeoutSeconds: number
+  private readonly bounds: RateBounds
+  private readonly operatorLines: readonly RateLine[]
+  private readonly operatorMarginPpm: number
+  private readonly card: CardFee | null
+  private readonly clock: Clock
+  private readonly transport: WebhookTransport
+  private readonly fleets = new Map<string, FleetRecord>()
+  private readonly keys = new Map<string, StoredKey>()
+  private readonly webhookSecrets = new Map<string, string>()
+  private readonly vehicles = new Map<string, VehicleRecord>()
+  private readonly offers = new Map<string, RideOffer>()
+  private readonly trips = new Map<string, TripRecord>()
+  private readonly tripEvents: TripEvent[] = []
+  private readonly claims: ClaimRecord[] = []
+  private readonly threads = new Map<string, SupportThread>()
+  private readonly auditLog: AuditEvent[] = []
+
+  constructor(options: FleetGatewayOptions) {
+    if (!options.regionId) throw new FleetGatewayError('BAD_CONFIG', 'regionId is required.')
+    regionCheckpoint(options.regionId)
+    const timeout = options.acceptTimeoutSeconds ?? DEFAULT_ACCEPT_TIMEOUT_SECONDS
+    if (!Number.isSafeInteger(timeout) || timeout < 5 || timeout > 120) {
+      throw new FleetGatewayError('BAD_CONFIG', 'Accept timeout must be from 5 to 120 seconds.')
+    }
+    this.regionId = options.regionId
+    this.acceptTimeoutSeconds = timeout
+    this.bounds = options.rateBounds ?? DEFAULT_BOUNDS
+    this.operatorLines = options.operatorLines ?? []
+    this.operatorMarginPpm = options.operatorMarginPpm ?? 0
+    this.card = options.card ?? null
+    this.clock = options.clock ?? systemClock
+    this.transport = options.transport ?? new RecordingTransport()
+  }
+
+  createFleet(input: { name: string; webhookUrl?: string | null }): CreateFleetResult {
+    const name = requireText(input.name, 'Fleet name', 80)
+    const issued = issueApiKey()
+    const secret = issueWebhookSecret()
+    const fleet: FleetRecord = {
+      id: nid('flt'),
+      name,
+      status: 'pending',
+      webhookUrl: normalizeWebhook(input.webhookUrl ?? null),
+      permits: null,
+      createdAt: this.iso(),
+    }
+    this.fleets.set(fleet.id, fleet)
+    this.keys.set(issued.keyId, {
+      keyId: issued.keyId,
+      fleetId: fleet.id,
+      secretHash: issued.secretHash,
+      revokedAt: null,
+    })
+    this.webhookSecrets.set(fleet.id, secret)
+    this.audit(fleet.id, 'operator', 'fleet_registered', `Registered ${name}.`)
+    this.audit(fleet.id, 'operator', 'api_key_issued', `Issued API key ${issued.keyId}.`)
+    return { fleet: clone(fleet), apiKey: issued.token, keyId: issued.keyId, webhookSecret: secret }
+  }
+
+  rotateApiKey(fleetId: string): { apiKey: string; keyId: string } {
+    this.requireFleet(fleetId)
+    const issued = issueApiKey()
+    for (const key of this.keys.values()) {
+      if (key.fleetId === fleetId && key.revokedAt === null) key.revokedAt = this.iso()
+    }
+    this.keys.set(issued.keyId, {
+      keyId: issued.keyId,
+      fleetId,
+      secretHash: issued.secretHash,
+      revokedAt: null,
+    })
+    this.audit(fleetId, 'operator', 'api_key_rotated', `Rotated API key to ${issued.keyId}.`)
+    return { apiKey: issued.token, keyId: issued.keyId }
+  }
+
+  authenticate(authorization: string | undefined): string {
+    const parsed = parseApiToken(authorization)
+    const stored = this.keys.get(parsed.keyId)
+    if (!stored || stored.revokedAt !== null || !secretsMatch(stored.secretHash, parsed.secret)) {
+      throw new FleetGatewayError('UNAUTHORIZED', 'API key is not valid.', 401)
+    }
+    return stored.fleetId
+  }
+
+  recordPermits(fleetId: string, permits: UsCaFleetPermits): FleetRecord {
+    const fleet = this.requireFleet(fleetId)
+    fleet.permits = {
+      cpucDriverlessDeployment: cleanPermit(permits.cpucDriverlessDeployment, 'CPUC driverless deployment permit'),
+      caDmvDriverlessDeployment: cleanPermit(
+        permits.caDmvDriverlessDeployment,
+        'California DMV driverless deployment permit',
+      ),
+    }
+    this.audit(fleetId, 'operator', 'permits_recorded', 'Recorded CPUC and DMV driverless deployment permits.')
+    return clone(fleet)
+  }
+
+  approveFleet(fleetId: string): FleetRecord {
+    const fleet = this.requireFleet(fleetId)
+    if (fleet.status === 'suspended') {
+      throw new FleetGatewayError('FLEET_SUSPENDED', 'Reinstate a suspended fleet. Do not approve it again.', 409)
+    }
+    this.assertEligible(fleetId)
+    fleet.status = 'approved'
+    this.audit(fleetId, 'operator', 'fleet_approved', `Approved ${fleet.name}.`)
+    return clone(fleet)
+  }
+
+  suspendFleet(fleetId: string, reason: string): FleetRecord {
+    const fleet = this.requireFleet(fleetId)
+    const why = requireText(reason, 'Reason', 200)
+    fleet.status = 'suspended'
+    for (const vehicle of this.vehicles.values()) {
+      if (vehicle.fleetId === fleetId) vehicle.online = false
+    }
+    for (const offer of this.offers.values()) {
+      if (offer.fleetId === fleetId && offer.status === 'open') {
+        offer.status = 'withdrawn'
+        offer.resolvedAt = this.iso()
+        this.audit(fleetId, 'system', 'offer_withdrawn', `Withdrew offer ${offer.id} because the fleet was suspended.`)
+      }
+    }
+    this.audit(fleetId, 'operator', 'fleet_suspended', why)
+    this.deliver(fleetId, 'fleet.suspended', { fleetId, reason: why })
+    return clone(fleet)
+  }
+
+  reinstateFleet(fleetId: string): FleetRecord {
+    const fleet = this.requireFleet(fleetId)
+    if (fleet.status !== 'suspended') {
+      throw new FleetGatewayError('FLEET_STATE', 'Only a suspended fleet can be reinstated.', 409)
+    }
+    this.assertEligible(fleetId)
+    fleet.status = 'approved'
+    this.audit(fleetId, 'operator', 'fleet_reinstated', `Reinstated ${fleet.name}. Vehicles stay offline.`)
+    return clone(fleet)
+  }
+
+  verifyWheelchairAccess(fleetId: string, vehicleId: string, verified: boolean): VehicleRecord {
+    const vehicle = this.requireVehicle(fleetId, vehicleId)
+    if (verified && !vehicle.wheelchairAccessible) {
+      throw new FleetGatewayError('WAV_NOT_CLAIMED', 'The fleet has not marked this vehicle wheelchair accessible.', 409)
+    }
+    vehicle.wavVerified = verified && vehicle.wheelchairAccessible
+    this.audit(
+      fleetId,
+      'operator',
+      'wav_verified',
+      verified ? `Verified a ramp or lift on ${vehicle.name}.` : `Cleared ramp verification on ${vehicle.name}.`,
+    )
+    return clone(vehicle)
+  }
+
+  registerVehicle(fleetId: string, input: RegisterVehicleInput): VehicleRecord {
+    this.requireFleet(fleetId)
+    const vehicle = this.buildVehicle(fleetId, input)
+    this.vehicles.set(vehicle.id, vehicle)
+    this.audit(fleetId, 'fleet', 'vehicle_registered', `Registered ${vehicle.name}.`)
+    return clone(vehicle)
+  }
+
+  updateVehicle(fleetId: string, vehicleId: string, input: RegisterVehicleInput): VehicleRecord {
+    const vehicle = this.requireVehicle(fleetId, vehicleId)
+    const next = this.buildVehicle(fleetId, input, vehicle.id)
+    next.rates = vehicle.rates
+    next.online = vehicle.online
+    next.busy = vehicle.busy
+    next.location = vehicle.location && pointInPolygon(vehicle.location, next.serviceArea) ? vehicle.location : null
+    next.wavVerified = next.wheelchairAccessible && vehicle.wheelchairAccessible ? vehicle.wavVerified : false
+    this.vehicles.set(vehicle.id, next)
+    this.audit(fleetId, 'fleet', 'vehicle_updated', `Updated ${next.name}.`)
+    return clone(next)
+  }
+
+  setRates(fleetId: string, vehicleId: string, rates: DriverFareRates): VehicleRecord {
+    const vehicle = this.requireVehicle(fleetId, vehicleId)
+    const check = checkPublishedRates(rates, this.bounds)
+    if (!check.ok) {
+      throw new FleetGatewayError('RATES_REJECTED', check.reasons.join(' '), 422)
+    }
+    vehicle.rates = {
+      perMileMicrocents: rates.perMileMicrocents,
+      perMinuteMicrocents: rates.perMinuteMicrocents,
+      minimumFareCents: rates.minimumFareCents,
+    }
+    this.audit(fleetId, 'fleet', 'rates_published', `Published rates for ${vehicle.name}.`)
+    return clone(vehicle)
+  }
+
+  setAvailability(fleetId: string, vehicleId: string, online: boolean): VehicleRecord {
+    const fleet = this.requireFleet(fleetId)
+    const vehicle = this.requireVehicle(fleetId, vehicleId)
+    if (online) {
+      if (fleet.status !== 'approved') {
+        throw new FleetGatewayError('FLEET_NOT_APPROVED', 'The operator has not approved this fleet.', 403)
+      }
+      this.assertEligible(fleetId)
+      if (!vehicle.rates) throw new FleetGatewayError('RATES_REQUIRED', 'Publish rates before going online.', 409)
+    }
+    vehicle.online = online
+    this.audit(fleetId, 'fleet', online ? 'vehicle_online' : 'vehicle_offline', `${vehicle.name} is ${online ? 'online' : 'offline'}.`)
+    return clone(vehicle)
+  }
+
+  postLocation(fleetId: string, vehicleId: string, point: LngLat): VehicleRecord {
+    const vehicle = this.requireVehicle(fleetId, vehicleId)
+    if (!pointInPolygon(point, vehicle.serviceArea)) {
+      throw new FleetGatewayError('OUTSIDE_SERVICE_AREA', 'Location is outside this vehicle service area.', 422)
+    }
+    vehicle.location = { lng: point.lng, lat: point.lat, at: this.iso() }
+    return clone(vehicle)
+  }
+
+  setWebhook(fleetId: string, url: string): FleetRecord {
+    const fleet = this.requireFleet(fleetId)
+    fleet.webhookUrl = normalizeWebhook(url)
+    this.audit(fleetId, 'fleet', 'webhook_set', 'Updated the webhook URL.')
+    return clone(fleet)
+  }
+
+  listVehicles(fleetId: string): VehicleRecord[] {
+    this.requireFleet(fleetId)
+    return [...this.vehicles.values()].filter((vehicle) => vehicle.fleetId === fleetId).map(clone)
+  }
+
+  listOffers(fleetId: string, status?: OfferStatus): RideOffer[] {
+    this.requireFleet(fleetId)
+    return [...this.offers.values()]
+      .filter((offer) => offer.fleetId === fleetId && (status === undefined || offer.status === status))
+      .map(clone)
+  }
+
+  createOffer(input: CreateOfferInput): RideOffer {
+    const vehicle = this.vehicleById(input.vehicleId)
+    const fleet = this.requireFleet(vehicle.fleetId)
+    if (fleet.status !== 'approved') {
+      throw new FleetGatewayError('FLEET_NOT_APPROVED', 'This fleet is not approved.', 403)
+    }
+    this.assertEligible(fleet.id)
+    if (!vehicle.online || vehicle.busy) {
+      throw new FleetGatewayError('VEHICLE_UNAVAILABLE', 'This vehicle is not available.', 409)
+    }
+    if (!vehicle.rates) throw new FleetGatewayError('RATES_REQUIRED', 'This vehicle has no published rates.', 409)
+    if (!vehicle.location) {
+      throw new FleetGatewayError('LOCATION_REQUIRED', 'Post a location before this vehicle can take an offer.', 409)
+    }
+    if ([...this.offers.values()].some((offer) => offer.vehicleId === vehicle.id && offer.status === 'open')) {
+      throw new FleetGatewayError('OFFER_OPEN', 'This vehicle already has an open offer.', 409)
+    }
+    const seats = integerIn(input.seats, 'seats', 1, 16)
+    if (seats > vehicle.seats) {
+      throw new FleetGatewayError('NOT_ENOUGH_SEATS', 'This vehicle does not have enough seats.', 422)
+    }
+    if (input.wheelchairAccessible && !(vehicle.wheelchairAccessible && vehicle.wavVerified)) {
+      throw new FleetGatewayError('WAV_REQUIRED', 'This vehicle is not a verified wheelchair-accessible vehicle.', 422)
+    }
+    const serviceAnimal = input.serviceAnimal === true
+    if (input.pets && !serviceAnimal && vehicle.petPolicy !== 'pets_allowed') {
+      throw new FleetGatewayError('PETS_NOT_ACCEPTED', 'This vehicle does not accept pets.', 422)
+    }
+    if (!pointInPolygon(input.pickup, vehicle.serviceArea) || !pointInPolygon(input.dropoff, vehicle.serviceArea)) {
+      throw new FleetGatewayError('OUTSIDE_SERVICE_AREA', 'Pickup and dropoff must both be inside the service area.', 422)
+    }
+    let quoted
+    try {
+      quoted = quoteFare({
+        driver: vehicle.rates,
+        trip: input.trip,
+        returnChargesPerMinute: false,
+        operatorLines: this.operatorLines,
+        demandPremiumPpm: input.demandPremiumPpm ?? 0,
+        card: this.card,
+        operatorMarginPpm: this.operatorMarginPpm,
+      })
+    } catch (error) {
+      if (error instanceof EngineError) throw new FleetGatewayError(error.code, error.message, 422)
+      throw error
+    }
+    const petFeeCents = input.pets && !serviceAnimal ? vehicle.petFeeCents : 0
+    const now = this.now()
+    const offer: RideOffer = {
+      id: nid('off'),
+      fleetId: fleet.id,
+      vehicleId: vehicle.id,
+      status: 'open',
+      riderId: requireText(input.riderId, 'Rider', 80),
+      pickup: { lng: input.pickup.lng, lat: input.pickup.lat },
+      dropoff: { lng: input.dropoff.lng, lat: input.dropoff.lat },
+      pickupLabel: requireText(input.pickupLabel, 'Pickup', 120),
+      dropoffLabel: requireText(input.dropoffLabel, 'Dropoff', 120),
+      seats,
+      wheelchairAccessible: input.wheelchairAccessible,
+      pets: input.pets === true,
+      serviceAnimal,
+      quoteTotalCents: quoted.totalCents,
+      petFeeCents,
+      totalCents: quoted.totalCents + petFeeCents,
+      cleaningCapCents: input.pets && !serviceAnimal ? vehicle.cleaningCapCents : null,
+      trip: { ...input.trip },
+      offeredAt: now.toISOString(),
+      deadlineAt: new Date(now.getTime() + this.acceptTimeoutSeconds * 1000).toISOString(),
+      resolvedAt: null,
+    }
+    this.offers.set(offer.id, offer)
+    this.audit(fleet.id, 'system', 'offer_sent', `Offered ${offer.id} to ${vehicle.name}.`)
+    this.deliver(fleet.id, 'offer.created', clone(offer))
+    return clone(offer)
+  }
+
+  acceptOffer(fleetId: string, offerId: string): { offer: RideOffer; trip: TripRecord } {
+    const offer = this.requireOffer(fleetId, offerId)
+    this.assertOpen(offer)
+    offer.status = 'accepted'
+    offer.resolvedAt = this.iso()
+    const vehicle = this.requireVehicle(fleetId, offer.vehicleId)
+    vehicle.busy = true
+    const trip: TripRecord = {
+      id: nid('trp'),
+      offerId: offer.id,
+      fleetId,
+      vehicleId: vehicle.id,
+      phase: 'accepted',
+      petFeeCents: offer.petFeeCents,
+      cleaningCapCents: offer.cleaningCapCents,
+      pets: offer.pets,
+      serviceAnimal: offer.serviceAnimal,
+      totalCents: offer.totalCents,
+      updatedAt: this.iso(),
+    }
+    this.trips.set(trip.id, trip)
+    this.audit(fleetId, 'fleet', 'offer_accepted', `Accepted offer ${offer.id}.`)
+    return { offer: clone(offer), trip: clone(trip) }
+  }
+
+  declineOffer(fleetId: string, offerId: string): RideOffer {
+    const offer = this.requireOffer(fleetId, offerId)
+    this.assertOpen(offer)
+    offer.status = 'declined'
+    offer.resolvedAt = this.iso()
+    this.audit(fleetId, 'fleet', 'offer_declined', `Declined offer ${offer.id}.`)
+    return clone(offer)
+  }
+
+  pushStatus(fleetId: string, tripId: string, status: TripStatusPush, note?: string | null): TripRecord {
+    const trip = this.requireTrip(fleetId, tripId)
+    const text = note?.trim() ? requireText(note, 'Note', 400) : null
+    if (status === 'remote_assist') {
+      if (trip.phase !== 'en_route' && trip.phase !== 'arrived' && trip.phase !== 'in_trip') {
+        throw new FleetGatewayError('BAD_STATUS', 'Remote assist is only recorded during the trip.', 409)
+      }
+      this.tripEvents.push({
+        id: nid('tev'),
+        tripId: trip.id,
+        kind: 'remote_assist',
+        phase: trip.phase,
+        note: text,
+        at: this.iso(),
+      })
+      this.audit(fleetId, 'fleet', 'remote_assist', `Remote assist on trip ${trip.id}.`)
+      return clone(trip)
+    }
+    if (status === 'vehicle_fault') {
+      if (trip.phase === 'completed' || trip.phase === 'faulted' || trip.phase === 'accepted') {
+        throw new FleetGatewayError('BAD_STATUS', 'A vehicle fault cannot be recorded in this phase.', 409)
+      }
+      trip.phase = 'faulted'
+      trip.updatedAt = this.iso()
+      this.releaseVehicle(trip.vehicleId)
+      this.tripEvents.push({
+        id: nid('tev'),
+        tripId: trip.id,
+        kind: 'vehicle_fault',
+        phase: 'faulted',
+        note: text,
+        at: trip.updatedAt,
+      })
+      this.audit(fleetId, 'fleet', 'vehicle_fault', `Vehicle fault ended trip ${trip.id}.`)
+      return clone(trip)
+    }
+    const next = status as TripPhase
+    if (!allowedPhase(trip.phase, next)) {
+      throw new FleetGatewayError('BAD_STATUS', `Cannot move from ${trip.phase} to ${next}.`, 409)
+    }
+    trip.phase = next
+    trip.updatedAt = this.iso()
+    if (next === 'completed') this.releaseVehicle(trip.vehicleId)
+    this.tripEvents.push({
+      id: nid('tev'),
+      tripId: trip.id,
+      kind: 'status',
+      phase: next,
+      note: text,
+      at: trip.updatedAt,
+    })
+    this.audit(fleetId, 'fleet', 'trip_status', `Trip ${trip.id} is ${next}.`)
+    return clone(trip)
+  }
+
+  reportClaim(
+    fleetId: string,
+    tripId: string,
+    input: { kind: ClaimKind; amountCents: number; note: string; photoCount: number },
+  ): ClaimRecord {
+    const trip = this.requireTrip(fleetId, tripId)
+    if (this.claims.some((claim) => claim.tripId === trip.id && claim.kind === input.kind)) {
+      throw new FleetGatewayError('CLAIM_EXISTS', 'That claim is already recorded for this trip.', 409)
+    }
+    const note = requireText(input.note, 'Note', 500)
+    const photoCount = integerIn(input.photoCount, 'photoCount', 0, 20)
+    const amountCents = integerIn(input.amountCents, 'amountCents', 0, 100_000_000)
+    if (input.kind === 'cleaning') {
+      if (trip.phase !== 'completed') {
+        throw new FleetGatewayError('CLAIM_PHASE', 'A cleaning claim is filed after the trip is completed.', 409)
+      }
+      if (!trip.pets || trip.serviceAnimal || trip.cleaningCapCents === null) {
+        throw new FleetGatewayError('CLAIM_NOT_ALLOWED', 'This trip has no cleaning cap.', 422)
+      }
+      if (photoCount < 1) throw new FleetGatewayError('CLAIM_PHOTOS', 'A cleaning claim needs at least one photo.', 422)
+      if (amountCents !== trip.cleaningCapCents) {
+        throw new FleetGatewayError('CLAIM_AMOUNT', 'A cleaning claim uses the cap the rider was shown.', 422)
+      }
+    } else if (trip.phase !== 'completed' && trip.phase !== 'faulted') {
+      throw new FleetGatewayError('CLAIM_PHASE', 'A damage claim is filed after the trip ends.', 409)
+    }
+    const claim: ClaimRecord = {
+      id: nid('clm'),
+      tripId: trip.id,
+      fleetId,
+      kind: input.kind,
+      amountCents,
+      note,
+      photoCount,
+      status: 'recorded',
+      at: this.iso(),
+    }
+    this.claims.push(claim)
+    this.audit(fleetId, 'fleet', 'claim_reported', `Recorded a ${input.kind} claim on trip ${trip.id}.`)
+    return clone(claim)
+  }
+
+  openSupport(input: { fleetId: string; riderId: string; tripId?: string | null; body: string }): SupportThread {
+    this.requireFleet(input.fleetId)
+    if (input.tripId) this.requireTrip(input.fleetId, input.tripId)
+    const thread: SupportThread = {
+      id: nid('thr'),
+      fleetId: input.fleetId,
+      riderId: requireText(input.riderId, 'Rider', 80),
+      tripId: input.tripId ?? null,
+      messages: [],
+    }
+    const message = this.message(thread.id, 'rider', input.body)
+    thread.messages.push(message)
+    this.threads.set(thread.id, thread)
+    this.audit(input.fleetId, 'operator', 'support_opened', `Rider opened support thread ${thread.id}.`)
+    this.deliver(input.fleetId, 'support.message', { threadId: thread.id, message })
+    return clone(thread)
+  }
+
+  replySupport(fleetId: string, threadId: string, body: string): SupportMessage {
+    const thread = this.threads.get(threadId)
+    if (!thread || thread.fleetId !== fleetId) {
+      throw new FleetGatewayError('NOT_FOUND', 'Support thread not found.', 404)
+    }
+    const message = this.message(thread.id, 'fleet', body)
+    thread.messages.push(message)
+    this.audit(fleetId, 'fleet', 'support_replied', `Fleet replied on thread ${thread.id}.`)
+    return clone(message)
+  }
+
+  tick(now: Date = this.now()): void {
+    for (const fleet of this.fleets.values()) {
+      if (fleet.status !== 'approved') continue
+      const check = regionCheckpoint(this.regionId).check({ now, permits: fleet.permits })
+      if (check.eligible) continue
+      let tookOffline = false
+      for (const vehicle of this.vehicles.values()) {
+        if (vehicle.fleetId === fleet.id && vehicle.online) {
+          vehicle.online = false
+          tookOffline = true
+        }
+      }
+      if (tookOffline) {
+        this.audit(fleet.id, 'system', 'permit_blocked', check.reasons.join(' '))
+      }
+    }
+    for (const offer of this.offers.values()) {
+      if (offer.status !== 'open') continue
+      if (now.getTime() < new Date(offer.deadlineAt).getTime()) continue
+      offer.status = 'expired'
+      offer.resolvedAt = now.toISOString()
+      this.audit(offer.fleetId, 'system', 'offer_expired', `Offer ${offer.id} expired.`)
+      this.deliver(offer.fleetId, 'offer.expired', clone(offer))
+    }
+  }
+
+  listAudit(fleetId: string): readonly AuditEvent[] {
+    this.requireFleet(fleetId)
+    return this.auditLog.filter((event) => event.fleetId === fleetId).map(clone)
+  }
+
+  listOnlineSupply(): MatchingSupply[] {
+    const supply: MatchingSupply[] = []
+    for (const vehicle of this.vehicles.values()) {
+      const fleet = this.fleets.get(vehicle.fleetId)
+      if (!fleet) continue
+      const row = toMatchingSupply(fleet, vehicle)
+      if (row) supply.push(row)
+    }
+    return supply
+  }
+
+  eligibility(fleetId: string, now: Date = this.now()): AutonomousEligibility {
+    const fleet = this.requireFleet(fleetId)
+    return regionCheckpoint(this.regionId).check({ now, permits: fleet.permits })
+  }
+
+  tripEventsFor(fleetId: string, tripId: string): TripEvent[] {
+    this.requireTrip(fleetId, tripId)
+    return this.tripEvents.filter((event) => event.tripId === tripId).map(clone)
+  }
+
+  /**
+   * Safe to log. API-key secrets and webhook signing secrets are not included.
+   * Key rows contain the hash only.
+   */
+  inspect(): GatewayInspect {
+    return {
+      regionId: this.regionId,
+      fleets: [...this.fleets.values()].map(clone),
+      apiKeys: [...this.keys.values()].map((key) => ({
+        keyId: key.keyId,
+        fleetId: key.fleetId,
+        secretHash: key.secretHash,
+        revokedAt: key.revokedAt,
+      })),
+      vehicles: [...this.vehicles.values()].map(clone),
+      offers: [...this.offers.values()].map(clone),
+      trips: [...this.trips.values()].map(clone),
+      claims: this.claims.map(clone),
+      threads: [...this.threads.values()].map(clone),
+      audit: this.auditLog.map(clone),
+    }
+  }
+
+  private assertEligible(fleetId: string): void {
+    const check = this.eligibility(fleetId)
+    if (!check.eligible) {
+      throw new FleetGatewayError('REGION_INELIGIBLE', check.reasons.join(' '), 403)
+    }
+  }
+
+  private assertOpen(offer: RideOffer): void {
+    if (offer.status !== 'open') {
+      throw new FleetGatewayError('OFFER_CLOSED', 'This offer is no longer open.', 409)
+    }
+    if (this.now().getTime() >= new Date(offer.deadlineAt).getTime()) {
+      offer.status = 'expired'
+      offer.resolvedAt = this.iso()
+      this.audit(offer.fleetId, 'system', 'offer_expired', `Offer ${offer.id} expired.`)
+      this.deliver(offer.fleetId, 'offer.expired', clone(offer))
+      throw new FleetGatewayError('OFFER_EXPIRED', 'The accept timeout has passed.', 409)
+    }
+  }
+
+  private releaseVehicle(vehicleId: string): void {
+    const vehicle = this.vehicles.get(vehicleId)
+    if (vehicle) vehicle.busy = false
+  }
+
+  private deliver(fleetId: string, type: string, data: unknown): void {
+    const fleet = this.fleets.get(fleetId)
+    const secret = this.webhookSecrets.get(fleetId)
+    if (!fleet?.webhookUrl || !secret) {
+      this.audit(fleetId, 'system', 'webhook_skipped', `No webhook URL for ${type}.`)
+      return
+    }
+    const eventId = nid('evt')
+    const timestamp = Math.floor(this.now().getTime() / 1000)
+    const body = JSON.stringify({ id: eventId, type, createdAt: this.iso(), data })
+    const signature = signWebhook({ secret, timestamp, eventId, body })
+    try {
+      this.transport.deliver({
+        url: fleet.webhookUrl,
+        body,
+        headers: webhookHeaders({ timestamp, eventId, signature }),
+      })
+    } catch {
+      this.audit(fleetId, 'system', 'webhook_failed', `Delivery failed for ${type}.`)
+    }
+  }
+
+  private message(threadId: string, from: 'rider' | 'fleet', body: string): SupportMessage {
+    return {
+      id: nid('msg'),
+      threadId,
+      from,
+      body: requireText(body, 'Message', 2000),
+      at: this.iso(),
+    }
+  }
+
+  private buildVehicle(fleetId: string, input: RegisterVehicleInput, id = nid('veh')): VehicleRecord {
+    assertPolygon(input.serviceArea)
+    if (input.petPolicy !== 'no_pets' && input.petPolicy !== 'pets_allowed') {
+      throw new FleetGatewayError('BAD_PET_POLICY', 'Pet policy must be no_pets or pets_allowed.')
+    }
+    const petFeeCents = integerIn(input.petFeeCents, 'petFeeCents', 0, 100_000)
+    const cleaningCapCents =
+      input.cleaningCapCents === null ? null : integerIn(input.cleaningCapCents, 'cleaningCapCents', 0, 100_000)
+    if (input.petPolicy === 'no_pets' && (petFeeCents > 0 || cleaningCapCents !== null)) {
+      throw new FleetGatewayError('BAD_PET_POLICY', 'A no-pets vehicle has no pet fee and no cleaning cap.')
+    }
+    return {
+      id,
+      fleetId,
+      name: requireText(input.name, 'Vehicle name', 80),
+      make: requireText(input.make, 'Make', 40),
+      model: requireText(input.model, 'Model', 40),
+      seats: integerIn(input.seats, 'seats', 1, 16),
+      wheelchairAccessible: input.wheelchairAccessible === true,
+      wavVerified: false,
+      petPolicy: input.petPolicy,
+      petFeeCents,
+      cleaningCapCents,
+      serviceArea: clone(input.serviceArea),
+      rates: null,
+      online: false,
+      busy: false,
+      location: null,
+    }
+  }
+
+  private requireFleet(fleetId: string): FleetRecord {
+    const fleet = this.fleets.get(fleetId)
+    if (!fleet) throw new FleetGatewayError('NOT_FOUND', 'Fleet not found.', 404)
+    return fleet
+  }
+
+  private requireVehicle(fleetId: string, vehicleId: string): VehicleRecord {
+    const vehicle = this.vehicles.get(vehicleId)
+    if (!vehicle || vehicle.fleetId !== fleetId) {
+      throw new FleetGatewayError('NOT_FOUND', 'Vehicle not found.', 404)
+    }
+    return vehicle
+  }
+
+  private vehicleById(vehicleId: string): VehicleRecord {
+    const vehicle = this.vehicles.get(vehicleId)
+    if (!vehicle) throw new FleetGatewayError('NOT_FOUND', 'Vehicle not found.', 404)
+    return vehicle
+  }
+
+  private requireOffer(fleetId: string, offerId: string): RideOffer {
+    const offer = this.offers.get(offerId)
+    if (!offer || offer.fleetId !== fleetId) throw new FleetGatewayError('NOT_FOUND', 'Offer not found.', 404)
+    return offer
+  }
+
+  private requireTrip(fleetId: string, tripId: string): TripRecord {
+    const trip = this.trips.get(tripId)
+    if (!trip || trip.fleetId !== fleetId) throw new FleetGatewayError('NOT_FOUND', 'Trip not found.', 404)
+    return trip
+  }
+
+  private audit(fleetId: string, actor: AuditActor, kind: string, summary: string): void {
+    this.auditLog.push({ id: nid('aud'), fleetId, at: this.iso(), actor, kind, summary })
+  }
+
+  private now(): Date {
+    return this.clock.now()
+  }
+
+  private iso(): string {
+    return this.now().toISOString()
+  }
+}
+
+export interface GatewayInspect {
+  regionId: string
+  fleets: FleetRecord[]
+  apiKeys: { keyId: string; fleetId: string; secretHash: string; revokedAt: string | null }[]
+  vehicles: VehicleRecord[]
+  offers: RideOffer[]
+  trips: TripRecord[]
+  claims: ClaimRecord[]
+  threads: SupportThread[]
+  audit: AuditEvent[]
+}
+
+function allowedPhase(from: TripPhase, to: TripPhase): boolean {
+  return (
+    (from === 'accepted' && to === 'en_route') ||
+    (from === 'en_route' && to === 'arrived') ||
+    (from === 'arrived' && to === 'in_trip') ||
+    (from === 'in_trip' && to === 'completed')
+  )
+}
+
+function nid(prefix: string): string {
+  return `${prefix}_${randomBytes(8).toString('hex')}`
+}
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
+function requireText(value: string, label: string, max: number): string {
+  if (typeof value !== 'string') throw new FleetGatewayError('BAD_INPUT', `${label} is required.`)
+  const text = value.trim()
+  if (text.length === 0 || text.length > max) {
+    throw new FleetGatewayError('BAD_INPUT', `${label} must be from 1 to ${max} characters.`)
+  }
+  return text
+}
+
+function integerIn(value: number, label: string, min: number, max: number): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min || value > max) {
+    throw new FleetGatewayError('BAD_INPUT', `${label} must be an integer from ${min} to ${max}.`)
+  }
+  return value
+}
+
+function cleanPermit(permit: { id: string; expiresOn: string } | undefined, label: string): { id: string; expiresOn: string } {
+  if (!permit) throw new FleetGatewayError('BAD_PERMIT', `${label} is required.`, 422)
+  return {
+    id: requireText(permit.id, `${label} id`, 80),
+    expiresOn: requireText(permit.expiresOn, `${label} expiry`, 40),
+  }
+}
+
+function normalizeWebhook(url: string | null): string | null {
+  if (url === null || url === undefined || url === '') return null
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    throw new FleetGatewayError('BAD_WEBHOOK', 'Webhook URL is not a URL.')
+  }
+  const local = parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost'
+  const https = parsed.protocol === 'https:'
+  const localHttp = parsed.protocol === 'http:' && local
+  if (!https && !localHttp) {
+    throw new FleetGatewayError('BAD_WEBHOOK', 'Webhook URL must be https, or http on localhost for a simulator.')
+  }
+  parsed.username = ''
+  parsed.password = ''
+  return parsed.toString()
+}
+
+export type { FleetStatus }

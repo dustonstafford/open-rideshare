@@ -1,0 +1,800 @@
+openapi: 3.1.0
+info:
+  title: Open Rideshare fleet gateway
+  version: 0.1.0
+  license:
+    name: Apache-2.0
+  description: |
+    REST API a fleet uses to join one operator's network, plus the webhooks
+    that operator sends to the fleet.
+
+    The fleet authenticates with an API key. The operator stores only a hash
+    of the key secret. Webhooks are HMAC-SHA256 over `timestamp.eventId.body`,
+    with a timestamp window and an event id the fleet must remember so a
+    delivery cannot be replayed.
+
+    Mutating calls send `Idempotency-Key`. The same key and the same body
+    return the first response. The same key and a different body is a conflict.
+
+    Operator approval is not on this API. The operator approves or suspends a
+    fleet through the server interface. That session belongs to the operator
+    app, not to the fleet key.
+
+    This file is the contract. `InMemoryFleetGateway` and `FleetHttpServer` are
+    the reference behavior. They do not open a database.
+servers:
+  - url: https://operator.example
+security:
+  - fleetApiKey: []
+tags:
+  - name: vehicles
+  - name: offers
+  - name: trips
+  - name: support
+paths:
+  /v1/vehicles:
+    get:
+      tags: [vehicles]
+      operationId: listVehicles
+      summary: List this fleet's vehicles
+      responses:
+        '200':
+          description: Vehicles registered to the authenticated fleet
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicles]
+                properties:
+                  vehicles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Vehicle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      tags: [vehicles]
+      operationId: registerVehicle
+      summary: Register a vehicle
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+      responses:
+        '201':
+          description: Vehicle registered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicle]
+                properties:
+                  vehicle:
+                    $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /v1/vehicles/{vehicleId}:
+    patch:
+      tags: [vehicles]
+      operationId: updateVehicle
+      summary: Replace the vehicle attributes
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+      responses:
+        '200':
+          description: Updated vehicle
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicle]
+                properties:
+                  vehicle:
+                    $ref: '#/components/schemas/Vehicle'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/vehicles/{vehicleId}/rates:
+    put:
+      tags: [vehicles]
+      operationId: publishRates
+      summary: Publish per-mile and per-minute rates
+      description: |
+        The same rate card a human driver publishes. The operator floors and
+        ceilings are checked with the pricing engine. A booked offer keeps the
+        total it already locked.
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FareRates'
+      responses:
+        '200':
+          description: Rates published
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicle]
+                properties:
+                  vehicle:
+                    $ref: '#/components/schemas/Vehicle'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/vehicles/{vehicleId}/availability:
+    post:
+      tags: [vehicles]
+      operationId: setAvailability
+      summary: Go online or offline
+      description: |
+        Online is refused until the operator has approved the fleet, the
+        regional permit check passes, and rates are published.
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [online]
+              properties:
+                online:
+                  type: boolean
+      responses:
+        '200':
+          description: Availability updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicle]
+                properties:
+                  vehicle:
+                    $ref: '#/components/schemas/Vehicle'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/vehicles/{vehicleId}/location:
+    post:
+      tags: [vehicles]
+      operationId: postLocation
+      summary: Post the latest location
+      description: |
+        Replaces the previous point. The gateway does not keep a trail.
+        The point must be inside the vehicle service area.
+        This route has its own rate limit, higher than other mutations.
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LngLat'
+      responses:
+        '200':
+          description: Location stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicle]
+                properties:
+                  vehicle:
+                    $ref: '#/components/schemas/Vehicle'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/webhook:
+    put:
+      tags: [vehicles]
+      operationId: setWebhook
+      summary: Set the webhook URL
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+      responses:
+        '200':
+          description: Webhook URL saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [fleet]
+                properties:
+                  fleet:
+                    $ref: '#/components/schemas/Fleet'
+  /v1/offers:
+    get:
+      tags: [offers]
+      operationId: listOpenOffers
+      summary: List open offers
+      responses:
+        '200':
+          description: Offers the fleet can still accept or decline
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [offers]
+                properties:
+                  offers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Offer'
+  /v1/offers/{offerId}/accept:
+    post:
+      tags: [offers]
+      operationId: acceptOffer
+      summary: Accept an offer before the deadline
+      parameters:
+        - $ref: '#/components/parameters/OfferId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Offer accepted and a trip opened
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [offer, trip]
+                properties:
+                  offer:
+                    $ref: '#/components/schemas/Offer'
+                  trip:
+                    $ref: '#/components/schemas/Trip'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/offers/{offerId}/decline:
+    post:
+      tags: [offers]
+      operationId: declineOffer
+      summary: Decline an offer
+      description: A decline has no penalty and no star. There is no acceptance rate.
+      parameters:
+        - $ref: '#/components/parameters/OfferId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Offer declined
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [offer]
+                properties:
+                  offer:
+                    $ref: '#/components/schemas/Offer'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/trips/{tripId}/status:
+    post:
+      tags: [trips]
+      operationId: pushTripStatus
+      summary: Push trip status or a fault or remote-assist event
+      parameters:
+        - $ref: '#/components/parameters/TripId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  $ref: '#/components/schemas/TripStatusPush'
+                note:
+                  type: string
+                  maxLength: 400
+      responses:
+        '200':
+          description: Status recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [trip]
+                properties:
+                  trip:
+                    $ref: '#/components/schemas/Trip'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/trips/{tripId}/claims:
+    post:
+      tags: [trips]
+      operationId: reportClaim
+      summary: Report a cleaning or damage claim
+      description: |
+        A cleaning claim is the locked cap, after a completed pet trip, with
+        at least one photo. A service animal cannot be charged. A damage claim
+        is recorded for the operator and is not charged by this gateway.
+        Photo bytes are not uploaded here. `photoCount` is the count.
+      parameters:
+        - $ref: '#/components/parameters/TripId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimInput'
+      responses:
+        '201':
+          description: Claim recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [claim]
+                properties:
+                  claim:
+                    $ref: '#/components/schemas/Claim'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /v1/support/threads/{threadId}/messages:
+    post:
+      tags: [support]
+      operationId: replyToSupport
+      summary: Reply to a rider support thread
+      parameters:
+        - $ref: '#/components/parameters/ThreadId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+      responses:
+        '201':
+          description: Reply stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    $ref: '#/components/schemas/SupportMessage'
+        '404':
+          $ref: '#/components/responses/NotFound'
+webhooks:
+  fleetEvent:
+    post:
+      summary: Signed event from the operator to the fleet
+      description: |
+        The operator POSTs this body to the fleet webhook URL.
+        The fleet checks the timestamp, the HMAC, and that the event id is new.
+        Signature payload is `timestamp.eventId.rawBody`, HMAC-SHA256, hex, header `v1=`.
+        A timestamp 300 seconds or more off is rejected. The fleet remembers
+        the event id for twice that window, so a delivery captured at one
+        edge cannot be replayed at the other.
+      parameters:
+        - name: X-Open-Rideshare-Timestamp
+          in: header
+          required: true
+          schema:
+            type: string
+            description: Unix seconds
+        - name: X-Open-Rideshare-Event-Id
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-Open-Rideshare-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            pattern: '^v1=[0-9a-f]{64}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookEnvelope'
+      responses:
+        '200':
+          description: Fleet accepted the event
+        '401':
+          description: Signature, timestamp, or replay check failed
+components:
+  securitySchemes:
+    fleetApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: orsk
+      description: |
+        `Authorization: Bearer orsk.<keyId>.<secret>`.
+        The secret is shown once. The operator stores SHA-256 of the secret.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 200
+    VehicleId:
+      name: vehicleId
+      in: path
+      required: true
+      schema:
+        type: string
+    OfferId:
+      name: offerId
+      in: path
+      required: true
+      schema:
+        type: string
+    TripId:
+      name: tripId
+      in: path
+      required: true
+      schema:
+        type: string
+    ThreadId:
+      name: threadId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: The request is missing a field or an idempotency key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: The API key is missing, unknown, or revoked
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: The fleet is not approved, or a regional permit check failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: No such record for this fleet
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: The offer or trip is not in a state that allows this call
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Rates, polygon, seats, pets, or a claim amount were refused
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RateLimited:
+      description: The fleet or the anonymous bucket is empty
+      headers:
+        Retry-After:
+          schema:
+            type: string
+        X-RateLimit-Limit:
+          schema:
+            type: string
+        X-RateLimit-Remaining:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    LngLat:
+      type: object
+      required: [lng, lat]
+      properties:
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+    Polygon:
+      type: object
+      required: [type, coordinates]
+      properties:
+        type:
+          const: Polygon
+        coordinates:
+          type: array
+          description: GeoJSON rings. The first ring is the exterior. Longitude, then latitude.
+          items:
+            type: array
+            items:
+              type: array
+              minItems: 2
+              maxItems: 2
+              items:
+                type: number
+    FareRates:
+      type: object
+      required: [perMileMicrocents, perMinuteMicrocents]
+      properties:
+        perMileMicrocents:
+          type: integer
+          minimum: 0
+          description: Microcents per mile. 1 cent = 1000000 microcents.
+        perMinuteMicrocents:
+          type: integer
+          minimum: 0
+        minimumFareCents:
+          type: integer
+          minimum: 0
+          nullable: true
+    VehicleInput:
+      type: object
+      required: [name, make, model, seats, wheelchairAccessible, petPolicy, serviceArea]
+      properties:
+        name:
+          type: string
+        make:
+          type: string
+        model:
+          type: string
+        seats:
+          type: integer
+          minimum: 1
+          maximum: 16
+          description: Passenger seats. This bound is a data check, not a legal cap.
+        wheelchairAccessible:
+          type: boolean
+        petPolicy:
+          type: string
+          enum: [no_pets, pets_allowed]
+        petFeeCents:
+          type: integer
+          minimum: 0
+        cleaningCapCents:
+          type: integer
+          minimum: 0
+          nullable: true
+        serviceArea:
+          $ref: '#/components/schemas/Polygon'
+    Vehicle:
+      allOf:
+        - $ref: '#/components/schemas/VehicleInput'
+        - type: object
+          required: [id, fleetId, wavVerified, online, busy]
+          properties:
+            id:
+              type: string
+            fleetId:
+              type: string
+            wavVerified:
+              type: boolean
+              description: Set by the operator. A fleet claim alone does not match a wheelchair request.
+            online:
+              type: boolean
+            busy:
+              type: boolean
+            rates:
+              oneOf:
+                - $ref: '#/components/schemas/FareRates'
+                - type: 'null'
+            location:
+              oneOf:
+                - allOf:
+                    - $ref: '#/components/schemas/LngLat'
+                    - type: object
+                      required: [at]
+                      properties:
+                        at:
+                          type: string
+                          format: date-time
+                - type: 'null'
+    Fleet:
+      type: object
+      required: [id, name, status]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, suspended]
+        webhookUrl:
+          type: string
+          nullable: true
+    Offer:
+      type: object
+      required: [id, fleetId, vehicleId, status, totalCents, deadlineAt]
+      properties:
+        id:
+          type: string
+        fleetId:
+          type: string
+        vehicleId:
+          type: string
+        status:
+          type: string
+          enum: [open, accepted, declined, expired, withdrawn]
+        riderId:
+          type: string
+        pickup:
+          $ref: '#/components/schemas/LngLat'
+        dropoff:
+          $ref: '#/components/schemas/LngLat'
+        pickupLabel:
+          type: string
+        dropoffLabel:
+          type: string
+        seats:
+          type: integer
+        wheelchairAccessible:
+          type: boolean
+        pets:
+          type: boolean
+        serviceAnimal:
+          type: boolean
+        quoteTotalCents:
+          type: integer
+          description: Engine quote from the vehicle rates. The pet fee is not inside this figure.
+        petFeeCents:
+          type: integer
+        totalCents:
+          type: integer
+          description: Engine quote plus the pet fee, when a pet fee applies.
+        cleaningCapCents:
+          type: integer
+          nullable: true
+        offeredAt:
+          type: string
+          format: date-time
+        deadlineAt:
+          type: string
+          format: date-time
+    Trip:
+      type: object
+      required: [id, offerId, phase]
+      properties:
+        id:
+          type: string
+        offerId:
+          type: string
+        fleetId:
+          type: string
+        vehicleId:
+          type: string
+        phase:
+          type: string
+          enum: [accepted, en_route, arrived, in_trip, completed, faulted]
+        totalCents:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    TripStatusPush:
+      type: string
+      enum: [en_route, arrived, in_trip, completed, vehicle_fault, remote_assist]
+      description: |
+        en_route, arrived, in_trip, and completed move the trip forward.
+        vehicle_fault ends the trip. remote_assist is an event and leaves the phase as it was.
+    ClaimInput:
+      type: object
+      required: [kind, amountCents, note, photoCount]
+      properties:
+        kind:
+          type: string
+          enum: [cleaning, damage]
+        amountCents:
+          type: integer
+          minimum: 0
+        note:
+          type: string
+        photoCount:
+          type: integer
+          minimum: 0
+          maximum: 20
+    Claim:
+      allOf:
+        - $ref: '#/components/schemas/ClaimInput'
+        - type: object
+          required: [id, tripId, status]
+          properties:
+            id:
+              type: string
+            tripId:
+              type: string
+            status:
+              const: recorded
+    SupportMessage:
+      type: object
+      required: [id, threadId, from, body, at]
+      properties:
+        id:
+          type: string
+        threadId:
+          type: string
+        from:
+          type: string
+          enum: [rider, fleet]
+        body:
+          type: string
+        at:
+          type: string
+          format: date-time
+    WebhookEnvelope:
+      type: object
+      required: [id, type, createdAt, data]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [offer.created, offer.expired, support.message, fleet.suspended]
+        createdAt:
+          type: string
+          format: date-time
+        data:
+          description: The offer, the support message, or the suspension reason.

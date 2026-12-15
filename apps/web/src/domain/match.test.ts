@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isFareRow, listRides, showsNewBadge, toRideOption, type RideCandidate, type RideListFilters } from './match'
+import {
+  autonomousBadge,
+  fareListFleetName,
+  isFareRow,
+  listRides,
+  showsNewBadge,
+  toRideOption,
+  type RideCandidate,
+  type RideListFilters,
+} from './match'
 
 function candidate(
   partial: Partial<RideCandidate> & Pick<RideCandidate, 'id' | 'totalCents' | 'minutesUntilPickup'>,
@@ -103,5 +112,26 @@ describe('fare list', () => {
     expect(listRides(pool, filters({ wheelchairAccessibleOnly: true }))[0]?.totalCents).toBe(1200)
     const open = listRides(pool, filters())
     expect(open.map((option) => option.id)).toEqual(['pending', 'plain', 'wav'])
+  })
+
+  it('shows autonomous cars by default and can hide them', () => {
+    const mixed = [
+      candidate({ id: 'human', totalCents: 1100, minutesUntilPickup: 4 }),
+      candidate({
+        id: 'av',
+        totalCents: 900,
+        minutesUntilPickup: 4,
+        vehicleKind: 'autonomous',
+        fleetName: 'Northline',
+      }),
+    ]
+    const shown = listRides(mixed, filters())
+    expect(shown.map((option) => option.id)).toEqual(['av', 'human'])
+    expect(autonomousBadge(shown[0]!)).toBe('Autonomous')
+    expect(fareListFleetName(shown[0]!)).toBe('Northline')
+    expect(autonomousBadge(shown[1]!)).toBeNull()
+    expect(fareListFleetName(shown[1]!)).toBeNull()
+    expect(isFareRow(toRideOption(shown[0]!))).toBe(true)
+    expect(listRides(mixed, filters({ hideAutonomous: true })).map((option) => option.id)).toEqual(['human'])
   })
 })
