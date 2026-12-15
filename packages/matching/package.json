@@ -1,0 +1,27 @@
+{
+  "name": "@open-rideshare/matching",
+  "version": "0.1.0",
+  "description": "Transport-agnostic ride matching for Open Rideshare. Pure TypeScript, integer cents, no I/O.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@open-rideshare/engine": "file:../engine"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
