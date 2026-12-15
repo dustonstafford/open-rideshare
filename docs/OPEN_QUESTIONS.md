@@ -10,21 +10,21 @@ Decided. No redistribution of costs, with one bounded exception. The operator pa
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
-## 2. How decentralized should the network be?
+## 2. How is the network run?
 
-The direction is peer-to-peer, so the service stays cheap to run. Costs are passed through at cost, with no redistribution. How far decentralization goes is still open. A fully decentralized design, and a design with a lightweight server that each operator runs, are both on the table.
+Decided. Each operator runs its own lightweight server (Supabase plus the self-hosted services). Costs pass through at cost, with no redistribution. Trust stays: verified identity, proof of insurance, and ratings. A design with no operator server is not the architecture.
 
-## 3. How do peers discover each other?
+## 3. How do riders and drivers find each other?
 
-Phones have to find each other to match a trip. Mobile operating systems limit what an app can do in the background. Discovery has to work inside those limits. No approach is chosen yet.
+Decided. The operator's server holds the request and the drivers who are online. The rider app and the driver app talk to that server. A phone still cannot keep sharing location after the page is in the background. That limit is already in the routing note. It is not a second way to find a trip.
 
 ## 4. How do payments work?
 
 Partly decided. The operator is the payment middleman through Stripe Connect. The operator's account is the platform account. Each driver is a connected account. The processor collects what the rider pays and pays the driver. The driver's fare stays separate from a pass-through the rider pays. Payout timing is an operator setting, and the default is one batched payout a day. The app calls four payment operations, and Stripe Connect is the default implementation. Another provider can implement the same operations. The card fee on a short ride is accepted and passed to the rider. See [Payments](design/PAYMENTS.md). When the money moves inside a day, beyond that daily batch, is still open. The [cancellation note](design/CANCELLATION.md) settles who is charged when a rider or a driver cancels. A driver who cancels inside the auto-accept grace window is covered in [Driver flow](design/DRIVER_FLOW.md). A return charge is held as pending until the driver earns it. What is earned, and what is released to the rider, is settled in [Return hold](design/RETURN_HOLD.md). Whether the operator may instead hold rider funds and pay drivers from the operator's own account is question 59. That question needs a lawyer.
 
-## 5. How do trust and safety work on a decentralized network?
+## 5. How do trust and safety work?
 
-Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check or a background check is a switch the operator sets. There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. See [Driver flow](design/DRIVER_FLOW.md). The background check module and the insurance requirements module start off. Which way the license switch starts is question 10. When the insurance module is on, each driver's split follows that driver's verified policy. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md). What operator policies cost is question 26. Still open is how background checks, bans, and incident response work when no single company runs the network. Licensed local operators and driver cooperatives need a way to take part in that trust layer. Where reviews are stored, and who moderates them, is question 9.
+Verified identity, proof of insurance, and ratings are already in scope, as recorded in the [decisions log](DECISIONS.md). Who may write a review of a driver after a trip is settled in [Reviews](design/REVIEWS.md): only a rider who finished a trip with that driver. A cancellation can also leave an automatic 1-star review, marked as automatic. Riders have ratings, built the same way as driver ratings. Drivers do not browse them. Each side sets a minimum, and that minimum does the matching. See [Reviews](design/REVIEWS.md). Whether riders get a cancel grace window is question 11. Someone who is still new bypasses the star minimum and is allowed or excluded by a separate accept-new toggle, which defaults to on. How many reviews end that new period is question 12. No starting minimum is recorded. That is question 13. Whether the software requires a license check or a background check is a switch the operator sets. There is no switch for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age. See [Driver flow](design/DRIVER_FLOW.md). The background check module and the insurance requirements module start off. Which way the license switch starts is question 10. When the insurance module is on, each driver's split follows that driver's verified policy. See [Compliance modules](design/COMPLIANCE_MODULES.md) and [Regional rules](design/REGIONAL_RULES.md). What operator policies cost is question 26. Still open is how background checks, bans, and incident response work for an operator running its own server. Licensed local operators and driver cooperatives run that trust layer themselves. Where reviews are stored, and who moderates them, is question 9.
 
 ## 6. Which platform comes first?
 
@@ -32,7 +32,7 @@ Not decided. The current client is the web app in `apps/web`. An operator can wr
 
 ## 7. What is the tech stack?
 
-Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Routing is a separate service the operator runs. It does not run inside Supabase. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md), [Driver records](design/DRIVER_DATA.md), and [Routing](design/ROUTING.md). The client platform is still question 6. Whether the service is decentralized is still question 2. The web app in `apps/web` is the current client.
+Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Routing is a separate service the operator runs. It does not run inside Supabase. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md), [Driver records](design/DRIVER_DATA.md), and [Routing](design/ROUTING.md). The client platform is still question 6. Each operator runs the server. That is decided in question 2. The web app in `apps/web` is the current client.
 
 ## 8. What is the final name?
 
@@ -40,7 +40,7 @@ Open Rideshare is a working name. The permanent name is undecided.
 
 ## 9. Where are reviews stored, and who moderates them?
 
-A rating or a written review of a driver can come from a rider who completed a trip with that driver. A rider's rating is the same kind of record: reviews from drivers after a completed trip, plus automatic reviews. A cancellation can also leave an automatic 1-star review, marked as automatic. That is decided in [Reviews](design/REVIEWS.md). An automatic 1-star review is removed only when the app's own logs back up a glitch. That is also decided. What is still open is where those reviews are kept when the network is decentralized, and who can take one down besides that glitch rule. A proposal has to fit the peer-to-peer direction in the [decisions log](DECISIONS.md).
+A rating or a written review of a driver can come from a rider who completed a trip with that driver. A rider's rating is the same kind of record: reviews from drivers after a completed trip, plus automatic reviews. A cancellation can also leave an automatic 1-star review, marked as automatic. That is decided in [Reviews](design/REVIEWS.md). An automatic 1-star review is removed only when the app's own logs back up a glitch. That is also decided. What is still open is where the operator keeps those reviews, and who can take one down besides that glitch rule.
 
 ## 10. What is the recommended default for each driver check?
 
@@ -140,11 +140,13 @@ A person can Decline a cancel or no-show rating that another person wrote. That 
 
 ## 25. How is the free pickup wait paid when it counts as engaged time?
 
-The free wait before a rider no-show defaults to 5 minutes. The operator sets the length. The rider is not charged for that wait. There is no wait-time charge and no fee. See [Cancellation](design/CANCELLATION.md).
+Decided. Each driver sets a free pickup grace. The default is 2 minutes. The range is 0 to 5. Riders see it on the fare list before they book. The wait clock starts when the driver is at the pickup pin, and not before a scheduled ride's booked time. After the grace, waiting is a Pickup wait driver line at that driver's per-minute rate. The quote does not include it, because the wait is not known at booking.
 
-Under California Proposition 22, engaged time runs from accept to drop-off, including the pickup drive. Idle time while the driver is online is not covered. The free wait is after accept and before drop-off, so it counts as engaged time. How that time is paid is open.
+A rider can buy 2, 5, or 10 more minutes during the grace or the paid wait. The sheet shows the price first, which is the driver's per-minute rate times those minutes. The driver sets the maximum extra a rider can buy. The default is 10 minutes. The range is 0 to 20. At 0 the button is hidden. There is no per-request approval. The purchase pushes the no-show cancel point back by those minutes. The rider pays only the minutes actually waited. If they get in early, unused extra minutes are not charged.
 
-One candidate is a per-minute wait charge to the rider. Another is that the operator covers it. No choice is made. For an operator who applied a wage preset and wants no top-up, the free wait still counts as engaged time while the wage module is on. If it stays free, the per-minute floor on the other engaged time has to cover those unpaid minutes. The other way is to bill the wait at no less than the floor. That condition is item 2 of the zero top-up checklist in [Operator settings](OPERATOR_SETTINGS.md) and [Pricing](design/PRICING.md). Unpaid engaged time on a cancel, a no-show, and this free wait is question 49. A wait line appears on the receipt only if this question resolves into a charged wait. The rate assistant can put those free-wait minutes into the suggested minimum, or, if the driver turns the spread on, into the per-minute rate. That does not add a wait line and it does not decide this question. This is not legal advice.
+A rider no-show still has no wait fee. The operator's no-show wait stays 5 minutes, and Pickup wait is $0 when the ride ends that way. The rider pays only the empty pickup drive. See [Cancellation](design/CANCELLATION.md).
+
+The grace minutes stay unpaid. For a human driver they are still engaged time. How unpaid grace, a cancel, and a no-show sit under a wage floor is question 49. Billed Pickup wait minutes are rider-paid and are not added again into the operator's engaged-minute scopes. An autonomous trip can bill Pickup wait. It still emits no engaged-time interval. The rate assistant puts the driver's grace minutes into the suggested minimum, together with loading and turnaround. Minutes billed as Pickup wait are not in that minimum. This is not legal advice.
 
 ## 26. What do operator transportation network company policies cost?
 
@@ -254,7 +256,7 @@ Not decided. A new upload and a lapse run verification again. A status that is u
 
 ## 49. How is unpaid engaged time paid on a cancel, a no-show, and the free wait when the wage module is on?
 
-Not decided. This needs a lawyer. While the driver wage module is on, engaged time can include a cancel, a no-show drive, and the free pickup wait. Question 25 is the free wait. How that unpaid time is handled under a wage floor is not chosen. The California figures are an example preset. They do not answer this. This is not legal advice. See [Cancellation](design/CANCELLATION.md) and [Regional rules](design/REGIONAL_RULES.md).
+Not decided. This needs a lawyer. While the driver wage module is on, engaged time can include a cancel, a no-show drive, and the unpaid pickup grace. Question 25 decided the billed wait: minutes after the driver's grace are a rider-paid Pickup wait line, and a no-show bills none of that wait. The grace minutes are still unpaid engaged time for a human driver. How that unpaid time is handled under a wage floor is not chosen. The California figures are an example preset. They do not answer this. This is not legal advice. See [Cancellation](design/CANCELLATION.md) and [Regional rules](design/REGIONAL_RULES.md).
 
 Research so far. The memo was checked on 2026-12-07. The sections below were read again on 2026-12-08. This is research, not legal advice. The memo is [here](https://cursor.com/canvas/store-392594b8-a9ec-4cf3-b7ec-b9d8254a8a33/ceb66ff7-4897-4fda-90f2-90449cd4a315).
 
@@ -505,23 +507,11 @@ Not decided. The assistant grosses take-home profit up by the percentages the dr
 
 ## 100. What measured defaults should replace the planning estimates for loading, turnaround, and unbilled shares?
 
-Not decided. Loading and unloading defaults to 2 minutes. Turnaround after a drop-off defaults to 2 minutes. Both are planning estimates, not measurements, and the driver can change them. The unbilled repositioning share and the unpaid waiting share default to 0%. That 0% is not an estimate of a city. A non-zero default needs a measured source. The free pickup wait default of 5 minutes is the operator's unpaid wait, and question 25 still decides how that wait is paid. See [Pricing](design/PRICING.md).
+Not decided. Loading and unloading defaults to 2 minutes. Turnaround after a drop-off defaults to 2 minutes. Both are planning estimates, not measurements, and the driver can change them. The unbilled repositioning share and the unpaid waiting share default to 0%. That 0% is not an estimate of a city. A non-zero default needs a measured source. The free pickup grace defaults to 2 minutes. The driver sets it from 0 to 5. Minutes after that grace are billed as Pickup wait and are not in the minimum. Question 25 is decided. See [Pricing](design/PRICING.md).
 
 ## 101. What does "nearby" mean for a published-rate comparison, and how fresh must a rate be?
 
 Not decided. The comparison uses the median and the 25th to 75th percentile of other drivers' published rates, and it stays hidden below 10 other drivers. The area those drivers belong to, and how recently a rate must have been published, are not set. The screen must not show an individual rate or a count small enough to reveal one. See [Pricing](design/PRICING.md) and [Privacy](design/PRIVACY.md).
-
-## 99. Does silence keep the ride for an autonomous fleet?
-
-Decided. Silence keeps the ride for a human driver. A silent autonomous fleet does not. If the fleet sends no accept or decline before the 45-second window ends, that is a free decline. The rider goes back to the list. There is no charge and no penalty. The gateway calls `accept` or `decline`. See [Matching](design/MATCHING.md).
-
-## 100. Should an operator cap the search by time or by radius?
-
-Decided. Both settings stay. Both default to off. A maximum pickup distance is still deferred. The rider can still set a maximum pickup time on one request. See [Matching](design/MATCHING.md).
-
-## 101. How many times may a decline auto-pick the next driver?
-
-Decided. There is no extra cap. The filtered list is the limit. The rider's default after a decline is to return to the list, with the next option preselected. Auto-pick stays optional. It books the next option only when that option was already listed at the same price. A changed price waits for the rider. See [Matching](design/MATCHING.md).
 
 ## 102. How old may an online location be and still be offered?
 
@@ -530,6 +520,18 @@ Not decided. The default is 30 seconds, the same as the list refresh. It is a st
 ## 103. Does a chained accept count engaged time twice, and when does its no-show clock start?
 
 Not decided. A chained human trip starts its own engaged-time interval at the booking. That interval is not merged with the trip already underway. The overlap is emitted as two intervals. An autonomous trip emits neither. The driver-no-show clock for a chain starts when the previous trip ends, not when the chain is booked. Whether the overlap should count twice, and whether that clock should start at the chain's accept instead, is open. See [Matching](design/MATCHING.md).
+
+## 104. Does silence keep the ride for an autonomous fleet?
+
+Decided. Silence keeps the ride for a human driver. A silent autonomous fleet does not. If the fleet sends no accept or decline before the 45-second window ends, that is a free decline. The rider goes back to the list. There is no charge and no penalty. The gateway calls `accept` or `decline`. See [Matching](design/MATCHING.md).
+
+## 105. Should an operator cap the search by time or by radius?
+
+Decided. Both settings stay. Both default to off. A maximum pickup distance is still deferred. The rider can still set a maximum pickup time on one request. See [Matching](design/MATCHING.md).
+
+## 106. How many times may a decline auto-pick the next driver?
+
+Decided. There is no extra cap. The filtered list is the limit. The rider's default after a decline is to return to the list, with the next option preselected. Auto-pick stays optional. It books the next option only when that option was already listed at the same price. A changed price waits for the rider. See [Matching](design/MATCHING.md).
 
 ## Lawyer questions
 

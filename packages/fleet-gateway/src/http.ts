@@ -3,8 +3,7 @@ import { FleetGatewayError } from './errors.js'
 import { hashBody, IdempotencyStore, requireIdempotencyKey } from './idempotency.js'
 import { InMemoryFleetGateway, type RegisterVehicleInput } from './memory.js'
 import { DEFAULT_RATE_LIMITS, RateLimiter, type RateLimitClass, type RateLimitConfig } from './rate-limit.js'
-import type { ClaimKind, LngLat, TripStatusPush } from './types.js'
-import type { DriverFareRates } from '@open-rideshare/engine'
+import type { ClaimKind, FleetRateInput, LngLat, TripStatusPush } from './types.js'
 
 export interface HttpRequest {
   method: string
@@ -255,13 +254,19 @@ function vehicleInput(body: unknown): RegisterVehicleInput {
   }
 }
 
-function ratesInput(body: unknown): DriverFareRates {
+function ratesInput(body: unknown): FleetRateInput {
   const record = objectBody(body)
   const minimum = record.minimumFareCents
   return {
     perMileMicrocents: numberField(record, 'perMileMicrocents'),
     perMinuteMicrocents: numberField(record, 'perMinuteMicrocents'),
     minimumFareCents: minimum === undefined || minimum === null ? null : numberField(record, 'minimumFareCents'),
+    pickupGraceMinutes:
+      record.pickupGraceMinutes === undefined ? undefined : numberField(record, 'pickupGraceMinutes'),
+    maxExtraPickupWaitMinutes:
+      record.maxExtraPickupWaitMinutes === undefined
+        ? undefined
+        : numberField(record, 'maxExtraPickupWaitMinutes'),
   }
 }
 

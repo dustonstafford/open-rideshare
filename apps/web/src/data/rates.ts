@@ -21,9 +21,24 @@ export function assertPublishableRates(rates: DriverRatesRecord): void {
     },
   )
   if (!check.ok) throw new Error(check.reasons.join(' '))
-  if (rates.minimumFareCents === null) return
-  if (!Number.isSafeInteger(rates.minimumFareCents) || rates.minimumFareCents < 0) {
-    throw new Error('minimum fare must be zero or more cents')
+  if (rates.minimumFareCents !== null && rates.minimumFareCents !== undefined) {
+    if (!Number.isSafeInteger(rates.minimumFareCents) || rates.minimumFareCents < 0) {
+      throw new Error('minimum fare must be zero or more cents')
+    }
+  }
+  if (
+    rates.pickupGraceMinutes !== undefined &&
+    (!Number.isSafeInteger(rates.pickupGraceMinutes) || rates.pickupGraceMinutes < 0 || rates.pickupGraceMinutes > 5)
+  ) {
+    throw new Error('pickup grace must be 0 to 5 minutes')
+  }
+  if (
+    rates.maxExtraPickupWaitMinutes !== undefined &&
+    (!Number.isSafeInteger(rates.maxExtraPickupWaitMinutes) ||
+      rates.maxExtraPickupWaitMinutes < 0 ||
+      rates.maxExtraPickupWaitMinutes > 20)
+  ) {
+    throw new Error('max extra pickup wait must be 0 to 20 minutes')
   }
 }
 

@@ -46,6 +46,7 @@ export function RideOptionCard({
         {option.make} {option.model}
         <span> · {option.seats} seats</span>
       </p>
+      <p className="note">{option.pickupGraceMinutes === 0 ? 'No free wait at pickup' : `${option.pickupGraceMinutes} min free at pickup`}</p>
       <OperatorCheckLabel label={checkLabel} />
       <Timeline option={option} timeZone={timeZone} />
     </button>

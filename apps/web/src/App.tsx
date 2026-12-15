@@ -819,6 +819,7 @@ function drivePathForScreen(screen: string | null): string | null {
 function driverView(screen: string | null): DriverView {
   if (screen === 'driver-offer' || screen === 'driver-new' || screen === 'driver-stop') return 'offer'
   if (screen === 'driver-nav') return 'navigate'
+  if (screen === 'driver-arrived') return 'arrived'
   if (screen === 'driver-trip') return 'trip'
   if (screen === 'driver-earnings') return 'earnings'
   if (screen === 'driver-rates') return 'rates'

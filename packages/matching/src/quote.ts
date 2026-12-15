@@ -1,5 +1,7 @@
 import {
+  assertMaxExtraPickupWaitSeconds,
   assertNoOperatorStopFee,
+  assertPickupGraceSeconds,
   billedStopWaitSeconds,
   extraDistanceMilli,
   foldRoute,
@@ -50,6 +52,7 @@ function blankOffer(input: {
     totalFareCents: input.quote.totalCents + input.petFeeCents,
     petFeeCents: input.petFeeCents,
     cleaningCapCents: input.cleaningCapCents,
+    pickupGraceSeconds: input.driver.pickupGraceSeconds,
     pickupSeconds: input.pickupSeconds,
     rideSeconds: input.rideSeconds,
     dropoffSeconds: input.pickupSeconds + input.rideSeconds,
@@ -77,6 +80,12 @@ export function quoteDriver(input: {
   holdSeconds: number
 }): QuoteOk | QuoteNo {
   if (!Number.isSafeInteger(input.holdSeconds) || input.holdSeconds < 0) {
+    return { ok: false, reason: 'unpriceable' }
+  }
+  try {
+    assertPickupGraceSeconds(input.driver.pickupGraceSeconds)
+    assertMaxExtraPickupWaitSeconds(input.driver.maxExtraPickupWaitSeconds)
+  } catch {
     return { ok: false, reason: 'unpriceable' }
   }
   const pickup = wholeLeg(input.routing.route({ from: input.origin, to: input.request.pickup }))
@@ -138,6 +147,7 @@ export function quoteDriver(input: {
       returnExtraMilliMiles: extraMilli,
       returnExtraSeconds: extraSeconds,
       stopWaitSeconds: billedWait,
+      pickupWaitSeconds: 0,
     })
     return {
       ok: true,
@@ -174,6 +184,7 @@ export function quoteDriver(input: {
     returnExtraMilliMiles: 0,
     returnExtraSeconds: 0,
     stopWaitSeconds: 0,
+    pickupWaitSeconds: 0,
   })
   if (input.request.shape === 'round_two') {
     const quote = price({
@@ -184,6 +195,7 @@ export function quoteDriver(input: {
       returnExtraMilliMiles: 0,
       returnExtraSeconds: 0,
       stopWaitSeconds: 0,
+      pickupWaitSeconds: 0,
     })
     return {
       ok: true,
@@ -209,6 +221,7 @@ export function quoteDriver(input: {
     returnExtraMilliMiles: 0,
     returnExtraSeconds: 0,
     stopWaitSeconds: billedWait,
+    pickupWaitSeconds: 0,
   })
   return {
     ok: true,

@@ -24,6 +24,7 @@ function option(partial: Partial<RideOption> = {}): RideOption {
     pickupAt: '2026-12-08T23:00:00.000Z',
     rideMinutes: 12,
     dropoffAt: '2026-12-08T23:18:00.000Z',
+    pickupGraceMinutes: 2,
     operatorChecks: { backgroundCheckOnFile: true, vehicleInspectionOnFile: false },
     ...partial,
   }

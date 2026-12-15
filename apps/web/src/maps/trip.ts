@@ -110,6 +110,7 @@ export async function quoteTrip(router: Router, input: QuoteTripInput): Promise<
       returnExtraMilliMiles: returnDrive?.quote.extraMilliMiles ?? 0,
       returnExtraSeconds: input.returnChargesPerMinute ? (returnDrive?.extraSeconds ?? 0) : 0,
       stopWaitSeconds: 0,
+      pickupWaitSeconds: 0,
     },
     returnChargesPerMinute: input.returnChargesPerMinute,
     operatorLines: [...(input.operatorLines ?? [])],

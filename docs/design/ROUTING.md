@@ -36,7 +36,7 @@ Geocoding uses Photon. It is [Apache 2.0](https://github.com/komoot/photon/blob/
 
 A large region needs a server with several GB of RAM. The routing service may need a cheap VPS rather than a free tier. This note states no RAM figure and no price.
 
-The app is a progressive web app. Its backend is Supabase. Routing does not run inside Supabase, and it does not run in the browser. The operator runs it as its own service. The app asks that service for a route. An example of driver-record fields uses Firebase. That example is not this backend. How decentralized the rest of the network is stays [question 2](../OPEN_QUESTIONS.md).
+The app is a progressive web app. Its backend is Supabase. Routing does not run inside Supabase, and it does not run in the browser. The operator runs it as its own service. The app asks that service for a route. An example of driver-record fields uses Firebase. That example is not this backend. How the network is run is decided in [question 2](../OPEN_QUESTIONS.md).
 
 ## Speeds from drivers
 

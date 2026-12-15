@@ -77,6 +77,7 @@ export function quoteDriver(
       pickupAt: addMinutes(now, minutesUntilPickup),
       rideMinutes,
       dropoffAt: addMinutes(now, minutesUntilPickup + rideMinutes),
+      pickupGraceMinutes: driver.pickupGraceMinutes ?? 2,
       wheelchairAccessible: driver.wheelchairAccessible ?? false,
       wavVerified: driver.wavVerified ?? false,
       carriesFoldingWheelchair: driver.carriesFoldingWheelchair ?? true,

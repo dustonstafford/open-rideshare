@@ -24,7 +24,7 @@ Riders still pay for the ride. The booking view shows each option's total fare, 
 
 **Many local services.** Prices come down when many local rideshare services compete. Uber and Lyft are examples of the large national platforms riders use today, and of how large a share of each fare a platform can take. Operators here pass costs through at cost. They compete by keeping those costs low. They do not add a markup. Competition is what protects riders. The license stays permissive so that competition can happen.
 
-**Peer-to-peer, with a trust layer.** The architecture to explore is decentralized. Participants should be able to connect at low cost. Costs are passed through at cost, with no redistribution. Trust is part of the same network: verified identity, proof of insurance, and ratings. Licensed local operators and driver cooperatives should be able to plug into that layer and run a service on it.
+**Operator-run, with a trust layer.** Each operator runs its own lightweight server. Costs pass through at cost, with no redistribution. Trust stays on that service: verified identity, proof of insurance, and ratings. Licensed local operators and driver cooperatives run the service themselves.
 
 **One protocol for people and autonomous vehicles.** A human driver and a self-driving car should be able to accept the same kind of trip. Launch with people. Autonomous vehicles join that protocol as laws and technology allow.
 

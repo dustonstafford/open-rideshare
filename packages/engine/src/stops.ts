@@ -89,6 +89,7 @@ function tripOf(pickup: RouteLeg, occupied: RouteLeg, stopWaitSeconds: number): 
     returnExtraMilliMiles: 0,
     returnExtraSeconds: 0,
     stopWaitSeconds,
+    pickupWaitSeconds: 0,
   }
 }
 

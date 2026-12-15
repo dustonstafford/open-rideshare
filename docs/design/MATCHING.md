@@ -74,7 +74,7 @@ A human driver with no fleet id is offered on the phone only. An autonomous vehi
 
 `packages/fleet-gateway` calls this contract. Its REST routes `POST /v1/offers/{id}/accept` and `POST /v1/offers/{id}/decline` are `MatchingSession.accept` and `MatchingSession.decline`. Matching calls the gateway through `FleetAcceptProvider`: `offer` when the rider picks, `close` when that offer is no longer waiting, and `end` when a kept trip ends.
 
-The window is `declineGraceSeconds`, 45 seconds. Silence keeps a human ride, including a person who belongs to a fleet. If an autonomous vehicle sends neither accept nor decline, the window's end is a decline. The rider goes back to the list. There is no charge and no penalty. That is [question 99](../OPEN_QUESTIONS.md).
+The window is `declineGraceSeconds`, 45 seconds. Silence keeps a human ride, including a person who belongs to a fleet. If an autonomous vehicle sends neither accept nor decline, the window's end is a decline. The rider goes back to the list. There is no charge and no penalty. That is [question 104](../OPEN_QUESTIONS.md).
 
 ```ts
 interface FleetAcceptProvider {
@@ -114,7 +114,13 @@ The rider's fallback is `return_to_list` by default. A decline puts the rider ba
 
 A driver no-show takes the driver offline immediately. It does not use the cancel count. The rider gets the list again, with the next option preselected. That rebook does not auto-pick, even when the rider's fallback is `auto_next`. The proposed start is 2 minutes after the ride is accepted. The clock does not run during the grace window. For a chained ride it starts when the previous trip ends, not when the chain is booked. A slip past the quoted pickup is not decided here. The caller can still report a no-show. There is no no-show fee.
 
-A rider no-show is only after the free wait. The default wait is 5 minutes, and it starts when the driver taps Arrived at the chosen point. The rider pays the pickup-drive line only, not the pet fee. If the driver left during the wait, the rider pays nothing.
+A rider no-show is only after the operator's no-show wait. The default is 5 minutes, and it starts when the pickup-wait clock starts. The rider pays the pickup-drive line only, not the pet fee, and not Pickup wait. If the driver left during the wait, the rider pays nothing.
+
+## Pickup wait
+
+The driver's free grace is separate from that no-show wait. The default grace is 2 minutes. The driver sets it from 0 to 5. The fare list shows it before booking. The clock starts when the driver is at the pickup pin. On a scheduled ride it does not start before the booked time. Seconds after the grace are the Pickup wait line, at the driver's per-minute rate. The quote leaves those seconds at 0. Settlement uses the measured seconds and does not cap them at the booking total.
+
+During the grace or the paid wait, the rider can add 2, 5, or 10 minutes. The price shown is the driver's per-minute rate times those minutes. Confirming adds the minutes to the no-show deadline. It does not prepay them. The rider pays only the seconds actually waited past the grace. The driver's maximum extra defaults to 10 minutes and can be 0 to 20. At 0 the button is hidden. A fleet sets its own maximum, and 0 is allowed. An autonomous trip can bill Pickup wait and still emits no engaged-time interval. Pickup-wait seconds are not added to the operator's engaged-minute scopes. See [question 25](../OPEN_QUESTIONS.md).
 
 A rider cancel before the trip starts pays nothing. A rider cancel in the car pays the locked total, including the pet fee. A mutual cancel needs the other person to accept. Before the pickup it pays nothing. During the ride it pays the driven-so-far cents the caller supplies. It does not add a return. The off-app cancel fee stays off until an operator sets an amount. No amount is shipped.
 
@@ -130,7 +136,9 @@ One driver is not booked onto two primary rides. The store's `tryAssign` is the 
 | Max search time | off | Operator cap on the pickup estimate. |
 | Max search radius | off | Operator cap on straight-line distance, in meters. |
 | Fallback cap | off | How many declines may auto-pick the next option. The list is the limit. |
-| Rider no-show wait | 5 minutes | Free wait after Arrived. |
+| Rider no-show wait | 5 minutes | No fee. Starts with the pickup-wait clock. A purchased extension pushes it back. |
+| Pickup grace | 2 minutes | Driver setting, 0 to 5. Shown before booking. Unpaid. |
+| Max extra pickup wait | 10 minutes | Driver setting, 0 to 20. 0 hides the rider's extra-time button. |
 | Driver no-show start | 2 minutes | After accept, with no movement toward the pickup. A proposal, not a decided rule. |
 | Driver no-show slip | off | How late an arrival is before it counts. Not decided. |
 | Stale location | 30 seconds | Online fixes older than this are left off. Standby is exempt. |
@@ -160,8 +168,8 @@ One driver is not booked onto two primary rides. The store's `tryAssign` is the 
 
 ## Open questions
 
-- [99](../OPEN_QUESTIONS.md). Decided. Silence keeps a human ride. A silent autonomous vehicle is a free decline, and the rider returns to the list.
-- [100](../OPEN_QUESTIONS.md). Decided. The search caps by time and by radius stay, and both default to off.
-- [101](../OPEN_QUESTIONS.md). Decided. The rider default after a decline is return to the list. Auto-pick stays optional, with no extra cap.
 - [102](../OPEN_QUESTIONS.md). How old an online fix may be. The default is 30 seconds.
 - [103](../OPEN_QUESTIONS.md). Engaged time for a chained human trip overlaps the current trip. The chain's no-show clock starts when the previous trip ends.
+- [104](../OPEN_QUESTIONS.md). Decided. Silence keeps a human ride. A silent autonomous vehicle is a free decline, and the rider returns to the list.
+- [105](../OPEN_QUESTIONS.md). Decided. The search caps by time and by radius stay, and both default to off.
+- [106](../OPEN_QUESTIONS.md). Decided. The rider default after a decline is return to the list. Auto-pick stays optional, with no extra cap.

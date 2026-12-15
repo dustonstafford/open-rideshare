@@ -96,6 +96,14 @@ export function ratesFromRow(row: Record<string, unknown>): DriverRatesRecord {
       row.minimum_fare_cents === null || row.minimum_fare_cents === undefined
         ? null
         : integer(row.minimum_fare_cents, 'minimumFareCents'),
+    pickupGraceMinutes:
+      row.pickup_grace_minutes === null || row.pickup_grace_minutes === undefined
+        ? 2
+        : integer(row.pickup_grace_minutes, 'pickupGraceMinutes'),
+    maxExtraPickupWaitMinutes:
+      row.max_extra_pickup_wait_minutes === null || row.max_extra_pickup_wait_minutes === undefined
+        ? 10
+        : integer(row.max_extra_pickup_wait_minutes, 'maxExtraPickupWaitMinutes'),
   }
 }
 

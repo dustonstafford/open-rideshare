@@ -77,6 +77,10 @@ export interface DriverRecord {
   acceptsStops: boolean
   /** Null means a stop wait is not billed. */
   maxStopWaitSeconds: number | null
+  /** Free pickup grace. Whole minutes from 0 to 5, stored in seconds. Default 120. */
+  pickupGraceSeconds: number
+  /** Extra pickup wait the rider can buy. Whole minutes from 0 to 20, stored in seconds. Default 600. Zero hides the button. */
+  maxExtraPickupWaitSeconds: number
   rating: PersonRating
   minimumRiderRatingMilliStars: number | null
   includeNewRiders: boolean
@@ -131,6 +135,8 @@ export interface RideRequest {
   mode: MatchMode
   /** Default `return_to_list`. */
   fallback?: FallbackMode
+  /** When the rider booked the pickup. Null means the wait can start as soon as the driver arrives. */
+  scheduledPickupAtMs?: number | null
 }
 
 export interface NormalizedRequest {
@@ -150,6 +156,7 @@ export interface NormalizedRequest {
   excludeAutonomous: boolean
   mode: MatchMode
   fallback: FallbackMode
+  scheduledPickupAtMs: number | null
 }
 
 export interface FareOffer {
@@ -164,6 +171,8 @@ export interface FareOffer {
   totalFareCents: number
   petFeeCents: number
   cleaningCapCents: number | null
+  /** Free minutes at the pin, shown on the fare list before booking. */
+  pickupGraceSeconds: number
   pickupSeconds: number
   rideSeconds: number
   dropoffSeconds: number
@@ -249,6 +258,13 @@ export interface RideRecord {
   startedTowardPickup: boolean
   leftPickup: boolean
   arrivalSlipSeconds: number | null
+  /** Copied from the driver at booking. */
+  pickupGraceSeconds: number
+  maxExtraPickupWaitSeconds: number
+  /** Extra wait the rider has bought. Pushes the no-show point back. Not a charge by itself. */
+  purchasedExtraSeconds: number
+  /** Seconds past the grace to bill. Zero on a no-show, and zero until the rider is in the car. */
+  pickupWaitSeconds: number
   mutualProposal: 'rider' | 'driver' | null
   incidents: RideIncident[]
   engagedOpen: boolean
@@ -281,6 +297,14 @@ export interface RideView {
   pendingStopTotalCents: number | null
   rebookOffered: boolean
   mutualProposal: 'rider' | 'driver' | null
+  pickupGraceSeconds: number
+  maxExtraPickupWaitSeconds: number
+  purchasedExtraSeconds: number
+  pickupWaitSeconds: number
+  /** Null until the driver is at the pin and, for a scheduled ride, the booked time has arrived. */
+  pickupWaitClockStartMs: number | null
+  /** Null until the clock has started. Includes purchased extra minutes. */
+  riderNoShowAtMs: number | null
 }
 
 export type EngagedStopReason =
@@ -370,6 +394,17 @@ export type MatchingEvent =
       atMs: number
     }
   | { type: 'closed'; rideId: string; phase: RidePhase; totalCents: number; atMs: number }
+  | {
+      type: 'pickup_wait_extended'
+      rideId: string
+      driverId: string
+      addedSeconds: number
+      purchasedExtraSeconds: number
+      riderNoShowAtMs: number
+      /** Price shown before confirm. The receipt bills only the minutes actually waited. */
+      quoteCents: number
+      atMs: number
+    }
 
 export interface StepResult {
   ride: RideView

@@ -518,6 +518,19 @@ img { max-width: 100%; }
   color: var(--ink);
   font-size: 20px;
 }
+.wait-readout { font-size: 28px; font-weight: 700; margin: 4px 0; }
+.extend-sheet { display: grid; gap: 8px; margin-top: 8px; }
+.extend-choices { display: grid; gap: 8px; }
+.extend-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
+  font-weight: 650;
+}
 .switch-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-weight: 600; }
 .presence {
   display: grid;

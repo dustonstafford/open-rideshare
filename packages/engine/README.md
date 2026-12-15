@@ -91,7 +91,7 @@ This is not a platform surge multiplier. `rawPremiumPpm` is 0 at or below the th
 
 ## Rates, matching, cancellation
 
-`suggestDriverRates` suggests a per-mile rate, a per-minute rate, and an optional minimum fare. Pickup miles and a billed return are not inputs. Unbilled repositioning and unpaid waiting default to 0%. Take-home profit is grossed up by the self-employment percentage (15.3% unless the caller sets another) and an income-tax percentage. The minimum uses free pickup wait, loading, and turnaround minutes, plus per-ride cash, and rounds up to the next $0.25. Spreading those minutes into the per-minute rate leaves them out of the minimum. `checkPublishedRates` rejects an out-of-bounds override. It does not silently clamp. `compareWithAreaRates` hides a sample under 10 and returns no percentiles in that case. `trueCostPerMile` is the per-mile calculator. It does not suggest a per-minute rate. A $20,000 car over 200,000 miles, with resale omitted, is $0.10 per mile. The IRS page addresses for the tax note live in `docs/design/PRICING.md`, not in this package.
+`suggestDriverRates` suggests a per-mile rate, a per-minute rate, and an optional minimum fare. Pickup miles and a billed return are not inputs. Unbilled repositioning and unpaid waiting default to 0%. Take-home profit is grossed up by the self-employment percentage (15.3% unless the caller sets another) and an income-tax percentage. The minimum uses the driver's free pickup grace, loading, and turnaround minutes, plus per-ride cash, and rounds up to the next $0.25. Spreading those minutes into the per-minute rate leaves them out of the minimum. `checkPublishedRates` rejects an out-of-bounds override. It does not silently clamp. `compareWithAreaRates` hides a sample under 10 and returns no percentiles in that case. `trueCostPerMile` is the per-mile calculator. It does not suggest a per-minute rate. A $20,000 car over 200,000 miles, with resale omitted, is $0.10 per mile. The IRS page addresses for the tax note live in `docs/design/PRICING.md`, not in this package.
 
 `matchDrivers` keeps a driver only when both sides' filters pass. Modes are `cheapest`, `fastest_pickup`, `earliest_dropoff`, and `best_match`. Ties break on driver id. Best match adds 1 cent per second of pickup wait and 50 cents per full star below 5. A New person is not scored on stars. A trip that requires stops drops drivers who do not accept them. A wheelchair-accessible vehicle and a pet are separate flags. The caller applies those before this list. They are not make, model, or vehicle-class filters. A pet fee, a pet cleaning charge, and the Access for All ten cents are driver or regulator lines the caller passes in. A service animal adds neither a pet fee nor a cleaning charge.
 
@@ -109,7 +109,7 @@ This is not a platform surge multiplier. `rawPremiumPpm` is 0 at or below the th
 
 These are chosen readings where the design docs left a number or a base unset. They are not silent changes to a rule the docs already stated.
 
-- The locked quote is a ceiling. Settlement can be lower. It cannot exceed the quote except for a tip and the extra card fee on that tip.
+- The locked quote is a ceiling for the lines known at booking. Settlement of those lines can be lower. Pickup wait is measured after arrival and can raise the total. A tip, and the extra card fee on that tip, can too.
 - The fare before the margin excludes the margin, the card fee, and the tip, as defined above.
 - A percentage of the charged total shares the card gross-up. It includes the tip only when the card fee applies to the tip.
 - The return time part defaults to off.
@@ -119,7 +119,7 @@ These are chosen readings where the design docs left a number or a base unset. T
 - The traffic cushion defaults to 0. It changes a return deadline only.
 - GPS gap defaults are 30 seconds and 45 m/s.
 - Best-match weights are 1 cent per second of wait and 50 cents per star below 5.
-- A billed stop wait has its own receipt line. The free pickup wait still has no line until that question is resolved.
+- A billed stop wait has its own receipt line. Minutes after the driver's free pickup grace are a Pickup wait line. A no-show does not bill that line.
 - A driver with no max wait bills no stop-wait minutes.
 
 ## Scripts

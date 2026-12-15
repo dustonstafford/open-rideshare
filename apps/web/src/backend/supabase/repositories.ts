@@ -226,7 +226,9 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
       async rates() {
         const { data, error } = await client
           .from('driver_rates')
-          .select('per_mile_microcents, per_minute_microcents, minimum_fare_cents')
+          .select(
+            'per_mile_microcents, per_minute_microcents, minimum_fare_cents, pickup_grace_minutes, max_extra_pickup_wait_minutes',
+          )
           .maybeSingle()
         fail(error)
         return data ? ratesFromRow(data as Row) : null
@@ -241,9 +243,13 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
             per_mile_microcents: rates.perMileMicrocents,
             per_minute_microcents: rates.perMinuteMicrocents,
             minimum_fare_cents: rates.minimumFareCents,
+            pickup_grace_minutes: rates.pickupGraceMinutes ?? 2,
+            max_extra_pickup_wait_minutes: rates.maxExtraPickupWaitMinutes ?? 10,
             updated_at: new Date().toISOString(),
           })
-          .select('per_mile_microcents, per_minute_microcents, minimum_fare_cents')
+          .select(
+            'per_mile_microcents, per_minute_microcents, minimum_fare_cents, pickup_grace_minutes, max_extra_pickup_wait_minutes',
+          )
           .single()
         fail(error)
         return ratesFromRow(data as Row)
