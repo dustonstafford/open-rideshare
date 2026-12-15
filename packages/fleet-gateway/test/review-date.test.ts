@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { recordSignedAgreement } from './agreement.js'
 import { InMemoryFleetGateway } from '../src/memory.js'
 import { oneYearOut, reviewDateError } from '../src/permitExpiry.js'
 import type { Clock, ServiceAreaPolygon } from '../src/types.js'
@@ -73,6 +74,7 @@ describe('DMV review date', () => {
       expirySource: 'review',
     })
     server.recordInsurance(created.fleet.id, { policyNumber: 'POL-1', expiresOn: '2027-06-01' })
+    recordSignedAgreement(server, created.fleet.id)
     server.approveFleet(created.fleet.id)
     expect(server.expiryWarnings(created.fleet.id).map((item) => item.label)).toEqual([
       'California DMV deployment review date',

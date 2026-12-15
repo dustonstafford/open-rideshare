@@ -11,6 +11,17 @@ export interface InsuranceRecord {
   expiresOn: string
 }
 
+/**
+ * Signed dispatch agreement between the fleet and the operator.
+ * `fileRef` is a storage path or object id. The file bytes are not on this record.
+ */
+export interface DispatchAgreement {
+  fileRef: string
+  signedOn: string
+  fleetParty: string
+  operatorParty: string
+}
+
 export type PetPolicy = 'no_pets' | 'pets_allowed'
 
 export type OfferStatus = 'open' | 'accepted' | 'declined' | 'expired' | 'withdrawn'
@@ -98,6 +109,8 @@ export interface FleetRecord {
   permits: UsCaFleetPermits | null
   /** Required before approval. Null until the operator records it. */
   insurance: InsuranceRecord | null
+  /** Required before approval, with permits and insurance. Null until the operator records it. */
+  dispatchAgreement: DispatchAgreement | null
   createdAt: string
 }
 

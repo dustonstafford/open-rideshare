@@ -23,13 +23,14 @@ export {
   EXPIRY_WARNING_DAYS,
   INCIDENT_REPORT_LIMIT_MS,
   calendarDaysUntil,
+  agreementProblems,
   expiryWarnings,
   incidentOverdue,
   insuranceProblems,
   isExpired,
   shouldAutoPause,
 } from './compliance.js'
-export type { ExpiryItem, ExpiryWarning, InsuranceProof } from './compliance.js'
+export type { DispatchAgreementProof, ExpiryItem, ExpiryWarning, InsuranceProof } from './compliance.js'
 export { proposition22Comparison, ridesForProposition22 } from './wage.js'
 export type { EngagedTimeRide } from './wage.js'
 export type { FleetProvider } from './provider.js'
@@ -59,6 +60,7 @@ export type {
   ServiceAreaPolygon,
   ComplaintOwner,
   ComplaintRecord,
+  DispatchAgreement,
   FleetDashboard,
   FleetRating,
   IncidentRecord,

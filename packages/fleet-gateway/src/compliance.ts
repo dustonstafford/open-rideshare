@@ -1,4 +1,4 @@
-import { permitExpiry } from './permitExpiry.js'
+import { permitExpiry, signedDateError } from './permitExpiry.js'
 
 /** Warn the operator this many days before a permit or a policy ends. */
 export const EXPIRY_WARNING_DAYS = 30
@@ -54,6 +54,30 @@ export function expiryWarnings(
     warnings.push({ label: item.label, expiresOn: item.expiresOn, daysLeft })
   }
   return warnings
+}
+
+export interface DispatchAgreementProof {
+  /** Storage path or object id. The uploaded file is not stored here. */
+  fileRef: string
+  /** Calendar date the parties signed, `YYYY-MM-DD`. */
+  signedOn: string
+  fleetParty: string
+  operatorParty: string
+}
+
+export function agreementProblems(agreement: DispatchAgreementProof | null, now: Date): string[] {
+  if (!agreement) return ['A signed dispatch agreement is required before approval.']
+  const reasons: string[] = []
+  const fileRef = agreement.fileRef.trim()
+  if (fileRef.length === 0 || fileRef.length > 240 || /^data:/i.test(fileRef)) {
+    reasons.push('Record the dispatch agreement file reference. The file itself is not stored.')
+  }
+  const signedError = signedDateError(agreement.signedOn, now)
+  if (signedError) reasons.push(signedError)
+  if (agreement.fleetParty.trim().length === 0 || agreement.operatorParty.trim().length === 0) {
+    reasons.push('The dispatch agreement must name the fleet and the operator.')
+  }
+  return reasons
 }
 
 export function insuranceProblems(insurance: InsuranceProof | null, now: Date): string[] {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { recordSignedAgreement } from './agreement.js'
 import { hashSecret, secretsMatch } from '../src/auth.js'
 import { FleetHttpServer } from '../src/http.js'
 import { API_KEY_OVERLAP_MS, InMemoryFleetGateway } from '../src/memory.js'
@@ -228,6 +229,7 @@ describe('idempotency and rate limits', () => {
     const server = gateway()
     const created = server.createFleet({ name: 'Northline' })
     server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
+    recordSignedAgreement(server, created.fleet.id)
     server.approveFleet(created.fleet.id)
     const http = new FleetHttpServer(server)
     const headers = {
@@ -270,6 +272,7 @@ describe('idempotency and rate limits', () => {
     const server = gateway()
     const created = server.createFleet({ name: 'Northline' })
     server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
+    recordSignedAgreement(server, created.fleet.id)
     server.approveFleet(created.fleet.id)
     const http = new FleetHttpServer(server, {
       ...DEFAULT_RATE_LIMITS,

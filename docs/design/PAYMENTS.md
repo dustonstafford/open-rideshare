@@ -1,6 +1,6 @@
 # Payments
 
-The operator is the payment middleman. The default implementation is Stripe Connect. The operator's account is the platform account. Each driver is a connected account, and a fleet is paid through the same collection. The processor collects what the rider pays and pays the driver or the fleet.
+The operator is the payment middleman. The default implementation is Stripe Connect. The operator's account is the platform account. Each driver is a connected account, and each fleet is its own connected account. A fleet is paid through the same collection as a driver. The processor collects what the rider pays and pays the driver or the fleet.
 
 The app does not call Stripe by name from the ride flow. It calls four operations:
 

@@ -56,6 +56,16 @@ export function reviewDateError(reviewOn: string, now: Date): string | null {
   return null
 }
 
+/** Null when `signedOn` is a calendar date on or before today (UTC). */
+export function signedDateError(signedOn: string, now: Date): string | null {
+  const date = dateParts(signedOn)
+  if (!date) return 'A signed date must be a calendar date.'
+  const today = dateParts(utcDateString(now))
+  if (!today) return 'A signed date must be a calendar date.'
+  if (compareDates(date, today) > 0) return 'A signed date cannot be in the future.'
+  return null
+}
+
 /** Date-only values expire at the end of that UTC day. */
 export function permitExpiry(expiresOn: string): Date | null {
   const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(expiresOn.trim())

@@ -8,7 +8,7 @@ grant usage on schema extensions to anon, authenticated;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path to public, extensions, pg_temp;
 
-select plan(29);
+select plan(35);
 
 create function pg_temp.make_user(uid uuid, email text, app_role text, full_name text)
 returns void
@@ -74,6 +74,15 @@ values ('c1111111-1111-4111-8111-111111111111', 'Northline', 'pending');
 insert into public.fleet_insurance (fleet_id, policy_number, expires_on)
 values ('c1111111-1111-4111-8111-111111111111', 'POL-100', '2027-12-31');
 
+insert into public.fleet_dispatch_agreements (fleet_id, file_ref, signed_on, fleet_party, operator_party)
+values (
+  'c1111111-1111-4111-8111-111111111111',
+  'agreements/northline/dispatch.pdf',
+  '2026-01-15',
+  'Northline',
+  'City operator'
+);
+
 update public.fleets set status = 'approved' where id = 'c1111111-1111-4111-8111-111111111111';
 
 insert into public.fleets (id, name, status)
@@ -121,6 +130,14 @@ select pg_temp.assume_user('b1111111-1111-4111-8111-111111111111', 'rider');
 set local role authenticated;
 select is_empty($$select 1 from public.fleets$$, 'a rider cannot read fleets');
 select is_empty($$select 1 from public.fleet_insurance$$, 'a rider cannot read insurance');
+select is_empty($$select 1 from public.fleet_dispatch_agreements$$, 'a rider cannot read a dispatch agreement');
+select throws_ok(
+  $$insert into public.fleet_dispatch_agreements (fleet_id, file_ref, signed_on, fleet_party, operator_party)
+    values ('c1111111-1111-4111-8111-111111111111', 'agreements/rider/dispatch.pdf', '2026-01-15', 'Northline', 'City operator')$$,
+  '42501',
+  null,
+  'a rider cannot store a dispatch agreement'
+);
 select is_empty($$select 1 from public.fleet_incidents$$, 'a rider cannot read incidents');
 select is_empty($$select 1 from public.fleet_car_assignments$$, 'a rider cannot read assignments');
 select lives_ok(
@@ -172,13 +189,48 @@ select is(
 reset role;
 insert into public.fleet_insurance (fleet_id, policy_number, expires_on)
 values ('c2222222-2222-4222-8222-222222222222', 'POL-200', '2027-12-31');
+select throws_ok(
+  $$update public.fleets set status = 'approved' where id = 'c2222222-2222-4222-8222-222222222222'$$,
+  'P0001',
+  'a signed dispatch agreement is required before approval',
+  'approval without a dispatch agreement is refused'
+);
+select throws_ok(
+  $$insert into public.fleet_dispatch_agreements (fleet_id, file_ref, signed_on, fleet_party, operator_party)
+    values ('c2222222-2222-4222-8222-222222222222', 'data:application/pdf;base64,AAAA', '2026-01-15', 'Bare', 'City operator')$$,
+  '23514',
+  null,
+  'the agreement file is stored as a reference'
+);
+select throws_ok(
+  $$insert into public.fleet_dispatch_agreements (fleet_id, file_ref, signed_on, fleet_party, operator_party)
+    values ('c2222222-2222-4222-8222-222222222222', 'agreements/bare/dispatch.pdf', '2099-01-01', 'Bare', 'City operator')$$,
+  '22023',
+  'a signed date cannot be in the future',
+  'a future signed date is refused'
+);
+insert into public.fleet_dispatch_agreements (fleet_id, file_ref, signed_on, fleet_party, operator_party)
+values (
+  'c2222222-2222-4222-8222-222222222222',
+  'agreements/bare/dispatch.pdf',
+  '2026-01-15',
+  'Bare',
+  'City operator'
+);
+select is(
+  (select file_ref || '|' || signed_on::text || '|' || fleet_party || '|' || operator_party
+   from public.fleet_dispatch_agreements
+   where fleet_id = 'c2222222-2222-4222-8222-222222222222'),
+  'agreements/bare/dispatch.pdf|2026-01-15|Bare|City operator',
+  'the agreement stores the file reference, signed date, and parties'
+);
 select pg_temp.assume_user('b3333333-3333-4333-8333-333333333333', 'rider', 'aal2', 'operator_admin');
 set local role authenticated;
 update public.fleets set status = 'approved' where id = 'c2222222-2222-4222-8222-222222222222';
 select is(
   (select status from public.fleets where id = 'c2222222-2222-4222-8222-222222222222'),
   'approved',
-  'an admin can approve a fleet that has insurance'
+  'an admin can approve a fleet that has insurance and a signed dispatch agreement'
 );
 
 reset role;

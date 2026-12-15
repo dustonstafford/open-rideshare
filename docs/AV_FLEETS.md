@@ -22,13 +22,13 @@ A rider can send you a support message. You reply through the API. You can repor
 
 You create the fleet record and hand the fleet an API key. The key is shown once. You store only a hash of the secret. You also hand over a webhook signing secret, once. A hash cannot sign a webhook, so that second secret is not stored as a hash. The reference server keeps it in memory. A real deployment should put it in a secret manager. The draft schema below stores the name of that secret, not the secret.
 
-The fleet stays pending until you approve it. In the `us-ca` region you record two permits before approval will succeed. In the `none` region there is no permit field. Approval does not turn a compliance module on, and it does not fill wage or insurance numbers.
+The fleet stays pending until you approve it. In the `us-ca` region you record two permits before approval will succeed. In the `none` region there is no permit field. Every region also needs proof of insurance and an uploaded signed dispatch agreement between the fleet and the operator. The agreement record stores a file reference, the signed date, and the two parties. The file itself is not stored. Approval does not turn a compliance module on, and it does not fill wage or insurance numbers. Each fleet is its own Stripe Connect connected account. The operator's account stays the platform account.
 
 You can suspend a fleet. Suspension takes its vehicles offline and withdraws open offers. A trip that has already started can still be updated by the fleet. Reinstating the fleet does not put the cars back online. The fleet does that itself.
 
 A wheelchair-accessible claim is not verified until you say so. A rider who asked for a ramp is matched only to a vehicle you have verified. That is the same rule as a human driver's ramp.
 
-Every approval, suspension, rate change, offer, trip update, claim, and support message is an audit row on that fleet. The row names the actor: operator, fleet, or the system. The reference server keeps those rows in memory. The operator app has a fleet page for approval, suspension, insurance, expiry warnings, incidents, and complaints.
+Every approval, suspension, rate change, offer, trip update, claim, and support message is an audit row on that fleet. The row names the actor: operator, fleet, or the system. The reference server keeps those rows in memory. The operator app has a fleet page for approval, suspension, insurance, the dispatch agreement, expiry warnings, incidents, and complaints.
 
 ## Onboarding
 
@@ -37,7 +37,7 @@ Every approval, suspension, rate change, offer, trip update, claim, and support 
 3. The fleet registers each vehicle: name, make, model, passenger seats, ramp claim, pet policy, pet fee, cleaning cap, and a GeoJSON polygon.
 4. The fleet publishes per-mile and per-minute rates for each vehicle.
 5. In `us-ca`, the operator records the CPUC driverless deployment permit id and expiry, and the California DMV driverless deployment permit id and expiry. The software does not look those ids up.
-6. The operator records proof of insurance: a policy number and an expiry. Approval fails without it, in every region. In `us-ca`, a missing or expired permit still fails first. Then the operator approves the fleet.
+6. The operator records proof of insurance: a policy number and an expiry. Approval fails without it, in every region. The operator also uploads a signed dispatch agreement and records its file reference, signed date, and the fleet and operator parties. Approval fails without that record too. In `us-ca`, a missing or expired permit still fails first. Then the operator approves the fleet.
 7. The operator verifies a ramp or lift where the fleet claimed one.
 8. The fleet posts online and posts a location inside the polygon.
 9. The operator's matching can then offer that vehicle. Until `packages/matching` is wired, the supply list is `listOnlineSupply` on the gateway. The hook is marked TODO in the code.
@@ -110,6 +110,8 @@ The DMV authority to deploy on public roads is [Vehicle Code section 38750](http
 
 The CPUC guidance also requires TCP authority, and it describes a passenger notice that says the ride is driverless and asks the passenger to consent. This build stores the TCP number. The consent screen is separate from the fare-list badge. See [Decisions](DECISIONS.md#dmv-review) and [Decisions](DECISIONS.md#driverless-consent).
 
+A legal first pass found that a paid self-driving ride needs the fleet's own CPUC carrier permit with deployment authority, plus a DMV deployment permit. That reading points at Decision 20-11-046. Dispatching another carrier's vehicles likely needs a written agreement. That reading points at General Order 157-E, section 3.04. This software stores the agreement the operator uploads: a file reference, the signed date, and the parties. It does not store the file, and it does not decide whether a permit or an agreement meets those orders. This is research, not legal advice.
+
 A fixed end date on the DMV deployment permit was not found in the Article 3.8 text read for this note. The department can suspend or revoke the permit. When the permit prints no expiry, the operator enters a review date at most one year out. That date is the expiry for the 30-day warning and the auto-pause. A printed expiry is used when the permit has one.
 
 ### none
@@ -147,11 +149,11 @@ These are the choices the code makes so a fleet can run. The settled batch is al
 5. A cleaning claim must equal the locked cap, after a completed pet trip, with at least one photo. A damage claim is stored and not charged.
 6. Proposition 22 tracking skips `vehicleKind: 'autonomous'`. Human rides use the existing wage comparison with the same inputs.
 7. The rider filter is Any, Human only, or Self-driving only. The default is Any. The badge text is `Self-driving`, plus the fleet name. A rating on a completed self-driving trip attaches to the fleet, not to a person.
-8. `us-ca` blocks approval and going online until both permit ids, a TCP number, and a future expiry are recorded. When the DMV deployment permit prints no expiry, the operator enters a review date at most one year out, and that date is the expiry. `none` has no permit field. Every region requires a policy number and an unexpired insurance expiry before approval. A date-only expiry lasts through the end of that UTC day. The operator is warned 30 days before a permit, a review date, or the insurance expires. On that date's end, an approved fleet is paused and its cars go offline.
+8. `us-ca` blocks approval and going online until both permit ids, a TCP number, and a future expiry are recorded. When the DMV deployment permit prints no expiry, the operator enters a review date at most one year out, and that date is the expiry. `none` has no permit field. Every region requires a policy number and an unexpired insurance expiry before approval, and an uploaded signed dispatch agreement. The agreement record is a file reference, the signed date, and the fleet and operator parties. The file is not stored. Approval is blocked without it. A date-only expiry lasts through the end of that UTC day. The operator is warned 30 days before a permit, a review date, or the insurance expires. On that date's end, an approved fleet is paused and its cars go offline.
 9. API keys are stored as SHA-256 hashes. The webhook signing secret is separate. It is stored in Supabase Vault and the fleet row stores the vault name. Rotation keeps the previous secret valid for 24 hours, the same window as an API key.
 10. Seats are passenger seats, from 1 to 16. That range is a data check. It is not the California personal-vehicle cap. See [question 92](OPEN_QUESTIONS.md).
 11. One current API key per fleet. Issuing another leaves the previous key working for 24 hours. Revoke cuts a key off immediately. A webhook secret uses that same 24-hour window. The old secret keeps verifying until its own window ends.
-12. Operator approve, suspend, reinstate, permit entry, insurance entry, and ramp verification are methods on the server. They are not routes on the fleet API key. Unlock, honk, remote assistance, and an emergency alert are also operator webhooks, signed the same way as an offer.
+12. Operator approve, suspend, reinstate, permit entry, insurance entry, dispatch-agreement entry, and ramp verification are methods on the server. They are not routes on the fleet API key. Unlock, honk, remote assistance, and an emergency alert are also operator webhooks, signed the same way as an offer.
 13. A fleet can be online for several operators. A car booked on one operator is unavailable everywhere else. Matching holds the car at assignment. One database also refuses a second row for the same car key.
 14. Fleets set their own rates and appear in the same fare list as human drivers. Matching does not prefer a person or a fleet.
 15. The operator fee for a self-driving trip is its own integer-cent setting. When it is unset, the trip uses the human-trip operator fee. Zero adds no line.
@@ -160,6 +162,7 @@ These are the choices the code makes so a fleet can run. The settled batch is al
 18. The fleet dashboard shows cars online, active trips, completed trip totals, incidents, ratings, and the same hot areas a driver sees once 5 or more riders are there. The operator collects the rider's fare, deducts the self-driving operator fee, and pays the rest to the fleet on the same payout timing setting as a human driver. A human driver is paid the rest after the human-trip fee, on that same setting. A breakdown replacement is recorded against the fleet. `none` still sets the informational label and does not call an agency.
 19. Before the first driverless ride, the rider sees a screen that says the vehicle is driverless, shows a photo, and requires an agree tap. The time of that tap is stored. Booking a self-driving car is blocked until then. One agreement covers later driverless trips.
 20. A rider cancels a driverless trip under the same rules as a human trip. A fleet cancel after accept is one automatic star on the fleet. A decline inside the accept window is not.
+21. Approval on the operator fleet page requires an uploaded signed dispatch agreement between the fleet and the operator, in addition to permits and insurance. The stored record is the file reference, the signed date, and the parties. Each fleet is its own Stripe Connect connected account. The operator account remains the platform account.
 
 ## Open questions
 
@@ -167,7 +170,7 @@ Which operator's permit and insurance cover a waiting, unbooked car stays [quest
 
 ## Draft schema
 
-This SQL is a sketch for a later migration. It is not in `supabase/`. Do not run it as the operator schema until the backend that owns those tables adopts it. API-key secrets and webhook signing secrets do not appear as columns. The key table stores a hash. The applied fleet migration stores the Supabase Vault name for the webhook secret. The secret value is not a column.
+This SQL is a sketch for a later migration. It is not in `supabase/`. Do not run it as the operator schema until the backend that owns those tables adopts it. API-key secrets and webhook signing secrets do not appear as columns. The key table stores a hash. The applied fleet migration stores the Supabase Vault name for the webhook secret. The secret value is not a column. The dispatch-agreement table stores a file reference, the signed date, and the two parties. The uploaded file is not a column.
 
 ```sql
 -- Draft only. Not applied. Fleet gateway persistence sketch.

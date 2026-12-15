@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { wageComparison } from '@open-rideshare/engine'
+import { recordSignedAgreement } from './agreement.js'
 import { InMemoryFleetGateway } from '../src/memory.js'
 import { NONE_RIDER_LABEL, regionCheckpoint } from '../src/region.js'
 import { applyAutonomousFilter, autonomousBadge, fareListFleetName } from '../src/rider.js'
@@ -79,6 +80,7 @@ function readyFleet(regionId: string, clock?: ManualClock) {
   })
   const created = server.createFleet({ name: 'Northline', webhookUrl: 'https://fleet.example/hooks' })
   server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
+  recordSignedAgreement(server, created.fleet.id)
   return { server, created, transport }
 }
 

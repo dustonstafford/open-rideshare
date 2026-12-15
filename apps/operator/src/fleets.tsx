@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { expiryWarnings, incidentOverdue } from '../../../packages/fleet-gateway/src/compliance'
-import { reviewDateError } from '../../../packages/fleet-gateway/src/permitExpiry'
+import { reviewDateError, signedDateError } from '../../../packages/fleet-gateway/src/permitExpiry'
 
 export const FLEET_NOW = new Date('2026-12-15T12:00:00.000Z')
 
@@ -14,6 +14,13 @@ interface FleetIncident {
   reportedAt: string | null
 }
 
+interface DispatchAgreement {
+  fileRef: string
+  signedOn: string
+  fleetParty: string
+  operatorParty: string
+}
+
 interface OperatorFleet {
   id: string
   name: string
@@ -21,6 +28,7 @@ interface OperatorFleet {
   tcpNumber: string | null
   policyNumber: string | null
   insuranceExpiresOn: string | null
+  agreement: DispatchAgreement | null
   permits: { label: string; expiresOn: string }[]
   incidents: FleetIncident[]
   complaint: { body: string; owner: ComplaintOwner } | null
@@ -34,6 +42,7 @@ const sampleFleets: OperatorFleet[] = [
     tcpNumber: 'PSG441290',
     policyNumber: 'POL-441',
     insuranceExpiresOn: '2027-06-01',
+    agreement: null,
     permits: [
       { label: 'CPUC driverless deployment permit', expiresOn: '2027-01-10' },
       { label: 'California DMV driverless deployment permit', expiresOn: '2027-06-01' },
@@ -48,6 +57,12 @@ const sampleFleets: OperatorFleet[] = [
     tcpNumber: 'PSG220018',
     policyNumber: 'POL-220',
     insuranceExpiresOn: '2027-01-04',
+    agreement: {
+      fileRef: 'agreements/harbor/dispatch.pdf',
+      signedOn: '2026-11-02',
+      fleetParty: 'Harbor',
+      operatorParty: 'City operator',
+    },
     permits: [
       { label: 'CPUC driverless deployment permit', expiresOn: '2027-06-01' },
       { label: 'California DMV driverless deployment permit', expiresOn: '2027-06-01' },
@@ -75,6 +90,7 @@ const sampleFleets: OperatorFleet[] = [
     tcpNumber: 'PSG009100',
     policyNumber: 'POL-009',
     insuranceExpiresOn: '2026-12-01',
+    agreement: null,
     permits: [{ label: 'CPUC driverless deployment permit', expiresOn: '2027-06-01' }],
     incidents: [],
     complaint: null,
@@ -86,6 +102,7 @@ const sampleFleets: OperatorFleet[] = [
     tcpNumber: null,
     policyNumber: null,
     insuranceExpiresOn: null,
+    agreement: null,
     permits: [],
     incidents: [],
     complaint: null,
@@ -102,7 +119,7 @@ function warningsFor(fleet: OperatorFleet) {
 
 function canApprove(fleet: OperatorFleet): boolean {
   if (fleet.status === 'suspended' || fleet.status === 'approved') return false
-  if (!fleet.policyNumber || !fleet.insuranceExpiresOn) return false
+  if (!fleet.policyNumber || !fleet.insuranceExpiresOn || !fleet.agreement) return false
   const insurance = expiryWarnings([{ label: 'Insurance', expiresOn: fleet.insuranceExpiresOn }], FLEET_NOW)
   const expired = fleet.insuranceExpiresOn < '2026-12-15'
   return !expired && insurance.every((item) => item.daysLeft >= 0)
@@ -116,13 +133,16 @@ export function FleetDesk({ admin }: { admin: boolean }) {
   return (
     <section data-testid="operator-fleets">
       <h1>Fleets</h1>
-      <p className="lede">Approve, suspend, or review a self-driving fleet. Insurance is required before approval.</p>
+      <p className="lede">
+        Approve, suspend, or review a self-driving fleet. Insurance and a signed dispatch agreement are required before
+        approval.
+      </p>
       <ul>
         {fleets.map((fleet) => {
           const warnings = warningsFor(fleet)
           const insured = Boolean(fleet.policyNumber && fleet.insuranceExpiresOn)
           return (
-            <li key={fleet.id}>
+            <li key={fleet.id} data-testid={`fleet-${fleet.id}`}>
               <strong>{fleet.name}</strong> · {fleet.status}
               <p>
                 {insured
@@ -130,6 +150,18 @@ export function FleetDesk({ admin }: { admin: boolean }) {
                   : 'Proof of insurance is required.'}
               </p>
               <p>{fleet.tcpNumber ? `TCP ${fleet.tcpNumber}` : 'TCP number is required for California.'}</p>
+              {fleet.agreement ? (
+                <p>
+                  Dispatch agreement {fleet.agreement.fileRef}, signed {fleet.agreement.signedOn}. Parties:{' '}
+                  {fleet.agreement.fleetParty} and {fleet.agreement.operatorParty}.
+                </p>
+              ) : (
+                <DispatchAgreementFields
+                  fleetName={fleet.name}
+                  admin={admin}
+                  onSave={(agreement) => patch(fleet.id, { agreement })}
+                />
+              )}
               {fleet.id === 'mesa' && <DmvReviewFields />}
               {warnings.map((warning) => (
                 <p key={warning.label} className="callout" role="status">
@@ -187,6 +219,84 @@ export function FleetDesk({ admin }: { admin: boolean }) {
         })}
       </ul>
     </section>
+  )
+}
+
+function DispatchAgreementFields({
+  fleetName,
+  admin,
+  onSave,
+}: {
+  fleetName: string
+  admin: boolean
+  onSave: (agreement: DispatchAgreement) => void
+}) {
+  const [fileRef, setFileRef] = useState('')
+  const [signedOn, setSignedOn] = useState('')
+  const [fleetParty, setFleetParty] = useState(fleetName)
+  const [operatorParty, setOperatorParty] = useState('')
+  const signedError = signedOn ? signedDateError(signedOn, FLEET_NOW) : null
+  const ready = Boolean(fileRef && signedOn && !signedError && fleetParty.trim() && operatorParty.trim())
+  return (
+    <div data-testid="dispatch-agreement">
+      <p>A signed dispatch agreement is required before approval.</p>
+      <label>
+        Agreement file
+        <input
+          aria-label={`Dispatch agreement file for ${fleetName}`}
+          type="file"
+          disabled={!admin}
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            setFileRef(file?.name ?? '')
+          }}
+        />
+      </label>
+      {fileRef ? <p>File reference {fileRef}</p> : null}
+      <label>
+        Signed date
+        <input
+          aria-label={`Agreement signed date for ${fleetName}`}
+          type="date"
+          value={signedOn}
+          disabled={!admin}
+          onChange={(event) => setSignedOn(event.target.value)}
+        />
+      </label>
+      <label>
+        Fleet party
+        <input
+          aria-label={`Fleet party for ${fleetName}`}
+          value={fleetParty}
+          disabled={!admin}
+          onChange={(event) => setFleetParty(event.target.value)}
+        />
+      </label>
+      <label>
+        Operator party
+        <input
+          aria-label={`Operator party for ${fleetName}`}
+          value={operatorParty}
+          disabled={!admin}
+          onChange={(event) => setOperatorParty(event.target.value)}
+        />
+      </label>
+      {signedError ? <p role="alert">{signedError}</p> : null}
+      <button
+        type="button"
+        disabled={!admin || !ready}
+        onClick={() =>
+          onSave({
+            fileRef,
+            signedOn,
+            fleetParty: fleetParty.trim(),
+            operatorParty: operatorParty.trim(),
+          })
+        }
+      >
+        Save agreement
+      </button>
+    </div>
   )
 }
 

@@ -13,6 +13,7 @@ import {
 } from '@open-rideshare/engine'
 import { issueApiKey, issueWebhookSecret, parseApiToken, secretsMatch } from './auth.js'
 import {
+  agreementProblems,
   expiryWarnings,
   incidentOverdue,
   insuranceProblems,
@@ -32,6 +33,7 @@ import type {
   ClaimRecord,
   Clock,
   ComplaintRecord,
+  DispatchAgreement,
   FleetDashboard,
   FleetRateInput,
   FleetRating,
@@ -151,6 +153,7 @@ export interface FleetGateway {
   signingSecrets(fleetId: string): readonly string[]
   recordPermits(fleetId: string, permits: UsCaPermitInput): FleetRecord
   recordInsurance(fleetId: string, insurance: InsuranceRecord): FleetRecord
+  recordDispatchAgreement(fleetId: string, agreement: DispatchAgreement): FleetRecord
   approveFleet(fleetId: string): FleetRecord
   suspendFleet(fleetId: string, reason: string): FleetRecord
   reinstateFleet(fleetId: string): FleetRecord
@@ -229,6 +232,7 @@ export class InMemoryFleetGateway implements FleetGateway {
       previousWebhookSecretRetiresAt: null,
       permits: null,
       insurance: null,
+      dispatchAgreement: null,
       createdAt: this.iso(),
     }
     const secret = this.storeWebhookSecret(fleet, true)
@@ -334,6 +338,26 @@ export class InMemoryFleetGateway implements FleetGateway {
     if (!permitExpiry(expiresOn)) throw new FleetGatewayError('BAD_INPUT', 'Insurance expiry is not a date.')
     fleet.insurance = { policyNumber, expiresOn }
     this.audit(fleetId, 'operator', 'insurance_recorded', `Recorded insurance ${policyNumber}.`)
+    return clone(fleet)
+  }
+
+  recordDispatchAgreement(fleetId: string, agreement: DispatchAgreement): FleetRecord {
+    const fleet = this.requireFleet(fleetId)
+    const cleaned: DispatchAgreement = {
+      fileRef: typeof agreement.fileRef === 'string' ? agreement.fileRef.trim() : '',
+      signedOn: typeof agreement.signedOn === 'string' ? agreement.signedOn.trim() : '',
+      fleetParty: typeof agreement.fleetParty === 'string' ? agreement.fleetParty.trim() : '',
+      operatorParty: typeof agreement.operatorParty === 'string' ? agreement.operatorParty.trim() : '',
+    }
+    const reasons = agreementProblems(cleaned, this.now())
+    if (reasons.length > 0) throw new FleetGatewayError('BAD_INPUT', reasons.join(' '))
+    fleet.dispatchAgreement = cleaned
+    this.audit(
+      fleetId,
+      'operator',
+      'dispatch_agreement_recorded',
+      `Recorded a dispatch agreement for ${cleaned.fleetParty} and ${cleaned.operatorParty}.`,
+    )
     return clone(fleet)
   }
 
@@ -1035,7 +1059,7 @@ export class InMemoryFleetGateway implements FleetGateway {
   private approvalProblems(fleetId: string, now: Date = this.now()): string[] {
     const fleet = this.requireFleet(fleetId)
     const region = regionCheckpoint(this.regionId).check({ now, permits: fleet.permits })
-    return [...region.reasons, ...insuranceProblems(fleet.insurance, now)]
+    return [...region.reasons, ...insuranceProblems(fleet.insurance, now), ...agreementProblems(fleet.dispatchAgreement, now)]
   }
 
   private assertEligible(fleetId: string): void {

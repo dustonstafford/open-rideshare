@@ -221,6 +221,12 @@ export async function runFleetSimulation(): Promise<SimulationReport> {
   secret = created.webhookSecret
   const provider = new ExampleRobotaxiFleet(created.fleet.id)
   gateway.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2027-12-31' })
+  gateway.recordDispatchAgreement(created.fleet.id, {
+    fileRef: 'agreements/northline/dispatch.pdf',
+    signedOn: '2026-01-15',
+    fleetParty: 'Northline',
+    operatorParty: 'City operator',
+  })
   gateway.approveFleet(created.fleet.id)
   const server = await listen(gateway, {
     locationCapacity: 100,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { recordSignedAgreement } from './agreement.js'
 import {
   DEFAULT_ACCEPT_TIMEOUT_SECONDS,
   InMemoryFleetGateway,
@@ -66,7 +67,40 @@ describe('insurance, warnings, and auto-pause', () => {
     server.recordInsurance(created.fleet.id, { policyNumber: 'POL-1', expiresOn: '2026-12-01' })
     expect(() => server.approveFleet(created.fleet.id)).toThrow(/expired/)
     server.recordInsurance(created.fleet.id, { policyNumber: 'POL-1', expiresOn: '2027-06-01' })
+    expect(() => server.approveFleet(created.fleet.id)).toThrow(/agreement/)
+    const recorded = recordSignedAgreement(server, created.fleet.id)
+    expect(recorded.dispatchAgreement).toEqual({
+      fileRef: 'agreements/northline/dispatch.pdf',
+      signedOn: '2026-01-15',
+      fleetParty: 'Northline',
+      operatorParty: 'City operator',
+    })
+    expect(JSON.stringify(recorded)).not.toContain('data:')
     expect(server.approveFleet(created.fleet.id).status).toBe('approved')
+    expect(() =>
+      server.recordDispatchAgreement(created.fleet.id, {
+        fileRef: 'data:application/pdf;base64,AAAA',
+        signedOn: '2026-01-15',
+        fleetParty: 'Northline',
+        operatorParty: 'City operator',
+      }),
+    ).toThrow(/reference/)
+    expect(() =>
+      server.recordDispatchAgreement(created.fleet.id, {
+        fileRef: 'agreements/northline/dispatch.pdf',
+        signedOn: '2027-01-01',
+        fleetParty: 'Northline',
+        operatorParty: 'City operator',
+      }),
+    ).toThrow(/future/)
+    expect(() =>
+      server.recordDispatchAgreement(created.fleet.id, {
+        fileRef: 'agreements/northline/dispatch.pdf',
+        signedOn: '2026-01-15',
+        fleetParty: 'Northline',
+        operatorParty: ' ',
+      }),
+    ).toThrow(/operator/)
   })
 
   it('warns 30 days ahead and pauses an approved fleet when insurance or a permit expires', () => {
@@ -110,6 +144,7 @@ describe('insurance, warnings, and auto-pause', () => {
       caDmvDriverlessDeployment: { id: 'DMV-1', expiresOn: '2027-06-01' },
     })
     server.recordInsurance(created.fleet.id, { policyNumber: 'POL-9', expiresOn: '2027-01-04' })
+    recordSignedAgreement(server, created.fleet.id)
     server.approveFleet(created.fleet.id)
     const warnings = server.expiryWarnings(created.fleet.id)
     expect(warnings.map((item) => item.label).sort()).toEqual([
@@ -149,6 +184,7 @@ describe('rider commands, complaints, incidents, and ratings', () => {
     const server = new InMemoryFleetGateway({ regionId: 'none', clock, transport })
     const created = server.createFleet({ name: 'Northline', webhookUrl: 'https://fleet.example/hooks' })
     server.recordInsurance(created.fleet.id, { policyNumber: 'POL-1', expiresOn: '2027-06-01' })
+    recordSignedAgreement(server, created.fleet.id)
     server.approveFleet(created.fleet.id)
     const vehicle = server.registerVehicle(created.fleet.id, {
       name: 'S4',
