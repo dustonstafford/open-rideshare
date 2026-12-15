@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { hashSecret, secretsMatch } from '../src/auth.js'
 import { FleetHttpServer } from '../src/http.js'
-import { InMemoryFleetGateway } from '../src/memory.js'
+import { API_KEY_OVERLAP_MS, InMemoryFleetGateway } from '../src/memory.js'
 import { DEFAULT_RATE_LIMITS } from '../src/rate-limit.js'
 import { ReplayCache, WEBHOOK_TOLERANCE_SECONDS, signWebhook, verifyWebhook } from '../src/webhook.js'
 import type { ServiceAreaPolygon } from '../src/types.js'
@@ -61,20 +61,41 @@ describe('API keys', () => {
       headers: { authorization: 'Bearer orsk.0123456789abcdef.not-the-secret-value' },
     })
     expect(wrong.status).toBe(401)
-    const rotated = server.rotateApiKey(created.fleet.id)
-    const stale = http.handle({
+    server.revokeApiKey(created.fleet.id, created.keyId)
+    const revoked = http.handle({
       method: 'GET',
       path: '/v1/vehicles',
       headers: { authorization: `Bearer ${created.apiKey}` },
     })
-    expect(stale.status).toBe(401)
-    const fresh = http.handle({
-      method: 'GET',
-      path: '/v1/vehicles',
-      headers: { authorization: `Bearer ${rotated.apiKey}` },
-    })
-    expect(fresh.status).toBe(200)
+    expect(revoked.status).toBe(401)
     expect(secretsMatch(hashSecret('abc'), 'abd')).toBe(false)
+  })
+
+  it('keeps the previous key for 24 hours after rotation, and revoke cuts it off now', () => {
+    let now = new Date('2026-06-01T00:00:00.000Z')
+    const server = new InMemoryFleetGateway({ regionId: 'none', clock: { now: () => now } })
+    const created = server.createFleet({ name: 'Northline' })
+    const http = new FleetHttpServer(server)
+    const rotated = server.rotateApiKey(created.fleet.id)
+    const call = (token: string) =>
+      http.handle({
+        method: 'GET',
+        path: '/v1/vehicles',
+        headers: { authorization: `Bearer ${token}` },
+      })
+    expect(call(created.apiKey).status).toBe(200)
+    expect(call(rotated.apiKey).status).toBe(200)
+    now = new Date(now.getTime() + API_KEY_OVERLAP_MS - 1)
+    expect(call(created.apiKey).status).toBe(200)
+    now = new Date(now.getTime() + 1)
+    expect(call(created.apiKey).status).toBe(401)
+    expect(call(rotated.apiKey).status).toBe(200)
+
+    const leaked = server.rotateApiKey(created.fleet.id)
+    expect(call(rotated.apiKey).status).toBe(200)
+    server.revokeApiKey(created.fleet.id, rotated.keyId)
+    expect(call(rotated.apiKey).status).toBe(401)
+    expect(call(leaked.apiKey).status).toBe(200)
   })
 })
 

@@ -72,7 +72,7 @@ An offer's total comes from `quoteFare` in the pricing engine, using the vehicle
 
 ## Security
 
-Each fleet has one live API key. The token looks like `orsk.<keyId>.<secret>`. The key id is only a lookup handle. The secret is the credential. The server stores SHA-256 of the secret and compares it in constant time. Rotating a key revokes the old one. `inspect()` on the reference server returns the hash and never the secret. Tests check that the raw secret is absent from that snapshot.
+Each fleet has one current API key. The token looks like `orsk.<keyId>.<secret>`. The key id is only a lookup handle. The secret is the credential. The server stores SHA-256 of the secret and compares it in constant time. Issuing a new key leaves the previous key working for 24 hours, then that key stops. A leaked key is a separate revoke: it stops at that instant, including a key still inside the 24-hour window. `inspect()` on the reference server returns the hash and never the secret. Tests check that the raw secret is absent from that snapshot.
 
 Webhooks use a separate signing secret. The signed text is the Unix timestamp, the event id, and the raw JSON body, joined with dots. The header is `X-Open-Rideshare-Signature: v1=<hex>`. The fleet rejects a timestamp that is 300 seconds or more off, a bad signature, or an event id it has already seen. A captured delivery can still look fresh at the far side of that window, so the fleet remembers the event id for twice the window. That is the replay protection.
 
@@ -145,7 +145,7 @@ These are the choices the code makes so a fleet can run. They are not rows in th
 8. `us-ca` blocks approval and going online until both permit ids and a future expiry are recorded. `none` stays eligible and sets the informational label. Neither check calls an agency.
 9. API keys are stored as SHA-256 hashes. The webhook signing secret is separate. The reference server holds it in memory. The draft table stores a secret-manager name.
 10. Seats are passenger seats, from 1 to 16. That range is a data check. It is not the California personal-vehicle cap. See [question 92](OPEN_QUESTIONS.md).
-11. One live API key per fleet. Issuing another revokes the previous key.
+11. One current API key per fleet. Issuing another leaves the previous key working for 24 hours. Revoke cuts a key off immediately.
 12. Operator approve, suspend, reinstate, permit entry, and ramp verification are methods on the server. They are not routes on the fleet API key.
 
 ## Open questions
@@ -172,7 +172,8 @@ create table fleet_api_key (
   key_id text primary key,
   fleet_id text not null references fleet (id),
   secret_hash text not null,
-  revoked_at timestamptz
+  revoked_at timestamptz,
+  retires_at timestamptz
 );
 
 create table fleet_permit (

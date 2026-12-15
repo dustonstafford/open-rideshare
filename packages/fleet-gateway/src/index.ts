@@ -23,6 +23,7 @@ export { proposition22Comparison, ridesForProposition22 } from './wage.js'
 export type { EngagedTimeRide } from './wage.js'
 export type { FleetProvider } from './provider.js'
 export {
+  API_KEY_OVERLAP_MS,
   DEFAULT_ACCEPT_TIMEOUT_SECONDS,
   InMemoryFleetGateway,
 } from './memory.js'

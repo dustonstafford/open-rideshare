@@ -100,11 +100,17 @@ export interface CreateOfferInput {
   demandPremiumPpm?: number
 }
 
+/** Previous keys keep working this long after a rotation, then stop. */
+export const API_KEY_OVERLAP_MS = 24 * 60 * 60 * 1000
+
 interface StoredKey {
   keyId: string
   fleetId: string
   secretHash: string
+  /** Set by an instant revoke. The key stops at this instant. */
   revokedAt: string | null
+  /** Set by rotation. The previous key works until this instant, then stops. */
+  retiresAt: string | null
 }
 
 /**
@@ -114,6 +120,7 @@ interface StoredKey {
 export interface FleetGateway {
   createFleet(input: { name: string; webhookUrl?: string | null }): CreateFleetResult
   rotateApiKey(fleetId: string): { apiKey: string; keyId: string }
+  revokeApiKey(fleetId: string, keyId: string): void
   recordPermits(fleetId: string, permits: UsCaFleetPermits): FleetRecord
   approveFleet(fleetId: string): FleetRecord
   suspendFleet(fleetId: string, reason: string): FleetRecord
@@ -182,6 +189,7 @@ export class InMemoryFleetGateway implements FleetGateway {
       fleetId: fleet.id,
       secretHash: issued.secretHash,
       revokedAt: null,
+      retiresAt: null,
     })
     this.webhookSecrets.set(fleet.id, secret)
     this.audit(fleet.id, 'operator', 'fleet_registered', `Registered ${name}.`)
@@ -192,23 +200,39 @@ export class InMemoryFleetGateway implements FleetGateway {
   rotateApiKey(fleetId: string): { apiKey: string; keyId: string } {
     this.requireFleet(fleetId)
     const issued = issueApiKey()
+    const retiresAt = new Date(this.now().getTime() + API_KEY_OVERLAP_MS).toISOString()
     for (const key of this.keys.values()) {
-      if (key.fleetId === fleetId && key.revokedAt === null) key.revokedAt = this.iso()
+      if (key.fleetId === fleetId && key.revokedAt === null && key.retiresAt === null) {
+        key.retiresAt = retiresAt
+      }
     }
     this.keys.set(issued.keyId, {
       keyId: issued.keyId,
       fleetId,
       secretHash: issued.secretHash,
       revokedAt: null,
+      retiresAt: null,
     })
     this.audit(fleetId, 'operator', 'api_key_rotated', `Rotated API key to ${issued.keyId}.`)
     return { apiKey: issued.token, keyId: issued.keyId }
   }
 
+  /** Cuts a key off immediately. Use this for a leaked key, including one still inside the rotation window. */
+  revokeApiKey(fleetId: string, keyId: string): void {
+    this.requireFleet(fleetId)
+    const key = this.keys.get(keyId)
+    if (!key || key.fleetId !== fleetId) throw new FleetGatewayError('NOT_FOUND', 'API key not found.', 404)
+    if (key.revokedAt === null) {
+      key.revokedAt = this.iso()
+      this.audit(fleetId, 'operator', 'api_key_revoked', `Revoked API key ${keyId}.`)
+    }
+  }
+
   authenticate(authorization: string | undefined): string {
     const parsed = parseApiToken(authorization)
     const stored = this.keys.get(parsed.keyId)
-    if (!stored || stored.revokedAt !== null || !secretsMatch(stored.secretHash, parsed.secret)) {
+    const retired = stored?.retiresAt !== null && stored?.retiresAt !== undefined && this.now().getTime() >= new Date(stored.retiresAt).getTime()
+    if (!stored || stored.revokedAt !== null || retired || !secretsMatch(stored.secretHash, parsed.secret)) {
       throw new FleetGatewayError('UNAUTHORIZED', 'API key is not valid.', 401)
     }
     return stored.fleetId
@@ -664,6 +688,7 @@ export class InMemoryFleetGateway implements FleetGateway {
         fleetId: key.fleetId,
         secretHash: key.secretHash,
         revokedAt: key.revokedAt,
+        retiresAt: key.retiresAt,
       })),
       vehicles: [...this.vehicles.values()].map(clone),
       offers: [...this.offers.values()].map(clone),
@@ -810,7 +835,7 @@ export class InMemoryFleetGateway implements FleetGateway {
 export interface GatewayInspect {
   regionId: string
   fleets: FleetRecord[]
-  apiKeys: { keyId: string; fleetId: string; secretHash: string; revokedAt: string | null }[]
+  apiKeys: { keyId: string; fleetId: string; secretHash: string; revokedAt: string | null; retiresAt: string | null }[]
   vehicles: VehicleRecord[]
   offers: RideOffer[]
   trips: TripRecord[]
