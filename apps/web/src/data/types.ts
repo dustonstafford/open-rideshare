@@ -29,6 +29,10 @@ export interface ActiveTrip {
   vehicleKind?: 'human' | 'autonomous'
   fleetId?: string | null
   fleetName?: string | null
+  /** Shown after a human match. Not on the fare list. */
+  driverPhotoUrl: string
+  /** Shown after a human match, with the plate. Not on the fare list. */
+  vehiclePhotoUrl: string
   leg: TripLeg
   driver: LngLat
   driverStart: LngLat

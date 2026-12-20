@@ -42,7 +42,7 @@
     var decline = "";
     if (Sim.state.q.showDeclineRate) {
       decline =
-        " <span class='oq'>open question 24</span> Declined or N/A " +
+        " Declined or N/A " +
         card.declined +
         " of " +
         card.manualReceived +
@@ -77,10 +77,10 @@
     }
     lines.push("Total " + money(q.total) + ". Return held pending: " + money(q.returnCharge) + ".");
     lines.push(q.emptyPerMinute
-      ? "Open question 16: this quote charges empty drives per mile and per minute."
-      : "Open question 16: this quote charges empty drives per mile only.");
+      ? "This quote charges empty drives per mile and per minute."
+      : "This quote charges empty drives per mile only.");
     if (q.separateEmptyRate) lines.push("Open question 14: empty miles use a separate per-mile rate (" + money(q.mileRate) + ").");
-    if (q.targetKind === "home") lines.push("Open question 20: the home distance is computed on this device. The rider is not shown the address.");
+    if (q.targetKind === "home") lines.push("The clock-off check runs on this device. How the return distance to home is measured is still open. The rider is not shown the address.");
     return lines;
   }
 
@@ -171,13 +171,13 @@
     }
     if (ride.status === "chainWait") html += "<p>Waiting while " + esc(d.name) + " finishes the current ride. Live location is on.</p>";
     if (ride.status === "toPickup" || ride.status === "chainWait") {
-      html += "<p class='small'>Live location is shared both ways until pickup. Open question 19: a driver who has not started toward the chosen point in " + Sim.state.q.noShowIdleMin + " min is a no-show. Arrival slipping " + Sim.state.q.arrivalSlipMin + " min past the quote is a no-show too.</p>";
+      html += "<p class='small'>Live location is shared both ways until pickup. A driver who has not started toward the chosen point in " + Sim.state.q.noShowIdleMin + " min can be rebooked. Arrival " + Sim.state.q.arrivalSlipMin + " min or more past the quote can be rebooked too.</p>";
       var pin = Fare.haversineMiles(d.pos, ride.pickup);
       var live = Fare.haversineMiles(d.pos, ride.riderLive);
       var far = Fare.haversineMiles(ride.pickup, ride.riderLive);
       html += "<p id='approach' class='small'>Chosen point: " + (ride.chosen === "live" ? "rider's live location" : "pickup pin") + ". " + mi(ride.chosen === "live" ? live : pin) + " mi away.</p>";
       if (far > Sim.state.q.farFromPinMi) {
-        html += "<p class='oq'>open question 22</p> <span class='small'>The rider is " + mi(far) + " mi from the pin. No rule is set. The driver can still pick the pin or the live location.</span>";
+        html += "<p class='small'>The rider is " + mi(far) + " mi from the pin. The rider is asked to confirm a new pin. The driver can still pick the pin or the live location.</p>";
       }
       if (viewer === "alex") {
         html += "<div class='row'><button type='button' data-act='choose' data-which='pin'" + rideAttr(ride) + " aria-pressed='" + (ride.chosen === "pin") + "'>Drive to the pin</button>";
@@ -232,10 +232,10 @@
       html += "<button type='button' class='primary' data-act='rebook'>Rebook next best</button>";
     }
     if (ride.endReason === "driver-noshow" || ride.endReason === "rider-noshow") {
-      html += "<p><button type='button' data-act='dispute'>Dispute this no-show (open question 21)</button></p>";
+      html += "<p><button type='button' data-act='dispute'>Dispute this no-show</button></p>";
     }
     if (ride.status === "onTrip" || ride.endReason === "mutual") {
-      html += "<p><button type='button' data-act='safety'>Safety report (open question 23)</button></p>";
+      html += "<p><button type='button' data-act='safety'>Safety report</button></p>";
     }
     if (viewer === "alex" && (ride.status === "toPickup" || ride.status === "onTrip" || ride.status === "grace" || ride.status === "waiting")) {
       html += "<p><button type='button' data-act='skip'" + rideAttr(ride) + ">Sim tool: skip to the dropoff</button></p>";
@@ -332,7 +332,7 @@
     html += "<label><span>Minimum stars (no default is shipped)</span><input type='number' min='1' max='5' step='0.1' placeholder='Unset' value='" + (j.minStars == null ? "" : j.minStars) + "' data-change='rmin'></label></div>";
     html += "<label class='check'><input type='checkbox' data-change='newdrivers'" + (j.acceptNewDrivers ? " checked" : "") + "> Accept new drivers</label>";
     html += "<p class='small'>You are " + starsOf(j) + ". A new driver bypasses your star minimum when this is on. There is no acceptance-rate filter.</p>";
-    html += "<label class='check'><input type='checkbox' data-change='q16'" + (Sim.state.q.emptyPerMinute ? " checked" : "") + "> Charge empty drives per minute too <span class='oq'>open question 16</span></label>";
+    html += "<label class='check'><input type='checkbox' data-change='q16'" + (Sim.state.q.emptyPerMinute ? " checked" : "") + "> Charge empty drives per minute too</label>";
     var age = Math.max(0, 30 - (Sim.state.t - Sim.state.listAt));
     html += "<p class='small' id='refreshline'>List refreshes in " + Math.ceil(age) + " sec. A tap re-checks the price.</p>";
     html += "</section>";
@@ -481,7 +481,7 @@
     html += "<button type='button' class='primary' data-act='save-rates'>Save rates</button>";
     if (d.pending) html += "<p id='ratein' class='small'>Pending " + money(d.pending.perMile) + " per mile and " + money(d.pending.perMinute) + " per minute. They go live in 30 seconds. A booked ride keeps its price.</p>";
     html += "<label class='check'><input type='checkbox' data-change='q14'" + (Sim.state.q.separateEmptyRate ? " checked" : "") + "> Use a separate empty-drive per-mile rate <span class='oq'>open question 14</span></label>";
-    html += "<label class='check'><input type='checkbox' data-change='q16'" + (Sim.state.q.emptyPerMinute ? " checked" : "") + "> Empty drives include per-minute <span class='oq'>open question 16</span></label>";
+    html += "<label class='check'><input type='checkbox' data-change='q16'" + (Sim.state.q.emptyPerMinute ? " checked" : "") + "> Empty drives include per-minute</label>";
     html += "</section>";
     return html;
   }
@@ -571,18 +571,18 @@
     html += "<label><span>Traffic cushion " + q.cushionPct + "% <span class='oq'>open question 15</span></span><input type='range' min='0' max='80' step='5' value='" + q.cushionPct + "' data-liveinput='cushion'></label>";
     html += "<p class='small'>The percentage is not set. This slider is a placeholder from 0% to 80%. The cushion changes the deadline only, on the next hold. It does not change the amount held.</p>";
     html += numField("Decline grace window (seconds). Placeholder bounds in this mockup are 15 to 90. The real bounds are not set.", op.graceSec, "grace", "15", "5");
-    html += numField("Reviews before a user is no longer new. <span class='oq'>open question 12</span> Placeholder 1 to 20.", q.newUserReviews, "newcount", "1", "1");
+    html += numField("Reviews before a user is no longer new. From 1 to 20.", q.newUserReviews, "newcount", "1", "1");
     html += "</section>";
 
     html += "<section class='card'><h2>Open questions in this mockup</h2>";
-    html += "<label class='check'><input type='checkbox' data-change='q16'" + (q.emptyPerMinute ? " checked" : "") + "> Q16 empty drives include per-minute</label>";
+    html += "<label class='check'><input type='checkbox' data-change='q16'" + (q.emptyPerMinute ? " checked" : "") + "> Empty drives include per-minute</label>";
     html += "<label class='check'><input type='checkbox' data-change='q14'" + (q.separateEmptyRate ? " checked" : "") + "> Q14 separate empty-drive per-mile rate</label>";
-    html += "<label class='check'><input type='checkbox' data-change='q11'" + (q.riderGrace ? " checked" : "") + "> Q11 riders get a cancel grace window (no automatic review inside it)</label>";
-    html += "<label class='check'><input type='checkbox' data-change='q24'" + (q.showDeclineRate ? " checked" : "") + "> Q24 show how often someone declines reviews</label>";
+    html += "<label class='check'><input type='checkbox' data-change='q11'" + (q.riderGrace ? " checked" : "") + "> Riders get a cancel grace window (off by default; no automatic review inside it)</label>";
+    html += "<label class='check'><input type='checkbox' data-change='q24'" + (q.showDeclineRate ? " checked" : "") + "> Show how often someone declines reviews</label>";
     html += "<div class='split'>";
-    html += numField("Q19 minutes with no movement before a driver no-show", q.noShowIdleMin, "idle", "0.5", "0.5");
-    html += numField("Q19 minutes past the quoted pickup", q.arrivalSlipMin, "slip", "1", "1");
-    html += numField("Q22 miles from the pin that count as far", q.farFromPinMi, "far", "0.1", "0.1");
+    html += numField("Minutes with no movement before the rider can rebook", q.noShowIdleMin, "idle", "0.5", "0.5");
+    html += numField("Minutes past the quoted pickup before the rider can rebook", q.arrivalSlipMin, "slip", "1", "1");
+    html += numField("Miles from the pin before the rider confirms a new pin", q.farFromPinMi, "far", "0.1", "0.1");
     html += "</div>";
     html += "<p class='small'>Not simulated here: how operators are funded, discovery, payments, the tech stack, and where reviews are stored.</p>";
     html += "</section>";
@@ -598,7 +598,7 @@
     html += "<li>Engine: " + esc(op.engine) + ". Traffic feed: none.</li>";
     html += "<li>Grace window: " + op.graceSec + " seconds. k: " + op.k.toFixed(2) + ". Cushion placeholder: " + q.cushionPct + "%.</li>";
     html += "<li>Cancels before offline: " + op.cancelsBeforeOffline + ". Free wait: " + op.freeWaitMin + " min. Response window: " + op.responseWindowHours + " h.</li>";
-    html += "<li>New-user reviews placeholder: " + q.newUserReviews + ".</li>";
+    html += "<li>New-user reviews: " + q.newUserReviews + ".</li>";
     html += "<li>Automatic reviews: driver cancel " + onOff(op.autoReviewDriverCancel) + ", rider cancel " + onOff(op.autoReviewRiderCancel) + ", driver no-show " + onOff(op.autoReviewDriverNoShow) + ", rider no-show " + onOff(op.autoReviewRiderNoShow) + ". The automatic label itself stays.</li>";
     html += "</ul></section>";
 
@@ -884,8 +884,8 @@
     } else if (act === "respond") Sim.respond(Number(el.dataset.id), el.dataset.response);
     else if (act === "glitch") Sim.respond(Number(el.dataset.id), "glitch");
     else if (act === "end-window") Sim.endResponseWindows();
-    else if (act === "dispute") Sim.log("Open question 21: no dispute process is specified. This mockup only notes that GPS can drift and a pin can be wrong.");
-    else if (act === "safety") Sim.log("Open question 23: a safety report is not a star rating. This mockup does not send it anywhere.");
+    else if (act === "dispute") Sim.log("The operator decides this no-show from the GPS trail and notes from both sides. This mockup does not store those notes.");
+    else if (act === "safety") Sim.log("A safety report is not a star rating. A pressured-cancel report is sent from the post-ride review screen. This mockup does not send it.");
     else if (act === "jump") Sim.jump(Number(el.dataset.sec));
     else if (act === "nudge") {
       s.riderOffset = Number(el.dataset.miles);
@@ -894,7 +894,7 @@
           r.riderLive = s.riderOffset ? Fare.destination(r.pickup, s.riderOffset, 90) : { lat: r.pickup.lat, lng: r.pickup.lng };
         }
       });
-      Sim.log(s.riderOffset ? "The rider moved " + s.riderOffset + " miles off the pin. Open question 22." : "The rider is back on the pin.");
+      Sim.log(s.riderOffset ? "The rider moved " + s.riderOffset + " miles off the pin and is asked to confirm a new pin." : "The rider is back on the pin.");
     } else if (act === "scenario") {
       var sel = document.getElementById("scenario");
       if (sel && sel.value) Sim.loadScenario(sel.value);
@@ -1043,9 +1043,9 @@
       if (n < 15 || n > 90) Sim.log("Placeholder bounds in this mockup are 15 to 90 seconds. The real bounds are not set.");
       op.graceSec = Fare.clamp(n || 45, 15, 90);
     } else if (key === "newcount") q.newUserReviews = Fare.clamp(Math.round(n || 1), 1, 20);
-    else if (key === "idle") q.noShowIdleMin = Math.max(0.5, n || 2);
-    else if (key === "slip") q.arrivalSlipMin = Math.max(1, n || 8);
-    else if (key === "far") q.farFromPinMi = Math.max(0.1, n || 0.5);
+    else if (key === "idle") q.noShowIdleMin = Math.max(0.5, n || 3);
+    else if (key === "slip") q.arrivalSlipMin = Math.max(1, n || 10);
+    else if (key === "far") q.farFromPinMi = Math.max(0.1, n || 0.25);
   }
 
   function render() {
@@ -1103,7 +1103,7 @@
         }
         pickMode = null;
         Sim.refreshList(true);
-        Sim.log("Pin set. Open question 20 still applies to a home pin: riders are not shown it.");
+        Sim.log("Pin set. The clock-off check stays on this device. Riders are not shown a home pin. How the return distance is measured is still open.");
         render();
       });
     } else {

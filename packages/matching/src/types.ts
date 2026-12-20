@@ -50,7 +50,8 @@ export interface VehicleRecord {
    */
   wheelchairAccessibleVerified: boolean
   /**
-   * The driver can carry a folding wheelchair. The product default is yes.
+   * The driver can carry and help stow the rider's own folding wheelchair.
+   * The product default is yes. It is not required of every car.
    * Store yes until the driver turns it off.
    */
   carriesFoldingWheelchair: boolean

@@ -41,7 +41,7 @@ Rates are stored as integer microcents, the unit `packages/engine` uses. One cen
 
 A driver can set the wheelchair-accessible claim and the folding-wheelchair flag. Folding defaults to yes. The claim defaults to off. `wav_verified` starts false. A driver cannot write it. Changing the claim clears it. An operator admin, signed in with an authenticator (`aal2`), calls `verify_wheelchair_access` to set it. Support cannot.
 
-A rider sees another person only through `rider_trip_driver`, and only for a trip they booked: first name, make, model, color, and plate. That view has no email and no driver id. Staff at `aal2` can read receipts and `operator_driver_review` (name, car, plate, wheelchair flags). They cannot read the emergency phone or saved places. `booked_trips` has no client policies.
+A rider sees another person only through `rider_trip_driver`, and only for a trip they booked: first name, photo, make, model, color, vehicle photo, and plate. That view has no email and no driver id. Training completion is a flag and a date on `driver_profiles`. There is no certificate. An operator admin at `aal2` records it with `record_driver_training`. A driver cannot. Collecting a registration card is optional. Staff at `aal2` can read receipts and `operator_driver_review` (name, car, plate, wheelchair flags). They cannot read the emergency phone or saved places. `booked_trips` has no client policies.
 
 ## Local project
 

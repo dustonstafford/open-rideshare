@@ -55,6 +55,21 @@ export function TripCard({
       <h1 id="trip-title">
         {autonomous && trip.fleetName ? trip.fleetName : trip.option.firstName} · {trip.option.make} {trip.option.model}
       </h1>
+      <div className="match-photos">
+        <figure className="match-photo driver">
+          <img src={trip.driverPhotoUrl} alt={`Photo of ${trip.option.firstName}`} />
+          <figcaption>{trip.option.firstName}</figcaption>
+        </figure>
+        <figure className="match-photo vehicle">
+          <img
+            src={trip.vehiclePhotoUrl}
+            alt={`Photo of ${trip.option.make} ${trip.option.model}, plate ${trip.plate}`}
+          />
+          <figcaption>
+            {trip.option.make} {trip.option.model}
+          </figcaption>
+        </figure>
+      </div>
       {trip.pickupWait && <PickupWaitPanel wait={trip.pickupWait} />}
       <p className="plate-row">
         <span className="plate" aria-label={`Plate ${trip.plate}`}>

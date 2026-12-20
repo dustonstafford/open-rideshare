@@ -104,7 +104,7 @@ interface FleetOffer {
 
 Proposition 22 engaged time runs from accept to the end of the trip. This package emits `engaged_start` and `engaged_stop` only when `vehicleKind` is `'human'`. An autonomous trip emits neither. Time after a rider cancels does not count. The stop is at the cancel.
 
-A decline inside the window stops the interval with reason `driver_declined`. A chained human trip starts its own interval at the moment it is booked. That interval is not merged with the trip already underway. Whether the overlap should count twice is [question 103](../OPEN_QUESTIONS.md).
+A decline inside the window stops the interval with reason `driver_declined`. A chained human trip starts its own interval at the moment it is booked. That interval is not merged with the trip already underway. The wage floor counts the overlap once. The earlier trip keeps the overlapping minutes and miles. Miles on a span are spread evenly across that span. `engagedForWageFloor` is that total. An autonomous trip still emits neither interval. That is [question 103](../OPEN_QUESTIONS.md). This is research from a legal first pass, not legal advice.
 
 The busy signal is separate. It is emitted for a person and for an autonomous vehicle. The driver app sends it to its other operator sessions. There is no shared server, and this package does not deliver it. `busy` is true while this operator holds the driver. `offline` is true when this operator has taken the driver offline, so the other sessions should not list them until the driver taps online again.
 
@@ -112,7 +112,7 @@ The busy signal is separate. It is emitted for a person and for an autonomous ve
 
 The rider's fallback is `return_to_list` by default. A decline puts the rider back on the list, with the next option preselected, and that driver is not offered again on this request. `auto_next` books the next option only when that option was already on the list at the same price. A changed price waits for the rider. It is not locked in silence. There is no extra cap on how many declines can fall through. The list is the cap.
 
-A driver no-show takes the driver offline immediately. It does not use the cancel count. The rider gets the list again, with the next option preselected. That rebook does not auto-pick, even when the rider's fallback is `auto_next`. The proposed start is 2 minutes after the ride is accepted. The clock does not run during the grace window. For a chained ride it starts when the previous trip ends, not when the chain is booked. A slip past the quoted pickup is not decided here. The caller can still report a no-show. There is no no-show fee.
+A driver no-show takes the driver offline immediately. It does not use the cancel count. The rider gets the list again, with the next option preselected. That rebook does not auto-pick, even when the rider's fallback is `auto_next`. The rider can rebook if the driver has not started moving within 3 minutes, or if the predicted arrival is 10 minutes or more past the quoted pickup. The clock does not run during the grace window. For a chained ride it starts when the previous trip ends, not when the chain is booked. There is no no-show fee.
 
 A rider no-show is only after the operator's no-show wait. The default is 5 minutes, and it starts when the pickup-wait clock starts. The rider pays the pickup-drive line only, not the pet fee, and not Pickup wait. If the driver left during the wait, the rider pays nothing.
 
@@ -139,19 +139,20 @@ One driver is not booked onto two primary rides. The store's `tryAssign` is the 
 | Rider no-show wait | 5 minutes | No fee. Starts with the pickup-wait clock. A purchased extension pushes it back. |
 | Pickup grace | 2 minutes | Driver setting, 0 to 5. Shown before booking. Unpaid. |
 | Max extra pickup wait | 10 minutes | Driver setting, 0 to 20. 0 hides the rider's extra-time button. |
-| Driver no-show start | 2 minutes | After accept, with no movement toward the pickup. A proposal, not a decided rule. |
-| Driver no-show slip | off | How late an arrival is before it counts. Not decided. |
+| Driver no-show start | 3 minutes | After accept, with no movement toward the pickup. The rider can rebook. |
+| Driver no-show slip | 10 minutes | Predicted arrival this far past the quoted pickup. The rider can rebook. Null turns the check off. |
+| Standby notices | 3 | Top standby candidates notified at once. |
 | Stale location | 30 seconds | Online fixes older than this are left off. Standby is exempt. |
 | Standby window | 30 seconds | How long a standby notice is meant to last. It does not book. |
 | Cancels before offline | 2 | Driver cancels outside the window, in a row. |
-| Minimum reviews | 5 | From the pricing engine. Below this, the person is New. |
+| Minimum reviews | 5 | From the pricing engine. The operator can set 1 to 20. Below this, the person is New. |
 | Best Match wait | 1 cent per second | From the pricing engine. |
 | Best Match stars | 50 cents per star below five | From the pricing engine. |
-| Return time part | off | Until that question is decided. |
+| Return time part | on | Extra return time, at the driver's per-minute rate. |
 | Off-app cancel fee | off | No amount is shipped. |
 | Operator margin | 0 | Above 5% is refused by the pricing engine. |
 | Card fee | off | No card line until the operator enters a bill. |
-| Per-ride fixed-cost cap | 500 cents | From the pricing engine. It is not a new fee. |
+| Per-ride fixed-cost cap | none | From the pricing engine. Null means a ride can carry the whole remaining balance. |
 
 `excludeAutonomous` is a rider filter, not an operator setting. It defaults to false.
 
@@ -169,7 +170,7 @@ One driver is not booked onto two primary rides. The store's `tryAssign` is the 
 ## Open questions
 
 - [102](../OPEN_QUESTIONS.md). How old an online fix may be. The default is 30 seconds.
-- [103](../OPEN_QUESTIONS.md). Engaged time for a chained human trip overlaps the current trip. The chain's no-show clock starts when the previous trip ends.
-- [104](../OPEN_QUESTIONS.md). Resolved. Silence keeps a human ride. A silent autonomous vehicle is a free decline, and the rider returns to the list.
-- [105](../OPEN_QUESTIONS.md). Resolved. The search caps by time and by radius stay, and both default to off.
-- [106](../OPEN_QUESTIONS.md). Resolved. The rider default after a decline is return to the list. Auto-pick stays optional, with no extra cap.
+- [103](../OPEN_QUESTIONS.md). Decided. A chained overlap counts once for the wage floor. The chain's no-show clock still starts when the previous trip ends.
+- [104](../OPEN_QUESTIONS.md). Decided. Silence keeps a human ride. A silent autonomous vehicle is a free decline, and the rider returns to the list.
+- [105](../OPEN_QUESTIONS.md). Decided. The search caps by time and by radius stay, and both default to off.
+- [106](../OPEN_QUESTIONS.md). Decided. The rider default after a decline is return to the list. Auto-pick stays optional, with no extra cap.

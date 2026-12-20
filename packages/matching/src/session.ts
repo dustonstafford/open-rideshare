@@ -1066,8 +1066,10 @@ export class MatchingSession {
     })
     ride.offers = online.offers
     ride.preselectedDriverId = online.offers.find((offer) => offer.preselected)?.driverId ?? null
-    ride.standbyNoticeDriverIds = standby.offers.map((offer) => offer.driverId)
-    ride.standbyNoticeCount = standby.offers.length
+    ride.standbyNoticeDriverIds = standby.offers
+      .slice(0, this.settings.standbyNoticeLimit)
+      .map((offer) => offer.driverId)
+    ride.standbyNoticeCount = ride.standbyNoticeDriverIds.length
     events.push({
       type: 'offers_shown',
       rideId: ride.rideId,

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { operator, type OperatorConfig } from '../../operator.config'
 import { eligibilityFailures, eligibilitySummary, eligible, type DriverApplication } from './eligibility'
-import { usCaEligibility } from '../regions/us-ca'
+import {
+  trainingCompletion,
+  usCaDrivingRecord,
+  usCaDrivingRecordDue,
+  usCaEligibility,
+  usCaRegistrationCardRequired,
+} from '../regions/us-ca'
 
 const ready: DriverApplication = {
   ageYears: 21,
@@ -56,7 +62,18 @@ describe('California eligibility', () => {
     expect(summary).toContain('display only')
     expect(summary).toContain('no vehicle-age limit')
     expect(summary).not.toMatch(/years old or newer/)
+    expect(summary).toContain('8 or fewer seats')
     expect(summary).not.toMatch(/operator/i)
+  })
+
+  it('checks the driving record before the start and quarterly, with a pull notice', () => {
+    expect(usCaDrivingRecord).toEqual({ beforeStart: true, intervalMonths: 3, employerPullNotice: true })
+    expect(usCaDrivingRecordDue(new Date('2026-01-15T00:00:00.000Z')).toISOString()).toBe('2026-04-15T00:00:00.000Z')
+    expect(usCaRegistrationCardRequired).toBe(false)
+    expect(trainingCompletion(false, null)).toEqual({ completed: false, completedOn: null })
+    expect(trainingCompletion(true, '2026-12-01')).toEqual({ completed: true, completedOn: '2026-12-01' })
+    expect(() => trainingCompletion(true, null)).toThrow(/date/)
+    expect(() => trainingCompletion(false, '2026-12-01')).toThrow(/date/)
   })
 })
 

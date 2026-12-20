@@ -69,7 +69,7 @@ A shared cost is split by the usage that matches what the cost covers. It is not
 
 A cost billed per driver per month, including a driver-attributable insurance gap, belongs to that driver. It is not spread across other drivers. It is collected on that driver's fares by that driver's usage, in the unit the cost uses: per mile, per minute, or per ride when the cost is per transaction. It is not a monthly charge to the driver.
 
-A per-driver fixed cost works the same way. A driver who takes very few rides, such as one ride in a month, still carries that driver's own fixed cost. The amount applied to any one ride is capped. The cap amount is an open parameter. See [open question 53](../OPEN_QUESTIONS.md). The remainder carries forward onto that driver's later rides. Front-loaded onboarding recovery uses the same cap. The rider sees the total fare and chooses. The booking view does not add a breakdown. The receipt still labels the operator lines by cost type.
+A per-driver fixed cost works the same way. A driver who takes very few rides, such as one ride in a month, still carries that driver's own fixed cost. There is no cap on how much of that cost one ride can collect. See [question 53](../OPEN_QUESTIONS.md). The remainder carries forward onto that driver's later rides. A one-time onboarding cost is recovered over the first 5 rides, and that slice is not capped either. The rider sees the total fare and chooses. The booking view does not add a breakdown. The receipt still labels the operator lines by cost type.
 
 Prefer a usage-rated policy when one is available. That keeps the per-driver fixed cost small. A per-driver premium is still that driver's cost when the policy charges one.
 
@@ -99,23 +99,23 @@ A new driver starts from the average driver on that operator's network, for the 
 
 Each period, the engine compares what was collected in each category with the actual cost. The next period's rate changes from that comparison, and the change is capped. A true-up larger than what the cap allows in one period is spread over the following periods. The difference stays on that driver's own fares. An estimate that was high or low shifts cost between periods for that driver. It does not move money onto another driver, and it does not change a fare already charged.
 
-The recency weights, the cap, the blend schedule, and how many periods a large true-up is spread across are open. See [open question 39](../OPEN_QUESTIONS.md), [open question 41](../OPEN_QUESTIONS.md), and [open question 57](../OPEN_QUESTIONS.md).
+The recency weights, the cap, the blend schedule, and how many periods a large true-up is spread across are open. Those numbers are set from measured data later. The current starting values stay. See [open question 39](../OPEN_QUESTIONS.md), [open question 41](../OPEN_QUESTIONS.md), and [open question 57](../OPEN_QUESTIONS.md).
 
-A one-time onboarding cost, such as a background check, is recovered on that driver's own first rides. Recovery is front-loaded over those rides, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward. How many rides is [open question 40](../OPEN_QUESTIONS.md). The cost stays with that driver.
+A one-time onboarding cost, such as a background check, is recovered over that driver's first 5 rides. Recovery is front-loaded over those rides, so the balance is paid down quickly and the window where the driver owes it stays short. Any part not collected on those rides is included in the carry-forward. That is [question 40](../OPEN_QUESTIONS.md). The cost stays with that driver.
 
 A regulator pass-through is its own cost type. It is a per-trip amount on the trip the rule names, and it is its own line on the receipt. It is an operator line. It is not driver earnings. The California example preset, if the operator applies it, fills a $0.10 Access for All fee on each completed trip. The commission required that fee in [Decision 19-06-033](https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M309/K524/309524812.PDF), under [Public Utilities Code section 5440.5](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5440.5). The preset does not turn itself on.
 
 The same preset also enters two operator costs that are not per driver. A new transportation network company permit is $1,000, a renewal is $100, and the term is three years. Those figures are on the commission's [Basic Information for Transportation Network Companies](https://www.cpuc.ca.gov/-/media/cpuc-website/files/uploadedfiles/cpuc_public_website/content/licensing/transportation_network_companies/basicinformationfortncs.pdf). They are a flat periodic operator cost. The Public Utilities Commission Transportation Reimbursement Account fee is 0.1 percent of gross intrastate revenue, with a minimum of $10 a quarter or $25 a year, effective January 1, 2026. The source is the commission's [PUCTRA page](https://www.cpuc.ca.gov/puctra), citing Resolution M-4878. The percentage names that revenue as its base. This is not legal advice.
 
-A check that the California preset keeps while a driver is still authorized stays on that driver when the driver is dormant. That includes the annual criminal screen, the quarterly driving-record pull, and the Employer Pull Notice fees. Dormancy can still take the driver off an insurance roster where the policy allows. It does not stop these authorization costs. They are that driver's per-driver costs, and the per-ride cap still applies. See [Compliance modules](COMPLIANCE_MODULES.md).
+A check that the California preset keeps while a driver is still authorized stays on that driver when the driver is dormant. That includes the annual criminal screen, the quarterly driving-record pull, and the Employer Pull Notice fees. Dormancy can still take the driver off an insurance roster where the policy allows. It does not stop these authorization costs. They are that driver's per-driver costs. There is no per-ride cap. See [Compliance modules](COMPLIANCE_MODULES.md).
 
-If a period ends with part of a driver's attributed cost uncollected, that amount rolls onto that driver's later rides. The onboarding remainder is included. The cap on the carry-forward is [open question 43](../OPEN_QUESTIONS.md). While the driver is still on the network, it does not move to another driver.
+If a period ends with part of a driver's attributed cost uncollected, that amount rolls onto that driver's later rides. The onboarding remainder is included. There is no cap on how much of that balance one ride can collect. That is [question 43](../OPEN_QUESTIONS.md). While the driver is still on the network, it does not move to another driver.
 
 Leaving with an unpaid balance is discouraged. The balance stays attached to that driver's verified identity, so a new account does not clear it. See [Driver flow](DRIVER_FLOW.md). If the driver leaves with a balance anyway, that amount becomes an operator cost. A cost that cannot be attributed to a driver is the same kind of operator cost. The operator can apply it to rides through this engine as its own labeled cost line. That line is a deliberate, bounded exception to no redistribution. There is still no fee to join, no fee to be online, and no direct bill to the driver. See [open question 44](../OPEN_QUESTIONS.md).
 
 ## Dormant drivers
 
-After a stretch with no rides, a driver becomes dormant. The operator sets the stretch. No default length is given. See [open question 42](../OPEN_QUESTIONS.md) and [Driver flow](DRIVER_FLOW.md).
+A driver becomes dormant after 60 days with no rides. The operator can set a different stretch. See [question 42](../OPEN_QUESTIONS.md) and [Driver flow](DRIVER_FLOW.md).
 
 Where the operator's policy allows it, a dormant driver is taken off per-driver insurance costs, such as an insurance roster or a per-driver premium. If the policy does not allow that, the cost stays attributed to that driver. An authorization check the California preset keeps, including the annual criminal screen, the quarterly driving-record pull, and the Employer Pull Notice fees, stays on that driver while the driver is authorized. Dormant is not standby. Standby is the opt-in offline state for demand notices.
 
@@ -178,5 +178,5 @@ A minimum premium is not a seventh line on this trip. If the month's usage compo
 - [Driver flow](DRIVER_FLOW.md) — the ride-count nudge, the signup ride estimate, the wind-down notice, and dormant status
 - [Driver records](DRIVER_DATA.md) — the append-only ledger and the identity fingerprint
 - [Privacy](PRIVACY.md) — the identity key kept after account deletion
-- [Open questions](../OPEN_QUESTIONS.md) — the rate cap, the usage blend, how many first rides, the dormant stretch, and the carry-forward cap
+- [Open questions](../OPEN_QUESTIONS.md) — the rate cap and the usage blend
 - [Decisions](../DECISIONS.md)

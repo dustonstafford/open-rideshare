@@ -6,11 +6,11 @@ A driver who has turned on ride chaining can also be booked during a trip, for a
 
 ## Driver checks
 
-License, background check, and the other driver checks are built into the software. The background check is a compliance module. The selected region turns it on when that place's law requires it. `us-ca` turns it on. `none` leaves it off. While it is off, the driver is not asked for a check. License checks stay a separate switch. Whether that switch starts on or off is still open. There is no operator setting for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age, and no region can set a vehicle-age limit. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [open question 10](../OPEN_QUESTIONS.md).
+License, background check, and the other driver checks are built into the software. The background check is a compliance module. The selected region turns it on when that place's law requires it. `us-ca` turns it on. `none` leaves it off. While it is off, the driver is not asked for a check. A license check starts on in every region. The operator can turn it off. There is no operator setting for a vehicle year, a vehicle age, a make, a model, a door count, or a driver age, and no region can set a vehicle-age limit. See [Compliance modules](COMPLIANCE_MODULES.md), [Operator settings](../OPERATOR_SETTINGS.md), and [question 10](../OPEN_QUESTIONS.md).
 
 ## Animals and wheelchairs
 
-The driver cannot opt out of a service animal. There is no extra charge for one. Accepting pets defaults to no. A pet fee defaults to 0 and is a flat per-ride driver charge. A cleaning cap, when the driver has set one, is shown before a pet booking. After dropoff, photos of a pet mess taken in a short window charge that cap automatically. The rider can dispute it, and the operator reviews the dispute. A folding wheelchair defaults to yes. A wheelchair-accessible vehicle defaults to no and is a fact about that vehicle, not an operator limit. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
+The driver cannot opt out of a service animal. There is no extra charge for one. Accepting pets defaults to no. A pet fee defaults to 0 and is a flat per-ride driver charge. A cleaning cap, when the driver has set one, is shown before a pet booking. After dropoff, photos of a pet mess taken in a short window charge that cap automatically. The rider can dispute it, and the operator reviews the dispute. A folding wheelchair defaults to yes. It is not required of every car. The duty is to carry and help stow the rider's own chair. A wheelchair-accessible vehicle defaults to no and is a fact about that vehicle, not an operator limit. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
 
 ## Onboarding
 
@@ -20,7 +20,7 @@ With `none` selected, the software does not block a driver for age or for the ki
 
 An insurer may require an age or a vehicle limit on the policy. The driver and the operator handle that with the insurer. The software does not turn it into a setting.
 
-Each driver is bound to a verified identity key. The key is a keyed hash (HMAC) of the license number and the issuing state. A secret key acts as the salt. The raw license number is not the key. The license number is normalized before the hash, and the state code is part of the input. That normalization is [open question 51](../OPEN_QUESTIONS.md). Signing up again with the same identity restores the prior balance and the onboarding status. It does not restore trip history. A background check or other verification that is still valid is reused. It is not run again. Re-onboarding is rate-limited, so opening and closing accounts does not buy the same check again or drop a balance. On account deletion, the identity key, one balance-carried entry, and the onboarding-cost record are kept. The other ledger rows are erased. A wind-down notice is deleted with the profile. How an old key is kept for a later login is [open question 50](../OPEN_QUESTIONS.md). See [Privacy](PRIVACY.md). The same binding for riders is out of scope for now.
+Each driver is bound to a verified identity key. The key is a keyed hash (HMAC) of the license number and the issuing state. A secret key acts as the salt. The raw license number is not the key. The license number is normalized before the hash by uppercasing it and stripping spaces and punctuation. The state code stays a separate part of the input. That is [question 51](../OPEN_QUESTIONS.md). Signing up again with the same identity restores the prior balance and the onboarding status. It does not restore trip history. A background check or other verification that is still valid is reused. It is not run again. Re-onboarding is rate-limited, so opening and closing accounts does not buy the same check again or drop a balance. On account deletion, the identity key, one balance-carried entry, and the onboarding-cost record are kept. The other ledger rows are erased. A wind-down notice is deleted with the profile. Rotation keeps old key versions, and the license number is re-hashed with the current key on the next login. That is [question 50](../OPEN_QUESTIONS.md). See [Privacy](PRIVACY.md). The same binding for riders is out of scope for now.
 
 Leaving with an unpaid balance is discouraged. The balance follows the identity key. There is no fee to join, no fee to be online, and no direct bill to the driver. If the driver leaves with a balance anyway, that amount becomes an operator cost. The operator can apply it to rides through the cost engine as a labeled line. That is a deliberate, bounded exception to no redistribution. See [Cost engine](COST_ENGINE.md).
 
@@ -30,7 +30,7 @@ Insurance requirements are a compliance module. The selected region turns it on 
 
 The driver sets a minimum rating they will accept in a rider. The driver also has an accept-new-riders toggle, separate from that minimum. It defaults to on. A rider who is still new bypasses the star minimum. Auto-accept gives the driver that rider only when the toggle is on. A rider who is no longer new is included only when the rider meets the driver's minimum and the driver meets the rider's minimum. The driver does not browse rider ratings. See [Reviews](REVIEWS.md) and [Rider flow](RIDER_FLOW.md).
 
-No default minimum is given. The minimum is the driver's own setting. A user counts as new until they reach a number of reviews. That number is a market-tuning setting. The number and its bounds are not set. See [open question 12](../OPEN_QUESTIONS.md).
+There is no starting minimum. The minimum is the driver's own setting. A user counts as new until they reach a number of reviews. The operator sets that count from 1 to 20. The default is 5. See [question 12](../OPEN_QUESTIONS.md).
 
 ## Grace window
 
@@ -76,9 +76,9 @@ Offline standby is opt-in. The driver chooses it. On standby the driver is offli
 
 Standby shares only what the candidacy check needs. That is a coarse area, or a home or base point the driver saved, the driver's published rates, and optional hours for notices. When the driver sets those hours, notices go only inside them. The share runs only while standby is on. It is not a location trail. The rider does not see the home or the base. See [Privacy](PRIVACY.md).
 
-During the rider's standby window, the app sends a notice for that request to a standby driver who would be a top candidate if online. The default window is 30 seconds. The operator can set a different length. See [Operator settings](../OPERATOR_SETTINGS.md) and [Rider flow](RIDER_FLOW.md). Top candidate means the rank that driver would have under the rider's settings and under Best Match. The notice is one tap. Tapping it immediately puts the driver online and shows that rider's request. There is no extra screen. The driver then appears on the rider's list like any other option. The time until pickup includes the time to come online. The notice does not book the ride. When the window ends, the rider picks from whoever is available, or Best Match picks. The rider does not see who was asked, or where they are, until that driver is online and listed. The app can also send an aggregate nudge that riders are looking nearby. That nudge does not name a rider and does not show a rider's pin. How many standby drivers are notified, and in what order, is [open question 33](../OPEN_QUESTIONS.md).
+During the rider's standby window, the app sends a notice for that request to a standby driver who would be a top candidate if online. The default window is 30 seconds. The operator can set a different length. See [Operator settings](../OPERATOR_SETTINGS.md) and [Rider flow](RIDER_FLOW.md). Top candidate means the rank that driver would have under the rider's settings and under Best Match. The notice is one tap. Tapping it immediately puts the driver online and shows that rider's request. There is no extra screen. The driver then appears on the rider's list like any other option. The time until pickup includes the time to come online. The notice does not book the ride. When the window ends, the rider picks from whoever is available, or Best Match picks. The rider does not see who was asked, or where they are, until that driver is online and listed. The app can also send an aggregate nudge that riders are looking nearby. That nudge does not name a rider and does not show a rider's pin. The top 3 standby drivers are notified at once, best candidates first. That is [question 33](../OPEN_QUESTIONS.md).
 
-When the driver has been online with no requests for a while, the app suggests going offline into standby. The operator sets that length of time. No default length is given. See [open question 34](../OPEN_QUESTIONS.md). The suggestion tells the driver they will not miss out: they will be notified when someone is looking and they would be a top candidate. The same screen says a notice is not guaranteed, because the rider may match a driver who is already online. It does not promise a ride.
+When the driver has been online with no requests for 15 minutes, the app suggests going offline into standby. The operator can set a different length. See [question 34](../OPEN_QUESTIONS.md). The suggestion tells the driver they will not miss out: they will be notified when someone is looking and they would be a top candidate. The same screen says a notice is not guaranteed, because the rider may match a driver who is already online. It does not promise a ride.
 
 The screen says:
 
@@ -104,7 +104,7 @@ An operator may separately draw a pickup area. That area limits pickups only. Th
 
 After a ride is booked, the app uses the driver's GPS. It checks whether the predicted arrival time is shrinking.
 
-If the driver has not started toward the point they chose within about 2 minutes, that is a driver no-show. About 2 minutes is a proposed default. If the predicted arrival slips well past the quoted pickup time, that is a driver no-show too. The exact thresholds are open. See [open question 19](../OPEN_QUESTIONS.md).
+If the driver has not started moving within 3 minutes, the rider can rebook and the driver is put offline. The same happens if the predicted arrival is 10 minutes or more past the quoted pickup. See [question 19](../OPEN_QUESTIONS.md).
 
 The rider pays nothing. The driver is not paid. The rider gets a one-tap rebook with the next best driver. See [Rider flow](RIDER_FLOW.md) and [Cancellation](CANCELLATION.md).
 
@@ -122,7 +122,7 @@ Driver background GPS is web-only for now. Where that build cannot read a backgr
 
 ## Which point to drive to
 
-The driver sees the rider's pickup pin and the rider's live location. The driver chooses which one to drive to. GPS Arrived counts at the one the driver chose. A rider walking toward the car does not keep Arrived from counting. What to do when a rider moves far from the pin is open. See [open question 22](../OPEN_QUESTIONS.md).
+The driver gets the rider's live location and sees the pickup pin. The driver chooses which one to drive to. GPS Arrived counts at the one the driver chose. A rider walking toward the car does not keep Arrived from counting. If the rider is more than 0.25 miles from the pin, the rider is asked to confirm a new pin. See [question 22](../OPEN_QUESTIONS.md).
 
 ## Rider no-show
 
@@ -134,7 +134,7 @@ After the wait, if the driver has stayed, the driver can mark a no-show. The rid
 
 The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic.
 
-A dispute, such as GPS drift or a wrong pin, is open. See [open question 21](../OPEN_QUESTIONS.md).
+The operator decides a dispute, using the GPS trail and notes from both sides. See [question 21](../OPEN_QUESTIONS.md).
 
 ## Clock-off
 
@@ -144,7 +144,7 @@ When it is set, the driver is not offered a ride whose predicted dropoff time, p
 
 Clock-off and heading home are separate. Clock-off does not turn heading home on. A driver can use clock-off without heading home. They share only the saved home address. Both can be on at the same time. There is no combined button. They stay two separate switches.
 
-The home address is personal data. The aim is to keep it on the driver's device and do the check there, or to send only the travel-time estimate the check needs. How to do that is open. See [Privacy](PRIVACY.md) and [open question 20](../OPEN_QUESTIONS.md).
+The home address is personal data. The clock-off check runs on the driver's device. Only a travel-time estimate is sent. See [Privacy](PRIVACY.md) and [question 20](../OPEN_QUESTIONS.md).
 
 ## Heading home
 
@@ -156,19 +156,19 @@ When heading home is on, the return charge and the hold use that saved home addr
 
 Heading home does not filter rides. When clock-off is also on, clock-off still withholds a ride that would get the driver home too late. There is no daily cap.
 
-The home address stays on the device where possible. The return charge to home needs a distance the rider can be charged without learning where the driver lives. How to do that is open. See [open question 20](../OPEN_QUESTIONS.md).
+The home address stays on the device. How the return charge measures distance to home without revealing the address is still open. See [question 20](../OPEN_QUESTIONS.md).
 
 ## Dormant
 
 Dormant is a cost status. It is not standby. Standby is the opt-in offline state for demand notices. A driver on standby is not dormant because of that choice.
 
-After a stretch with no rides, the driver becomes dormant. The operator sets the stretch. No default length is given. See [open question 42](../OPEN_QUESTIONS.md).
+A driver becomes dormant after 60 days with no rides. The operator can set a different stretch. See [question 42](../OPEN_QUESTIONS.md).
 
 Where the operator's policy allows it, a dormant driver is removed from per-driver insurance costs, such as an insurance roster or a per-driver premium. If the policy does not allow removal, that cost stays with the driver. A check the California preset keeps while the driver is still authorized does not stop at dormancy. The annual criminal screen, the quarterly driving-record pull, and the Employer Pull Notice fees stay on that driver. See [Compliance modules](COMPLIANCE_MODULES.md). California transportation network company coverage applies when a driver is logged on and available, or on a ride. A registered driver who is offline is outside that requirement. Some policies still charge per rostered driver, or charge a minimum premium. That is why dormancy takes an inactive driver off the roster where the policy allows. See [Regional rules](REGIONAL_RULES.md) and [Cost engine](COST_ENGINE.md). This is not legal advice.
 
 Reactivation is quick. It may require insurance proof and the license again. It is not a penalty. There is no lockout and no minimum number of hours. In California, Proposition 22 is the reason a platform does not require hours. This is not legal advice.
 
-A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. The amount applied to any one ride is capped. The cap amount is open. The remainder carries forward onto that driver's later rides. A one-time onboarding cost is recovered on that driver's first rides, front-loaded, and that front-loading uses the same per-ride cap. Any uncovered amount rolls onto that driver's later rides. Dormancy rules are unchanged. How many rides, and the carry-forward cap, stay open. See [open question 40](../OPEN_QUESTIONS.md), [open question 43](../OPEN_QUESTIONS.md), and [open question 53](../OPEN_QUESTIONS.md).
+A per-driver fixed cost is recovered on that driver's own rides. A driver who takes very few rides has a higher total on those rides. There is no cap on how much of that cost or a carried balance one ride can collect. The remainder carries forward onto that driver's later rides. A one-time onboarding cost is recovered over that driver's first 5 rides. Any uncovered amount rolls onto that driver's later rides. Dormancy rules are unchanged. See [question 40](../OPEN_QUESTIONS.md), [question 43](../OPEN_QUESTIONS.md), and [question 53](../OPEN_QUESTIONS.md).
 
 The operator should prefer a usage-rated policy when one is available, so the per-driver fixed cost stays small.
 
@@ -246,5 +246,5 @@ A maximum pickup distance is still not specified. It waits. It is not an open qu
 - [Regional rules](REGIONAL_RULES.md) — the driver's own engaged-time totals
 - [Cost engine](COST_ENGINE.md) — per-driver fixed costs, expected usage, onboarding costs, and carry-forward
 - [Driver records](DRIVER_DATA.md) — ledger, identity fingerprint, and documents
-- [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, how many drivers are notified and in what order, the idle threshold, the dormant stretch, the carry-forward cap, when to suggest the prompt, no-show thresholds, a private clock-off check, no-show disputes, and a rider who moves far from the pin
+- [Open questions](../OPEN_QUESTIONS.md) — standby and the waiting period, and how a return charge measures distance to home
 - [Decisions](../DECISIONS.md)

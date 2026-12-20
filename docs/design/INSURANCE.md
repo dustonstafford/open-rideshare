@@ -63,7 +63,7 @@ Ways a broker may price a fleet policy lower, without a promised saving:
 - Rate the $1,000,000 coverage on Period 2 and Period 3 miles only.
 - Rate the uninsured and underinsured motorist coverage on Period 3 miles only.
 - Use telematics or the app's own trip data.
-- Show the screening the operator runs, such as a quarterly DMV pull and an annual rescreen. Those cadences are the operator's own setup. The software does not turn them on from a location.
+- Show the screening the operator runs. On the California preset the driving-record pull is before the driver starts and then quarterly, with Employer Pull Notice enrollment, and the operator cannot change that cadence. The criminal screen stays at least annual. The software does not turn a preset on from a location.
 - Fewer empty miles between accept and pickup, which are Period 2 miles.
 - A deductible or a self-insured retention.
 - A captive later, at a larger scale. Whether a risk retention group or a captive is viable for a small permit holder is [open question 62](../OPEN_QUESTIONS.md).

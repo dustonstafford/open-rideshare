@@ -69,8 +69,8 @@ interface RateForm {
   hours: string
   rides: string
   profit: string
-  selfEmployment: string
   incomeTax: string
+  annualOnlineHours: string
   grace: string
   maxExtra: string
   loading: string
@@ -108,8 +108,8 @@ function emptyForm(): RateForm {
     hours: '',
     rides: '',
     profit: '',
-    selfEmployment: '15.3',
     incomeTax: '0',
+    annualOnlineHours: '',
     grace: String(DEFAULT_FREE_PICKUP_WAIT_MINUTES),
     maxExtra: String(DEFAULT_MAX_EXTRA_PICKUP_WAIT_MINUTES),
     loading: String(DEFAULT_LOADING_MINUTES),
@@ -212,8 +212,8 @@ function buildInput(form: RateForm, bounds: RateBounds): { input: RateAssistantI
   const repositioning = parsePercentToPpm(form.repositioning)
   const waiting = parsePercentToPpm(form.waiting)
   const profit = parseCents(form.profit)
-  const selfEmployment = parsePercentToPpm(form.selfEmployment)
   const incomeTax = parsePercentToPpm(form.incomeTax)
+  const annualOnlineHours = form.annualOnlineHours.trim() === '' ? null : parseWhole(form.annualOnlineHours)
   const grace = parseWhole(form.grace)
   const maxExtra = parseWhole(form.maxExtra)
   const loading = parseWhole(form.loading)
@@ -232,8 +232,8 @@ function buildInput(form: RateForm, bounds: RateBounds): { input: RateAssistantI
     repositioning === null ||
     waiting === null ||
     profit === null ||
-    selfEmployment === null ||
     incomeTax === null ||
+    annualOnlineHours === null && form.annualOnlineHours.trim() !== '' ||
     grace === null ||
     maxExtra === null ||
     loading === null ||
@@ -274,6 +274,9 @@ function buildInput(form: RateForm, bounds: RateBounds): { input: RateAssistantI
     depreciation = { valueNowCents: now, valueLaterCents: later, milliMiles: span }
   }
 
+  if (annualOnlineHours !== null && annualOnlineHours < 1) {
+    return { error: 'Annual online hours must be at least 1.' }
+  }
   if (grace < 0 || grace > 5) return { error: 'Free pickup grace is 0 to 5 minutes.' }
   if (maxExtra < 0 || maxExtra > 20) return { error: 'Max extra wait is 0 to 20 minutes.' }
 
@@ -299,8 +302,8 @@ function buildInput(form: RateForm, bounds: RateBounds): { input: RateAssistantI
       unbilledRepositioningSharePpm: repositioning,
       unbilledWaitingSharePpm: waiting,
       depreciation,
-      selfEmploymentTaxPpm: selfEmployment,
       incomeTaxPpm: incomeTax,
+      expectedAnnualOnlineHours: annualOnlineHours,
       freePickupWaitMinutes: grace,
       loadingMinutes: loading,
       turnaroundMinutes: turnaround,
@@ -614,12 +617,12 @@ export function RateAssistant({
       <h2>Take-home profit</h2>
       <MoneyField label="Take-home profit per online hour" value={form.profit} onChange={(profit) => patch({ profit })} />
       <MoneyField
-        label="Self-employment tax percent"
-        value={form.selfEmployment}
-        onChange={(selfEmployment) => patch({ selfEmployment })}
-        help="Default 15.3%, the IRS combination of 12.4% Social Security and 2.9% Medicare for 2026. You can change it."
+        label="Online hours you expect this year"
+        value={form.annualOnlineHours}
+        onChange={(annualOnlineHours) => patch({ annualOnlineHours })}
+        help="Optional. Used for the Social Security wage base and Additional Medicare. Leave blank to assume the year stays under both."
       />
-      <MoneyField label="Income tax percent" value={form.incomeTax} onChange={(incomeTax) => patch({ incomeTax })} help="Yours to enter. The assistant does not estimate it. Default 0%." />
+      <MoneyField label="Income tax percent" value={form.incomeTax} onChange={(incomeTax) => patch({ incomeTax })} help="Yours to enter. The assistant does not estimate it. Self-employment tax uses Schedule SE. Default income tax is 0%." />
       <p className="fine">{suggestion?.taxNote ?? 'This is not tax advice.'}</p>
       <p className="fine">
         The IRS business standard mileage rate is 76 cents a mile from July 1, 2026 through December 31, 2026. It is a

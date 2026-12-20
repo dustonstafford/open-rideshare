@@ -82,7 +82,7 @@ describe('self-driving breakdown', () => {
     expect(done.ride.collection).toMatchObject({
       payee: 'driver',
       operatorFeeCents: 40,
-      payout: 'daily_batch',
+      payout: 'after_hold',
       payeeCents: (done.ride.collection?.collectedCents ?? 0) - 40,
     })
   })
@@ -177,7 +177,7 @@ describe('payout split', () => {
     expect(finished.ride.collection).toMatchObject({
       payee: 'fleet',
       operatorFeeCents: 15,
-      payout: 'daily_batch',
+      payout: 'after_hold',
     })
     expect(finished.ride.riderChargeCents).toBe(finished.ride.collection?.collectedCents)
     expect(finished.ride.collection?.payeeCents).toBe((finished.ride.collection?.collectedCents ?? 0) - 15)
@@ -188,7 +188,7 @@ describe('payout split', () => {
     box.session.markArrived(person.ride.rideId, { atChosenPoint: true })
     box.session.startTrip(person.ride.rideId)
     const humanDone = box.session.complete(person.ride.rideId)
-    expect(humanDone.ride.collection).toMatchObject({ payee: 'driver', operatorFeeCents: 40, payout: 'daily_batch' })
+    expect(humanDone.ride.collection).toMatchObject({ payee: 'driver', operatorFeeCents: 40, payout: 'after_hold' })
     expect(humanDone.ride.collection?.payeeCents).toBe((humanDone.ride.collection?.collectedCents ?? 0) - 40)
   })
 })

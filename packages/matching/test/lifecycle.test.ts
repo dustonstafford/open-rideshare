@@ -1,5 +1,7 @@
+import { engagedForWageFloor, type EngagedSpan } from '@open-rideshare/engine'
 import { describe, expect, it } from 'vitest'
 import { MatchingError } from '../src/errors.js'
+import type { MatchingSettings } from '../src/settings.js'
 import { PICKUP, T0, agreeToDriverless, autonomousDriver, directRequest, humanDriver, kinds, rider, world } from './harness.js'
 
 function open(box: ReturnType<typeof world>, request = directRequest()) {
@@ -93,8 +95,8 @@ describe('grace window', () => {
 })
 
 describe('after accept', () => {
-  function accepted() {
-    const box = world({ drivers: [humanDriver('ada'), humanDriver('bea')] })
+  function accepted(settings?: Partial<MatchingSettings>) {
+    const box = world({ drivers: [humanDriver('ada'), humanDriver('bea')], settings })
     const booked = bookFirst(box)
     box.clock.set(booked.ride.graceEndsAtMs!)
     const kept = box.session.tick(booked.ride.rideId)
@@ -120,6 +122,31 @@ describe('after accept', () => {
     expect(missed.events.some((event) => event.type === 'forced_offline' && event.reason === 'driver_no_show')).toBe(
       true,
     )
+  })
+
+  it('lets the rider rebook after 3 minutes without movement', () => {
+    const { box, kept } = accepted({ maxLocationAgeSeconds: 10_000 })
+    box.clock.advance(3 * 60 * 1000 - 1)
+    expect(box.session.tick(kept.ride.rideId).ride.phase).toBe('accepted')
+    box.clock.advance(1)
+    const missed = box.session.tick(kept.ride.rideId)
+    expect(missed.ride.phase).toBe('offers_shown')
+    expect(missed.ride.rebookOffered).toBe(true)
+  })
+
+  it('does not rebook after 3 minutes once the driver has started moving', () => {
+    const { box, kept } = accepted({ maxLocationAgeSeconds: 10_000 })
+    box.session.noteMovement(kept.ride.rideId, true)
+    box.clock.advance(3 * 60 * 1000)
+    expect(box.session.tick(kept.ride.rideId).ride.phase).toBe('accepted')
+  })
+
+  it('lets the rider rebook when the arrival is 10 minutes past the quote', () => {
+    const { box, kept } = accepted({ maxLocationAgeSeconds: 10_000 })
+    expect(box.session.noteArrivalSlip(kept.ride.rideId, 599).ride.phase).toBe('accepted')
+    const missed = box.session.noteArrivalSlip(kept.ride.rideId, 600)
+    expect(missed.ride.phase).toBe('offers_shown')
+    expect(missed.ride.rebookOffered).toBe(true)
     expect(box.store.getDriver('ada')?.availability).toBe('offline')
     expect(box.store.getDriver('ada')?.cancelsInARow).toBe(0)
     expect(missed.events.find((event) => event.type === 'incident')?.totalCents).toBe(0)
@@ -319,6 +346,54 @@ describe('chaining', () => {
     expect(box.store.getDriver('ada')?.activeRideId).toBe(opened.ride.rideId)
     expect(box.store.getRide(opened.ride.rideId)?.noShowClockStartedAtMs).toBe(box.clock.nowMs())
   })
+
+  it('counts the chained overlap once for the wage floor', () => {
+    const box = world({
+      drivers: [humanDriver('ada', { chainingEnabled: true, chainingRadiusMeters: 50_000 })],
+    })
+    const first = bookFirst(box)
+    const firstId = first.ride.rideId
+    box.session.accept(firstId)
+    box.session.markEnRoute(firstId)
+    box.session.markArrived(firstId, { atChosenPoint: true })
+    box.session.startTrip(firstId)
+    box.clock.advance(120_000)
+    const opened = open(box)
+    const chained = box.session.pick(opened.ride.rideId, 'ada')
+    const chainStart = chained.events.find((event) => event.type === 'engaged_start')
+    expect(chainStart && chainStart.type === 'engaged_start' ? chainStart.atMs : 0).toBe(T0 + 120_000)
+    box.clock.advance(180_000)
+    const finished = box.session.complete(firstId)
+    const firstStop = finished.events.find((event) => event.type === 'engaged_stop' && event.rideId === firstId)
+    expect(firstStop && firstStop.type === 'engaged_stop' ? firstStop.atMs : 0).toBe(T0 + 300_000)
+    expect(chainStart && chainStart.type === 'engaged_start' && firstStop && firstStop.type === 'engaged_stop').toBe(
+      true,
+    )
+    if (!chainStart || chainStart.type !== 'engaged_start' || !firstStop || firstStop.type !== 'engaged_stop') return
+    expect(chainStart.atMs).toBeLessThan(firstStop.atMs)
+    box.session.tick(opened.ride.rideId)
+    box.session.markEnRoute(opened.ride.rideId)
+    box.session.markArrived(opened.ride.rideId, { atChosenPoint: true })
+    box.session.startTrip(opened.ride.rideId)
+    box.clock.advance(240_000)
+    const chainDone = box.session.complete(opened.ride.rideId)
+    const chainStop = chainDone.events.find((event) => event.type === 'engaged_stop')
+    expect(chainStop && chainStop.type === 'engaged_stop' ? chainStop.atMs : 0).toBe(T0 + 540_000)
+    const spans: EngagedSpan[] = [
+      { rideId: firstId, driverId: 'ada', startMs: T0, endMs: firstStop.atMs, engagedMilliMiles: 10_000 },
+      {
+        rideId: opened.ride.rideId,
+        driverId: 'ada',
+        startMs: chainStart.atMs,
+        endMs: chainStop && chainStop.type === 'engaged_stop' ? chainStop.atMs : 0,
+        engagedMilliMiles: 8_000,
+      },
+    ]
+    const rows = engagedForWageFloor(spans)
+    expect(rows.map((row) => row.engagedSeconds)).toEqual([300, 240])
+    expect(rows.reduce((sum, row) => sum + row.engagedSeconds, 0)).toBe(540)
+    expect(rows.reduce((sum, row) => sum + row.engagedMilliMiles, 0)).toBeLessThan(18_000)
+  })
 })
 
 describe('one driver, one ride', () => {
@@ -340,6 +415,21 @@ describe('one driver, one ride', () => {
     const opened = open(box)
     expect(opened.ride.offers.map((offer) => offer.driverId)).toEqual(['bea'])
     expect(box.session.standbyNotices(opened.ride.rideId)).toEqual(['ada'])
+  })
+
+  it('notifies the three cheapest standby drivers at once', () => {
+    const box = world({
+      drivers: [
+        humanDriver('online'),
+        humanDriver('ada', { availability: 'standby', perMileMicrocents: 40 * 1_000_000 }),
+        humanDriver('bea', { availability: 'standby', perMileMicrocents: 80 * 1_000_000 }),
+        humanDriver('cam', { availability: 'standby', perMileMicrocents: 120 * 1_000_000 }),
+        humanDriver('dee', { availability: 'standby', perMileMicrocents: 200 * 1_000_000 }),
+      ],
+    })
+    const opened = open(box)
+    expect(opened.ride.offers.map((offer) => offer.driverId)).toEqual(['online'])
+    expect(box.session.standbyNotices(opened.ride.rideId)).toEqual(['ada', 'bea', 'cam'])
   })
 })
 

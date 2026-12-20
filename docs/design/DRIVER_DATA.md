@@ -58,7 +58,7 @@ Supabase Auth holds the login. The driver's Auth uid is `authUid` on the driver 
 | `windDown` | map or null | `noticeAt`, `intendedRides`, `nonRenewalAt`, and `status` of `scheduled`, `ended`, or `withdrawn`. Empty when there is no notice. Not kept after deletion |
 | `checks` | map or null | Present when the operator applied the California background preset. Each entry has `checkedAt` and `dueAt`. The entries are `criminal`, `dmvRecord`, and `epn`. `continuousMonitoring` is a boolean and defaults to false. Absent while that preset is off |
 
-The license plate, the license number, and the policy number are not fields on this record. They live on document records, so a support role that can read the driver record does not receive them. The booking API returns the total fare, the make and model, and the timeline. After booking, when the rider is meeting the car, the server can add the plate. When the California preset is on, the match response also returns the driver's first name and photo, an image of the vehicle, and the plate. The rider's client has no read on these records.
+The license plate, the license number, and the policy number are not fields on this record. They live on document records, so a support role that can read the driver record does not receive them. The booking API returns the total fare, the make and model, and the timeline. After a human match, `rider_trip_driver` returns the driver's first name and photo, the vehicle's make, model, and photo, and the plate. The fare list does not. The rider's client has no read on the driver record itself. Collecting a registration card is optional. Training is `training_completed` and `training_completed_on` on the driver profile. There is no certificate. An operator admin records that date. This is research from a legal first pass, not legal advice.
 
 `checks` stores the last date and the due date for the criminal screen, the quarterly driving-record pull, and Employer Pull Notice enrollment. Those dates exist only when the operator applied the preset. The costs of those checks continue while the driver is authorized, including while dormant. They are that driver's per-driver costs. See [Compliance modules](COMPLIANCE_MODULES.md).
 
@@ -94,7 +94,7 @@ Types:
 - `departed_writeoff`. The remaining balance when the account is closed, while the profile still exists.
 - `balance_carried_at_deletion`. The one entry kept with the fingerprint after the other ledger rows are erased. Its amount is the sum of those rows.
 
-Onboarding recovery and carry-forward stay on that driver's rides. How many first rides, and the cap, stay open. See [open question 40](../OPEN_QUESTIONS.md) and [open question 43](../OPEN_QUESTIONS.md).
+Onboarding recovery is the driver's first 5 rides. There is no cap on how much of a carried balance one ride can collect. See [question 40](../OPEN_QUESTIONS.md) and [question 43](../OPEN_QUESTIONS.md).
 
 ### Departed, then deleted
 
@@ -123,9 +123,9 @@ There is still no fee to join, no fee to be online, and no direct bill to the dr
 
 The fingerprint is a keyed hash (HMAC) of the normalized license number and the state code. The raw license number is not the key. The hash function is HMAC-SHA256. A secret key acts as the salt. The key lives in the operator's secret store, readable by the server runtime only. The key is never a field in the database, never in client code, and never in the audit log.
 
-The license number is normalized before the hash. Uppercase, stripping spaces, and stripping punctuation, plus the state code, are the open parameters. See [open question 51](../OPEN_QUESTIONS.md).
+The license number is normalized before the hash by uppercasing it and stripping spaces and punctuation. The state code stays a separate hash input. See [question 51](../OPEN_QUESTIONS.md).
 
-Key rotation keeps old key versions. On the next login or lookup the server can re-hash with the new key, or look the fingerprint up under both keys. Which of those, and how long old keys are kept, is [open question 50](../OPEN_QUESTIONS.md).
+Key rotation keeps old key versions. The license number is re-hashed with the current key on the next login. See [question 50](../OPEN_QUESTIONS.md).
 
 The same normalized license number and state produce the same fingerprint for a given key, so signup can look it up. A random salt stored beside the row would make that lookup fail, so the secret key is the only salt. The document id is the hex fingerprint. Lookup is a single read of that id, not a scan. The driver record does not keep a copy.
 

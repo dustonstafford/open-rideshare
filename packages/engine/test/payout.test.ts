@@ -9,7 +9,7 @@ describe('collectFare', () => {
       operatorFeeCents: 250,
       payeeCents: 2250,
       payee: 'driver',
-      payout: 'daily_batch',
+      payout: 'after_hold',
     })
   })
 

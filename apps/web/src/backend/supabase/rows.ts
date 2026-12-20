@@ -150,6 +150,8 @@ export function bookedDriverFromRow(row: Record<string, unknown>): BookedDriverR
     model: text(row.model),
     color: text(row.color),
     plate: text(row.plate),
+    driverPhotoPath: text(row.driver_photo_path),
+    vehiclePhotoPath: text(row.vehicle_photo_path),
   }
 }
 

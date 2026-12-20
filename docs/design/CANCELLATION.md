@@ -10,7 +10,7 @@ Inside the window, there is no money penalty and no star penalty. That includes 
 
 Outside the grace window, and on a no-show, the affected person can also leave a star rating and a reason. How that review counts is in [Reviews](REVIEWS.md).
 
-Whether a rider has a cancel grace window is open. That is [open question 11](../OPEN_QUESTIONS.md).
+Riders do not get a free cancel window. That is [question 11](../OPEN_QUESTIONS.md).
 
 ## Cancel together
 
@@ -20,7 +20,7 @@ A mutual cancel leaves no review, automatic or from a person.
 
 Before pickup, nobody pays. During the ride, the rider pays the distance and time driven so far, at the driver's rates. There is no return charge.
 
-Afterward, either person can report that the mutual cancel was pressured. That report is not a review. How that pressured-cancel report is sent is [open question 23](../OPEN_QUESTIONS.md). A safety problem in the middle of a ride uses a safety report, not a rating. The default flags the report for the operator and leaves the account active. The California preset suspends the driver when a zero-tolerance complaint is filed. See [Operator signals](OPERATOR_SIGNALS.md).
+Afterward, either person can report that the mutual cancel was pressured. That report is not a review. It is sent from the post-ride review screen. That is [question 23](../OPEN_QUESTIONS.md). A safety problem in the middle of a ride uses a safety report, not a rating. The default flags the report for the operator and leaves the account active. The California preset suspends the driver when a zero-tolerance complaint is filed. See [Operator signals](OPERATOR_SIGNALS.md).
 
 ## Driver no-show
 
@@ -42,7 +42,7 @@ The rider pays only the driver's empty drive to the pickup. The charge is the dr
 
 The rider receives an automatic 1-star review. The reason is: wasn't at pickup. It is clearly marked as automatic. That review is an operator setting and defaults to on.
 
-How a dispute is handled, for example when GPS drifts or the pin is wrong, is [open question 21](../OPEN_QUESTIONS.md). What to do when a rider moves far from the pin is [open question 22](../OPEN_QUESTIONS.md).
+The operator decides a dispute, using the GPS trail and notes from both sides. That is [question 21](../OPEN_QUESTIONS.md). The driver gets the rider's live location. If the rider is more than 0.25 miles from the pin, the rider is asked to confirm a new pin. That is [question 22](../OPEN_QUESTIONS.md).
 
 Everything else is handled by ratings and by a "you get what you pay for" mindset. See [Reviews](REVIEWS.md).
 

@@ -1,5 +1,6 @@
 import { operator } from '../../../operator.config'
 import { pointInRing, type LngLat } from '../../domain/geo'
+import { matchPhotoUrls } from '../../domain/matchPhotos'
 import { toRideOption, type RideCandidate } from '../../domain/match'
 import { buildReceipt, chargedCents, type Receipt, type ReceiptLine } from '../../domain/receipt'
 import { tripShareUrl } from '../../domain/share'
@@ -154,6 +155,7 @@ export class MockRideService implements RideService {
       vehicleKind: stored.candidate.vehicleKind,
       fleetId: stored.candidate.fleetId ?? null,
       fleetName: stored.candidate.fleetName ?? null,
+      ...matchPhotoUrls(stored.driver),
       leg: 'to-pickup',
       driver: { lng: stored.driver.lng, lat: stored.driver.lat },
       driverStart: { lng: stored.driver.lng, lat: stored.driver.lat },
