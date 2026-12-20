@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  FOLDING_WHEELCHAIR_REQUIRED,
   defaultVehicleAccess,
   setWheelchairAccessible,
   vehicleMatchesWav,
@@ -12,6 +13,7 @@ describe('wheelchair-accessible vehicle', () => {
     expect(vehicle.wheelchairAccessible).toBe(false)
     expect(vehicle.wavVerified).toBe(false)
     expect(vehicle.carriesFoldingWheelchair).toBe(true)
+    expect(FOLDING_WHEELCHAIR_REQUIRED).toBe(false)
     expect(wavClaim(vehicle)).toBe('off')
   })
 

@@ -4,7 +4,7 @@ A rider has two ways to pick a driver.
 
 **Best Match** is one tap when the price on screen is still current. It balances the fare and the wait. The result uses the same booking view as every other option.
 
-A later Best Match is planned. It is not this rule yet. It ranks the ride options by the estimated cost after the return hold settles. See [Return hold](RETURN_HOLD.md). For each option, estimate the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. Rank by the upfront total minus that expected release. The price on the list stays the total fare. That total is the maximum that can be charged. There is no surprise charge. Best Match changes the order and the selection only. The booking view stays the same. Whether a small hint such as "likely lower" fits that minimal view is open. What data the estimate uses, and whether this Best Match is the default way a rider picks, are open. See [open questions 30 and 31](../OPEN_QUESTIONS.md).
+A later Best Match is planned. It is not this rule yet. It ranks the ride options by the estimated cost after the return hold settles. See [Return hold](RETURN_HOLD.md). For each option, estimate the expected portion of the return hold that will be released. One example is the likelihood and timing of the driver getting a next ride near the drop-off, from historical or aggregate demand. Rank by the upfront total minus that expected release. The price on the list stays the total fare. That total is the maximum that can be charged. There is no surprise charge. Best Match changes the order and the selection only. The booking view stays the same. Whether a small hint such as "likely lower" fits that minimal view is open. What data the estimate uses is [question 30](../OPEN_QUESTIONS.md). Riders see the fare list first, with a one-tap Best Match button. That is [question 31](../OPEN_QUESTIONS.md).
 
 **The list** is the other way. The rider's saved preferences are already applied. The rider can change the sort and the filter. The list auto-refreshes every 30 seconds or less.
 
@@ -28,7 +28,7 @@ Before a standby driver is online, the rider does not see that driver's name, ca
 
 N is a count of nearby drivers who were asked. When an exact count would point at one driver, the count is shown as a bucket. See [Privacy](PRIVACY.md).
 
-When the window ends, the rider can start another window of the same length, or cancel. Canceling before booking has no fee. Whether the prompt should be suggested only when the online options are few or expensive is [open question 37](../OPEN_QUESTIONS.md). How many standby drivers are notified, and in what order, is [open question 33](../OPEN_QUESTIONS.md).
+When the window ends, the rider can start another window of the same length, or cancel. Canceling before booking has no fee. The offline-driver option shows only when online options are few or expensive. No numeric cutoff is set for few or for expensive. That is [question 37](../OPEN_QUESTIONS.md). The top 3 standby drivers are notified at once. That is [question 33](../OPEN_QUESTIONS.md).
 
 Tapping a driver, in Best Match or in the list, re-checks that driver's current price. If the price changed, the rider sees the new price before confirming, and the price locks on confirm. If the price did not change, the tap books the fare the rider was shown. See [Driver flow](DRIVER_FLOW.md) and [Pricing](PRICING.md).
 
@@ -46,7 +46,7 @@ An autonomous vehicle adds two labels on that same list item. The badge text is 
 
 ## Animals and wheelchairs
 
-A service animal is accepted on every ride. The rider is not charged for it. The list is not filtered. A pet is offered only to a driver who accepts pets. A pet fee the driver set is inside the total. A wheelchair-accessible request shows only vehicles marked that way. A folding wheelchair shows drivers who can carry one. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
+A service animal is accepted on every ride. The rider is not charged for it. The list is not filtered. A pet is offered only to a driver who accepts pets. A pet fee the driver set is inside the total. A wheelchair-accessible request shows only vehicles marked that way. A folding wheelchair shows drivers who can carry and help stow the rider's own chair. That flag is not required of every car. See [Accessibility and pets](ACCESSIBILITY_AND_PETS.md).
 
 ## Scheduled rides
 
@@ -72,7 +72,7 @@ The receipt shows any return-hold release as a discount the rider received. It t
 
 Which extra notices the receipt carries is an operator setting. The cent breakdown above is always on. If the operator applies the California preset, the receipt also includes the zero-tolerance notice and how to report. An optional list from NIST Handbook 44 section 5.60 stays off until the operator turns it on. Other fare-disclosure contents stay [open question 29](../OPEN_QUESTIONS.md). See [Regional rules](REGIONAL_RULES.md). This is not legal advice.
 
-When the rider is matched and that California preset is on, the match screen shows the driver's first name and photo, an image of the vehicle's make and model, and the license plate. The list before booking does not show those. See [Public Utilities Code section 5445.1](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5445.1).
+After a human match, the rider screen shows the driver's first name and photo, the vehicle's make, model, and photo, and the license plate. The list before booking does not show the photos or the plate. See [Public Utilities Code section 5445.1](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5445.1) and General Order 157-E section 11.11. This is research from a legal first pass, not legal advice.
 
 ## Pickup area
 
@@ -132,7 +132,7 @@ After a cancel outside the grace window, or a no-show, the affected person can l
 
 ## Names and contact
 
-After booking, the rider sees the driver's first name. The driver sees the rider's first name. A last name is not shown. Calls and chat stay in the app, and the numbers are masked. A direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. When the California preset is on, the match screen also shows the driver's photo, an image of the vehicle, and the plate. See [Cancellation](CANCELLATION.md) and [Regional rules](REGIONAL_RULES.md).
+After booking, the rider sees the driver's first name and photo, the vehicle's make, model, and photo, and the plate. The driver sees the rider's first name. A last name is not shown. Calls and chat stay in the app, and the numbers are masked. A direct phone number is not shown. The booking list stays the total fare, the make and model, and the timeline. It does not show the photos or the plate. See [Cancellation](CANCELLATION.md) and [Public Utilities Code section 5445.1](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=5445.1). This is research from a legal first pass, not legal advice.
 
 ## Safety report and emergency
 

@@ -270,7 +270,7 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
       async bookedDriver(tripId: string) {
         const { data, error } = await client
           .from('rider_trip_driver')
-          .select('trip_id, first_name, make, model, color, plate')
+          .select('trip_id, first_name, make, model, color, plate, driver_photo_path, vehicle_photo_path')
           .eq('trip_id', tripId)
           .maybeSingle()
         fail(error)

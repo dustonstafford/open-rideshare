@@ -48,21 +48,21 @@
       log: [],
       prompt: null,
       q: {
-        emptyPerMinute: false,
+        emptyPerMinute: true,
         separateEmptyRate: false,
-        newUserReviews: 3,
-        noShowIdleMin: 2,
-        arrivalSlipMin: 8,
-        farFromPinMi: 0.5,
+        newUserReviews: 5,
+        noShowIdleMin: 3,
+        arrivalSlipMin: 10,
+        farFromPinMi: 0.25,
         riderGrace: false,
-        showDeclineRate: false,
+        showDeclineRate: true,
         cushionPct: 20,
         tuningTripsNeeded: 50,
       },
       op: {
         region: "none",
         earningsFloor: null,
-        checks: { license: false, insurance: false, background: false, vehicle: false },
+        checks: { license: true, insurance: false, background: false, vehicle: false },
         engine: "Valhalla",
         traffic: "none",
         autoReviewDriverCancel: true,
@@ -617,7 +617,7 @@
     ride.endReason = inCar ? "rider-cancel-incar" : "rider-cancel";
     ride.pay = inCar ? ride.quote.total : 0;
     if (inRiderGrace && !inCar) {
-      log("Rider cancelled inside the placeholder grace window (open question 11). No automatic review in this mockup.");
+      log("Rider cancelled inside a grace window this mockup can turn on. The default is no rider cancel window, and there is no automatic review in this case.");
     } else {
       addAuto(ride, ride.riderId, "rider cancelled", state.op.autoReviewRiderCancel);
       openManual(ride, ride.driverId, ride.riderId);

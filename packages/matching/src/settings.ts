@@ -1,4 +1,4 @@
-import { DEFAULT_ENGINE_CONFIG } from '@open-rideshare/engine'
+import { DEFAULT_ENGINE_CONFIG, NEW_USER_REVIEW_COUNT_MAX, NEW_USER_REVIEW_COUNT_MIN } from '@open-rideshare/engine'
 import type { CardFee } from '@open-rideshare/engine'
 import { MatchingError } from './errors.js'
 
@@ -23,16 +23,18 @@ export interface MatchingSettings {
   riderNoShowWaitSeconds: number
   /**
    * If the driver has not started toward the pickup by this many seconds after
-   * the no-show clock starts, that is a driver no-show. The proposed default is
-   * about 2 minutes. The clock starts when the grace window ends. It does not
-   * run for a chained ride until the previous trip ends.
+   * the no-show clock starts, the rider can rebook. The default is 3 minutes.
+   * The clock starts when the grace window ends. It does not run for a chained
+   * ride until the previous trip ends.
    */
   driverNoShowStartSeconds: number
   /**
-   * How far past the quoted pickup, in seconds, counts as a driver no-show.
-   * Null means this package does not decide. The caller can still report one.
+   * How far past the quoted pickup, in seconds, lets the rider rebook.
+   * The default is 10 minutes. Null turns this check off.
    */
   driverNoShowSlipSeconds: number | null
+  /** Standby drivers notified for one request, best candidates first, all at once. */
+  standbyNoticeLimit: number
   /** A fix older than this is left off the online list. The default matches the list refresh. */
   maxLocationAgeSeconds: number
   /** Standby prompt length. The window does not book a ride. */
@@ -43,7 +45,7 @@ export interface MatchingSettings {
   minimumReviews: number
   bestMatchCentsPerSecondOfWait: number
   bestMatchCentsPerStarBelowFive: number
-  /** The return's time part. Off until that question is decided. */
+  /** The return's extra time is charged at the driver's per-minute rate. */
   returnChargesPerMinute: boolean
   /** Off-app cancel fee. Null means off. No amount is shipped. */
   offAppCancelFeeCents: number | null
@@ -61,8 +63,9 @@ export const DEFAULT_MATCHING_SETTINGS: MatchingSettings = {
   maxSearchRadiusMeters: null,
   maxFallbacks: null,
   riderNoShowWaitSeconds: 5 * 60,
-  driverNoShowStartSeconds: 2 * 60,
-  driverNoShowSlipSeconds: null,
+  driverNoShowStartSeconds: 3 * 60,
+  driverNoShowSlipSeconds: 10 * 60,
+  standbyNoticeLimit: 3,
   maxLocationAgeSeconds: 30,
   standbyWindowSeconds: 30,
   cancelsBeforeOffline: 2,
@@ -109,8 +112,15 @@ export function resolveSettings(partial: Partial<MatchingSettings> = {}): Matchi
   if (!Number.isSafeInteger(settings.cancelsBeforeOffline) || settings.cancelsBeforeOffline < 1) {
     throw new MatchingError('BAD_SETTINGS', 'cancelsBeforeOffline must be at least 1')
   }
-  if (!Number.isSafeInteger(settings.minimumReviews) || settings.minimumReviews < 1) {
-    throw new MatchingError('BAD_SETTINGS', 'minimumReviews must be at least 1')
+  if (
+    !Number.isSafeInteger(settings.minimumReviews) ||
+    settings.minimumReviews < NEW_USER_REVIEW_COUNT_MIN ||
+    settings.minimumReviews > NEW_USER_REVIEW_COUNT_MAX
+  ) {
+    throw new MatchingError('BAD_SETTINGS', 'minimumReviews must be from 1 to 20')
+  }
+  if (!Number.isSafeInteger(settings.standbyNoticeLimit) || settings.standbyNoticeLimit < 1) {
+    throw new MatchingError('BAD_SETTINGS', 'standbyNoticeLimit must be at least 1')
   }
   assertWhole(settings.bestMatchCentsPerSecondOfWait, 'bestMatchCentsPerSecondOfWait')
   assertWhole(settings.bestMatchCentsPerStarBelowFive, 'bestMatchCentsPerStarBelowFive')

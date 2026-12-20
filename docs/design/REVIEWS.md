@@ -10,9 +10,9 @@ The rider and the driver each set a minimum rating they will accept, such as 4 s
 
 Someone who is still new is handled by a separate filter. The rider has an accept-new-drivers toggle. The driver has an accept-new-riders toggle. Each toggle is independent of the star minimum. A user who is still new bypasses the star minimum and is allowed or excluded only by that toggle. The toggle defaults to on, so a newcomer can get a first ride and build a rating.
 
-A user counts as new until they reach a number of reviews. That number is a market-tuning setting. The number is not given, and the bounds around it are not given. See [open question 12](../OPEN_QUESTIONS.md) and [Operator settings](../OPERATOR_SETTINGS.md).
+A user counts as new until they reach a number of reviews. The operator sets that count from 1 to 20. The default is 5. That is [question 12](../OPEN_QUESTIONS.md). See [Operator settings](../OPERATOR_SETTINGS.md).
 
-No default minimum is given. That starting value is [open question 13](../OPEN_QUESTIONS.md).
+There is no starting minimum. The minimum stays unset until the person sets one. That is [question 13](../OPEN_QUESTIONS.md).
 
 A cancellation can also leave an automatic 1-star review. The review states the reason, and it is clearly marked as automatic. It is separate from a review a person wrote.
 
@@ -40,19 +40,19 @@ For a rating a person wrote, the stars count only if the other person confirms, 
 
 An automatic 1-star review always counts toward stars and toward star minimums. Decline or N/A does not take it off. It is removed only when the app's own logs back up a glitch, such as a recorded GPS outage, an app crash, or a routing error. The review rests on those recorded facts. A person who can tap Decline would otherwise decline every one.
 
-Whether a profile should show how often a person declines the reviews they get is open. See [open question 24](../OPEN_QUESTIONS.md).
+A profile shows the percentage of reviews a person declines. That is [question 24](../OPEN_QUESTIONS.md).
 
 A mutual cancel leaves no review, automatic or from a person. See [Cancellation](CANCELLATION.md).
 
-A safety problem in the middle of a ride is not one of these ratings. See [open question 23](../OPEN_QUESTIONS.md).
+A safety problem in the middle of a ride is not one of these ratings. A pressured-cancel report is sent from the post-ride review screen. See [question 23](../OPEN_QUESTIONS.md).
 
-Whether a rider has a cancel grace window is open. That is [open question 11](../OPEN_QUESTIONS.md).
+Riders do not get a free cancel window. That is [question 11](../OPEN_QUESTIONS.md).
 
 The protection against fake reviews is volume. Real completed trips produce real reviews, and a large number of them drowns out a fake.
 
 The booking list does not show the rating or the written reviews. A rider can still filter by a minimum star rating. A cancel or no-show review stays on the record, including one with no stars. An automatic review is marked as automatic. See [Rider flow](RIDER_FLOW.md). A driver who misstates the car is answered by riders who took the trip, rather than by a make-and-model check in the software.
 
-Where those reviews are stored, and who can take one down, is still open. That question is [open question 9](../OPEN_QUESTIONS.md).
+Reviews are stored on the operator's server. The operator can remove a review for a rule break, such as harassment or personal information. Every removal is logged and can be appealed. An automatic review is still removed only for a glitch the logs back up. That is [question 9](../OPEN_QUESTIONS.md).
 
 ## See also
 

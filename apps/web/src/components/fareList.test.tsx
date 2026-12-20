@@ -41,6 +41,7 @@ describe('fare row', () => {
     expect(screen.getByText('New')).toBeInTheDocument()
     expect(screen.queryByText(/4\.2/)).not.toBeInTheDocument()
     expect(screen.queryByText(/plate/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(screen.queryByText(/Standard|XL|Per-mile/)).not.toBeInTheDocument()
     expect(screen.getByText(/Crosstrek/)).toBeInTheDocument()
     expect(screen.getByText(/5 seats/)).toBeInTheDocument()

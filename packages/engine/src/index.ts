@@ -2,6 +2,8 @@ export { EngineError } from './errors.js'
 export {
   EXAMPLE_STRIPE_US_CARD_PROCESSING,
   DEFAULT_ENGINE_CONFIG,
+  NEW_USER_REVIEW_COUNT_MAX,
+  NEW_USER_REVIEW_COUNT_MIN,
   OPERATOR_MARGIN_CAP_PPM,
   PAYMENT_OPERATIONS,
   resolveConfig,
@@ -30,19 +32,29 @@ export type {
   TrackMeasurement,
   TrackPoint,
 } from './measure.js'
+export { normalizeLicenseNumber } from './identity.js'
 export {
+  ADDITIONAL_MEDICARE_THRESHOLD_MARRIED_JOINT_CENTS_2026,
+  ADDITIONAL_MEDICARE_THRESHOLD_MARRIED_SEPARATE_CENTS_2026,
+  AREA_RATE_MAX_AGE_DAYS,
   AREA_RATE_MINIMUM_SAMPLE,
+  AREA_RATE_RADIUS_MILES,
   DEFAULT_FREE_PICKUP_WAIT_MINUTES,
   DEFAULT_LOADING_MINUTES,
   DEFAULT_SELF_EMPLOYMENT_TAX_PPM,
   DEFAULT_TURNAROUND_MINUTES,
   IRS_BUSINESS_MILEAGE_CENTS_PER_MILE,
   MINIMUM_FARE_STEP_CENTS,
+  SCHEDULE_SE_2026,
+  annualProfitForTakeHome,
   checkPublishedRates,
   compareWithAreaRates,
+  countsTowardNearbyRates,
   fuelMicrocentsPerMile,
+  hourlyPreTaxFromScheduleSe,
   perRideCentsFromMonthly,
   rateAssistantTaxNote,
+  scheduleSeTax,
   standardMileageNote,
   suggestDriverRates,
   trueCostPerMile,
@@ -65,6 +77,9 @@ export type {
   RateCheck,
   RatePercentileBand,
   RateSuggestion,
+  ScheduleSeInput,
+  ScheduleSeResult,
+  ScheduleSeYear,
   TrueCostInput,
   TrueCostPart,
   TrueCostResult,
@@ -154,8 +169,8 @@ export type {
   SettleInput,
   TripUsage,
 } from './fare.js'
-export { referenceFloor, wageComparison } from './wage.js'
-export type { AreaWageEntry, WageComparison, WageRide } from './wage.js'
+export { engagedForWageFloor, referenceFloor, wageComparison } from './wage.js'
+export type { AreaWageEntry, EngagedSpan, WageComparison, WageFloorEngaged, WageRide } from './wage.js'
 export { settleCancellation } from './cancellation.js'
 export type { CancellationInput, CancellationKind, CancellationResult } from './cancellation.js'
 export { confirmStopChange, compareRoundTrip, billedStopWaitSeconds, foldRoute, priceDriverRoute, assertNoOperatorStopFee } from './stops.js'
