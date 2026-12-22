@@ -90,6 +90,8 @@ A standby driver does not appear on the rider's booking list until that driver i
 
 Saved rides show up only as grouped upcoming hotspots. A hotspot is shown when at least 5 distinct riders have a future saved ride in that group. Five reminders from one rider stay hidden. The driver does not see an individual rider, a name, or a pickup pin from a save. A save is not a request and does not count toward the high-demand adjustment. While that adjustment is on, standby drivers are notified the same way as for a live request. See [Pricing](PRICING.md).
 
+When an idle online driver has a worthwhile nearby zone, the app may show an optional card: "Higher likelihood of getting a ride near" that zone, with estimated drive time and distance. The card has Navigate and Dismiss. Navigate opens Google Maps, the same way other driver directions do. Dismiss hides that zone. Ignoring the card, dismissing it, or changing course after Navigate has no penalty and does not change how rides are offered. The suggestion is advice. It is not a required move. In California, Proposition 22 is one reason a platform does not require a driver to take that advice. This is not legal advice.
+
 ## Stops
 
 The driver sets whether they accept rides with stops. The default is no. They also set a max wait per stop. No max is shipped. A ride with a stop is offered only when the driver accepts stops. The wait on a single round-trip ride is billed at the driver's per-minute rate and cannot exceed that max. There is no operator fee on the wait. A stop change during the ride waits for the rider to confirm the new price. See [Rider flow](RIDER_FLOW.md).

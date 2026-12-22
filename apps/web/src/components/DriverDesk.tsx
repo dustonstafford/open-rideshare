@@ -8,7 +8,9 @@ import { sampleEarnings, sampleHotspots, sampleRequests } from '../driver/sample
 import type { DriverRatesRecord, EarningRecord } from '../data/records'
 import type { VehicleAccess } from '../domain/vehicle'
 import { demoMode } from '../demo/preview'
+import { demoDriverRecommendation } from '../domain/positioning'
 import { PickupWaitPanel } from './PickupWaitPanel'
+import { PositioningCard, PositioningNavigateNote } from './PositioningCard'
 import { PrimaryButton } from './PrimaryButton'
 import { RateAssistant } from './RateAssistant'
 
@@ -28,6 +30,7 @@ export function DriverDesk({
   reviewsBeforeRated,
   focusRequestId,
   acceptStops,
+  idleDemo,
   onNavigate,
   vehicle,
   vehicleLabel,
@@ -41,6 +44,8 @@ export function DriverDesk({
   reviewsBeforeRated: number
   focusRequestId?: string
   acceptStops?: boolean
+  /** Demo idle home: no sample request, so the optional positioning card can show. */
+  idleDemo?: boolean
   onNavigate: (page: 'home' | 'earnings' | 'rates' | 'hotspots') => void
   vehicle?: VehicleAccess
   vehicleLabel?: string
@@ -66,18 +71,25 @@ export function DriverDesk({
     initialView === 'navigate' || initialView === 'arrived' || initialView === 'trip' ? sampleRequests[0] ?? null : null,
   )
   const [earned, setEarned] = useState(earnings ?? sampleEarnings)
+  const [dismissedZoneIds, setDismissedZoneIds] = useState<string[]>([])
+  const [headingZoneLabel, setHeadingZoneLabel] = useState<string | null>(null)
   useEffect(() => {
     if (earnings) setEarned(earnings)
   }, [earnings])
 
   const visible = useMemo(
-    () => (online ? sampleRequests.filter((request) => requestPasses(request, filters)) : []),
-    [online, filters],
+    () => (online && !idleDemo ? sampleRequests.filter((request) => requestPasses(request, filters)) : []),
+    [online, idleDemo, filters],
   )
   const offer = (focusRequestId ? visible.find((request) => request.id === focusRequestId) : undefined) ?? visible[0] ?? null
+  const recommendation = useMemo(
+    () => (online && !offer && !accepted ? demoDriverRecommendation(dismissedZoneIds) : null),
+    [online, offer, accepted, dismissedZoneIds],
+  )
 
   function accept(request: RiderRequest) {
     setAccepted(request)
+    setHeadingZoneLabel(null)
     setView('navigate')
   }
 
@@ -103,7 +115,24 @@ export function DriverDesk({
               </span>
             </button>
           )}
-          {online && !offer && <p className="note">No request matches these filters.</p>}
+          {online && !offer && recommendation && !headingZoneLabel && (
+            <PositioningCard
+              recommendation={recommendation}
+              onNavigate={() => setHeadingZoneLabel(recommendation.targetZoneLabel)}
+              onDismiss={() => {
+                setDismissedZoneIds((current) =>
+                  current.includes(recommendation.targetZoneId) ? current : [...current, recommendation.targetZoneId],
+                )
+                setHeadingZoneLabel(null)
+              }}
+            />
+          )}
+          {online && headingZoneLabel && (
+            <PositioningNavigateNote zoneLabel={headingZoneLabel} onClear={() => setHeadingZoneLabel(null)} />
+          )}
+          {online && !offer && !recommendation && !headingZoneLabel && (
+            <p className="note">No request matches these filters.</p>
+          )}
           {!online && <p className="note">Go online to see requests that match your filters.</p>}
           <div className="link-row">
             <button type="button" onClick={() => onNavigate('hotspots')}>

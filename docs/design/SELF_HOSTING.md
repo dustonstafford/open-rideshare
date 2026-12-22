@@ -10,7 +10,7 @@ The database, auth, and storage are Supabase. The software an operator runs them
 
 A scheduled ride reminder is a database job. On Supabase that job can be pg_cron. Another Postgres can use the same kind of scheduled job. The job sends a web push and then deletes the saved trip. It does not add a fare line. See [Rider flow](RIDER_FLOW.md).
 
-The operator dashboard has no live network map. It shows aggregates. See [Operator signals](OPERATOR_SIGNALS.md).
+The operator dashboard shows aggregates on most pages. The coverage page shows current online positions and does not keep a location trail. See [Operator signals](OPERATOR_SIGNALS.md).
 
 Each operator white-labels the app, wraps it with Capacitor, and publishes their own store apps. The code stays ready for that wrap. The project does not publish one global app. Driver background GPS is web-only for now. Where that build cannot read a background position, the route estimate fills the miles and minutes.
 

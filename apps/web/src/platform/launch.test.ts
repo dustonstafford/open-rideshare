@@ -9,6 +9,7 @@ describe('deep links', () => {
     const demo = parseLaunchUrl('http://localhost:4173/?screen=dropoff&freeze=1')
     expect(demo.screen).toBe('dropoff')
     expect(parseLaunchUrl('http://localhost:4173/?screen=av-consent').screen).toBe('av-consent')
+    expect(parseLaunchUrl('http://localhost:4173/?screen=driver-positioning').screen).toBe('driver-positioning')
     expect(demo.freeze).toBe(true)
   })
 })

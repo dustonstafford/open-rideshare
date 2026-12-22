@@ -23,6 +23,15 @@ import {
 import { FleetGatewayError } from './errors.js'
 import { toMatchingSupply, type MatchingSupply } from './matching.js'
 import { pointInPolygon, assertPolygon } from './polygon.js'
+import {
+  fleetVehiclesToTracked,
+  planFleetRepositioning,
+  zoneCenterInServiceArea,
+  type FleetRepositioningNotice,
+  type PublishRepositioningInput,
+  type VehiclePositioningState,
+} from './reposition.js'
+import type { FleetPositioningPlan, PositioningRecommendation, TrackedVehicle } from '../../matching/src/positioning.js'
 import { permitExpiry, reviewDateError } from './permitExpiry.js'
 import { regionCheckpoint, type AutonomousEligibility } from './region.js'
 import { MemoryVault } from './vault.js'
@@ -175,6 +184,17 @@ export interface FleetGateway {
   listAudit(fleetId: string): readonly AuditEvent[]
   listOnlineSupply(): MatchingSupply[]
   eligibility(fleetId: string, now?: Date): AutonomousEligibility
+  /**
+   * Runs the shared anti-herding optimizer and delivers advisory repositioning
+   * recommendations to approved, active fleets. Recommendations are optional.
+   */
+  publishRepositionRecommendations(input: PublishRepositioningInput): FleetPositioningPlan
+  listRepositionRecommendations(fleetId: string): FleetRepositioningNotice
+  /** Optional fleet acknowledgement that a car is heading toward a recommended zone. */
+  acceptRepositionRecommendation(fleetId: string, vehicleId: string, zoneId: string, etaSeconds?: number | null): VehicleRecord
+  /** Optional dismissal. Ignoring or dismissing a recommendation has no penalty. */
+  dismissRepositionRecommendation(fleetId: string, vehicleId: string, zoneId: string): VehicleRecord
+  latestPositioningPlan(): FleetPositioningPlan | null
 }
 
 export class InMemoryFleetGateway implements FleetGateway {
@@ -201,6 +221,9 @@ export class InMemoryFleetGateway implements FleetGateway {
   private readonly incidents: IncidentRecord[] = []
   private readonly ratings: FleetRating[] = []
   private readonly complaints = new Map<string, ComplaintRecord>()
+  private readonly positioningState = new Map<string, VehiclePositioningState>()
+  private readonly recommendationsByFleet = new Map<string, PositioningRecommendation[]>()
+  private latestPlan: FleetPositioningPlan | null = null
 
   constructor(options: FleetGatewayOptions) {
     if (!options.regionId) throw new FleetGatewayError('BAD_CONFIG', 'regionId is required.')
@@ -386,6 +409,7 @@ export class InMemoryFleetGateway implements FleetGateway {
         this.audit(fleetId, 'system', 'offer_withdrawn', `Withdrew offer ${offer.id} because the fleet was suspended.`)
       }
     }
+    this.recommendationsByFleet.delete(fleetId)
     this.audit(fleetId, 'operator', 'fleet_suspended', why)
     this.deliver(fleetId, 'fleet.suspended', { fleetId, reason: why })
     return clone(fleet)
@@ -487,6 +511,7 @@ export class InMemoryFleetGateway implements FleetGateway {
       if (!vehicle.rates) throw new FleetGatewayError('RATES_REQUIRED', 'Publish rates before going online.', 409)
     }
     vehicle.online = online
+    if (!online) this.positioningState.delete(vehicle.id)
     this.audit(fleetId, 'fleet', online ? 'vehicle_online' : 'vehicle_offline', `${vehicle.name} is ${online ? 'online' : 'offline'}.`)
     return clone(vehicle)
   }
@@ -603,6 +628,7 @@ export class InMemoryFleetGateway implements FleetGateway {
     offer.resolvedAt = this.iso()
     const vehicle = this.requireVehicle(fleetId, offer.vehicleId)
     vehicle.busy = true
+    this.positioningState.delete(vehicle.id)
     const trip: TripRecord = {
       id: nid('trp'),
       offerId: offer.id,
@@ -1024,6 +1050,127 @@ export class InMemoryFleetGateway implements FleetGateway {
     return regionCheckpoint(this.regionId).check({ now, permits: fleet.permits })
   }
 
+  publishRepositionRecommendations(input: PublishRepositioningInput): FleetPositioningPlan {
+    const nowMs = input.nowMs ?? this.now().getTime()
+    const fleetTracked = fleetVehiclesToTracked({
+      operatorId: input.operatorId,
+      fleets: this.fleets,
+      vehicles: this.vehicles.values(),
+      trips: this.trips.values(),
+      offers: this.offers,
+      stateByVehicleId: this.positioningState,
+      nowMs,
+    })
+    const extra = (input.vehicles ?? []).filter((vehicle) => vehicle.operatorId === input.operatorId)
+    const vehicles: TrackedVehicle[] = [...extra, ...fleetTracked]
+    const plan = planFleetRepositioning({
+      vehicles,
+      zones: input.zones,
+      nowMs,
+      config: input.config,
+      canServeZone: (vehicle, zone) => {
+        if (vehicle.vehicleKind !== 'autonomous' || !vehicle.fleetId) return true
+        const record = this.vehicles.get(vehicle.vehicleId)
+        if (!record || record.fleetId !== vehicle.fleetId) return false
+        return zoneCenterInServiceArea({ lng: zone.center.lng, lat: zone.center.lat }, record)
+      },
+    })
+    this.latestPlan = plan
+    this.recommendationsByFleet.clear()
+    const byFleet = new Map<string, PositioningRecommendation[]>()
+    for (const recommendation of plan.recommendations) {
+      if (recommendation.vehicleKind !== 'autonomous' || !recommendation.fleetId) continue
+      const fleet = this.fleets.get(recommendation.fleetId)
+      if (!fleet || fleet.status !== 'approved') continue
+      const rows = byFleet.get(fleet.id) ?? []
+      rows.push(recommendation)
+      byFleet.set(fleet.id, rows)
+    }
+    for (const fleet of this.fleets.values()) {
+      if (fleet.status !== 'approved') continue
+      const recommendations = byFleet.get(fleet.id) ?? []
+      this.recommendationsByFleet.set(fleet.id, recommendations)
+      if (recommendations.length === 0) continue
+      this.audit(
+        fleet.id,
+        'system',
+        'reposition_recommendations',
+        `Sent ${recommendations.length} advisory repositioning recommendation${recommendations.length === 1 ? '' : 's'}.`,
+      )
+      this.deliver(fleet.id, 'fleet.reposition_recommendations', {
+        advisory: true,
+        generatedAtMs: plan.generatedAtMs,
+        recommendations,
+      } satisfies FleetRepositioningNotice)
+    }
+    return clone(plan)
+  }
+
+  listRepositionRecommendations(fleetId: string): FleetRepositioningNotice {
+    const fleet = this.requireFleet(fleetId)
+    if (fleet.status !== 'approved') {
+      throw new FleetGatewayError('FLEET_NOT_APPROVED', 'The operator has not approved this fleet.', 403)
+    }
+    return {
+      advisory: true,
+      generatedAtMs: this.latestPlan?.generatedAtMs ?? this.now().getTime(),
+      recommendations: (this.recommendationsByFleet.get(fleetId) ?? []).map(clone),
+    }
+  }
+
+  acceptRepositionRecommendation(
+    fleetId: string,
+    vehicleId: string,
+    zoneId: string,
+    etaSeconds: number | null = null,
+  ): VehicleRecord {
+    const fleet = this.requireFleet(fleetId)
+    if (fleet.status !== 'approved') {
+      throw new FleetGatewayError('FLEET_NOT_APPROVED', 'The operator has not approved this fleet.', 403)
+    }
+    const vehicle = this.requireVehicle(fleetId, vehicleId)
+    if (!vehicle.online || vehicle.busy) {
+      throw new FleetGatewayError('VEHICLE_UNAVAILABLE', 'This vehicle is not available to reposition.', 409)
+    }
+    const zone = requireText(zoneId, 'Zone', 80)
+    const current = this.positioningState.get(vehicle.id)
+    this.positioningState.set(vehicle.id, {
+      repositioningZoneId: zone,
+      repositioningEtaSeconds: etaSeconds,
+      dismissedZoneIds: current?.dismissedZoneIds ?? [],
+    })
+    this.audit(fleetId, 'fleet', 'reposition_accepted', `${vehicle.name} is optionally heading toward ${zone}.`)
+    return clone(vehicle)
+  }
+
+  dismissRepositionRecommendation(fleetId: string, vehicleId: string, zoneId: string): VehicleRecord {
+    const fleet = this.requireFleet(fleetId)
+    if (fleet.status !== 'approved') {
+      throw new FleetGatewayError('FLEET_NOT_APPROVED', 'The operator has not approved this fleet.', 403)
+    }
+    const vehicle = this.requireVehicle(fleetId, vehicleId)
+    const zone = requireText(zoneId, 'Zone', 80)
+    const current = this.positioningState.get(vehicle.id)
+    const dismissed = current?.dismissedZoneIds ?? []
+    this.positioningState.set(vehicle.id, {
+      repositioningZoneId: current?.repositioningZoneId === zone ? null : (current?.repositioningZoneId ?? null),
+      repositioningEtaSeconds: current?.repositioningZoneId === zone ? null : (current?.repositioningEtaSeconds ?? null),
+      dismissedZoneIds: dismissed.includes(zone) ? [...dismissed] : [...dismissed, zone],
+    })
+    this.recommendationsByFleet.set(
+      fleetId,
+      (this.recommendationsByFleet.get(fleetId) ?? []).filter(
+        (row) => !(row.vehicleId === vehicleId && row.targetZoneId === zone),
+      ),
+    )
+    this.audit(fleetId, 'fleet', 'reposition_dismissed', `${vehicle.name} dismissed an advisory recommendation for ${zone}.`)
+    return clone(vehicle)
+  }
+
+  latestPositioningPlan(): FleetPositioningPlan | null {
+    return this.latestPlan ? clone(this.latestPlan) : null
+  }
+
   tripEventsFor(fleetId: string, tripId: string): TripEvent[] {
     this.requireTrip(fleetId, tripId)
     return this.tripEvents.filter((event) => event.tripId === tripId).map(clone)
@@ -1053,6 +1200,9 @@ export class InMemoryFleetGateway implements FleetGateway {
       ratings: this.ratings.map(clone),
       complaints: [...this.complaints.values()].map(clone),
       audit: this.auditLog.map(clone),
+      repositionRecommendations: [...this.recommendationsByFleet.entries()].flatMap(([fleetId, rows]) =>
+        rows.map((row) => ({ ...clone(row), fleetId })),
+      ),
     }
   }
 
@@ -1238,6 +1388,7 @@ export interface GatewayInspect {
   ratings: FleetRating[]
   complaints: ComplaintRecord[]
   audit: AuditEvent[]
+  repositionRecommendations: (PositioningRecommendation & { fleetId: string })[]
 }
 
 const RIDER_WEBHOOKS: Record<RiderCommand, string> = {

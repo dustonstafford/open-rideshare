@@ -613,6 +613,21 @@ img { max-width: 100%; }
   min-height: 44px;
   padding: 8px 12px;
 }
+.positioning-card {
+  margin-top: 12px;
+  padding: 14px 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--sheet);
+}
+.positioning-card h2 {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.positioning-card .text-button { width: 100%; }
 .offer-peek {
   width: 100%;
   text-align: left;

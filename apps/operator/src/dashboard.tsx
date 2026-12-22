@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { operatorFeeCents } from '../../../packages/engine/src/operatorFee'
 import { auditRecord, canPerform, type OperatorRole, type PrivilegedAction } from './access'
+import { CoverageView } from './coverage'
 import { FleetDesk } from './fleets'
 import { signals } from './sample'
 
-type Page = 'signals' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'disputes' | 'fleets'
+type Page = 'signals' | 'coverage' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'disputes' | 'fleets'
 
-const pageIds: Page[] = ['signals', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'disputes', 'fleets']
+const pageIds: Page[] = ['signals', 'coverage', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'disputes', 'fleets']
 
 export function dashboardPage(value: string | null): Page {
   return pageIds.includes(value as Page) ? (value as Page) : 'signals'
@@ -14,6 +15,7 @@ export function dashboardPage(value: string | null): Page {
 
 const pages: { id: Page; label: string }[] = [
   { id: 'signals', label: 'Signals' },
+  { id: 'coverage', label: 'Coverage' },
   { id: 'rates', label: 'Rates' },
   { id: 'fees', label: 'Fees' },
   { id: 'supply', label: 'Supply' },
@@ -55,7 +57,9 @@ export function Dashboard({
     <div className="desk" data-ready="true">
       <aside>
         <p className="mark">Operator</p>
-        <p className="aside-note">{admin ? 'Admin' : 'Support'} · Aggregates only. No live map.</p>
+        <p className="aside-note">
+          {admin ? 'Admin' : 'Support'} · Aggregates, plus current coverage. No location trail.
+        </p>
         <nav aria-label="Dashboard">
           {pages.map((item) => (
             <button key={item.id} type="button" className={page === item.id ? 'is-on' : ''} onClick={() => setPage(item.id)}>
@@ -67,6 +71,7 @@ export function Dashboard({
       <main>
         {notice && <p className="notice">{notice}</p>}
         {page === 'signals' && <Signals />}
+        {page === 'coverage' && <CoverageView />}
         {page === 'rates' && <Rates admin={admin} onSave={() => save('rates.update')} />}
         {page === 'fees' && <Fees admin={admin} onSave={() => save('fees.update')} />}
         {page === 'supply' && <Supply />}

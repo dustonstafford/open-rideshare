@@ -5,11 +5,13 @@ on:
     paths:
       - "packages/fleet-gateway/**"
       - "packages/engine/**"
+      - "packages/matching/**"
       - ".github/workflows/fleet-gateway.yml"
   pull_request:
     paths:
       - "packages/fleet-gateway/**"
       - "packages/engine/**"
+      - "packages/matching/**"
       - ".github/workflows/fleet-gateway.yml"
 
 jobs:

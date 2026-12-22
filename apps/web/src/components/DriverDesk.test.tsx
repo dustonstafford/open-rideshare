@@ -34,6 +34,31 @@ describe('driver offer', () => {
     expect(online).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('shows an optional positioning card when the idle driver has a worthwhile zone', () => {
+    render(
+      <DriverDesk
+        initialView="home"
+        page="home"
+        initialOnline
+        idleDemo
+        reviewsBeforeRated={5}
+        onNavigate={() => undefined}
+      />,
+    )
+    const card = screen.getByTestId('driver-positioning-card')
+    expect(card).toHaveTextContent(/Higher likelihood of getting a ride near /)
+    expect(screen.getByRole('link', { name: 'Navigate' }).getAttribute('href')).toContain('google.com/maps/dir')
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument()
+    expect(screen.getByText(/no penalty/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Navigate' }))
+    expect(screen.getByTestId('driver-positioning-heading')).toHaveTextContent(/optional/i)
+    fireEvent.click(screen.getByRole('button', { name: 'Not heading there' }))
+    const firstZone = card.textContent ?? ''
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    const next = screen.queryByTestId('driver-positioning-card')
+    if (next) expect(next.textContent).not.toBe(firstZone)
+  })
+
   it('keeps a ramp or lift off until claimed, then shows pending verification', () => {
     render(
       <DriverDesk initialView="rates" page="rates" initialOnline reviewsBeforeRated={5} onNavigate={() => undefined} />,

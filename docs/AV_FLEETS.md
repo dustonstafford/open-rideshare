@@ -58,6 +58,8 @@ Fleet calls, all with the API key:
 - Push trip status, a vehicle fault, or a remote-assist event
 - Report a cleaning or damage claim
 - Reply on a support thread
+- List advisory repositioning recommendations
+- Optionally mark a car as heading toward a recommended zone, or dismiss that advice
 
 Webhooks the operator sends:
 
@@ -70,6 +72,9 @@ Webhooks the operator sends:
 - `assistance.requested`
 - `emergency.alert`
 - `complaint.opened`
+- `fleet.reposition_recommendations`
+
+The operator may send advisory repositioning recommendations to an approved, active fleet. The webhook is signed the same way as an offer. The fleet can read the current list at `GET /v1/reposition-recommendations`. Marking a car as heading toward a zone, or dismissing the advice, is optional and has no penalty. A pending or suspended fleet does not receive the webhook and cannot read the list. A car is recommended only for a zone whose center sits inside that car's service-area polygon. Human drivers on the same operator are included in the shared anti-herding plan, so a fleet is not sent into a zone that already has enough incoming supply.
 
 The reference HTTP handler is `FleetHttpServer`. The simulator runs it on localhost. A deployment puts that same handler behind its own server. Operator approval is a method on `FleetGateway`, not a route on the fleet key. Operator sign-in belongs to the operator app.
 

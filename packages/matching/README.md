@@ -1,6 +1,6 @@
 # @open-rideshare/matching
 
-Ride matching for Open Rideshare. It builds the rider's list, books a driver, and walks the trip from that booking to the end. It does not render UI, open a socket, or read the clock.
+Ride matching for Open Rideshare. It builds the rider's list, books a driver, and walks the trip from that booking to the end. It also tracks online cars and runs the advisory anti-herding positioning optimizer in `src/positioning.ts`. It does not render UI, open a socket, or read the clock.
 
 The design note is [Matching](../../docs/design/MATCHING.md). Prices come from [`@open-rideshare/engine`](../engine/README.md).
 

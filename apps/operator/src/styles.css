@@ -109,7 +109,45 @@ main button, .btn-primary, .btn-google {
 .warn { color: #9b2c2c; }
 .callout { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: #fff6e8; color: #7a4b00; }
 .overdue { color: #9b2c2c; font-weight: 700; }
+.coverage-map {
+  position: relative;
+  height: 280px;
+  margin: 0 0 20px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 30% 30%, #dbe7ff 0, transparent 42%),
+    radial-gradient(circle at 70% 55%, #e7f4ea 0, transparent 40%),
+    #eef1f5;
+  overflow: hidden;
+}
+.coverage-zone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.coverage-zone.is-undersupplied { color: #9b2c2c; }
+.coverage-zone.is-oversupplied { color: #1f5fe0; }
+.coverage-car {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(20, 24, 31, 0.2);
+}
+.coverage-car.is-human { background: #1f5fe0; }
+.coverage-car.is-autonomous { background: #0f7b4c; }
+.coverage-car.is-on_trip, .coverage-car.is-en_route_to_pickup { background: #c47b12; }
+.coverage-car.is-repositioning { background: #6b4ce0; }
+h2 { margin: 24px 0 10px; font-size: 20px; }
 @media (max-width: 800px) {
+  .coverage-map { height: 220px; }
   .desk { grid-template-columns: minmax(0, 1fr); }
   .grid { grid-template-columns: minmax(0, 1fr); }
   main { padding: 24px 16px 40px; }
