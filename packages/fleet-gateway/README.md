@@ -1,6 +1,6 @@
 # @open-rideshare/fleet-gateway
 
-A fleet of autonomous vehicles joins an operator's network through this package. It registers cars, posts availability and location, publishes the same per-mile and per-minute rates a human driver publishes, and accepts or declines a ride offer. It does not render UI, talk to Supabase, or move money.
+A fleet of autonomous vehicles joins an operator's network through this package. It registers cars, posts availability and location, publishes the same per-mile and per-minute rates a human driver publishes, and accepts or declines a ride offer. An approved fleet can also receive advisory repositioning recommendations as the HMAC-signed `fleet.reposition_recommendations` webhook and through `GET /v1/reposition-recommendations`. Following, ignoring, or dismissing that advice has no penalty. It does not render UI, talk to Supabase, or move money.
 
 The plain-language note is [Autonomous fleets](../../docs/AV_FLEETS.md). The HTTP contract is [openapi/fleet-gateway.openapi.yaml](openapi/fleet-gateway.openapi.yaml).
 

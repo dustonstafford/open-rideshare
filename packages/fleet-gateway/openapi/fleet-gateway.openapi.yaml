@@ -31,6 +31,7 @@ tags:
   - name: offers
   - name: trips
   - name: support
+  - name: positioning
 paths:
   /v1/vehicles:
     get:
@@ -237,6 +238,98 @@ paths:
                 properties:
                   fleet:
                     $ref: '#/components/schemas/Fleet'
+  /v1/reposition-recommendations:
+    get:
+      tags: [positioning]
+      operationId: listRepositionRecommendations
+      summary: List advisory repositioning recommendations
+      description: |
+        Optional positioning advice for this fleet's idle cars. Following,
+        ignoring, or dismissing a recommendation has no penalty and does not
+        change offer ranking. Only an approved fleet can read this list.
+      responses:
+        '200':
+          description: Current advisory recommendations for this fleet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositioningNotice'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/vehicles/{vehicleId}/reposition:
+    post:
+      tags: [positioning]
+      operationId: acceptRepositionRecommendation
+      summary: Optionally mark a car as heading toward a recommended zone
+      description: |
+        Counts the car as incoming supply for anti-herding. The fleet may
+        change course later with no penalty.
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [zoneId]
+              properties:
+                zoneId:
+                  type: string
+                etaSeconds:
+                  type: integer
+                  minimum: 0
+                  nullable: true
+      responses:
+        '200':
+          description: Vehicle marked as optionally repositioning
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicle]
+                properties:
+                  vehicle:
+                    $ref: '#/components/schemas/Vehicle'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/vehicles/{vehicleId}/reposition/dismiss:
+    post:
+      tags: [positioning]
+      operationId: dismissRepositionRecommendation
+      summary: Dismiss an advisory repositioning recommendation
+      description: Dismissal is optional and has no penalty.
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [zoneId]
+              properties:
+                zoneId:
+                  type: string
+      responses:
+        '200':
+          description: Recommendation dismissed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vehicle]
+                properties:
+                  vehicle:
+                    $ref: '#/components/schemas/Vehicle'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /v1/offers:
     get:
       tags: [offers]
@@ -810,9 +903,50 @@ components:
           type: string
         type:
           type: string
-          enum: [offer.created, offer.expired, support.message, fleet.suspended, vehicle.unlock, vehicle.honk, assistance.requested, emergency.alert, complaint.opened]
+          enum: [offer.created, offer.expired, support.message, fleet.suspended, vehicle.unlock, vehicle.honk, assistance.requested, emergency.alert, complaint.opened, fleet.reposition_recommendations]
         createdAt:
           type: string
           format: date-time
         data:
-          description: The offer, the support message, or the suspension reason.
+          description: The offer, the support message, the suspension reason, or advisory repositioning recommendations.
+    RepositioningNotice:
+      type: object
+      required: [advisory, generatedAtMs, recommendations]
+      properties:
+        advisory:
+          const: true
+        generatedAtMs:
+          type: integer
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositionRecommendation'
+    RepositionRecommendation:
+      type: object
+      required: [vehicleId, targetZoneId, targetZoneLabel, targetLocation, travelSeconds, advisoryMessage, advisory]
+      properties:
+        vehicleId:
+          type: string
+        fleetId:
+          type: string
+          nullable: true
+        targetZoneId:
+          type: string
+        targetZoneLabel:
+          type: string
+        targetLocation:
+          type: object
+          required: [lat, lng]
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+        distanceMeters:
+          type: integer
+        travelSeconds:
+          type: integer
+        advisoryMessage:
+          type: string
+        advisory:
+          const: true

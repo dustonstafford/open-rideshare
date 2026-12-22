@@ -17,6 +17,8 @@ export { NONE_RIDER_LABEL, permitExpiry, regionCheckpoint } from './region.js'
 export type { AutonomousEligibility, AutonomousEligibilityInput, RegionAutonomousCheckpoint } from './region.js'
 export { toMatchingSupply } from './matching.js'
 export type { MatchingProviderHook, MatchingSupply } from './matching.js'
+export { fleetVehiclesToTracked, planFleetRepositioning, trackedStatusForFleetVehicle } from './reposition.js'
+export type { FleetRepositioningNotice, PublishRepositioningInput, VehiclePositioningState } from './reposition.js'
 export { AUTONOMOUS_BADGE, applyAutonomousFilter, applyVehiclePreference, autonomousBadge, fareListFleetName } from './rider.js'
 export type { RiderAutonomousFilter, VehiclePreference } from './rider.js'
 export {
@@ -39,7 +41,15 @@ export {
   DEFAULT_ACCEPT_TIMEOUT_SECONDS,
   InMemoryFleetGateway,
 } from './memory.js'
-export type { CreateFleetResult, CreateOfferInput, FleetGateway, FleetGatewayOptions, GatewayInspect, RegisterVehicleInput } from './memory.js'
+export type {
+  CreateFleetResult,
+  CreateOfferInput,
+  FleetGateway,
+  FleetGatewayOptions,
+  GatewayInspect,
+  RegisterVehicleInput,
+} from './memory.js'
+export type { DemandZoneInput, FleetPositioningPlan, PositioningRecommendation } from '../../matching/src/positioning.js'
 export { FleetHttpServer, listen } from './http.js'
 export type { HttpRequest, HttpResponse } from './http.js'
 export { DOWNTOWN, ExampleRobotaxiFleet, INNER, SAMPLE_TRIP, runFleetSimulation } from './simulator.js'

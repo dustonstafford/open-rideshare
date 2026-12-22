@@ -24,7 +24,7 @@ If the operator applied the California preset, a zero-tolerance complaint is the
 
 During a trip, the rider has an emergency button. It calls 911. It also shares the live trip with a contact the rider chose: the live location, the pickup and drop-off, and the driver and vehicle already on that trip. The share lasts while the emergency is open. If the rider has not chosen a contact, the button still calls 911. See [Rider flow](RIDER_FLOW.md) and [Privacy](PRIVACY.md).
 
-The dashboard follows [Privacy](PRIVACY.md). It shows aggregates. It has no live network map. It does not show an individual location trail. It does not show one rider's path or one driver's path. An area on the dashboard is a bucket of many trips, not a street-by-street history. How those areas are drawn is open.
+The dashboard follows [Privacy](PRIVACY.md). Most pages show aggregates. The coverage page shows the current position of each online car, human and self-driving, with that car's status, the live demand zones, the supply-demand balance, and any active positioning recommendations. It keeps the latest point only. It does not keep a location trail. It does not show one rider's path or one driver's path. An area on the other dashboard pages is a bucket of many trips, not a street-by-street history. How those areas are drawn is open.
 
 A driver hears that riders are looking through offline standby. See [Driver flow](DRIVER_FLOW.md). A reliability badge a rider can see, and drivers having a say in operator settings, are not part of this design. They are parked. See [open questions](../OPEN_QUESTIONS.md).
 

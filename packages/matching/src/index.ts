@@ -14,6 +14,40 @@ export { fleetCarKey, memoryCarLock } from './cars.js'
 export { offersBySoonestPickup, shortestPickup } from './replacement.js'
 export type { CarAssignmentLock, CarHold } from './cars.js'
 export { MatchingSession, savedRideReminder, type FaultResult, type MatchingDeps, type OpenRequestInput, type StopChange } from './session.js'
+export {
+  DEFAULT_POSITIONING_CONFIG,
+  acceptRecommendation,
+  clearRepositioning,
+  defaultTravelEstimate,
+  dismissRecommendation,
+  haversineMeters,
+  metersToMilliMiles,
+  optimizeFleetPositioning,
+} from './positioning.js'
+export type {
+  Coordinate,
+  DemandZoneInput,
+  FleetPositioningPlan,
+  FleetTrackingSummary,
+  OptimizePositioningInput,
+  PositioningConfig,
+  PositioningRecommendation,
+  TrackedVehicle,
+  TrackedVehicleKind,
+  TrackedVehicleSnapshot,
+  TrackedVehicleStatus,
+  TravelEstimate,
+  ZoneBalance,
+  ZoneCoverage,
+} from './positioning.js'
+export {
+  demandZonesFromAreaCells,
+  driversToTrackedVehicles,
+  optimizeMatchingFleet,
+  routingTravelEstimator,
+  trackedStatusForDriver,
+} from './fleet-tracking.js'
+export type { DemandZoneGeometry, DriverPositioningState } from './fleet-tracking.js'
 export { runSimulation, type SimulationReport } from './simulate.js'
 export type {
   BusySignal,

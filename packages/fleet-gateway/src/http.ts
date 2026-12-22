@@ -106,6 +106,38 @@ export class FleetHttpServer {
       if (typeof url !== 'string') throw new FleetGatewayError('BAD_WEBHOOK', 'Webhook url is required.')
       return json(200, { fleet: this.gateway.setWebhook(fleetId, url) })
     }
+    if (method === 'GET' && parts[1] === 'reposition-recommendations' && parts.length === 2) {
+      return json(200, this.gateway.listRepositionRecommendations(fleetId))
+    }
+    if (parts[1] === 'vehicles' && parts[2] && parts[3] === 'reposition' && parts.length === 4 && method === 'POST') {
+      const record = objectBody(body)
+      const zoneId = record.zoneId
+      if (typeof zoneId !== 'string') throw new FleetGatewayError('BAD_INPUT', 'zoneId is required.')
+      const eta = record.etaSeconds
+      if (eta !== undefined && eta !== null && (typeof eta !== 'number' || !Number.isSafeInteger(eta) || eta < 0)) {
+        throw new FleetGatewayError('BAD_INPUT', 'etaSeconds must be a non-negative integer.')
+      }
+      return json(200, {
+        vehicle: this.gateway.acceptRepositionRecommendation(
+          fleetId,
+          parts[2],
+          zoneId,
+          eta === undefined ? null : (eta as number | null),
+        ),
+      })
+    }
+    if (
+      parts[1] === 'vehicles' &&
+      parts[2] &&
+      parts[3] === 'reposition' &&
+      parts[4] === 'dismiss' &&
+      parts.length === 5 &&
+      method === 'POST'
+    ) {
+      const zoneId = objectBody(body).zoneId
+      if (typeof zoneId !== 'string') throw new FleetGatewayError('BAD_INPUT', 'zoneId is required.')
+      return json(200, { vehicle: this.gateway.dismissRepositionRecommendation(fleetId, parts[2], zoneId) })
+    }
     if (method === 'GET' && parts[1] === 'offers' && parts.length === 2) {
       return json(200, { offers: this.gateway.listOffers(fleetId, 'open') })
     }

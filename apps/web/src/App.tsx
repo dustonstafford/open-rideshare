@@ -519,6 +519,7 @@ export function App() {
             initialOnline={launch.screen !== 'driver-offline'}
             focusRequestId={launch.screen === 'driver-new' ? 'jamie' : launch.screen === 'driver-stop' ? 'sam' : undefined}
             acceptStops={launch.screen === 'driver-stop'}
+            idleDemo={launch.screen === 'driver-positioning'}
             reviewsBeforeRated={operator.service.reviewsBeforeRated}
             onNavigate={openDrive}
             vehicle={liveVehicle ?? undefined}

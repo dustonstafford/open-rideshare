@@ -1,6 +1,6 @@
 # Operator app
 
-The rider and driver shell in `apps/web` is a white-label kit. One operator builds and publishes their own app from this code. The operator dashboard in `apps/operator` is a separate desktop app and is not part of this shell.
+The rider and driver shell in `apps/web` is a white-label kit. One operator builds and publishes their own app from this code. The operator dashboard in `apps/operator` is a separate desktop app and is not part of this shell. The Coverage page shows current positions of online human and self-driving cars, demand zones, supply-demand balance, and optional positioning advice. It does not keep a location trail.
 
 ## Rebrand
 

@@ -167,6 +167,16 @@ One driver is not booked onto two primary rides. The store's `tryAssign` is the 
 - `pickupAllowed`. Optional. A pickup outside it is refused. Drop-offs are not checked.
 - Operator cost lines and the demand premium live on the driver record. Matching does not invent them.
 
+## Fleet tracking and positioning
+
+Matching also tracks every online car for the operator: human drivers and self-driving cars. Status is `idle`, `en_route_to_pickup`, `on_trip`, or `repositioning`. The tracker keeps the latest location. A car on a trip or heading to pickup also carries the dropoff and an ETA, so a car that will finish soon can count as incoming supply.
+
+`optimizeFleetPositioning` in `packages/matching/src/positioning.ts` compares those cars with live and recent demand zones. A zone with fewer distinct riders than the hotspot minimum stays hidden. The default minimum is 5. Saved rides can add a lighter demand signal. They still do not count as live requests.
+
+Idle cars are assigned with a global anti-herding match. The match looks at the supply-demand gap, empty-drive distance and time, and cars that already tapped Navigate or otherwise started toward a zone. A move is recommended only when the expected demand gain outweighs that empty drive, and only inside a maximum distance and time. The result is deterministic for the same inputs.
+
+Every recommendation is advisory. A human driver or a fleet can ignore it or dismiss it with no penalty. `MatchingSession.fleetPositioning` runs the same optimizer over the session's online drivers. Booking a ride clears an optional repositioning mark.
+
 ## Open questions
 
 - [102](../OPEN_QUESTIONS.md). How old an online fix may be. The default is 30 seconds.

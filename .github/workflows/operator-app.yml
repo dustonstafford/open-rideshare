@@ -5,6 +5,7 @@ on:
     paths:
       - "apps/operator/**"
       - "apps/web/operator.config.ts"
+      - "packages/matching/**"
       - "supabase/migrations/**"
       - "scripts/deploy-static.ts"
       - ".github/workflows/operator-app.yml"
@@ -12,6 +13,7 @@ on:
     paths:
       - "apps/operator/**"
       - "apps/web/operator.config.ts"
+      - "packages/matching/**"
       - "supabase/migrations/**"
       - "scripts/deploy-static.ts"
       - ".github/workflows/operator-app.yml"

@@ -108,6 +108,7 @@ export default defineConfig({
         }
       : undefined,
   ],
+  server: { fs: { allow: ['../..'] } },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',

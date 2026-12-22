@@ -16,6 +16,8 @@ import { selectCandidates } from './candidates.js'
 import { offersBySoonestPickup } from './replacement.js'
 import { MatchingError } from './errors.js'
 import { fleetCarKey, type CarAssignmentLock } from './cars.js'
+import { optimizeMatchingFleet, type DriverPositioningState } from './fleet-tracking.js'
+import type { DemandZoneInput, FleetPositioningPlan, PositioningConfig, TrackedVehicle } from './positioning.js'
 import { normalizeRequest } from './request.js'
 import { resolveSettings, type MatchingSettings } from './settings.js'
 import type {
@@ -119,6 +121,8 @@ export class MatchingSession {
   private readonly pickupAllowed: ((pickup: LatLng) => boolean) | null
   /** Rider id to the time they agreed to a driverless ride. One agreement covers later trips. */
   private readonly driverlessConsentAtMs = new Map<string, number>()
+  /** Optional driver positioning state (repositioning target and dismissed zones). Never penalized. */
+  private readonly positioningState = new Map<string, DriverPositioningState>()
 
   constructor(deps: MatchingDeps) {
     this.clock = deps.clock
@@ -183,6 +187,73 @@ export class MatchingSession {
       throw new MatchingError('BAD_CONSENT', 'consent time is not valid')
     }
     this.driverlessConsentAtMs.set(riderId, atMs)
+  }
+
+  /**
+   * Marks an online driver as optionally heading toward a recommended zone so anti-herding
+   * counts them as incoming supply. Zero penalty if they later change course or cancel.
+   */
+  markDriverRepositioning(driverId: string, zoneId: string, etaSeconds: number | null = null): void {
+    if (!driverId.trim() || !zoneId.trim()) {
+      throw new MatchingError('BAD_REQUEST', 'driver and zone are required')
+    }
+    const existing = this.positioningState.get(driverId)
+    this.positioningState.set(driverId, {
+      repositioningZoneId: zoneId,
+      repositioningEtaSeconds: etaSeconds,
+      dismissedZoneIds: existing?.dismissedZoneIds ?? [],
+    })
+  }
+
+  /** Clears a driver's optional repositioning target without penalty. */
+  clearDriverRepositioning(driverId: string): void {
+    const existing = this.positioningState.get(driverId)
+    if (!existing) return
+    this.positioningState.set(driverId, {
+      repositioningZoneId: null,
+      repositioningEtaSeconds: null,
+      dismissedZoneIds: existing.dismissedZoneIds,
+    })
+  }
+
+  /** Records a driver's optional dismissal of a zone recommendation without penalty. */
+  dismissPositioningZone(driverId: string, zoneId: string): void {
+    if (!driverId.trim() || !zoneId.trim()) {
+      throw new MatchingError('BAD_REQUEST', 'driver and zone are required')
+    }
+    const existing = this.positioningState.get(driverId)
+    const dismissed = existing?.dismissedZoneIds ?? []
+    this.positioningState.set(driverId, {
+      repositioningZoneId: existing?.repositioningZoneId === zoneId ? null : (existing?.repositioningZoneId ?? null),
+      repositioningEtaSeconds: existing?.repositioningZoneId === zoneId ? null : (existing?.repositioningEtaSeconds ?? null),
+      dismissedZoneIds: dismissed.includes(zoneId) ? [...dismissed] : [...dismissed, zoneId],
+    })
+  }
+
+  /**
+   * Evaluates all online human and self-driving vehicles for one operator against demand zones
+   * and returns global anti-herding advisory recommendations.
+   */
+  fleetPositioning(input: {
+    operatorId: string
+    zones: readonly DemandZoneInput[]
+    config?: Partial<PositioningConfig>
+    canServeZone?: (vehicle: TrackedVehicle, zone: DemandZoneInput) => boolean
+  }): FleetPositioningPlan {
+    return optimizeMatchingFleet({
+      drivers: this.store.listDrivers(),
+      operatorId: input.operatorId,
+      zones: input.zones,
+      nowMs: this.now(),
+      routing: this.routing,
+      cars: this.cars,
+      stateByDriverId: this.positioningState,
+      config: {
+        maxLocationAgeSeconds: this.settings.maxLocationAgeSeconds,
+        ...input.config,
+      },
+      canServeZone: input.canServeZone,
+    })
   }
 
   pick(rideId: string, driverId: string): StepResult {
@@ -866,6 +937,7 @@ export class MatchingSession {
       }
     }
     this.enter(ride, 'grace', now)
+    this.clearDriverRepositioning(driver.driverId)
     this.startEngaged(ride, now, events)
     this.emitBusy(driver.driverId, ride, true, false, now, events)
     this.fleetOffer(ride, offer.totalFareCents)
