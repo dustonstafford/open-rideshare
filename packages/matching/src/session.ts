@@ -4,6 +4,7 @@ import {
   canBuyPickupWaitExtension,
   collectFare,
   confirmStopChange,
+  haversineMeters,
   isPickupWaitExtension,
   pickupWaitClockStartMs,
   pickupWaitExtensionCents,
@@ -300,79 +301,31 @@ export class MatchingSession {
   /** Ends the grace window early. Silence does this too, when the window runs out. */
   accept(rideId: string): StepResult {
     const ride = this.load(rideId)
-    if (ride.phase === 'accepted' || ride.phase === 'en_route' || ride.phase === 'arrived' || ride.phase === 'in_trip') {
-      return this.present(ride, [])
-    }
-    this.assertPhase(ride, ['grace'], 'accept')
     const now = this.now()
     const events: MatchingEvent[] = []
+    this.expireOpenGrace(ride, events, now)
+    this.store.saveRide(ride)
+    if (ride.phase === 'accepted' || ride.phase === 'en_route' || ride.phase === 'arrived' || ride.phase === 'in_trip') {
+      return this.present(ride, events)
+    }
+    this.assertPhase(ride, ['grace'], 'accept')
     this.leaveGrace(ride, 'accepted', events, now)
     return this.present(ride, events)
   }
 
   decline(rideId: string): StepResult {
     const ride = this.load(rideId)
-    this.assertPhase(ride, ['grace'], 'decline')
     const now = this.now()
     const events: MatchingEvent[] = []
-    const driverId = this.requireDriver(ride)
-    this.stopEngaged(ride, 'driver_declined', now, events)
-    this.fleetClose(ride, 'declined')
-    const settlement = this.settle(ride, 'driver_inside_grace', false, 0)
-    this.addIncident(ride, 'driver_declined', driverId, settlement, now, events)
-    this.releaseAssignment(ride, events, now, false)
-    this.clearAssignment(ride)
-    this.clearBooking(ride)
-    ride.rejectedDriverIds = [...ride.rejectedDriverIds, driverId]
-    ride.fallbacksUsed += 1
-    const shown = new Map(ride.offers.map((offer) => [offer.driverId, offer.totalFareCents]))
-    this.enter(ride, 'offers_shown', now)
-    this.rebuild(ride, events)
-    const cap = this.settings.maxFallbacks
-    const canAuto = ride.request.fallback === 'auto_next' && (cap === null || ride.fallbacksUsed <= cap)
-    let toDriverId: string | null = null
-    const next = ride.offers[0]
-    if (canAuto && next) {
-      const previous = shown.get(next.driverId)
-      const driver = this.store.getDriver(next.driverId)
-      const fresh = this.offerFor(ride, next.driverId, false)
-      if (!driver || !fresh) {
-        events.push({ type: 'driver_unavailable', rideId: ride.rideId, driverId: next.driverId, atMs: now })
-        this.rebuild(ride, events)
-      } else if (previous === undefined || fresh.totalFareCents !== previous) {
-        ride.pendingConfirmDriverId = next.driverId
-        if (previous !== undefined) {
-          events.push({
-            type: 'price_changed',
-            rideId: ride.rideId,
-            driverId: next.driverId,
-            previousCents: previous,
-            nextCents: fresh.totalFareCents,
-            atMs: now,
-          })
-        }
-      } else if (this.book(ride, driver, fresh, events, now)) {
-        toDriverId = next.driverId
-      } else {
-        events.push({ type: 'driver_unavailable', rideId: ride.rideId, driverId: next.driverId, atMs: now })
-        this.rebuild(ride, events)
-      }
-    }
+    this.expireOpenGrace(ride, events, now)
     if (ride.phase !== 'grace') {
-      if (ride.offers.length === 0) {
-        this.enter(ride, 'unmatched', now)
-        events.push({ type: 'closed', rideId: ride.rideId, phase: 'unmatched', totalCents: 0, atMs: now })
-      } else {
-        this.enter(ride, 'offers_shown', now)
+      this.store.saveRide(ride)
+      if (ride.vehicleKind !== 'autonomous' && (ride.phase === 'accepted' || ride.phase === 'en_route' || ride.phase === 'arrived' || ride.phase === 'in_trip')) {
+        return this.driverCancel(rideId)
       }
+      return this.present(ride, events)
     }
-    events.push({
-      type: 'fallback',
-      rideId: ride.rideId,
-      fromDriverId: driverId,
-      toDriverId,
-      atMs: now,
-    })
+    this.applyDecline(ride, events, now)
     return this.present(ride, events)
   }
 
@@ -380,10 +333,7 @@ export class MatchingSession {
     const ride = this.load(rideId)
     const now = this.now()
     const events: MatchingEvent[] = []
-    if (ride.phase === 'grace' && ride.graceEndsAtMs !== null && now >= ride.graceEndsAtMs) {
-      if (ride.vehicleKind === 'autonomous') return this.decline(ride.rideId)
-      this.leaveGrace(ride, 'timeout_kept', events, now)
-    }
+    this.expireOpenGrace(ride, events, now)
     if (this.missedStart(ride, now) || this.missedSlip(ride)) {
       this.applyDriverNoShow(ride, events, now)
     }
@@ -439,9 +389,11 @@ export class MatchingSession {
   markEnRoute(rideId: string): StepResult {
     const ride = this.load(rideId)
     if (ride.phase === 'en_route') return this.present(ride, [])
-    this.assertPhase(ride, ['grace', 'accepted'], 'en route')
     const now = this.now()
     const events: MatchingEvent[] = []
+    this.expireOpenGrace(ride, events, now)
+    this.store.saveRide(ride)
+    this.assertPhase(ride, ['grace', 'accepted'], 'en route')
     if (ride.phase === 'grace') this.leaveGrace(ride, 'accepted', events, now)
     ride.startedTowardPickup = true
     this.enter(ride, 'en_route', now)
@@ -451,12 +403,14 @@ export class MatchingSession {
   markArrived(rideId: string, input: { atChosenPoint: boolean }): StepResult {
     const ride = this.load(rideId)
     if (ride.phase === 'arrived') return this.present(ride, [])
+    const now = this.now()
+    const events: MatchingEvent[] = []
+    this.expireOpenGrace(ride, events, now)
+    this.store.saveRide(ride)
     this.assertPhase(ride, ['grace', 'accepted', 'en_route'], 'arrived')
     if (!input.atChosenPoint) {
       throw new MatchingError('NOT_AT_PICKUP', 'arrived counts only at the point the driver chose')
     }
-    const now = this.now()
-    const events: MatchingEvent[] = []
     if (ride.phase === 'grace') this.leaveGrace(ride, 'accepted', events, now)
     ride.startedTowardPickup = true
     if (ride.phase !== 'en_route') this.enter(ride, 'en_route', now)
@@ -636,13 +590,22 @@ export class MatchingSession {
       throw new MatchingError('NOT_AUTONOMOUS', 'a breakdown replacement is only for a self-driving trip')
     }
     this.assertPhase(ride, ['en_route', 'arrived', 'in_trip'], 'vehicle fault')
+    if (
+      typeof breakdown?.lat !== 'number' ||
+      typeof breakdown.lng !== 'number' ||
+      !Number.isFinite(breakdown.lat) ||
+      !Number.isFinite(breakdown.lng)
+    ) {
+      throw new MatchingError('BAD_REQUEST', 'breakdown needs a latitude and a longitude')
+    }
+    haversineMeters(breakdown, breakdown)
     const now = this.now()
     const events: MatchingEvent[] = []
     const fleetId = ride.fleetId
     const brokenDriverId = ride.assignedDriverId
     this.stopEngaged(ride, 'vehicle_fault', now, events)
     this.fleetEnd(ride, 'vehicle_fault')
-    this.releaseAssignment(ride, events, now, false)
+    this.releaseAssignment(ride, events, now, true)
     if (brokenDriverId) {
       const broken = this.store.getDriver(brokenDriverId)
       if (broken) {
@@ -651,7 +614,12 @@ export class MatchingSession {
       }
     }
     this.clearAssignment(ride)
-    const request = { ...ride.request, pickup: { lat: breakdown.lat, lng: breakdown.lng }, stops: [] as LatLng[] }
+    const request = {
+      ...ride.request,
+      pickup: { lat: breakdown.lat, lng: breakdown.lng },
+      stops: [] as LatLng[],
+      stopWaitSeconds: 0,
+    }
     const replacement = emptyRide(this.ids.next('ride'), ride.operatorId, ride.rider, request, now)
     replacement.paidByFleetId = fleetId
     replacement.replacesRideId = ride.rideId
@@ -688,6 +656,7 @@ export class MatchingSession {
       pickupSeconds: chosen?.pickupSeconds ?? null,
     }
     ride.riderChargeCents = bill.riderChargeCents
+    replacement.offers = ranked
     if (chosen) this.store.saveRide(replacement)
     this.enter(ride, 'vehicle_fault', now)
     events.push({
@@ -712,6 +681,14 @@ export class MatchingSession {
     }
     const now = this.now()
     const events: MatchingEvent[] = []
+    const phaseBefore = ride.phase
+    this.expireOpenGrace(ride, events, now)
+    if (TERMINAL.includes(ride.phase)) {
+      return this.present(ride, events)
+    }
+    if (phaseBefore === 'grace' && ride.assignedDriverId === null) {
+      return this.present(ride, events)
+    }
     const inCar = ride.phase === 'in_trip'
     const offApp = options?.offAppPatternFlagged ?? false
     const settlement = this.settle(ride, inCar ? 'rider_in_car' : 'rider_before_pickup', offApp, 0)
@@ -735,9 +712,11 @@ export class MatchingSession {
 
   driverCancel(rideId: string, options?: { offAppPatternFlagged?: boolean }): StepResult {
     const ride = this.load(rideId)
-    this.assertPhase(ride, ['accepted', 'en_route', 'arrived', 'in_trip'], 'driver cancel')
     const now = this.now()
     const events: MatchingEvent[] = []
+    this.expireOpenGrace(ride, events, now)
+    this.store.saveRide(ride)
+    this.assertPhase(ride, ['accepted', 'en_route', 'arrived', 'in_trip'], 'driver cancel')
     const driverId = this.requireDriver(ride)
     const offline = this.noteCancels(driverId, now, events)
     const settlement = this.settle(ride, 'driver_outside_grace', options?.offAppPatternFlagged ?? false, 0)
@@ -902,7 +881,7 @@ export class MatchingSession {
       return false
     }
     if (!this.store.tryAssign(driver.driverId, ride.rideId, slot)) {
-      if (carKey && this.cars) this.cars.release(carKey, ride.rideId)
+      if (carKey && this.cars) this.cars.release(carKey, ride.rideId, ride.operatorId)
       return false
     }
     ride.assignedDriverId = driver.driverId
@@ -952,6 +931,77 @@ export class MatchingSession {
       atMs: now,
     })
     return true
+  }
+
+  private expireOpenGrace(ride: RideRecord, events: MatchingEvent[], now: number): void {
+    if (ride.phase !== 'grace' || ride.graceEndsAtMs === null || now < ride.graceEndsAtMs) return
+    if (ride.vehicleKind === 'autonomous') {
+      this.applyDecline(ride, events, now)
+      return
+    }
+    this.leaveGrace(ride, 'timeout_kept', events, now)
+  }
+
+  private applyDecline(ride: RideRecord, events: MatchingEvent[], now: number): void {
+    this.assertPhase(ride, ['grace'], 'decline')
+    const driverId = this.requireDriver(ride)
+    this.stopEngaged(ride, 'driver_declined', now, events)
+    this.fleetClose(ride, 'declined')
+    const settlement = this.settle(ride, 'driver_inside_grace', false, 0)
+    this.addIncident(ride, 'driver_declined', driverId, settlement, now, events)
+    this.releaseAssignment(ride, events, now, false)
+    this.clearAssignment(ride)
+    this.clearBooking(ride)
+    ride.rejectedDriverIds = [...ride.rejectedDriverIds, driverId]
+    ride.fallbacksUsed += 1
+    const shown = new Map(ride.offers.map((offer) => [offer.driverId, offer.totalFareCents]))
+    this.enter(ride, 'offers_shown', now)
+    this.rebuild(ride, events)
+    const cap = this.settings.maxFallbacks
+    const canAuto = ride.request.fallback === 'auto_next' && (cap === null || ride.fallbacksUsed <= cap)
+    let toDriverId: string | null = null
+    const next = ride.offers[0]
+    if (canAuto && next) {
+      const previous = shown.get(next.driverId)
+      const driver = this.store.getDriver(next.driverId)
+      const fresh = this.offerFor(ride, next.driverId, false)
+      if (!driver || !fresh) {
+        events.push({ type: 'driver_unavailable', rideId: ride.rideId, driverId: next.driverId, atMs: now })
+        this.rebuild(ride, events)
+      } else if (previous === undefined || fresh.totalFareCents !== previous) {
+        ride.pendingConfirmDriverId = next.driverId
+        if (previous !== undefined) {
+          events.push({
+            type: 'price_changed',
+            rideId: ride.rideId,
+            driverId: next.driverId,
+            previousCents: previous,
+            nextCents: fresh.totalFareCents,
+            atMs: now,
+          })
+        }
+      } else if (this.book(ride, driver, fresh, events, now)) {
+        toDriverId = next.driverId
+      } else {
+        events.push({ type: 'driver_unavailable', rideId: ride.rideId, driverId: next.driverId, atMs: now })
+        this.rebuild(ride, events)
+      }
+    }
+    if (ride.phase !== 'grace') {
+      if (ride.offers.length === 0) {
+        this.enter(ride, 'unmatched', now)
+        events.push({ type: 'closed', rideId: ride.rideId, phase: 'unmatched', totalCents: 0, atMs: now })
+      } else {
+        this.enter(ride, 'offers_shown', now)
+      }
+    }
+    events.push({
+      type: 'fallback',
+      rideId: ride.rideId,
+      fromDriverId: driverId,
+      toDriverId,
+      atMs: now,
+    })
   }
 
   private applyDriverNoShow(ride: RideRecord, events: MatchingEvent[], now: number): void {
@@ -1077,10 +1127,11 @@ export class MatchingSession {
         const offer = chainedRide.offers.find((row) => row.driverId === driverId)
         after.activeRemainingSeconds = offer?.dropoffSeconds ?? 0
         this.store.saveDriver(after)
-        if (chainedRide.noShowClockStartedAtMs === null) {
+        chainedRide.assignSlot = 'primary'
+        if (chainedRide.phase !== 'grace' && chainedRide.noShowClockStartedAtMs === null) {
           chainedRide.noShowClockStartedAtMs = atMs
-          this.store.saveRide(chainedRide)
         }
+        this.store.saveRide(chainedRide)
       }
     }
     const current = this.store.getDriver(driverId)
@@ -1299,7 +1350,9 @@ export class MatchingSession {
   ): CancellationResult {
     return settleCancellation({
       kind,
-      withinGraceWindow: kind === 'driver_inside_grace',
+      withinGraceWindow:
+        kind === 'driver_inside_grace' ||
+        (ride.phase === 'grace' && (ride.graceEndsAtMs === null || this.now() < ride.graceEndsAtMs)),
       offAppPatternFlagged: offApp,
       offAppCancelFeeCents: this.settings.offAppCancelFeeCents,
       lockedFareCents: ride.locked?.totalCents ?? 0,
@@ -1340,6 +1393,11 @@ export class MatchingSession {
     ride.purchasedExtraSeconds = 0
     ride.pickupWaitSeconds = 0
     ride.pendingConfirmDriverId = null
+    ride.mutualProposal = null
+    ride.pendingStop = null
+    ride.arrivedAtMs = null
+    ride.leftPickup = false
+    ride.arrivalSlipSeconds = null
   }
 
   private clearAssignment(ride: RideRecord): void {

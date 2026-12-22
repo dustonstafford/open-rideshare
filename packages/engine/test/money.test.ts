@@ -39,4 +39,27 @@ describe('card gross-up', () => {
       expect(result.fees[0]?.cents).toBe(result.totalCents - pre)
     }
   })
+
+  it('charges nothing on a zero pre-fee amount', () => {
+    const result = grossUp({
+      preFeeCents: 0,
+      parts: [{ id: 'card-processing', ppm: card.ppm, fixedCents: card.fixedCents }],
+    })
+    expect(result).toEqual({ totalCents: 0, fees: [{ id: 'card-processing', cents: 0 }] })
+  })
+
+  it('covers a small fare split across card processing and a percentage fee', () => {
+    const result = grossUp({
+      preFeeCents: 50,
+      parts: [
+        { id: 'card-processing', ppm: card.ppm, fixedCents: card.fixedCents },
+        { id: 'pct', ppm: 10_000, fixedCents: 0 },
+      ],
+    })
+    expect(result.totalCents).toBe(83)
+    expect(result.fees.find((fee) => fee.id === 'card-processing')?.cents).toBe(32)
+    expect(result.fees.find((fee) => fee.id === 'pct')?.cents).toBe(1)
+    expect(result.fees.every((fee) => fee.cents >= 0)).toBe(true)
+    expect(result.totalCents - result.fees.reduce((sum, fee) => sum + fee.cents, 0)).toBe(50)
+  })
 })

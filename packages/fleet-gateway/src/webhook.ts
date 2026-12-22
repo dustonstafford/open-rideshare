@@ -80,21 +80,18 @@ export function verifyWebhook(input: {
   replay: ReplayCache
 }): SignedWebhook {
   const tolerance = input.toleranceSeconds ?? WEBHOOK_TOLERANCE_SECONDS
-  const timestamp = Number(input.timestampHeader)
-  if (!Number.isSafeInteger(timestamp)) {
-    throw new FleetGatewayError('WEBHOOK_TIMESTAMP', 'Webhook timestamp is missing.', 401)
-  }
+  const timestamp = parseWebhookTimestamp(input.timestampHeader)
   const skew = Math.abs(Math.floor(input.now.getTime() / 1000) - timestamp)
   if (skew >= tolerance) {
     throw new FleetGatewayError('WEBHOOK_TIMESTAMP', 'Webhook timestamp is outside the allowed window.', 401)
   }
   const eventId = input.eventId?.trim() ?? ''
   if (!eventId) throw new FleetGatewayError('WEBHOOK_REPLAY', 'Webhook event id is missing.', 401)
-  const presented = input.signatureHeader?.startsWith('v1=') ? input.signatureHeader.slice(3) : ''
+  const presented = parseWebhookSignature(input.signatureHeader)
   const expected = signWebhook({ secret: input.secret, timestamp, eventId, body: input.body })
   const left = Buffer.from(expected, 'hex')
   const right = Buffer.from(presented, 'hex')
-  if (left.length === 0 || left.length !== right.length || !timingSafeEqual(left, right)) {
+  if (left.length !== 32 || right.length !== 32 || !timingSafeEqual(left, right)) {
     throw new FleetGatewayError('WEBHOOK_SIGNATURE', 'Webhook signature does not match.', 401)
   }
   // Span is almost two windows: one before the timestamp and one after it.
@@ -103,4 +100,50 @@ export function verifyWebhook(input: {
     throw new FleetGatewayError('WEBHOOK_REPLAY', 'Webhook event id was already used.', 401)
   }
   return { eventId, timestamp, body: input.body, signature: expected }
+}
+
+/**
+ * Verify against the current signing secret and any previous secret still
+ * inside the 24-hour rotation window. The first match wins.
+ */
+export function verifyWebhookSecrets(input: {
+  secrets: readonly string[]
+  timestampHeader: string | undefined
+  eventId: string | undefined
+  signatureHeader: string | undefined
+  body: string
+  now: Date
+  toleranceSeconds?: number
+  replay: ReplayCache
+}): SignedWebhook {
+  let lastError: unknown
+  for (const secret of input.secrets) {
+    try {
+      return verifyWebhook({ ...input, secret })
+    } catch (error) {
+      lastError = error
+      if (error instanceof FleetGatewayError && error.code === 'WEBHOOK_REPLAY') throw error
+      if (error instanceof FleetGatewayError && error.code === 'WEBHOOK_TIMESTAMP') throw error
+    }
+  }
+  if (lastError instanceof Error) throw lastError
+  throw new FleetGatewayError('WEBHOOK_SIGNATURE', 'Webhook signature does not match.', 401)
+}
+
+function parseWebhookTimestamp(header: string | undefined): number {
+  if (!header || !/^[0-9]+$/.test(header)) {
+    throw new FleetGatewayError('WEBHOOK_TIMESTAMP', 'Webhook timestamp is missing.', 401)
+  }
+  const timestamp = Number(header)
+  if (!Number.isSafeInteger(timestamp)) {
+    throw new FleetGatewayError('WEBHOOK_TIMESTAMP', 'Webhook timestamp is missing.', 401)
+  }
+  return timestamp
+}
+
+function parseWebhookSignature(header: string | undefined): string {
+  if (!header?.startsWith('v1=')) return ''
+  const presented = header.slice(3)
+  if (!/^[0-9a-fA-F]{64}$/.test(presented)) return ''
+  return presented.toLowerCase()
 }

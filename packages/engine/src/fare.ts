@@ -193,12 +193,15 @@ export function priceFare(input: FareInput): PricedFare {
   const pickupWait = usageCents(
     minuteChargeMicro(input.driver.perMinuteMicrocents, input.trip.pickupWaitSeconds),
   )
-  const returnMicro =
-    mileChargeMicro(input.driver.perMileMicrocents, input.trip.returnExtraMilliMiles) +
-    (input.returnChargesPerMinute
-      ? minuteChargeMicro(input.driver.perMinuteMicrocents, input.trip.returnExtraSeconds)
-      : 0n)
-  const returnHold = cap('driver-return', usageCents(returnMicro), input.caps)
+  // Round the mile charge and the minute charge separately, matching quoteReturn.
+  const returnHold = cap(
+    'driver-return',
+    usageCents(mileChargeMicro(input.driver.perMileMicrocents, input.trip.returnExtraMilliMiles)) +
+      (input.returnChargesPerMinute
+        ? usageCents(minuteChargeMicro(input.driver.perMinuteMicrocents, input.trip.returnExtraSeconds))
+        : 0),
+    input.caps,
+  )
   const usageSum = occupiedMile + occupiedMinute + pickup + stopWait + pickupWait + returnHold
   const minimum = input.driver.minimumFareCents
   let minimumLift = minimum !== null && usageSum < minimum ? minimum - usageSum : 0
@@ -317,18 +320,28 @@ export function priceFare(input: FareInput): PricedFare {
   const preCard = preMargin + margin
 
   const cardAppliesToTip = input.cardFeeAppliesToTip ?? true
-  const grossBase = preCard + (cardAppliesToTip ? tip : 0)
-  const parts: { id: string; ppm: number; fixedCents: number }[] = []
+  const fareParts: { id: string; ppm: number; fixedCents: number }[] = []
   if (input.card && (input.card.ppm > 0 || input.card.fixedCents > 0)) {
-    parts.push({ id: 'card-processing', ppm: input.card.ppm, fixedCents: input.card.fixedCents })
+    fareParts.push({ id: 'card-processing', ppm: input.card.ppm, fixedCents: input.card.fixedCents })
   }
   for (const operatorLine of input.operatorLines) {
     if (operatorLine.kind === 'percentage_total' && operatorLine.ppm > 0) {
-      parts.push({ id: operatorLine.id, ppm: operatorLine.ppm, fixedCents: 0 })
+      fareParts.push({ id: operatorLine.id, ppm: operatorLine.ppm, fixedCents: 0 })
     }
   }
-  const gross = grossUp({ preFeeCents: Math.max(0, grossBase), parts })
-  for (const fee of gross.fees) {
+  // Operator percentage-of-total lines apply to the fare. A tip is not an operator fee.
+  const fareGross = grossUp({ preFeeCents: Math.max(0, preCard), parts: fareParts })
+  const percentageFees = fareGross.fees.filter((fee) => fee.id !== 'card-processing')
+  let fees = fareGross.fees
+  if (tip > 0 && cardAppliesToTip && input.card && (input.card.ppm > 0 || input.card.fixedCents > 0)) {
+    const percentageSum = sumCents(percentageFees.map((fee) => fee.cents))
+    const tipped = grossUp({
+      preFeeCents: Math.max(0, preCard) + percentageSum + tip,
+      parts: [{ id: 'card-processing', ppm: input.card.ppm, fixedCents: input.card.fixedCents }],
+    })
+    fees = [...tipped.fees, ...percentageFees]
+  }
+  for (const fee of fees) {
     const operatorLine = input.operatorLines.find((line) => line.id === fee.id)
     const isCard = fee.id === 'card-processing'
     add({
@@ -345,12 +358,8 @@ export function priceFare(input: FareInput): PricedFare {
   }
 
   const totalCents = sumCents(lines.map((line) => line.cents))
-  // The fare is the charge with no tip. When the card fee covers the tip, recompute
-  // that fare so the extra card cents caused by the tip stay outside the locked total.
-  const fareCents =
-    tip > 0 && cardAppliesToTip
-      ? grossUp({ preFeeCents: Math.max(0, preCard), parts }).totalCents
-      : totalCents - tip
+  // The fare is the charge with no tip. Extra card cents caused by the tip stay outside the locked total.
+  const fareCents = fareGross.totalCents
   return {
     lines,
     totalCents,

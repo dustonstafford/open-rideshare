@@ -125,6 +125,10 @@ export function grossUp(input: {
   if (input.parts.length === 0 || (ppm === 0 && fixed === 0)) {
     return { totalCents: input.preFeeCents, fees: input.parts.map((part) => ({ id: part.id, cents: 0 })) }
   }
+  // A $0 charge has nothing for a processor or a percentage fee to collect.
+  if (input.preFeeCents === 0) {
+    return { totalCents: 0, fees: input.parts.map((part) => ({ id: part.id, cents: 0 })) }
+  }
   if (ppm === 0) {
     return {
       totalCents: input.preFeeCents + fixed,
@@ -136,20 +140,20 @@ export function grossUp(input: {
   const upper =
     Number(
       (BigInt(input.preFeeCents + fixed) * BigInt(PPM_SCALE) + BigInt(denom) - 1n) / BigInt(denom),
-    ) + 3
+    ) +
+    3 +
+    input.parts.length
   const lower = input.preFeeCents + fixed
 
   for (let total = lower; total <= upper; total += 1) {
-    const variable = Number(roundDivHalfAway(BigInt(total) * BigInt(ppm), BigInt(PPM_SCALE)))
-    if (total - variable - fixed >= input.preFeeCents) {
-      const raw = input.parts.map((part) => ({
-        id: part.id,
-        cents:
-          Number(roundDivHalfAway(BigInt(total) * BigInt(part.ppm), BigInt(PPM_SCALE))) +
-          part.fixedCents,
-      }))
+    const raw = input.parts.map((part) => ({
+      id: part.id,
+      cents:
+        Number(roundDivHalfAway(BigInt(total) * BigInt(part.ppm), BigInt(PPM_SCALE))) + part.fixedCents,
+    }))
+    const rawSum = raw.reduce((sum, part) => sum + part.cents, 0)
+    if (total - rawSum >= input.preFeeCents) {
       const feeTotal = total - input.preFeeCents
-      const rawSum = raw.reduce((sum, part) => sum + part.cents, 0)
       const slack = feeTotal - rawSum
       const last = raw[raw.length - 1]
       if (last && slack !== 0) last.cents += slack

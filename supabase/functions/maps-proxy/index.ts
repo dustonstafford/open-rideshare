@@ -41,7 +41,8 @@ function json(status: number, payload: unknown): Response {
 }
 
 function safePath(path: string): string | null {
-  if (!path.startsWith('/') || path.includes('..') || path.includes('://')) return null
+  if (!path.startsWith('/') || path.startsWith('//')) return null
+  if (path.includes('..') || path.includes('://') || path.includes('\\') || path.includes('\0')) return null
   return path
 }
 
@@ -65,7 +66,9 @@ Deno.serve(async (req) => {
   const base = Deno.env.get(allowed[provider as keyof typeof allowed])
   if (!base) return json(500, { error: `${allowed[provider as keyof typeof allowed]} is not set.` })
 
-  const url = new URL(path.replace(/^\//, ''), base.endsWith('/') ? base : `${base}/`)
+  const baseUrl = new URL(base.endsWith('/') ? base : `${base}/`)
+  const url = new URL(path.replace(/^\//, ''), baseUrl)
+  if (url.origin !== baseUrl.origin) return json(400, { error: 'Path must start with / and stay on this host.' })
   if (payload.query && typeof payload.query === 'object') {
     for (const [key, value] of Object.entries(payload.query)) {
       if (typeof value === 'string') url.searchParams.set(key, value)

@@ -500,7 +500,10 @@ export function scheduleSeTax(input: ScheduleSeInput): ScheduleSeResult {
     socialSecurityCapped = netEarningsCents > room
     socialSecurityTaxCents = applyPpm(socialSecurityBase, year.socialSecurityRatePpm)
     medicareTaxCents = applyPpm(netEarningsCents, year.medicareRatePpm)
-    const above = netEarningsCents + medicareWages - year.additionalMedicareThresholdCents
+    // Form 8959 Part II: Medicare wages reduce the remaining threshold.
+    // W-2 wages already above the threshold do not increase this rideshare amount.
+    const remainingThreshold = Math.max(0, year.additionalMedicareThresholdCents - medicareWages)
+    const above = netEarningsCents - remainingThreshold
     if (above > 0) additionalMedicareTaxCents = applyPpm(above, year.additionalMedicareRatePpm)
   }
   const selfEmploymentTaxCents = socialSecurityTaxCents + medicareTaxCents
@@ -564,13 +567,47 @@ export function annualProfitForTakeHome(
     guard += 1
     if (guard > 40) throw new EngineError('OVERFLOW', 'take-home profit is too large')
   }
-  let lo = takeHomeCents
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2)
-    if (at(mid) >= takeHomeCents) hi = mid
-    else lo = mid + 1
+  const search = (start: number, end: number): number => {
+    let lo = start
+    let top = end
+    while (lo < top) {
+      const mid = Math.floor((lo + top) / 2)
+      if (at(mid) >= takeHomeCents) top = mid
+      else lo = mid + 1
+    }
+    while (lo > start && at(lo - 1) >= takeHomeCents) lo -= 1
+    return lo
   }
-  while (lo > takeHomeCents && at(lo - 1) >= takeHomeCents) lo -= 1
+  // Take-home drops at the $400 cliff, so the function is not monotonic across it.
+  // Search the untaxed side first. A smaller profit there is the true minimum.
+  if (options.applyMinimumNetEarnings !== false) {
+    const cliffMax = maxProfitBelowMinimumNetEarnings(year)
+    if (cliffMax >= takeHomeCents && at(cliffMax) >= takeHomeCents) {
+      return search(takeHomeCents, cliffMax)
+    }
+    const aboveCliff = Math.max(takeHomeCents, cliffMax + 1)
+    if (aboveCliff > hi) {
+      throw new EngineError('OVERFLOW', 'take-home profit is too large')
+    }
+    return search(aboveCliff, hi)
+  }
+  return search(takeHomeCents, hi)
+}
+
+/** Largest net profit whose Schedule SE net earnings stay under the $400 minimum. */
+function maxProfitBelowMinimumNetEarnings(year: ScheduleSeYear): number {
+  let lo = 0
+  let hi = year.minimumNetEarningsCents * 2 + 2
+  if (!Number.isSafeInteger(hi)) throw new EngineError('OVERFLOW', 'take-home profit is too large')
+  while (applyPpm(hi, year.netEarningsFactorPpm) < year.minimumNetEarningsCents) {
+    if (hi > Number.MAX_SAFE_INTEGER / 2) throw new EngineError('OVERFLOW', 'take-home profit is too large')
+    hi *= 2
+  }
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi + 1) / 2)
+    if (applyPpm(mid, year.netEarningsFactorPpm) < year.minimumNetEarningsCents) lo = mid
+    else hi = mid - 1
+  }
   return lo
 }
 

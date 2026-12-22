@@ -433,9 +433,11 @@ export function splitSharedCost(input: {
 
   const weights = eligibleDrivers.map(weightFor)
   if (input.metric === 'rides') {
-    const cents = allocateCents(input.amountCents, weights.map((weight) => weight.rides))
+    const rideWeights = weights.map((weight) => weight.rides)
+    const cents = allocateCents(input.amountCents, rideWeights)
+    const allocated = cents.reduce((sum, value) => sum + value, 0)
     return {
-      unallocatedCents: 0,
+      unallocatedCents: input.amountCents - allocated,
       shares: eligibleDrivers.map((driver, index) => ({
         driverId: driver.driverId,
         cents: cents[index] ?? 0,
@@ -456,6 +458,7 @@ export function splitSharedCost(input: {
   const minutePool = input.amountCents - milePool
   const mileCents = allocateCents(milePool, mileWeights)
   const minuteCents = allocateCents(minutePool, minuteWeights)
+  const allocated = mileCents.reduce((sum, cents) => sum + cents, 0) + minuteCents.reduce((sum, cents) => sum + cents, 0)
   const shares = eligibleDrivers.map((driver, index) => {
     const cents = (mileCents[index] ?? 0) + (minuteCents[index] ?? 0)
     const miles = input.metric === 'on_trip' || input.metric === 'on_trip_miles' ? driver.onTripMilliMiles : driver.engagedMilliMiles
@@ -468,7 +471,7 @@ export function splitSharedCost(input: {
       perRideCents: 0,
     }
   })
-  return { shares, unallocatedCents: 0 }
+  return { shares, unallocatedCents: input.amountCents - allocated }
 }
 
 function hourlyToPerMinute(microcentsPerHour: number): number {
@@ -640,7 +643,14 @@ export function deriveRateCard(input: {
           unallocatedCents += amount
           continue
         }
-        addShareLines(lines, component, mine, true, `${formatDollars(amount)} for this driver ÷ that driver's ${basis.metric.replaceAll('_', ' ')}`)
+        addShareLines(
+          lines,
+          component,
+          mine,
+          true,
+          `${formatDollars(amount)} for this driver ÷ that driver's ${basis.metric.replaceAll('_', ' ')}`,
+          basis.metric,
+        )
       } else {
         const flags = input.fleet.map(
           (driver) => !(driver.dormant && driver.policyAllowsRosterRemoval),
@@ -660,6 +670,7 @@ export function deriveRateCard(input: {
             mine,
             false,
             `${formatDollars(amount)} split by ${basis.metric.replaceAll('_', ' ')}`,
+            basis.metric,
           )
         }
       }
@@ -685,13 +696,19 @@ export function deriveRateCard(input: {
   }
 }
 
+function shareScope(metric: 'engaged' | 'on_trip' | 'rides' | 'engaged_miles' | 'engaged_minutes'): UsageScope {
+  return metric === 'on_trip' ? 'on_trip' : 'engaged'
+}
+
 function addShareLines(
   lines: RateLine[],
   component: BillComponent,
   share: FleetShare,
   perDriverFixed: boolean,
   reason: string,
+  metric: 'engaged' | 'on_trip' | 'rides' | 'engaged_miles' | 'engaged_minutes',
 ): void {
+  const scope = shareScope(metric)
   if (share.microcentsPerMile > 0) {
     lines.push({
       id: `${component.id}-mile`,
@@ -700,7 +717,7 @@ function addShareLines(
       coverageType: component.coverageType,
       perDriverFixed,
       kind: 'per_mile',
-      scope: 'engaged',
+      scope,
       microcentsPerMile: share.microcentsPerMile,
       microcentsPerMinute: 0,
       cents: 0,
@@ -717,7 +734,7 @@ function addShareLines(
       coverageType: component.coverageType,
       perDriverFixed,
       kind: 'per_minute',
-      scope: 'engaged',
+      scope,
       microcentsPerMile: 0,
       microcentsPerMinute: share.microcentsPerMinute,
       cents: 0,

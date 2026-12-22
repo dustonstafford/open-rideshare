@@ -6,6 +6,7 @@ export {
   WEBHOOK_TOLERANCE_SECONDS,
   signWebhook,
   verifyWebhook,
+  verifyWebhookSecrets,
   webhookHeaders,
 } from './webhook.js'
 export type { SignedWebhook, WebhookDelivery, WebhookTransport } from './webhook.js'
