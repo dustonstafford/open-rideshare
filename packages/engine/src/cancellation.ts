@@ -86,7 +86,7 @@ export function settleCancellation(input: CancellationInput): CancellationResult
     throw new EngineError('BAD_INPUT', 'unknown cancellation')
   }
 
-  const grace = input.withinGraceWindow && (input.kind === 'driver_inside_grace' || input.kind === 'driver_outside_grace')
+  const grace = input.withinGraceWindow
   const feeCents =
     !grace &&
     input.offAppPatternFlagged &&

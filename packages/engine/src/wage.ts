@@ -177,6 +177,9 @@ function accrueDriver(spans: readonly EngagedSpan[], indexes: readonly number[],
   for (const index of indexes) {
     const span = spans[index]
     if (!span) continue
+    // A zero-length span contributes no time. Sweeping its end before its start
+    // would leave the index open and steal every later interval.
+    if (span.endMs === span.startMs) continue
     points.push({ ms: span.startMs, kind: 'start', index })
     points.push({ ms: span.endMs, kind: 'end', index })
   }

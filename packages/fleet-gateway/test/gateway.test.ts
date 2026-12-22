@@ -327,7 +327,23 @@ describe('offers and trips', () => {
     })
     expect(pet.petFeeCents).toBe(300)
     expect(pet.totalCents).toBe(pet.quoteTotalCents + 300)
-    const accepted = server.acceptOffer(created.fleet.id, pet.id)
+    server.declineOffer(created.fleet.id, pet.id)
+    const both = server.createOffer({
+      vehicleId: ramp.id,
+      riderId: 'rider_both',
+      pickup: { lng: 0.4, lat: 0.4 },
+      dropoff: { lng: 1.2, lat: 1.2 },
+      pickupLabel: 'A',
+      dropoffLabel: 'B',
+      seats: 1,
+      wheelchairAccessible: false,
+      pets: true,
+      serviceAnimal: true,
+      trip,
+    })
+    expect(both.petFeeCents).toBe(300)
+    expect(both.cleaningCapCents).toBe(2_000)
+    const accepted = server.acceptOffer(created.fleet.id, both.id)
     server.pushStatus(created.fleet.id, accepted.trip.id, 'en_route')
     const faulted = server.pushStatus(created.fleet.id, accepted.trip.id, 'vehicle_fault', 'Sensor fault.')
     expect(faulted.phase).toBe('faulted')
@@ -468,5 +484,57 @@ describe('rider list and Proposition 22', () => {
         pickupGraceMinutes: 6,
       }),
     ).toThrow(/0 to 5/)
+  })
+})
+
+describe('pause and eligibility', () => {
+  it('withdraws an open offer when insurance expires inside the accept window', () => {
+    const clock = new ManualClock(new Date('2026-12-16T23:59:50.000Z'))
+    const { server, created } = readyFleet('none', clock)
+    server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2026-12-16' })
+    server.approveFleet(created.fleet.id)
+    const vehicle = registerOnline(server, created.fleet.id)
+    const offer = server.createOffer({
+      vehicleId: vehicle.id,
+      riderId: 'rider_pause',
+      pickup: { lng: 0.4, lat: 0.4 },
+      dropoff: { lng: 1.2, lat: 1.2 },
+      pickupLabel: 'A',
+      dropoffLabel: 'B',
+      seats: 1,
+      wheelchairAccessible: false,
+      pets: false,
+      serviceAnimal: false,
+      trip,
+    })
+    clock.advance(10_000)
+    server.tick()
+    expect(server.inspect().fleets.find((fleet) => fleet.id === created.fleet.id)?.status).toBe('paused')
+    expect(server.listOffers(created.fleet.id, 'withdrawn').some((row) => row.id === offer.id)).toBe(true)
+    expect(() => server.acceptOffer(created.fleet.id, offer.id)).toThrow(/no longer open|paused|eligible|expired/)
+  })
+
+  it('refuses accept after insurance expires even before tick pauses the fleet', () => {
+    const clock = new ManualClock(new Date('2026-12-16T23:59:50.000Z'))
+    const { server, created } = readyFleet('none', clock)
+    server.recordInsurance(created.fleet.id, { policyNumber: 'POL-100', expiresOn: '2026-12-16' })
+    server.approveFleet(created.fleet.id)
+    const vehicle = registerOnline(server, created.fleet.id)
+    const offer = server.createOffer({
+      vehicleId: vehicle.id,
+      riderId: 'rider_expire',
+      pickup: { lng: 0.4, lat: 0.4 },
+      dropoff: { lng: 1.2, lat: 1.2 },
+      pickupLabel: 'A',
+      dropoffLabel: 'B',
+      seats: 1,
+      wheelchairAccessible: false,
+      pets: false,
+      serviceAnimal: false,
+      trip,
+    })
+    clock.advance(10_000)
+    expect(() => server.acceptOffer(created.fleet.id, offer.id)).toThrow(/expired|insurance|eligible/)
+    expect(server.listOffers(created.fleet.id, 'open').some((row) => row.id === offer.id)).toBe(true)
   })
 })

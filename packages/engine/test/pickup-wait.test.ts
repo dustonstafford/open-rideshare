@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EngineError } from '../src/errors.js'
 import { priceFare, quoteFare, settleFare } from '../src/fare.js'
 import {
   billablePickupWaitSeconds,
@@ -151,5 +152,9 @@ describe('pickup wait fare line', () => {
     })
     expect(priced.lines.find((line) => line.id === 'driver-pickup-wait')?.cents).toBe(250)
     expect(priced.lines.some((line) => line.id === 'driver-minimum')).toBe(false)
+  })
+
+  it('rejects a negative pickup-wait rate', () => {
+    expect(() => pickupWaitExtensionCents(-1_000_000, 2)).toThrow(EngineError)
   })
 })

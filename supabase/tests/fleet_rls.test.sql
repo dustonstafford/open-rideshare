@@ -8,7 +8,7 @@ grant usage on schema extensions to anon, authenticated;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path to public, extensions, pg_temp;
 
-select plan(35);
+select plan(37);
 
 create function pg_temp.make_user(uid uuid, email text, app_role text, full_name text)
 returns void
@@ -231,6 +231,21 @@ select is(
   (select status from public.fleets where id = 'c2222222-2222-4222-8222-222222222222'),
   'approved',
   'an admin can approve a fleet that has insurance and a signed dispatch agreement'
+);
+delete from public.fleet_insurance where fleet_id = 'c2222222-2222-4222-8222-222222222222';
+select is(
+  (select status from public.fleets where id = 'c2222222-2222-4222-8222-222222222222'),
+  'paused',
+  'deleting insurance pauses an approved fleet'
+);
+insert into public.fleet_insurance (fleet_id, policy_number, expires_on)
+values ('c2222222-2222-4222-8222-222222222222', 'POL-200', '2027-12-31');
+update public.fleets set status = 'approved' where id = 'c2222222-2222-4222-8222-222222222222';
+delete from public.fleet_dispatch_agreements where fleet_id = 'c2222222-2222-4222-8222-222222222222';
+select is(
+  (select status from public.fleets where id = 'c2222222-2222-4222-8222-222222222222'),
+  'paused',
+  'deleting the dispatch agreement pauses an approved fleet'
 );
 
 reset role;

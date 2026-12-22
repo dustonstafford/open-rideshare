@@ -212,6 +212,7 @@ export function validateConfig(config: EngineConfig): void {
       throw new EngineError('PERIOD_TOO_LONG', 'earnings period cannot exceed 14 days')
     }
   }
+  assertInt(config.returnPayKMilli, 'returnPayKMilli')
   if (config.returnPayKMilli < 1250 || config.returnPayKMilli > 4000) {
     throw new EngineError('K_OUT_OF_RANGE', 'return pay k must be from 1.25 to 4')
   }
@@ -220,10 +221,12 @@ export function validateConfig(config: EngineConfig): void {
     assertNonNegativeInt(config.perRideFixedCostCapCents, 'perRideFixedCostCapCents')
   }
   assertNonNegativeInt(config.payoutHoldDays, 'payoutHoldDays')
+  assertInt(config.onboardingFrontLoadRides, 'onboardingFrontLoadRides')
   if (config.onboardingFrontLoadRides < 1) {
     throw new EngineError('BAD_CONFIG', 'onboarding front-load rides must be at least 1')
   }
   assertNonNegativeInt(config.trueUpMaxRelativeChangePpm, 'trueUpMaxRelativeChangePpm')
+  assertInt(config.trueUpSpreadPeriods, 'trueUpSpreadPeriods')
   if (config.trueUpSpreadPeriods < 1) {
     throw new EngineError('BAD_CONFIG', 'true-up spread must be at least 1 period')
   }
@@ -231,9 +234,13 @@ export function validateConfig(config: EngineConfig): void {
     throw new EngineError('BAD_CONFIG', 'usage weights must be positive')
   }
   for (const weight of config.usageRecencyWeights) assertInt(weight, 'usage weight')
+  assertInt(config.demandRatioThresholdMilli, 'demandRatioThresholdMilli')
   if (config.demandRatioThresholdMilli <= 0) {
     throw new EngineError('BAD_CONFIG', 'demand threshold must be above 0')
   }
+  assertNonNegativeInt(config.demandPremiumCapPpm, 'demandPremiumCapPpm')
+  assertNonNegativeInt(config.demandPremiumCapMinPpm, 'demandPremiumCapMinPpm')
+  assertNonNegativeInt(config.demandPremiumCapMaxPpm, 'demandPremiumCapMaxPpm')
   if (
     config.demandPremiumCapPpm < config.demandPremiumCapMinPpm ||
     config.demandPremiumCapPpm > config.demandPremiumCapMaxPpm ||
@@ -241,18 +248,23 @@ export function validateConfig(config: EngineConfig): void {
   ) {
     throw new EngineError('BAD_CONFIG', 'demand premium cap is outside its allowed range')
   }
-  if (config.operatorMarginPpm < 0 || config.operatorMarginPpm > OPERATOR_MARGIN_CAP_PPM) {
+  assertNonNegativeInt(config.operatorMarginPpm, 'operatorMarginPpm')
+  if (config.operatorMarginPpm > OPERATOR_MARGIN_CAP_PPM) {
     throw new EngineError('MARGIN_CAP', 'operator margin cannot exceed 5% of the fare before the margin')
   }
+  assertNonNegativeInt(config.demandPremiumSmoothingAlphaPpm, 'demandPremiumSmoothingAlphaPpm')
   if (config.demandPremiumSmoothingAlphaPpm <= 0 || config.demandPremiumSmoothingAlphaPpm > PPM_SCALE) {
     throw new EngineError('BAD_CONFIG', 'smoothing alpha must be in (0, 1]')
   }
+  assertInt(config.demandPremiumSmoothingIntervalSeconds, 'demandPremiumSmoothingIntervalSeconds')
   if (config.demandPremiumSmoothingIntervalSeconds <= 0) {
     throw new EngineError('BAD_CONFIG', 'smoothing interval must be positive')
   }
+  assertInt(config.hotspotMinDistinctRiders, 'hotspotMinDistinctRiders')
   if (config.hotspotMinDistinctRiders < 1) {
     throw new EngineError('BAD_CONFIG', 'distinct rider minimum must be at least 1')
   }
+  assertInt(config.minimumReviewsForRating, 'minimumReviewsForRating')
   if (
     config.minimumReviewsForRating < NEW_USER_REVIEW_COUNT_MIN ||
     config.minimumReviewsForRating > NEW_USER_REVIEW_COUNT_MAX
@@ -273,7 +285,10 @@ export function validateConfig(config: EngineConfig): void {
   assertNonNegativeInt(config.gpsMaxSpeedMps, 'gpsMaxSpeedMps')
   assertNonNegativeInt(config.bestMatchCentsPerSecondOfWait, 'bestMatchCentsPerSecondOfWait')
   assertNonNegativeInt(config.bestMatchCentsPerStarBelowFive, 'bestMatchCentsPerStarBelowFive')
-  if (config.fixedCostMileSharePpm < 0 || config.fixedCostMileSharePpm > PPM_SCALE) {
+  assertNonNegativeInt(config.fixedCostMileSharePpm, 'fixedCostMileSharePpm')
+  if (config.fixedCostMileSharePpm > PPM_SCALE) {
     throw new EngineError('BAD_CONFIG', 'fixed cost mile share must be from 0% to 100%')
   }
+  assertInt(config.hotspotMinUnmet, 'hotspotMinUnmet')
+  assertNonNegativeInt(config.demandPremiumSlopePpm, 'demandPremiumSlopePpm')
 }

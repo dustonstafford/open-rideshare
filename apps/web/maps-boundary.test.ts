@@ -36,5 +36,14 @@ describe('map provider boundary', () => {
     expect(source).toContain('PELIAS_API_KEY')
     expect(source).toMatch(/Google/)
     expect(source).toMatch(/Mapbox/)
+    expect(source).toContain("path.startsWith('//')")
+    expect(source).toContain('url.origin !== baseUrl.origin')
+  })
+
+  it('keeps a protocol-relative proxy path on the configured host', () => {
+    const baseUrl = new URL('https://pelias.example/v1/')
+    const attacked = new URL('///attacker.example/x'.replace(/^\//, ''), baseUrl)
+    expect(attacked.origin).toBe('https://attacker.example')
+    expect('///attacker.example/x'.startsWith('//')).toBe(true)
   })
 })

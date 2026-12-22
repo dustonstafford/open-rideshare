@@ -4,7 +4,7 @@ import { hashSecret, secretsMatch } from '../src/auth.js'
 import { FleetHttpServer } from '../src/http.js'
 import { API_KEY_OVERLAP_MS, InMemoryFleetGateway } from '../src/memory.js'
 import { DEFAULT_RATE_LIMITS } from '../src/rate-limit.js'
-import { ReplayCache, WEBHOOK_TOLERANCE_SECONDS, signWebhook, verifyWebhook } from '../src/webhook.js'
+import { ReplayCache, WEBHOOK_TOLERANCE_SECONDS, signWebhook, verifyWebhook, verifyWebhookSecrets } from '../src/webhook.js'
 import type { ServiceAreaPolygon } from '../src/types.js'
 
 const area: ServiceAreaPolygon = {
@@ -221,6 +221,51 @@ describe('webhooks', () => {
         replay,
       }),
     ).toThrow(/already used/)
+  })
+
+  it('rejects a truncated hex signature and a scientific-notation timestamp', () => {
+    const replay = new ReplayCache()
+    const timestamp = Math.floor(now.getTime() / 1000)
+    const signature = signWebhook({ secret, timestamp, eventId: 'evt_hex', body })
+    expect(() =>
+      verifyWebhook({
+        secret,
+        timestampHeader: String(timestamp),
+        eventId: 'evt_hex',
+        signatureHeader: `v1=${signature}zzzz`,
+        body,
+        now,
+        replay,
+      }),
+    ).toThrow(/signature/)
+    expect(() =>
+      verifyWebhook({
+        secret,
+        timestampHeader: '1e9',
+        eventId: 'evt_sci',
+        signatureHeader: `v1=${signWebhook({ secret, timestamp: 1_000_000_000, eventId: 'evt_sci', body })}`,
+        body,
+        now: new Date(1_000_000_000_000),
+        replay,
+      }),
+    ).toThrow(/timestamp/)
+  })
+
+  it('accepts the previous webhook secret during the rotation window', () => {
+    const previous = 'whsec_previous'
+    const current = 'whsec_current'
+    const timestamp = Math.floor(now.getTime() / 1000)
+    const signature = signWebhook({ secret: previous, timestamp, eventId: 'evt_rotate', body })
+    const checked = verifyWebhookSecrets({
+      secrets: [current, previous],
+      timestampHeader: String(timestamp),
+      eventId: 'evt_rotate',
+      signatureHeader: `v1=${signature}`,
+      body,
+      now,
+      replay: new ReplayCache(),
+    })
+    expect(checked.eventId).toBe('evt_rotate')
   })
 })
 

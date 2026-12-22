@@ -1,5 +1,5 @@
 import { EngineError } from './errors.js'
-import { minuteChargeMicro, MICROCENTS_PER_CENT, roundDivHalfAway } from './money.js'
+import { assertNonNegativeInt, minuteChargeMicro, MICROCENTS_PER_CENT, roundDivHalfAway } from './money.js'
 
 /** Driver's free pickup grace. Whole minutes. Default 2. The range is 0 to 5. */
 export const DEFAULT_PICKUP_GRACE_MINUTES = 2
@@ -106,6 +106,7 @@ export function pickupWaitExtensionCents(perMinuteMicrocents: number, minutes: n
   if (!isPickupWaitExtension(minutes)) {
     throw new EngineError('BAD_CONFIG', 'pickup wait extension must be 2, 5, or 10 minutes')
   }
+  assertNonNegativeInt(perMinuteMicrocents, 'perMinuteMicrocents')
   const micro = minuteChargeMicro(perMinuteMicrocents, minutes * 60)
   return Number(roundDivHalfAway(micro, BigInt(MICROCENTS_PER_CENT)))
 }

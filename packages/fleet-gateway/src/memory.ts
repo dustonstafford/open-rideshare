@@ -544,7 +544,8 @@ export class InMemoryFleetGateway implements FleetGateway {
       throw new FleetGatewayError('WAV_REQUIRED', 'This vehicle is not a verified wheelchair-accessible vehicle.', 422)
     }
     const serviceAnimal = input.serviceAnimal === true
-    if (input.pets && !serviceAnimal && vehicle.petPolicy !== 'pets_allowed') {
+    const petRide = input.pets === true
+    if (petRide && vehicle.petPolicy !== 'pets_allowed') {
       throw new FleetGatewayError('PETS_NOT_ACCEPTED', 'This vehicle does not accept pets.', 422)
     }
     if (!pointInPolygon(input.pickup, vehicle.serviceArea) || !pointInPolygon(input.dropoff, vehicle.serviceArea)) {
@@ -565,7 +566,7 @@ export class InMemoryFleetGateway implements FleetGateway {
       if (error instanceof EngineError) throw new FleetGatewayError(error.code, error.message, 422)
       throw error
     }
-    const petFeeCents = input.pets && !serviceAnimal ? vehicle.petFeeCents : 0
+    const petFeeCents = petRide ? vehicle.petFeeCents : 0
     const now = this.now()
     const offer: RideOffer = {
       id: nid('off'),
@@ -579,12 +580,12 @@ export class InMemoryFleetGateway implements FleetGateway {
       dropoffLabel: requireText(input.dropoffLabel, 'Dropoff', 120),
       seats,
       wheelchairAccessible: input.wheelchairAccessible,
-      pets: input.pets === true,
+      pets: petRide,
       serviceAnimal,
       quoteTotalCents: quoted.totalCents,
       petFeeCents,
       totalCents: quoted.totalCents + petFeeCents,
-      cleaningCapCents: input.pets && !serviceAnimal ? vehicle.cleaningCapCents : null,
+      cleaningCapCents: petRide ? vehicle.cleaningCapCents : null,
       trip: { ...input.trip },
       offeredAt: now.toISOString(),
       deadlineAt: new Date(now.getTime() + this.acceptTimeoutSeconds * 1000).toISOString(),
@@ -599,9 +600,20 @@ export class InMemoryFleetGateway implements FleetGateway {
   acceptOffer(fleetId: string, offerId: string): { offer: RideOffer; trip: TripRecord } {
     const offer = this.requireOffer(fleetId, offerId)
     this.assertOpen(offer)
+    const fleet = this.requireFleet(fleetId)
+    if (fleet.status === 'paused') {
+      throw new FleetGatewayError('FLEET_PAUSED', this.approvalProblems(fleetId).join(' ') || 'This fleet is paused.', 403)
+    }
+    if (fleet.status !== 'approved') {
+      throw new FleetGatewayError('FLEET_NOT_APPROVED', 'This fleet is not approved.', 403)
+    }
+    this.assertEligible(fleetId)
+    const vehicle = this.requireVehicle(fleetId, offer.vehicleId)
+    if (!vehicle.online || vehicle.busy) {
+      throw new FleetGatewayError('VEHICLE_UNAVAILABLE', 'This vehicle is not available.', 409)
+    }
     offer.status = 'accepted'
     offer.resolvedAt = this.iso()
-    const vehicle = this.requireVehicle(fleetId, offer.vehicleId)
     vehicle.busy = true
     const trip: TripRecord = {
       id: nid('trp'),
@@ -991,6 +1003,13 @@ export class InMemoryFleetGateway implements FleetGateway {
       this.audit(fleet.id, 'system', 'fleet_paused', reasons.join(' ') || 'Paused because a permit or the insurance expired.')
       if (!check.eligible && tookOffline) {
         this.audit(fleet.id, 'system', 'permit_blocked', check.reasons.join(' '))
+      }
+      for (const offer of this.offers.values()) {
+        if (offer.fleetId === fleet.id && offer.status === 'open') {
+          offer.status = 'withdrawn'
+          offer.resolvedAt = now.toISOString()
+          this.audit(fleet.id, 'system', 'offer_withdrawn', `Withdrew offer ${offer.id} because the fleet was paused.`)
+        }
       }
     }
     for (const offer of this.offers.values()) {

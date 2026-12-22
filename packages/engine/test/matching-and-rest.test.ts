@@ -6,8 +6,9 @@ import { wageComparison } from '../src/wage.js'
 import { haversineMeters, measureTrack } from '../src/measure.js'
 import { matchDrivers } from '../src/matching.js'
 import { checkPublishedRates, suggestDriverRates, trueCostPerMile } from '../src/rates.js'
+import { priceFare } from '../src/fare.js'
 import { chainDropsReturn, quoteReturn, settleReturn } from '../src/return-hold.js'
-import { centsRate } from './fixtures.js'
+import { centsRate, rates, trip } from './fixtures.js'
 
 function filesUnder(dir: string): string[] {
   const out: string[] = []
@@ -110,6 +111,27 @@ describe('return hold', () => {
     expect(offline.forfeited).toBe(true)
     expect(offline.earnedCents).toBe(0)
     expect(chainDropsReturn(200).releasedCents).toBe(200)
+  })
+
+  it('rounds the fare return hold the same way as the return quote', () => {
+    const held = quoteReturn({
+      bookingDistanceMilliMiles: 1_000,
+      dropoffDistanceMilliMiles: 1_001,
+      perMileMicrocents: centsRate(500),
+      perMinuteMicrocents: centsRate(30),
+      extraSeconds: 1,
+      chargePerMinute: true,
+    })
+    const priced = priceFare({
+      driver: rates(500, 30),
+      trip: trip({ returnExtraMilliMiles: 1, returnExtraSeconds: 1 }),
+      returnChargesPerMinute: true,
+      operatorLines: [],
+      demandPremiumPpm: 0,
+      card: null,
+    })
+    expect(held.heldCents).toBe(2)
+    expect(priced.returnHoldCents).toBe(held.heldCents)
   })
 })
 
@@ -246,6 +268,9 @@ describe('cancellation', () => {
     expect(settleCancellation({ ...common, kind: 'rider_no_show_driver_left' }).totalCents).toBe(0)
     expect(
       settleCancellation({ ...common, kind: 'driver_outside_grace', withinGraceWindow: true }).feeCents,
+    ).toBe(0)
+    expect(
+      settleCancellation({ ...common, kind: 'rider_before_pickup', withinGraceWindow: true }).feeCents,
     ).toBe(0)
   })
 })

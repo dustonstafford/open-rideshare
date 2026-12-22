@@ -10,7 +10,7 @@ export interface CarHold {
 export interface CarAssignmentLock {
   tryHold(carKey: string, hold: CarHold): boolean
   /** operatorId keeps a same-looking ride id on another operator from releasing this hold. */
-  release(carKey: string, rideId: string, operatorId?: string): void
+  release(carKey: string, rideId: string, operatorId: string): void
   held(): readonly (CarHold & { carKey: string })[]
 }
 
@@ -28,7 +28,7 @@ export function memoryCarLock(): CarAssignmentLock {
     release(carKey, rideId, operatorId) {
       const current = rows.get(carKey)
       if (!current || current.rideId !== rideId) return
-      if (operatorId && current.operatorId !== operatorId) return
+      if (!operatorId || current.operatorId !== operatorId) return
       rows.delete(carKey)
     },
     held() {

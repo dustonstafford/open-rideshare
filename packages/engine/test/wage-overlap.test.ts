@@ -80,4 +80,12 @@ describe('chained engaged time on the wage floor', () => {
       engagedForWageFloor([span({ rideId: 'bad', startMs: 10, endMs: 10, engagedMilliMiles: 1 })]),
     ).toThrow(/zero-length/)
   })
+
+  it('does not let a zero-length span steal a later interval', () => {
+    const rows = engagedForWageFloor([
+      span({ rideId: 'zero', startMs: 0, endMs: 0, engagedMilliMiles: 0 }),
+      span({ rideId: 'later', startMs: 0, endMs: 60_000, engagedMilliMiles: 1_000 }),
+    ])
+    expect(rows.map((row) => row.engagedSeconds)).toEqual([0, 60])
+  })
 })

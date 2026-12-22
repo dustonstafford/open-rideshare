@@ -190,6 +190,9 @@ describe('operator margin', () => {
       }),
     ).toThrow(/5%/)
     expect(() => validateConfig({ ...DEFAULT_ENGINE_CONFIG, operatorMarginPpm: 60_000 })).toThrow(/5%/)
+    expect(() => validateConfig({ ...DEFAULT_ENGINE_CONFIG, returnPayKMilli: Number.NaN })).toThrow(/integer/)
+    expect(() => validateConfig({ ...DEFAULT_ENGINE_CONFIG, minimumReviewsForRating: 5.5 })).toThrow(/integer/)
+    expect(() => validateConfig({ ...DEFAULT_ENGINE_CONFIG, operatorMarginPpm: Number.NaN })).toThrow(/integer/)
     expect(DEFAULT_ENGINE_CONFIG.operatorMarginPpm).toBe(0)
     expect(DEFAULT_ENGINE_CONFIG.payoutTiming).toBe('after_hold')
     expect(DEFAULT_ENGINE_CONFIG.payoutHoldDays).toBe(3)
@@ -235,6 +238,32 @@ describe('quote ceiling, card, and tip', () => {
     expect(priced.lines.find((line) => line.id === 'tip')).toMatchObject({ side: 'driver', cents: 200, label: 'Tip' })
     expect(settlementSplit(priced.lines).driverCents).toBe(1200)
     expect(priced.lines.reduce((sum, line) => sum + line.cents, 0)).toBe(priced.totalCents)
+  })
+
+  it('does not raise a percentage-of-total fee when the rider tips', () => {
+    const shared = {
+      driver: rates(100, 0),
+      trip: trip({ occupiedMilliMiles: 10_000 }),
+      returnChargesPerMinute: false,
+      operatorLines: [
+        rateLine({
+          id: 'pct',
+          label: 'One percent',
+          costType: 'other',
+          kind: 'percentage_total',
+          ppm: 10_000,
+          matched: true,
+        }),
+      ],
+      demandPremiumPpm: 0,
+      card: EXAMPLE_STRIPE_US_CARD_PROCESSING,
+    }
+    const noTip = priceFare(shared)
+    const withTip = priceFare({ ...shared, tipCents: 1000, cardFeeAppliesToTip: true })
+    expect(noTip.lines.find((line) => line.id === 'pct')?.cents).toBe(11)
+    expect(withTip.lines.find((line) => line.id === 'pct')?.cents).toBe(11)
+    expect(withTip.fareCents).toBe(noTip.fareCents)
+    expect(withTip.totalCents).toBeGreaterThan(noTip.totalCents)
   })
 
   it('drops a tip when tips are off', () => {

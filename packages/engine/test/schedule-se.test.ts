@@ -80,6 +80,15 @@ describe('Schedule SE', () => {
     expect(tax.additionalMedicareTaxCents).toBe(3_861)
   })
 
+  it('keeps Additional Medicare on the remaining threshold after W-2 Medicare wages', () => {
+    const tax = scheduleSeTax({
+      annualNetProfitCents: 1_000_000,
+      medicareWagesCents: 25_000_000,
+    })
+    expect(tax.netEarningsCents).toBe(923_500)
+    expect(tax.additionalMedicareTaxCents).toBe(8_312)
+  })
+
   it('finds the smallest profit that pays a take-home target', () => {
     const target = 858_704
     const profit = annualProfitForTakeHome(target, { applyMinimumNetEarnings: false })
@@ -88,6 +97,15 @@ describe('Schedule SE', () => {
     expect(paid.takeHomeCents).toBeGreaterThanOrEqual(target)
     const previous = scheduleSeTax({ annualNetProfitCents: profit - 1, applyMinimumNetEarnings: false })
     expect(previous.takeHomeCents).toBeLessThan(target)
+  })
+
+  it('does not skip the $400 cliff when searching for a take-home target', () => {
+    const profit = annualProfitForTakeHome(38_000, { incomeTaxPpm: 100_000 })
+    expect(profit).toBe(42_222)
+    const paid = scheduleSeTax({ annualNetProfitCents: profit, incomeTaxPpm: 100_000 })
+    expect(paid.takeHomeCents).toBe(38_000)
+    const previous = scheduleSeTax({ annualNetProfitCents: profit - 1, incomeTaxPpm: 100_000 })
+    expect(previous.takeHomeCents).toBeLessThan(38_000)
   })
 
   it('rejects an income tax that leaves no take-home', () => {

@@ -112,6 +112,27 @@ describe('bills', () => {
     expect(priced.lines.find((line) => line.id === 'hour')?.cents).toBe(1000)
   })
 
+  it('keeps an on-trip shared bill on the on-trip scope', () => {
+    const card = deriveRateCard({
+      driver: usage,
+      fleet: [usage],
+      insuranceModuleEnabled: false,
+      coverage: null,
+      components: [
+        {
+          id: 'trip-share',
+          label: 'On-trip share',
+          costType: 'insurance',
+          coverageType: null,
+          period: null,
+          basis: { kind: 'flat_period', cents: 1200, scope: 'policy', metric: 'on_trip' },
+        },
+      ],
+    })
+    expect(card.lines.find((line) => line.id === 'trip-share-mile')?.scope).toBe('on_trip')
+    expect(card.lines.find((line) => line.id === 'trip-share-minute')?.scope).toBe('on_trip')
+  })
+
   it('drops an operator coverage line when the driver policy is primary', () => {
     const component = {
       id: 'ride',
@@ -203,6 +224,22 @@ describe('shared costs and true-up', () => {
     })
     expect(split.shares.map((share) => share.cents)).toEqual([25, 75])
     expect(split.unallocatedCents).toBe(0)
+    const unused = splitSharedCost({
+      amountCents: 10_000,
+      metric: 'engaged',
+      eligible: [true],
+      drivers: [driverUsage({ driverId: 'a' })],
+    })
+    expect(unused.shares[0]?.cents).toBe(0)
+    expect(unused.unallocatedCents).toBe(10_000)
+    const unusedRides = splitSharedCost({
+      amountCents: 10_000,
+      metric: 'rides',
+      eligible: [true],
+      drivers: [driverUsage({ driverId: 'a', rides: 0 })],
+    })
+    expect(unusedRides.shares[0]?.cents).toBe(0)
+    expect(unusedRides.unallocatedCents).toBe(10_000)
     const a = nextPeriodRate({
       previousRateMicrocents: centsRate(10),
       actualCostCents: 200,
