@@ -1,0 +1,12 @@
+-- Optional driver presence cleanup. OFF BY DEFAULT.
+-- Do not apply this file as a migration. An operator runs it by hand.
+-- Reads already ignore a stale row. This job deletes those rows.
+-- Matching also deletes stale rows when it calls matching_online_driver_presence().
+--
+-- Enable pg_cron in the Supabase dashboard first.
+--
+-- select cron.schedule(
+--   'expire-stale-driver-presence',
+--   '* * * * *',
+--   $$select public.expire_stale_driver_presence()$$
+-- );

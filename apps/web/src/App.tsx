@@ -245,6 +245,7 @@ export function App() {
   }
 
   async function signOutNow() {
+    presenceUpload.current.stop()
     setDriverOnline(false)
     setOwnDriverPoint(null)
     if (backend.kind === 'supabase') {
@@ -350,19 +351,23 @@ export function App() {
 
   useEffect(() => {
     const tracking = Boolean(session) && role === 'driver' && driverOnline && locationAllowed && !launch.freeze
+    const uploader = presenceUpload.current
     if (!tracking) {
+      uploader.stop()
       setOwnDriverPoint(null)
-      if (backend.kind === 'supabase' && session && role === 'driver' && !driverOnline) {
+      if (backend.kind === 'supabase' && session && role === 'driver') {
         void clearDriverPresence(supabaseClient(backend)).catch(() => undefined)
       }
       return
     }
-    return watchDriverOnlinePosition(
+    uploader.start()
+    const stopWatch = watchDriverOnlinePosition(
       (point) => {
         setOwnDriverPoint(point)
-        presenceUpload.current(point)
+        uploader(point)
       },
       () => {
+        uploader.stop()
         setLocationAllowed(false)
         setDriverOnline(false)
         setDriverOfflineSignal((value) => value + 1)
@@ -373,6 +378,10 @@ export function App() {
         })
       },
     )
+    return () => {
+      uploader.stop()
+      stopWatch()
+    }
   }, [backend, driverOnline, launch.freeze, locationAllowed, role, session])
 
   useEffect(() => {

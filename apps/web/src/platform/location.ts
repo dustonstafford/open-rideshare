@@ -4,6 +4,7 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import type { LngLat } from '../domain/geo'
 import { browserCurrentPosition } from './browser'
 import { isNativePlatform, nativePlatformName } from './native'
+import { startPresenceHeartbeat } from './presenceUpload'
 
 /**
  * Background location while a driver is online uses
@@ -133,8 +134,13 @@ export function watchDriverOnlinePosition(
     latestDriverPoint = point
     onChange(point)
   }
+  const stopHeartbeat = startPresenceHeartbeat(
+    () => latestDriverPoint,
+    (point) => remember(point),
+  )
   if (!isNativePlatform()) {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      stopHeartbeat()
       onDenied?.()
       return () => undefined
     }
@@ -146,6 +152,7 @@ export function watchDriverOnlinePosition(
       { enableHighAccuracy: true, maximumAge: 5000 },
     )
     return () => {
+      stopHeartbeat()
       latestDriverPoint = null
       navigator.geolocation.clearWatch(id)
     }
@@ -181,6 +188,7 @@ export function watchDriverOnlinePosition(
     })
   return () => {
     stopped = true
+    stopHeartbeat()
     latestDriverPoint = null
     fallbackStop?.()
     if (watchId) void BackgroundGeolocation.removeWatcher({ id: watchId })

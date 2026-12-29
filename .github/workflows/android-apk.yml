@@ -38,9 +38,24 @@ jobs:
       - name: Use the Android SDK already on the runner
         run: |
           test -d "$ANDROID_HOME"
-          sdkmanager --list >/dev/null
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          sdkmanager=""
+          for candidate in \
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/bin/sdkmanager" \
+            "$ANDROID_HOME/tools/bin/sdkmanager"
+          do
+            if [ -x "$candidate" ]; then
+              sdkmanager="$candidate"
+              break
+            fi
+          done
+          if [ -z "$sdkmanager" ]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          fi
+          test -n "$sdkmanager"
+          "$sdkmanager" --list >/dev/null
+          yes | "$sdkmanager" --licenses >/dev/null
+          "$sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
       - name: Install web dependencies
         working-directory: apps/web
         run: npm ci

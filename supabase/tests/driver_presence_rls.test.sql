@@ -10,7 +10,7 @@ grant usage on schema extensions to anon, authenticated;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path to public, extensions, pg_temp;
 
-select plan(20);
+select plan(27);
 
 create function pg_temp.make_user(uid uuid, email text, app_role text, full_name text)
 returns void
@@ -180,13 +180,46 @@ select is(
   'an operator at aal2 can read current driver presence'
 );
 
+reset role;
+alter table public.driver_presence disable trigger driver_presence_touch;
+update public.driver_presence
+set updated_at = now() - interval '3 minutes'
+where driver_user_id = 'e1111111-1111-4111-8111-111111111111';
+alter table public.driver_presence enable trigger driver_presence_touch;
+set local role authenticated;
+select pg_temp.assume_user('e4444444-4444-4444-8444-444444444444', 'rider', 'aal2', 'operator_support');
+
+select is(
+  (select count(*)::integer from public.driver_presence),
+  0,
+  'an operator cannot read a stale driver presence row'
+);
+
+select pg_temp.assume_user('e1111111-1111-4111-8111-111111111111', 'driver');
+
+select lives_ok(
+  $$insert into public.driver_presence (driver_user_id, latitude, longitude)
+    values ('e1111111-1111-4111-8111-111111111111', 32.74, -117.13)
+    on conflict (driver_user_id) do update
+      set latitude = excluded.latitude, longitude = excluded.longitude$$,
+  'upserting a stale presence row succeeds'
+);
+
+select is(
+  (select latitude from public.driver_presence where driver_user_id = 'e1111111-1111-4111-8111-111111111111'),
+  32.74::double precision,
+  'the stale row is overwritten with the new point'
+);
+
+select pg_temp.assume_user('e4444444-4444-4444-8444-444444444444', 'rider', 'aal2', 'operator_support');
+
 select lives_ok(
   $$update public.driver_presence set latitude = 0 where driver_user_id = 'e1111111-1111-4111-8111-111111111111'$$,
   'an operator update of a driver presence row matches no write policy'
 );
 select is(
   (select latitude from public.driver_presence where driver_user_id = 'e1111111-1111-4111-8111-111111111111'),
-  32.72::double precision,
+  32.74::double precision,
   'an operator cannot rewrite a driver presence row'
 );
 
@@ -243,6 +276,32 @@ select is(
   (select count(*)::integer from public.matching_online_driver_presence()),
   1,
   'authorized matching can read current online driver points'
+);
+
+reset role;
+
+select is(
+  has_table_privilege('authenticated', 'public.driver_presence', 'TRUNCATE'),
+  false,
+  'authenticated cannot truncate driver presence'
+);
+
+select is(
+  has_table_privilege('authenticated', 'public.driver_presence', 'TRIGGER'),
+  false,
+  'authenticated cannot create a trigger on driver presence'
+);
+
+select is(
+  has_table_privilege('authenticated', 'public.driver_presence', 'REFERENCES'),
+  false,
+  'authenticated cannot reference driver presence'
+);
+
+select is(
+  has_function_privilege('authenticated', 'public.touch_driver_presence()', 'EXECUTE'),
+  false,
+  'authenticated cannot execute the presence touch trigger'
 );
 
 select * from finish();
