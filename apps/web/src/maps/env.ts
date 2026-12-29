@@ -15,7 +15,9 @@ export interface MapsEnvInput {
   peliasUrl?: string
   lightStyleUrl?: string
   darkStyleUrl?: string
+  supabaseUrl?: string
   supabaseAnonKey?: string
+  approximatePilotRouting?: string
   fetchImpl?: typeof fetch
 }
 
@@ -29,7 +31,9 @@ export interface MapsEnv {
   peliasUrl: string
   lightStyleUrl: string
   darkStyleUrl: string
+  supabaseUrl: string
   supabaseAnonKey: string
+  approximatePilotRouting: boolean
   fetchImpl?: typeof fetch
 }
 
@@ -48,7 +52,9 @@ export function mapsEnv(input?: MapsEnvInput): MapsEnv {
     peliasUrl: import.meta.env.VITE_PELIAS_URL,
     lightStyleUrl: import.meta.env.VITE_MAP_LIGHT_STYLE_URL,
     darkStyleUrl: import.meta.env.VITE_MAP_DARK_STYLE_URL,
+    supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
     supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    approximatePilotRouting: import.meta.env.VITE_APPROXIMATE_PILOT_ROUTING,
   }
   return {
     demo: trim(source.demo) === 'true',
@@ -60,7 +66,9 @@ export function mapsEnv(input?: MapsEnvInput): MapsEnv {
     peliasUrl: trim(source.peliasUrl),
     lightStyleUrl: trim(source.lightStyleUrl),
     darkStyleUrl: trim(source.darkStyleUrl),
+    supabaseUrl: trim(source.supabaseUrl),
     supabaseAnonKey: trim(source.supabaseAnonKey),
+    approximatePilotRouting: trim(source.approximatePilotRouting) === 'true',
     fetchImpl: source.fetchImpl,
   }
 }
@@ -76,7 +84,9 @@ export function emptyMapsEnv(partial: Partial<MapsEnv> = {}): MapsEnv {
     peliasUrl: '',
     lightStyleUrl: '',
     darkStyleUrl: '',
+    supabaseUrl: '',
     supabaseAnonKey: '',
+    approximatePilotRouting: false,
     ...partial,
   }
 }

@@ -44,3 +44,11 @@ export function matchPhotoUrls(input: { firstName: string; make: string; model: 
     vehiclePhotoUrl: vehiclePhotoUrl(input),
   }
 }
+
+/** Honest placeholder when a live trip has no uploaded photo. */
+export function photoPlaceholderUrl(label: string): string {
+  const text = xml(label || 'Photo unavailable')
+  return svgUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><rect width="320" height="180" fill="#e6e2d8"/><text x="160" y="96" text-anchor="middle" font-family="ui-sans-serif,sans-serif" font-size="16" fill="#3d4450">${text}</text></svg>`,
+  )
+}

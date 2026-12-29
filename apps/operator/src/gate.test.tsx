@@ -48,6 +48,28 @@ describe('operator screens', () => {
     expect(screen.getByTestId('operator-payouts')).not.toHaveTextContent('$39.60')
   })
 
+  it('shows the admin pilot settings and keeps one switch from clearing another', () => {
+    render(<Dashboard role="operator_admin" initialPage="pilot" />)
+    expect(screen.getByRole('heading', { name: 'Pilot settings' })).toBeInTheDocument()
+    const pilot = screen.getByRole('checkbox', { name: 'Pilot mode' })
+    const ledger = screen.getByRole('checkbox', { name: 'Ledger-only settlement' })
+    fireEvent.click(ledger)
+    expect(ledger).toBeChecked()
+    expect(pilot).not.toBeChecked()
+    fireEvent.click(pilot)
+    expect(pilot).toBeChecked()
+    expect(ledger).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Approximate pilot routing' }))
+    expect(screen.getByRole('checkbox', { name: 'Approximate pilot routing' })).toBeChecked()
+    expect(pilot).toBeChecked()
+    expect(ledger).toBeChecked()
+  })
+
+  it('hides pilot settings from support', () => {
+    render(<Dashboard role="operator_support" initialPage="rates" />)
+    expect(screen.queryByRole('button', { name: 'Pilot settings' })).toBeNull()
+  })
+
   it('requires a written reason and a confirmation before finding a payee at fault', () => {
     render(<Dashboard role="operator_admin" initialPage="disputes" payments={demoOperatorPayments} />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Find payee at fault' })[0]!)

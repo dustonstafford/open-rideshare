@@ -12,6 +12,7 @@ import {
   readOperatorPayments,
   type OperatorPaymentsView,
 } from './payments'
+import { defaultPilotSettings, readPilotSettings, writePilotSwitch, type PilotSettings } from './pilotSettings'
 
 const demo = import.meta.env.VITE_DEMO === 'true'
 
@@ -37,6 +38,7 @@ export function OperatorApp({ preview = null }: { preview?: Preview | null }) {
   const [factorId, setFactorId] = useState<string | null>(null)
   const [enrollment, setEnrollment] = useState(demoEnrollment)
   const [payments, setPayments] = useState<OperatorPaymentsView>(demo ? demoOperatorPayments : emptyOperatorPayments)
+  const [pilotSettings, setPilotSettings] = useState<PilotSettings>(defaultPilotSettings)
   const links = riderAndDriverLinks(import.meta.env.BASE_URL, window.location.origin)
 
   useEffect(() => {
@@ -48,6 +50,8 @@ export function OperatorApp({ preview = null }: { preview?: Preview | null }) {
       try {
         const view = await readOperatorPayments(client as never)
         if (!cancel) setPayments(view)
+        const settings = await readPilotSettings(client as never)
+        if (!cancel) setPilotSettings(settings)
       } catch {
         if (!cancel) setPayments(emptyOperatorPayments)
       }
@@ -146,7 +150,7 @@ export function OperatorApp({ preview = null }: { preview?: Preview | null }) {
     body = <EnrollScreen demo secret={sample.secret} qr={sample.qr} onVerify={() => undefined} />
   } else if (preview === 'denied') body = <DeniedScreen onSignOut={() => undefined} />
   else if (preview === 'support') body = <Dashboard role="operator_support" initialPage="rates" />
-  else if (preview === 'admin') body = <Dashboard role="operator_admin" initialPage={dashboardPage(new URLSearchParams(window.location.search).get('page'))} />
+  else if (preview === 'admin') body = <Dashboard role="operator_admin" initialPage={dashboardPage(new URLSearchParams(window.location.search).get('page'))} pilotSettings={defaultPilotSettings} />
   else if (step === 'config') body = <ConfigScreen />
   else if (step === 'denied') body = <DeniedScreen onSignOut={() => setStep('login')} />
   else if (step === 'check-email') {
@@ -171,6 +175,18 @@ export function OperatorApp({ preview = null }: { preview?: Preview | null }) {
       <Dashboard
         role={role}
         payments={demo ? demoOperatorPayments : payments}
+        pilotSettings={demo ? undefined : pilotSettings}
+        onPilotChange={
+          demo || !configured
+            ? undefined
+            : async (change) => {
+                const { createClient } = await import('@supabase/supabase-js')
+                const client = createClient(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey)
+                const next = await writePilotSwitch(client as never, change)
+                setPilotSettings(next)
+                return next
+              }
+        }
         onPersist={
           demo || !configured
             ? undefined

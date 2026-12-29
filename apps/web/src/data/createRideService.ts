@@ -1,15 +1,18 @@
+import { backendConfig } from '../backend/config'
 import type { RideService } from './types'
 import { createGeocoder, createRouter } from './createPorts'
 import { MockRideService } from './mock/MockRideService'
+import { SupabaseRideService } from './SupabaseRideService'
 
 /**
- * Live matching stays on the in-memory stand-in.
- * Profile, saved places, saved rides, receipts, vehicles, rates, and earnings
- * are createDataRepositories(). Payments are createPaymentProvider().
+ * Demo mode, or a missing Supabase URL, keeps the in-memory ride stand-in.
+ * A configured Supabase project uses live quotes and trips.
  * Geocoding and routing are createGeocoder() and createRouter().
- * Demo mode, or a missing base URL, keeps those two on the in-memory stand-in.
- * A missing Supabase URL still keeps accounts and payments on their mocks.
  */
 export function createRideService(): RideService {
-  return new MockRideService(() => new Date(), createGeocoder(), createRouter())
+  const config = backendConfig()
+  if (config.kind === 'mock') {
+    return new MockRideService(() => new Date(), createGeocoder(), createRouter())
+  }
+  return new SupabaseRideService(config, createGeocoder(), createRouter())
 }

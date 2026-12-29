@@ -1,0 +1,28 @@
+-- Optional unsettled-ride retry. OFF BY DEFAULT.
+-- Do not apply this file as a migration. An operator runs it by hand after
+-- storing the rides function URL and the server token in Supabase Vault.
+--
+-- Enable pg_cron and pg_net in the Supabase dashboard first.
+-- Store secrets (values never belong in git):
+--   select vault.create_secret('https://PROJECT.supabase.co/functions/v1/rides', 'rides_function_url');
+--   select vault.create_secret('replace-with-PAYMENTS_SERVER_TOKEN', 'payments_server_token');
+--
+-- Then schedule, for example every five minutes:
+--
+-- select cron.schedule(
+--   'rides-retry-settlements',
+--   '*/5 * * * *',
+--   $$
+--   select net.http_post(
+--     url := (select decrypted_secret from vault.decrypted_secrets where name = 'rides_function_url' limit 1),
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'payments_server_token' limit 1)
+--     ),
+--     body := '{"action":"retrySettlements"}'::jsonb
+--   );
+--   $$
+-- );
+--
+-- To leave the job off:
+--   select cron.unschedule('rides-retry-settlements');

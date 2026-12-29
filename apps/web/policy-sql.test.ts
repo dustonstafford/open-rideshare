@@ -50,4 +50,51 @@ describe('supabase role policies', () => {
     expect(trigger.slice(0, trigger.indexOf('create trigger'))).not.toContain('expire_stale_driver_presence')
     expect(sql).not.toContain('history')
   })
+
+  it('keeps live ride writes off the client and leaves pilot mode off', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261230120000_live_rides.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('pilot_mode boolean not null default false')
+    expect(sql).toContain('ledger_only_settlement boolean not null default false')
+    expect(sql).toContain('revoke all on table public.ride_quotes from public, anon, authenticated')
+    expect(sql).toContain('revoke all on table public.booked_trips from public, anon, authenticated')
+    expect(sql).toContain('revoke all on function public.book_quoted_ride(uuid) from public, anon, authenticated')
+    expect(sql).toContain('revoke all on function public.complete_ride_record(uuid, uuid, integer, integer, integer, integer, integer, jsonb, jsonb, text) from public, anon, authenticated')
+    expect(sql).toContain('public.is_operator_admin() is not true')
+    expect(sql).toContain('if pilot is not true')
+    expect(sql).toContain('pg_advisory_xact_lock')
+    expect(sql).not.toContain('grant select on table public.booked_trips to authenticated')
+  })
+
+  it('keeps the live ride review guards on the server', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261230180000_live_rides_review.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('trip_shares_location(t.status)')
+    expect(sql).toContain('the ride starts only after arrival')
+    expect(sql).toContain('consumed_at = now()')
+    expect(sql).toContain('settlement_pending = true')
+    expect(sql).toContain('if trip.receipt_id is not null then')
+    expect(sql).toContain('approximate_pilot_routing boolean not null default false')
+    expect(sql).toContain("interval '30 minutes'")
+    expect(sql).toContain('revoke all on function public.claim_ride_quote_slot() from public, anon, authenticated')
+    expect(sql).toContain('grant update (seats) on public.vehicles to authenticated')
+    expect(sql).toContain('keep_pilot_simulation')
+    expect(sql).toContain('match-photos')
+  })
+
+  it('keeps presence freshness longer than the heartbeat and gates approximate routing on pilot mode', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261230190000_pilot_round.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('alter column presence_fresh_seconds set default 90')
+    expect(sql).toContain('approximate routing needs pilot mode')
+    expect(sql).toContain('clear_driver_simulation')
+    expect(sql).toContain('settled = p_charged_cents < 1')
+    expect(sql).toContain('approximate_routing boolean not null default false')
+  })
 })

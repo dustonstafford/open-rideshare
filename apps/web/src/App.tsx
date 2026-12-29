@@ -48,7 +48,8 @@ import { OperatorCheckLabel } from './components/OperatorCheckLabel'
 import { riderLabelFor } from './regions/active'
 import { roleFromDriverStatus } from './auth/roles'
 import { createDataRepositories } from './data/createRepositories'
-import type { EarningRecord, HistoryRecord, SavedPlaceRecord, VehicleRecord } from './data/records'
+import type { DriverProfileRecord, EarningRecord, HistoryRecord, SavedPlaceRecord, VehicleRecord } from './data/records'
+import type { DriverFilters } from './domain/driverWork'
 import type { Receipt } from './domain/receipt'
 import { ratingTarget, riderCommandNote, type RiderCommand } from './domain/avRide'
 import { DemoBar } from './components/DemoBar'
@@ -79,8 +80,15 @@ import {
 import { applyNativeChrome, subscribeNativeBackButton } from './platform/shell'
 import { completeAuthFromUrl } from './backend/supabase/oauth'
 import { clearDriverPresence, currentAccessToken, upsertDriverPresence } from './backend/supabase/presence'
+import {
+  ridesActionWithKey,
+  subscribeDriverOffers,
+  type LiveOfferPayload,
+  type LiveTripPayload,
+} from './backend/supabase/rides'
+import type { RiderRequest } from './domain/driverWork'
 import { isNativePlatform } from './platform/native'
-import { createPresenceUploader } from './platform/presenceUpload'
+import { createPresenceUploader, PRESENCE_HEARTBEAT_MS, startPresenceHeartbeat } from './platform/presenceUpload'
 import type { LngLat } from './domain/geo'
 import { useRide } from './ride/useRide'
 
@@ -186,6 +194,7 @@ export function App() {
   const [liveHistory, setLiveHistory] = useState<HistoryRecord[] | null>(null)
   const [liveReceipts, setLiveReceipts] = useState<Record<string, Receipt>>({})
   const [liveVehicle, setLiveVehicle] = useState<VehicleRecord | null>(null)
+  const [liveDriverProfile, setLiveDriverProfile] = useState<DriverProfileRecord | null>(null)
   const [liveEarnings, setLiveEarnings] = useState<EarningRecord[] | null>(null)
   const [livePayouts, setLivePayouts] = useState<DriverPayoutView | null>(null)
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -201,6 +210,12 @@ export function App() {
   const [rideNotice, setRideNotice] = useState<RideNotice | null>(null)
   const [ownDriverPoint, setOwnDriverPoint] = useState<LngLat | null>(null)
   const [driverOfflineSignal, setDriverOfflineSignal] = useState(0)
+  const [liveRequests, setLiveRequests] = useState<RiderRequest[]>([])
+  const [liveTripRequest, setLiveTripRequest] = useState<RiderRequest | null>(null)
+  const [liveTripId, setLiveTripId] = useState<string | null>(null)
+  const [liveRoute, setLiveRoute] = useState<LngLat[]>([])
+  const [livePilotMode, setLivePilotMode] = useState(false)
+  const liveSimIndex = useRef(0)
   const presenceUpload = useRef(
     createPresenceUploader((point) => {
       if (backend.kind !== 'supabase') return
@@ -361,6 +376,11 @@ export function App() {
       return
     }
     uploader.start()
+    const stopHeartbeat = startPresenceHeartbeat(
+      () => ownDriverPoint,
+      (point) => uploader(point),
+      PRESENCE_HEARTBEAT_MS,
+    )
     const stopWatch = watchDriverOnlinePosition(
       (point) => {
         setOwnDriverPoint(point)
@@ -380,9 +400,79 @@ export function App() {
     )
     return () => {
       uploader.stop()
+      stopHeartbeat()
       stopWatch()
     }
-  }, [backend, driverOnline, launch.freeze, locationAllowed, role, session])
+  }, [backend, driverOnline, launch.freeze, locationAllowed, ownDriverPoint, role, session])
+
+  useEffect(() => {
+    if (backend.kind !== 'supabase' || role !== 'driver' || !session || !driverOnline) {
+      setLiveRequests([])
+      return
+    }
+    const client = supabaseClient(backend)
+    const load = () => {
+      void ridesActionWithKey<{ pilotMode: boolean }>(client, backend, 'settings')
+        .then((settings) => setLivePilotMode(settings.pilotMode === true))
+        .catch(() => undefined)
+      void ridesActionWithKey<{ offer: LiveOfferPayload | null; trip: LiveTripPayload | null }>(client, backend, 'offer')
+        .then((result) => {
+          if (result.trip) {
+            setLiveRequests([])
+          } else if (result.offer && result.offer.status === 'open') {
+            setLiveTripId(result.offer.trip_id)
+            setLiveRequests([
+              {
+                id: result.offer.id,
+                riderName: result.offer.rider_first_name,
+                reviewCount: 0,
+                rating: 0,
+                pickupLabel: result.offer.pickup_label,
+                dropoffLabel: result.offer.dropoff_label,
+                stops: [],
+                requestedWaitMinutes: 0,
+                fareCents: result.offer.fare_cents,
+                pickupMinutes: result.offer.pickup_minutes,
+                latitude: result.offer.pickup_lat,
+                longitude: result.offer.pickup_lng,
+              },
+            ])
+          } else {
+            setLiveRequests([])
+          }
+          if (result.trip) {
+            setLiveTripId(result.trip.id)
+            setLiveRoute(Array.isArray(result.trip.route) ? result.trip.route : [])
+            setRideNotice((current) => (current?.title === 'Ride offer' ? null : current))
+            setLiveTripRequest({
+              id: result.trip.id,
+              riderName: result.trip.riderFirstName || 'Rider',
+              reviewCount: 0,
+              rating: 0,
+              pickupLabel: result.trip.pickupLabel,
+              dropoffLabel: result.trip.dropoffLabel,
+              stops: [],
+              requestedWaitMinutes: 0,
+              fareCents: result.trip.quotedTotalCents,
+              pickupMinutes: 1,
+              latitude: result.trip.pickupPoint.lat,
+              longitude: result.trip.pickupPoint.lng,
+              tripStatus: result.trip.status,
+            })
+          } else if (!result.offer) {
+            setLiveTripRequest(null)
+          }
+        })
+        .catch(() => undefined)
+    }
+    load()
+    const stop = subscribeDriverOffers(client, session.userId, load)
+    const id = window.setInterval(load, 3000)
+    return () => {
+      stop()
+      window.clearInterval(id)
+    }
+  }, [backend, driverOnline, role, session])
 
   useEffect(() => {
     if (session && role === 'driver') return
@@ -436,6 +526,11 @@ export function App() {
     const id = window.setTimeout(() => setRideNotice(null), 6000)
     return () => window.clearTimeout(id)
   }, [rideNotice])
+
+  useEffect(() => {
+    if (!liveTripRequest) return
+    setRideNotice((current) => (current?.title === 'Ride offer' ? null : current))
+  }, [liveTripRequest])
 
   async function enableNotifications() {
     setNotifyPrompt(true)
@@ -499,6 +594,9 @@ export function App() {
       void data.driver.vehicle().then((vehicle) => {
         if (!cancel) setLiveVehicle(vehicle)
       })
+      void data.driver.profile().then((profile) => {
+        if (!cancel) setLiveDriverProfile(profile)
+      })
       void data.driver.earnings().then((rows) => {
         if (!cancel) setLiveEarnings(rows)
       })
@@ -517,9 +615,29 @@ export function App() {
     }
   }, [backend, data, session])
 
+  const hadLiveTrip = useRef(false)
+  useEffect(() => {
+    if (backend.kind !== 'supabase' || !session) return
+    if (ride.trip) {
+      hadLiveTrip.current = true
+      return
+    }
+    if (!hadLiveTrip.current) return
+    hadLiveTrip.current = false
+    void data.history.list().then(async (items) => {
+      setLiveHistory(items)
+      const receipts: Record<string, Receipt> = {}
+      for (const item of items) {
+        const receipt = await data.history.receipt(item.id)
+        if (receipt) receipts[item.id] = receipt
+      }
+      setLiveReceipts(receipts)
+    })
+  }, [backend.kind, data, ride.trip, session])
+
   const trip = ride.trip
   const sosPoint =
-    trip && (trip.leg === 'to-pickup' ? (ride.riderPoint ?? trip.pickupPoint) : (ride.driverPoint ?? trip.driver))
+    trip && (trip.leg === 'to-pickup' ? (ride.riderPoint ?? trip.pickupPoint) : (ride.riderPoint ?? trip.dropoffPoint))
   const sosText =
     trip && sosPoint
       ? emergencyText({
@@ -698,6 +816,52 @@ export function App() {
             initialOnline={launch.screen !== 'driver-offline'}
             focusRequestId={launch.screen === 'driver-new' ? 'jamie' : launch.screen === 'driver-stop' ? 'sam' : undefined}
             acceptStops={launch.screen === 'driver-stop'}
+            savedFilters={
+              liveDriverProfile
+                ? {
+                    minRiderRating: liveDriverProfile.minimumRiderRating,
+                    includeNewRiders: liveDriverProfile.includeNewRiders,
+                    reviewsBeforeRated: operator.service.reviewsBeforeRated,
+                    acceptStops: liveDriverProfile.acceptsStops,
+                    maxWaitMinutes: liveDriverProfile.maxStopWaitMinutes ?? 10,
+                  }
+                : undefined
+            }
+            onFiltersChange={
+              backend.kind === 'mock'
+                ? undefined
+                : (filters: DriverFilters) => {
+                    const current = liveDriverProfile ?? {
+                      firstName: session?.name.split(' ')[0] || 'Driver',
+                      acceptsPets: false,
+                      petFeeCents: 0,
+                      petCleaningCapCents: null,
+                      minimumRiderRating: null,
+                      includeNewRiders: true,
+                      acceptsStops: false,
+                      maxStopWaitMinutes: 10,
+                    }
+                    const next: DriverProfileRecord = {
+                      ...current,
+                      minimumRiderRating: filters.minRiderRating,
+                      includeNewRiders: filters.includeNewRiders,
+                      acceptsStops: filters.acceptStops,
+                      maxStopWaitMinutes: filters.maxWaitMinutes,
+                    }
+                    setLiveDriverProfile(next)
+                    void data.driver.saveProfile(next).catch(() => setAuthError('Could not save driver filters.'))
+                  }
+            }
+            vehicleSeats={liveVehicle?.seats ?? null}
+            onSeatsChange={
+              backend.kind === 'mock' || !liveVehicle
+                ? undefined
+                : (seats) => {
+                    const next = { ...liveVehicle, seats }
+                    setLiveVehicle(next)
+                    void data.driver.saveVehicle(next).catch(() => setAuthError('Could not save the seat count.'))
+                  }
+            }
             idleDemo={launch.screen === 'driver-positioning'}
             reviewsBeforeRated={operator.service.reviewsBeforeRated}
             onNavigate={openDrive}
@@ -718,6 +882,7 @@ export function App() {
                       color: '',
                       modelYear: null,
                       plate: '',
+                      seats: null,
                     }
                     const patch = { ...current, ...next }
                     setLiveVehicle(patch)
@@ -742,6 +907,73 @@ export function App() {
                 : undefined
             }
             offlineSignal={driverOfflineSignal}
+            liveRequests={backend.kind === 'supabase' ? liveRequests : undefined}
+            liveTrip={backend.kind === 'supabase' ? liveTripRequest : undefined}
+            livePilotMode={backend.kind === 'supabase' ? livePilotMode : false}
+            onLiveAccept={(request) => {
+              if (!liveTripId) return
+              void ridesActionWithKey(supabaseClient(backend), backend, 'accept', { tripId: liveTripId }).then(() => {
+                setLiveRequests([])
+                setLiveTripRequest(request)
+              })
+            }}
+            onLiveDecline={() => {
+              if (!liveTripId) return
+              void ridesActionWithKey(supabaseClient(backend), backend, 'decline', { tripId: liveTripId }).then(() => {
+                setLiveRequests([])
+                setLiveTripRequest(null)
+                setLiveTripId(null)
+              })
+            }}
+            onLiveArrive={() => {
+              if (!liveTripId) return false
+              return ridesActionWithKey(supabaseClient(backend), backend, 'arrive', { tripId: liveTripId })
+                .then(() => {
+                  setLiveTripRequest((current) => (current ? { ...current, tripStatus: 'arrived' } : current))
+                  return true
+                })
+                .catch((error: Error) => {
+                  setRideNotice({ kind: 'trip-update', title: 'Not at pickup', body: error.message })
+                  return false
+                })
+            }}
+            onLiveStart={() => {
+              if (!liveTripId) return
+              return ridesActionWithKey(supabaseClient(backend), backend, 'start', { tripId: liveTripId })
+                .then(() => {
+                  setLiveTripRequest((current) => (current ? { ...current, tripStatus: 'in_trip' } : current))
+                })
+                .catch((error: Error) => {
+                  setRideNotice({ kind: 'trip-update', title: 'Trip not started', body: error.message })
+                  throw error
+                })
+            }}
+            onLiveEnd={() => {
+              if (!liveTripId) return
+              return ridesActionWithKey(supabaseClient(backend), backend, 'complete', { tripId: liveTripId }).then(() => {
+                setLiveTripRequest(null)
+                setLiveTripId(null)
+                void data.driver.earnings().then(setLiveEarnings)
+              })
+            }}
+            onLiveSimulate={() => {
+              if (!liveTripId) return
+              const pickup = liveTripRequest ? { lat: liveTripRequest.latitude, lng: liveTripRequest.longitude } : null
+              const onTrip = liveTripRequest?.tripStatus === 'in_trip'
+              if (onTrip && liveSimIndex.current === 0 && liveRoute.length > 1) liveSimIndex.current = 1
+              const route = liveRoute.length > 0 ? liveRoute : pickup ? [pickup] : []
+              if (route.length === 0) return
+              const leg = onTrip ? route : pickup ? [pickup] : route
+              const index = Math.min(liveSimIndex.current, leg.length - 1)
+              const point = leg[index] ?? leg[leg.length - 1]
+              if (!point) return
+              liveSimIndex.current = Math.min(index + 1, leg.length - 1)
+              void ridesActionWithKey(supabaseClient(backend), backend, 'simulate', {
+                tripId: liveTripId,
+                lat: point.lat,
+                lng: point.lng,
+              })
+            }}
             onOnlineChange={(online) => {
               if (!online) {
                 setDriverOnline(false)
@@ -777,6 +1009,10 @@ export function App() {
               return true
             }}
             onRideOffer={(offer) => {
+              if (liveTripRequest) {
+                setRideNotice((current) => (current?.title === 'Ride offer' ? null : current))
+                return
+              }
               void announceRideNotice({
                 kind: 'ride-offer',
                 title: 'Ride offer',
@@ -980,6 +1216,17 @@ export function App() {
               void ride.endTrip().then((done) => {
                 if (!done) return
                 setAfter({ stage: 'rate', receiptId: done.id, car: done.car, vehicleKind, fleetName })
+                if (backend.kind === 'supabase') {
+                  void data.history.list().then(async (items) => {
+                    setLiveHistory(items)
+                    const receipts: Record<string, Receipt> = {}
+                    for (const item of items) {
+                      const receipt = await data.history.receipt(item.id)
+                      if (receipt) receipts[item.id] = receipt
+                    }
+                    setLiveReceipts(receipts)
+                  })
+                }
               })
             }}
             onCancel={() => void ride.cancelTrip()}
@@ -1207,8 +1454,10 @@ function markersFor(ride: ReturnType<typeof useRide>, ownDriverPoint: LngLat | n
     markers.push(
       { id: 'pickup', point: ride.shared.pickup, label: ride.shared.pickupLabel, kind: 'pickup' },
       { id: 'dropoff', point: ride.shared.dropoff, label: ride.shared.dropoffLabel, kind: 'dropoff' },
-      { id: 'driver', point: ride.shared.driver, label: 'Driver', kind: 'driver' },
     )
+    if (ride.shared.driver) {
+      markers.push({ id: 'driver', point: ride.shared.driver, label: 'Driver', kind: 'driver' })
+    }
     return markers
   }
   if (ride.phase !== 'pickup' && ride.pickup) {
@@ -1217,7 +1466,7 @@ function markersFor(ride: ReturnType<typeof useRide>, ownDriverPoint: LngLat | n
   if (ride.phase !== 'dropoff' && ride.dropoff) {
     markers.push({ id: 'dropoff', point: ride.dropoff, label: ride.dropoff.name, kind: 'dropoff' })
   }
-  if (ride.trip && ride.driverPoint) {
+  if (ride.trip && ride.driverPoint && locationSharing(ride.trip.leg).driver) {
     markers.push({ id: 'driver', point: ride.driverPoint, label: 'Driver', kind: 'driver' })
   } else if (ownDriverPoint) {
     markers.push({ id: 'driver', point: ownDriverPoint, label: 'You', kind: 'driver' })

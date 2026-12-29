@@ -13,6 +13,8 @@ export interface RiderRequest {
   pickupMinutes: number
   latitude: number
   longitude: number
+  /** Live trip status from the server. Demo samples leave this unset. */
+  tripStatus?: string
 }
 
 export interface DriverFilters {

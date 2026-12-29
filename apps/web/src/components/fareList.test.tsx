@@ -159,4 +159,10 @@ describe('receipt view', () => {
     expect(chargedCents(receipt)).toBe(2810)
     expect(screen.getByRole('button', { name: 'Report a safety issue' })).toBeInTheDocument()
   })
+
+  it('labels a receipt that used approximate pilot routing', () => {
+    const receipt = { ...historyReceipts[0], approximateRouting: true }
+    render(<ReceiptView receipt={receipt} timeZone={zone} onBack={() => undefined} />)
+    expect(screen.getByTestId('receipt-approximate')).toHaveTextContent(/Approximate pilot routing/)
+  })
 })

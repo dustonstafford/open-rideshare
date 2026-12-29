@@ -63,9 +63,12 @@ function brandPlugin() {
 
 export default defineConfig({
   base,
-  resolve: nativeWrap
-    ? { alias: { 'virtual:pwa-register': resolve(rootDir, 'src/pwa-register-stub.ts') } }
-    : undefined,
+  resolve: {
+    alias: {
+      '@open-rideshare/engine': resolve(rootDir, '../../packages/engine/src/index.ts'),
+      ...(nativeWrap ? { 'virtual:pwa-register': resolve(rootDir, 'src/pwa-register-stub.ts') } : {}),
+    },
+  },
   plugins: [
     react(),
     brandPlugin(),
@@ -118,5 +121,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    include: ['**/*.{test,spec}.?(c|m)[jt]s?(x)', '../../supabase/functions/rides/handler.test.ts'],
+    exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
   },
 })

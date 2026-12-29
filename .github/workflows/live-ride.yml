@@ -1,0 +1,79 @@
+name: Live ride
+
+on:
+  push:
+    paths:
+      - "apps/web/**"
+      - "packages/engine/**"
+      - "packages/matching/**"
+      - "packages/payments/**"
+      - "supabase/**"
+      - "scripts/**"
+      - ".github/workflows/live-ride.yml"
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "packages/engine/**"
+      - "packages/matching/**"
+      - "packages/payments/**"
+      - "supabase/**"
+      - "scripts/**"
+      - ".github/workflows/live-ride.yml"
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - run: npm ci --prefix packages/engine
+      - run: npm ci --prefix packages/matching
+      - run: npm ci --prefix packages/payments
+      - run: npm ci --prefix apps/web
+      - run: npm test
+        working-directory: apps/web
+      - run: node scripts/bundle-rides-function.mjs
+      - run: git diff --exit-code supabase/functions/rides/bundled.js
+      - name: Start routing stub
+        run: node scripts/osrm-stub.mjs &
+      - name: Write function env
+        run: |
+          HOST_IP=$(ip -4 addr show docker0 | awk '/inet / {print $2}' | cut -d/ -f1)
+          if [ -z "$HOST_IP" ]; then HOST_IP=172.17.0.1; fi
+          cat > supabase/functions/.env <<EOF
+          ROUTING_PROVIDER=valhalla
+          VALHALLA_URL=http://${HOST_IP}:5000
+          PAYMENTS_SERVER_TOKEN=local-pilot-payments-token
+          EOF
+      - run: supabase start
+      - name: Enable local pilot switches
+        run: |
+          docker exec supabase_db_open-rideshare psql -U postgres -d postgres -c "update public.operator_ride_settings set pilot_mode = true, ledger_only_settlement = true where id = 1;"
+      - name: Start web app
+        working-directory: apps/web
+        run: |
+          cat > .env.local <<'EOF'
+          VITE_DEMO=false
+          VITE_SUPABASE_URL=http://127.0.0.1:54321
+          VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+          VITE_VALHALLA_URL=http://127.0.0.1:5000
+          EOF
+          npm run dev -- --host 127.0.0.1 --port 5173 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:5173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo "Vite did not start" >&2
+          exit 1
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npx playwright test
+        working-directory: apps/web
+        env:
+          PLAYWRIGHT_SKIP_WEBSERVER: "1"
+          LIVE_RIDE_ARTIFACT_DIR: /tmp/live-ride-artifacts

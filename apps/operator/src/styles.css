@@ -68,6 +68,13 @@ ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: col
 .notice { margin: 0 0 16px; color: var(--accent); font-weight: 650; }
 .fine { color: var(--muted); font-size: 14px; }
 label { display: grid; gap: 6px; margin: 12px 0; font-weight: 650; }
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+.switch-row input { width: 20px; min-height: 20px; }
 input {
   width: 100%;
   min-width: 0;

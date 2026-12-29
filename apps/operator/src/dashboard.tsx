@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { operator } from '../../web/operator.config'
 import { operatorFeeCents } from '../../../packages/engine/src/operatorFee'
 import { auditRecord, canPerform, type OperatorRole, type PrivilegedAction } from './access'
@@ -11,10 +11,11 @@ import {
   formatOperatorCents,
   type OperatorPaymentsView,
 } from './payments'
+import { defaultPilotSettings, type PilotSettings } from './pilotSettings'
 
-type Page = 'signals' | 'coverage' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'payouts' | 'disputes' | 'fleets'
+type Page = 'signals' | 'coverage' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'payouts' | 'disputes' | 'fleets' | 'pilot'
 
-const pageIds: Page[] = ['signals', 'coverage', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'payouts', 'disputes', 'fleets']
+const pageIds: Page[] = ['signals', 'coverage', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'payouts', 'disputes', 'fleets', 'pilot']
 
 export function dashboardPage(value: string | null): Page {
   return pageIds.includes(value as Page) ? (value as Page) : 'signals'
@@ -32,6 +33,7 @@ const pages: { id: Page; label: string }[] = [
   { id: 'payouts', label: 'Payouts' },
   { id: 'disputes', label: 'Disputes' },
   { id: 'fleets', label: 'Fleets' },
+  { id: 'pilot', label: 'Pilot settings' },
 ]
 
 const demoBuild = import.meta.env.VITE_DEMO === 'true'
@@ -42,16 +44,24 @@ export function Dashboard({
   onPersist,
   payments,
   onDecideDispute,
+  pilotSettings,
+  onPilotChange,
 }: {
   role: OperatorRole
   initialPage?: Page
   onPersist?: (action: PrivilegedAction) => Promise<void>
   payments?: OperatorPaymentsView
   onDecideDispute?: (disputeId: string, finding: 'payee_at_fault' | 'operator_bears', reason: string) => Promise<void>
+  pilotSettings?: PilotSettings
+  onPilotChange?: (change: Partial<PilotSettings>) => Promise<PilotSettings>
 }) {
   const [page, setPage] = useState<Page>(initialPage)
   const [notice, setNotice] = useState<string | null>(null)
+  const [localPilot, setLocalPilot] = useState<PilotSettings>(pilotSettings ?? defaultPilotSettings)
   const admin = role === 'operator_admin'
+  useEffect(() => {
+    if (pilotSettings) setLocalPilot(pilotSettings)
+  }, [pilotSettings])
   const paymentView = payments ?? (demoBuild ? demoOperatorPayments : emptyOperatorPayments)
   function save(action: PrivilegedAction) {
     if (!canPerform(role, 'aal2', action)) return
@@ -76,11 +86,13 @@ export function Dashboard({
           {admin ? 'Admin' : 'Support'} · Aggregates, plus current coverage. No location trail.
         </p>
         <nav aria-label="Dashboard">
-          {pages.map((item) => (
-            <button key={item.id} type="button" className={page === item.id ? 'is-on' : ''} onClick={() => setPage(item.id)}>
-              {item.label}
-            </button>
-          ))}
+          {pages
+            .filter((item) => item.id !== 'pilot' || admin)
+            .map((item) => (
+              <button key={item.id} type="button" className={page === item.id ? 'is-on' : ''} onClick={() => setPage(item.id)}>
+                {item.label}
+              </button>
+            ))}
         </nav>
       </aside>
       <main>
@@ -103,6 +115,24 @@ export function Dashboard({
           />
         )}
         {page === 'fleets' && <FleetDesk admin={admin} />}
+        {page === 'pilot' && admin && (
+          <PilotPanel
+            settings={localPilot}
+            onChange={async (change) => {
+              try {
+                const next = onPilotChange ? await onPilotChange(change) : { ...localPilot, ...change }
+                setLocalPilot(next)
+                setNotice(
+                  onPilotChange
+                    ? 'Saved. The audit trail records the operator change.'
+                    : 'Demo only. A real admin session records this change.',
+                )
+              } catch (caught: unknown) {
+                setNotice(caught instanceof Error ? caught.message : 'The change was refused.')
+              }
+            }}
+          />
+        )}
       </main>
     </div>
   )
@@ -419,6 +449,53 @@ function Disputes({
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+function PilotPanel({
+  settings,
+  onChange,
+}: {
+  settings: PilotSettings
+  onChange: (change: Partial<PilotSettings>) => Promise<void>
+}) {
+  return (
+    <section data-testid="pilot-settings">
+      <h1>Pilot settings</h1>
+      <p className="lede">
+        Admin only. Each switch is saved on its own. Turning one on leaves the others as they are.
+      </p>
+      <label className="switch-row">
+        <input
+          type="checkbox"
+          checked={settings.pilotMode}
+          onChange={(event) => void onChange({ pilotMode: event.target.checked })}
+        />
+        Pilot mode
+      </label>
+      <p className="fine">Labeled test mode. Simulated driver movement and the longer presence window stay off until this is on.</p>
+      <label className="switch-row">
+        <input
+          type="checkbox"
+          checked={settings.ledgerOnlySettlement}
+          onChange={(event) => void onChange({ ledgerOnlySettlement: event.target.checked })}
+        />
+        Ledger-only settlement
+      </label>
+      <p className="fine">Use the ledger when Stripe is not configured. Leave this off when Stripe test mode is set.</p>
+      <label className="switch-row">
+        <input
+          type="checkbox"
+          checked={settings.approximatePilotRouting}
+          disabled={!settings.pilotMode && !settings.approximatePilotRouting}
+          onChange={(event) => void onChange({ approximatePilotRouting: event.target.checked })}
+        />
+        Approximate pilot routing
+      </label>
+      <p className="fine">
+        Straight-line estimates. This runs only while pilot mode is on, and the quote and receipt say so.
+      </p>
     </section>
   )
 }
