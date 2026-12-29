@@ -60,7 +60,7 @@ A raw trace is personal data. How the California Consumer Privacy Act or the Cal
 
 ## When the app is in the background
 
-A backgrounded web page does not keep a location watch. GPS runs while the driver has that page open. It stops when the page is backgrounded. The Capacitor Android and iOS apps keep driver location while the driver is online, including when the app is in the background. Android uses a foreground service. Going offline stops that watch. The watcher keeps the latest point and does not store a new trail. Where a build cannot read a background position, the gap is filled as described below.
+A backgrounded web page does not keep a location watch. GPS runs while the driver has that page open. It stops when the page is backgrounded. The Capacitor Android and iOS apps keep driver location while the driver is online, including when the app is in the background. Android uses a foreground service. Going offline stops that watch. The service keeps one current point per online driver and overwrites it. Going offline deletes that point. It does not store a new trail. Where a build cannot read a background position, the gap is filled as described below.
 
 This app does not draw turn-by-turn directions. The driver opens Google Maps or Apple Maps with a free URL scheme. The links are under Driver navigation below. Opening one backgrounds this app. In the browser, GPS then stops. In the phone apps, location continues while the driver stays online. Waze, from the earlier navigation choice, uses the same kind of link. None of those apps send a route or an arrival time back.
 

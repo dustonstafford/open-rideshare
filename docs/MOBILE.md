@@ -13,7 +13,7 @@ bash scripts/setup-native.sh
 bash scripts/native-sync.sh
 ```
 
-`scripts/setup-native.sh` creates the Android project if it is missing, creates the iOS project on macOS, writes the operator brand into those projects, and copies Fastlane files. It does not upload, and it does not write a keystore.
+`scripts/setup-native.sh` creates the Android project if it is missing, creates the iOS project on macOS, writes the operator brand into those projects, and copies Fastlane files only when they are missing. It does not recreate a committed `android/` or `ios/` tree. It does not upload, and it does not write a keystore.
 
 `scripts/native-sync.sh` runs setup, then `npm run native:sync` in `apps/web`. That command typechecks, builds with `CAPACITOR=true`, and copies `dist` into the native projects. The native build skips the PWA service worker so the wrap does not serve a stale cached shell. On a phone, any leftover service worker is unregistered.
 
@@ -38,9 +38,9 @@ Then run `bash scripts/native-sync.sh` again. `scripts/apply-native-brand.mjs` w
 
 `src/platform` uses the browser Geolocation API on the web and `@capacitor/geolocation` in the apps.
 
-Driver background location runs only while the driver is online. The apps use `@capacitor-community/background-geolocation` 1.3.2, MIT license. MIT is compatible with this project's Apache 2.0 license. Android needs `android.useLegacyBridge: true` so updates continue after the WebView is backgrounded, and it shows a foreground-service notice. iOS uses the location background mode. Going offline removes the watcher. The watcher keeps the latest point in memory. It does not store a new location trail. Existing privacy rules still apply: live sharing from booking until pickup, traces only for the pickup drive and the occupied trip, and deletion of raw traces within 7 days.
+Driver background location runs only while the driver is online. The apps use `@capacitor-community/background-geolocation` 1.3.2, MIT license. MIT is compatible with this project's Apache 2.0 license. Android needs `android.useLegacyBridge: true` so updates continue after the WebView is backgrounded, and it shows a foreground-service notice. iOS uses the location background mode. Going offline removes the watcher. The service stores one current point per online driver in `driver_presence`. Each upload overwrites that row. Going offline deletes it. A row older than 2 minutes expires. That table is not a location trail. Existing privacy rules still apply: live sharing from booking until pickup, traces only for the pickup drive and the occupied trip, and deletion of raw traces within 7 days.
 
-The app explains the permission before the system prompt. Preview: `/?screen=location-permission`.
+The app explains the permission before the system prompt. Continue opens that prompt. If location is denied, the driver stays offline. Preview: `/?screen=driver` or `/?screen=location-permission`.
 
 ## Push
 
@@ -53,13 +53,13 @@ push: {
 }
 ```
 
-The device posts `{ token, platform }` to that HTTPS URL. The operator's server talks to APNs, FCM, or another provider. Provider keys stay on that server. This repository does not include those keys.
+The device posts `{ token, platform, action }` to that HTTPS URL, with the signed-in user's access token in `Authorization`. `action` is `register` or `unregister`. The operator's server checks that token, then talks to APNs, FCM, or another provider. Provider keys stay on that server. This repository does not include those keys.
 
 Ride offers and trip updates also appear in the app. If push is off, denied, or fails, that in-app notice is the fallback. Preview: `/?screen=notify-permission`.
 
 ## Sign-in, links, and the shell
 
-Supabase Auth on mobile uses PKCE. The native return URL is `{urlScheme}://auth/callback`. Add that URL, and the site origin, to the Supabase redirect allow list. The app accepts a deep link or OAuth return only when it matches the operator domain, the custom scheme, a local Capacitor origin, or `auth.redirectAllowlist`.
+Supabase Auth on mobile uses PKCE. The native return URL is `{urlScheme}://auth/callback`. Add that URL, and the site origin, to the Supabase redirect allow list. The native app exchanges a code only on that callback path. It ignores implicit access and refresh tokens. The web client leaves the return to `detectSessionInUrl`. The app accepts a deep link or OAuth return only when it matches the operator domain, the custom scheme, a local Capacitor origin, or `auth.redirectAllowlist`. Cleartext `http://localhost` is allowed only in a development build.
 
 The wrap draws under the status bar and respects safe-area insets. The Android back button goes back in history, or minimizes the app at the root.
 

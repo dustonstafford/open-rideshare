@@ -10,6 +10,7 @@ import {
 } from './browser'
 import {
   latestOnlineDriverPoint,
+  locationPermissionState,
   nativeCurrentPosition,
   nativeWatchPosition,
   requestLocationPermission as requestNativeOrBrowserLocation,
@@ -23,6 +24,7 @@ import {
   nativeRequestNotification,
   startPushPlumbing,
   subscribeRideNotices,
+  unregisterPush,
   type RideNotice,
 } from './push'
 
@@ -33,8 +35,8 @@ import {
  */
 
 export { isNativePlatform }
-export { latestOnlineDriverPoint, watchDriverOnlinePosition }
-export { announceRideNotice, startPushPlumbing, subscribeRideNotices }
+export { latestOnlineDriverPoint, locationPermissionState, watchDriverOnlinePosition }
+export { announceRideNotice, startPushPlumbing, subscribeRideNotices, unregisterPush }
 export type { NotifyPermission, RideNotice }
 
 export async function requestLocationPermission(): Promise<boolean> {

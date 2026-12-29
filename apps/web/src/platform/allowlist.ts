@@ -4,58 +4,81 @@ export interface AllowlistConfig {
   domain: string
   urlScheme: string
   extra: string[]
+  /** Cleartext localhost is for local Vite only. Store builds leave this off. */
+  allowHttpLocalhost?: boolean
 }
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1'])
-
-function configFromOperator(): AllowlistConfig {
+export function operatorAllowlist(): AllowlistConfig {
   return {
     domain: operator.domain,
     urlScheme: operator.urlScheme,
     extra: operator.auth.redirectAllowlist,
+    allowHttpLocalhost: import.meta.env.DEV,
   }
 }
 
-function hostOf(value: string): string {
-  return value.replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase()
+function hostOf(url: URL): string {
+  return url.hostname.toLowerCase()
 }
 
-/** True when a deep link or OAuth return is one this operator published. */
-export function isAllowedAppUrl(href: string, config: AllowlistConfig = configFromOperator()): boolean {
+function isLocalHttpHost(host: string): boolean {
+  return host === 'localhost' || host === '127.0.0.1'
+}
+
+/** True when a deep link or OAuth return belongs to this operator's app. */
+export function isAllowedAppUrl(href: string, config: AllowlistConfig = operatorAllowlist()): boolean {
   let url: URL
   try {
     url = new URL(href)
   } catch {
     return false
   }
-  if (url.protocol === 'javascript:' || url.protocol === 'data:' || url.protocol === 'file:') return false
+  const scheme = url.protocol.replace(/:$/, '').toLowerCase()
+  if (scheme === 'javascript' || scheme === 'data' || scheme === 'file') return false
 
-  const scheme = config.urlScheme.replace(/:$/, '').toLowerCase()
-  if (scheme && url.protocol === `${scheme}:`) return true
+  if (scheme === config.urlScheme.toLowerCase()) return true
 
-  if (url.protocol === 'capacitor:' && url.hostname === 'localhost') return true
+  if (scheme === 'capacitor' && hostOf(url) === 'localhost') return true
 
-  if (url.protocol === 'https:' || url.protocol === 'http:') {
-    const host = url.hostname.toLowerCase()
-    if (LOCAL_HOSTS.has(host)) return url.protocol === 'http:' || url.protocol === 'https:'
-    if (host === 'localhost') return true
-    const domain = hostOf(config.domain)
-    if (domain && (host === domain || host.endsWith(`.${domain}`))) return url.protocol === 'https:'
+  if (scheme === 'https' && hostOf(url) === 'localhost') return true
+
+  if (scheme === 'http' && isLocalHttpHost(hostOf(url))) {
+    return config.allowHttpLocalhost === true
+  }
+
+  if (scheme === 'https') {
+    const host = hostOf(url)
+    const domain = config.domain.toLowerCase()
+    if (host === domain || host === `www.${domain}`) return true
   }
 
   return config.extra.some((allowed) => {
     try {
-      const expected = new URL(allowed)
-      return expected.protocol === url.protocol && expected.host === url.host && url.href.startsWith(expected.origin)
+      const allowedUrl = new URL(allowed)
+      return url.origin === allowedUrl.origin && url.pathname.startsWith(allowedUrl.pathname)
     } catch {
-      return false
+      return href === allowed || href.startsWith(`${allowed}?`) || href.startsWith(`${allowed}#`)
     }
   })
 }
 
-export function nativeAuthRedirect(config: AllowlistConfig = configFromOperator()): string {
-  const scheme = config.urlScheme.replace(/:$/, '')
-  return `${scheme}://auth/callback`
+export function nativeAuthRedirect(config: AllowlistConfig = operatorAllowlist()): string {
+  return `${config.urlScheme}://auth/callback`
+}
+
+/** Native OAuth and magic-link returns use only this path. */
+export function isNativeAuthCallback(href: string, config: AllowlistConfig = operatorAllowlist()): boolean {
+  if (!isAllowedAppUrl(href, config)) return false
+  let url: URL
+  try {
+    url = new URL(href)
+  } catch {
+    return false
+  }
+  const scheme = url.protocol.replace(/:$/, '').toLowerCase()
+  if (scheme !== config.urlScheme.toLowerCase()) return false
+  const path = `${url.hostname}${url.pathname}`.replace(/\/+$/, '')
+  return path === 'auth/callback'
 }
 
 export function webAuthRedirect(origin: string, pathname: string): string {

@@ -59,6 +59,7 @@ export function DriverDesk({
   onAppealDispute,
   onOnlineChange,
   onRideOffer,
+  offlineSignal,
 }: {
   initialView: DriverView
   page: 'home' | 'earnings' | 'rates' | 'hotspots'
@@ -78,8 +79,10 @@ export function DriverDesk({
   onInstantPreference?: (enabled: boolean) => Promise<void>
   onConfirmInstant?: (amountCents: number, feeCents: number) => Promise<void>
   onAppealDispute?: (disputeId: string, note: string) => Promise<void>
-  onOnlineChange?: (online: boolean) => void
-  onRideOffer?: (offer: { riderName: string; fareLabel: string }) => void
+  onOnlineChange?: (online: boolean) => void | boolean | Promise<void | boolean>
+  onRideOffer?: (offer: { id: string; riderName: string; fareLabel: string }) => void
+  /** Increment to force the desk offline after a denied location prompt. */
+  offlineSignal?: number
 }) {
   const [view, setView] = useState<DriverView>(initialView)
   useEffect(() => {
@@ -118,14 +121,26 @@ export function DriverDesk({
   const offer = (focusRequestId ? visible.find((request) => request.id === focusRequestId) : undefined) ?? visible[0] ?? null
   const onlineChangeRef = useRef(onOnlineChange)
   const rideOfferRef = useRef(onRideOffer)
+  const announcedOfferId = useRef<string | null>(null)
   onlineChangeRef.current = onOnlineChange
   rideOfferRef.current = onRideOffer
   useEffect(() => {
-    onlineChangeRef.current?.(online)
+    void Promise.resolve(onlineChangeRef.current?.(online)).then((allowed) => {
+      if (online && allowed === false) setOnline(false)
+    })
   }, [online])
   useEffect(() => {
-    if (!online || !offer) return
-    rideOfferRef.current?.({ riderName: offer.riderName, fareLabel: formatCents(offer.fareCents) })
+    if (!offlineSignal) return
+    setOnline(false)
+  }, [offlineSignal])
+  useEffect(() => {
+    if (!online || !offer) {
+      announcedOfferId.current = null
+      return
+    }
+    if (announcedOfferId.current === offer.id) return
+    announcedOfferId.current = offer.id
+    rideOfferRef.current?.({ id: offer.id, riderName: offer.riderName, fareLabel: formatCents(offer.fareCents) })
   }, [offer, online])
   const recommendation = useMemo(
     () => (online && !offer && !accepted ? demoDriverRecommendation(dismissedZoneIds) : null),

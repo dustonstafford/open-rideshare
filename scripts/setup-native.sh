@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# Create or refresh the Capacitor iOS and Android projects from the local web build.
-# Does not upload to the App Store or Google Play, and does not write a keystore.
+# Add Capacitor native projects when they are missing, then write the operator brand.
+# Committed android/ and ios/ trees are left in place. This script does not run cap add
+# over an existing project, and it does not replace Fastlane files that are already there.
 set -euo pipefail
-
 root="$(cd "$(dirname "$0")/.." && pwd)"
 web="$root/apps/web"
-templates="$root/apps/setup/templates"
-
 cd "$web"
-if [[ ! -d node_modules ]]; then
-  npm install
+
+if [[ ! -d node_modules/@capacitor/cli ]]; then
+  npm ci
+fi
+
+if [[ ! -d android ]]; then
+  npx cap add android
 fi
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
@@ -17,32 +20,26 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
     npx cap add ios
   fi
 else
-  echo "iOS is added on macOS. Skipping cap add ios on $(uname -s)."
-  if [[ ! -d ios ]]; then
-    echo "The committed ios/ project is used when present. Generate it on a Mac with this script."
-  fi
-fi
-
-if [[ ! -d android ]]; then
-  npx cap add android
+  echo "Skipping iOS project generation on this host. Use a Mac with Xcode to add ios/."
 fi
 
 node "$root/scripts/apply-native-brand.mjs"
 
-if [[ -d ios ]]; then
-  mkdir -p ios/fastlane
-  cp "$templates/ios/Fastfile" ios/fastlane/Fastfile
-  cp "$templates/ios/Appfile" ios/fastlane/Appfile
-  cp "$templates/Gemfile" ios/Gemfile
-fi
-
 if [[ -d android ]]; then
   mkdir -p android/fastlane
-  cp "$templates/android/Fastfile" android/fastlane/Fastfile
-  cp "$templates/android/Appfile" android/fastlane/Appfile
-  cp "$templates/Gemfile" android/Gemfile
+  for name in Appfile Fastfile; do
+    if [[ ! -f "android/fastlane/$name" ]]; then
+      cp "$root/apps/setup/templates/android/$name" "android/fastlane/$name"
+    fi
+  done
+fi
+if [[ -d ios ]]; then
+  mkdir -p ios/fastlane
+  for name in Appfile Fastfile; do
+    if [[ ! -f "ios/fastlane/$name" ]]; then
+      cp "$root/apps/setup/templates/ios/$name" "ios/fastlane/$name"
+    fi
+  done
 fi
 
-echo "Next: npm run native:sync"
-echo "That builds the local web app with CAPACITOR=true and copies dist into the native projects."
-echo "Do not commit a keystore, google-services.json, an API key, or .env."
+echo "Native projects are ready. No store upload ran."

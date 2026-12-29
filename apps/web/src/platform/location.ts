@@ -2,14 +2,14 @@ import { registerPlugin } from '@capacitor/core'
 import { Geolocation } from '@capacitor/geolocation'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import type { LngLat } from '../domain/geo'
-import { browserCurrentPosition, browserWatchPosition } from './browser'
-import { isNativePlatform } from './native'
+import { browserCurrentPosition } from './browser'
+import { isNativePlatform, nativePlatformName } from './native'
 
 /**
  * Background location while a driver is online uses
  * `@capacitor-community/background-geolocation` 1.3.2, MIT license.
  * MIT is compatible with this project's Apache 2.0 license.
- * The watcher keeps only the latest point in memory. It does not store a trail.
+ * The watcher keeps only the latest point. It does not store a trail.
  */
 
 interface BackgroundGeolocationPlugin {
@@ -31,6 +31,8 @@ interface BackgroundGeolocationPlugin {
 
 const BackgroundGeolocation = registerPlugin<BackgroundGeolocationPlugin>('BackgroundGeolocation')
 
+export type LocationPermissionState = 'granted' | 'denied' | 'prompt'
+
 /** Latest online-driver point only. Cleared when the driver goes offline. */
 let latestDriverPoint: LngLat | null = null
 
@@ -40,6 +42,27 @@ function pointFrom(latitude: number, longitude: number): LngLat {
 
 export function latestOnlineDriverPoint(): LngLat | null {
   return latestDriverPoint
+}
+
+export async function locationPermissionState(): Promise<LocationPermissionState> {
+  if (!isNativePlatform()) {
+    if (typeof navigator === 'undefined' || !navigator.permissions?.query) return 'prompt'
+    try {
+      const status = await navigator.permissions.query({ name: 'geolocation' })
+      if (status.state === 'granted' || status.state === 'denied') return status.state
+      return 'prompt'
+    } catch {
+      return 'prompt'
+    }
+  }
+  try {
+    const status = await Geolocation.checkPermissions()
+    if (status.location === 'granted' || status.coarseLocation === 'granted') return 'granted'
+    if (status.location === 'denied' && status.coarseLocation === 'denied') return 'denied'
+    return 'prompt'
+  } catch {
+    return 'prompt'
+  }
 }
 
 export async function requestLocationPermission(): Promise<boolean> {
@@ -65,17 +88,21 @@ export async function nativeCurrentPosition(): Promise<LngLat | null> {
   }
 }
 
-export function nativeWatchPosition(onChange: (point: LngLat) => void): () => void {
+export function nativeWatchPosition(onChange: (point: LngLat) => void, onDenied?: () => void): () => void {
   let watchId: string | null = null
   let stopped = false
-  void Geolocation.watchPosition({ enableHighAccuracy: true }, (position) => {
+  void Geolocation.watchPosition({ enableHighAccuracy: true }, (position, error) => {
+    if (error) {
+      onDenied?.()
+      return
+    }
     if (position) onChange(pointFrom(position.coords.latitude, position.coords.longitude))
   })
     .then((id) => {
       watchId = id
       if (stopped) void Geolocation.clearWatch({ id })
     })
-    .catch(() => undefined)
+    .catch(() => onDenied?.())
   return () => {
     stopped = true
     if (watchId) void Geolocation.clearWatch({ id: watchId })
@@ -83,6 +110,7 @@ export function nativeWatchPosition(onChange: (point: LngLat) => void): () => vo
 }
 
 async function ensureAndroidTrackingNotice(): Promise<void> {
+  if (nativePlatformName() !== 'android') return
   try {
     const current = await LocalNotifications.checkPermissions()
     if (current.display !== 'granted') await LocalNotifications.requestPermissions()
@@ -91,17 +119,35 @@ async function ensureAndroidTrackingNotice(): Promise<void> {
   }
 }
 
+function isNotAuthorized(error?: { code?: string | number }): boolean {
+  if (!error) return false
+  return error.code === 'NOT_AUTHORIZED' || error.code === 1 || error.code === '1'
+}
+
 /** Latest driver point only. Stops when the returned function runs. */
-export function watchDriverOnlinePosition(onChange: (point: LngLat) => void): () => void {
+export function watchDriverOnlinePosition(
+  onChange: (point: LngLat) => void,
+  onDenied?: () => void,
+): () => void {
   const remember = (point: LngLat) => {
     latestDriverPoint = point
     onChange(point)
   }
   if (!isNativePlatform()) {
-    const stop = browserWatchPosition(remember)
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      onDenied?.()
+      return () => undefined
+    }
+    const id = navigator.geolocation.watchPosition(
+      (position) => remember(pointFrom(position.coords.latitude, position.coords.longitude)),
+      (error) => {
+        if (isNotAuthorized(error)) onDenied?.()
+      },
+      { enableHighAccuracy: true, maximumAge: 5000 },
+    )
     return () => {
       latestDriverPoint = null
-      stop()
+      navigator.geolocation.clearWatch(id)
     }
   }
   let watchId: string | null = null
@@ -113,11 +159,15 @@ export function watchDriverOnlinePosition(onChange: (point: LngLat) => void): ()
         {
           backgroundTitle: 'You are online',
           backgroundMessage: 'Location is used while you are online so riders can find you. Going offline stops it.',
-          requestPermissions: true,
+          requestPermissions: false,
           stale: false,
           distanceFilter: 15,
         },
-        (position) => {
+        (position, error) => {
+          if (isNotAuthorized(error)) {
+            onDenied?.()
+            return
+          }
           if (position) remember(pointFrom(position.latitude, position.longitude))
         },
       ),
@@ -127,7 +177,7 @@ export function watchDriverOnlinePosition(onChange: (point: LngLat) => void): ()
       if (stopped) void BackgroundGeolocation.removeWatcher({ id })
     })
     .catch(() => {
-      if (!stopped) fallbackStop = nativeWatchPosition(remember)
+      if (!stopped) fallbackStop = nativeWatchPosition(remember, onDenied)
     })
   return () => {
     stopped = true

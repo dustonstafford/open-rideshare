@@ -64,18 +64,24 @@ import { parseLaunchUrl } from './platform/launch'
 import {
   announceRideNotice,
   getInitialUrl,
+  locationPermissionState,
   notificationPermission,
   requestLocationPermission,
   requestNotificationPermission,
   startPushPlumbing,
   subscribeRideNotices,
   subscribeToUrls,
+  unregisterPush,
   watchDriverOnlinePosition,
   type NotifyPermission,
   type RideNotice,
 } from './platform'
 import { applyNativeChrome, subscribeNativeBackButton } from './platform/shell'
 import { completeAuthFromUrl } from './backend/supabase/oauth'
+import { clearDriverPresence, currentAccessToken, upsertDriverPresence } from './backend/supabase/presence'
+import { isNativePlatform } from './platform/native'
+import { createPresenceUploader } from './platform/presenceUpload'
+import type { LngLat } from './domain/geo'
 import { useRide } from './ride/useRide'
 
 const emergencyKey = 'rideshare-emergency'
@@ -189,9 +195,18 @@ export function App() {
   const [compareOpen, setCompareOpen] = useState(launch.screen === 'compare-operators')
   const [driverOnline, setDriverOnline] = useState(false)
   const [locationAllowed, setLocationAllowed] = useState(false)
+  const [locationChecked, setLocationChecked] = useState(false)
   const [locationPrompt, setLocationPrompt] = useState(launch.screen === 'location-permission')
   const [notifyPrompt, setNotifyPrompt] = useState(launch.screen === 'notify-permission')
   const [rideNotice, setRideNotice] = useState<RideNotice | null>(null)
+  const [ownDriverPoint, setOwnDriverPoint] = useState<LngLat | null>(null)
+  const [driverOfflineSignal, setDriverOfflineSignal] = useState(0)
+  const presenceUpload = useRef(
+    createPresenceUploader((point) => {
+      if (backend.kind !== 'supabase') return
+      void upsertDriverPresence(supabaseClient(backend), point).catch(() => undefined)
+    }),
+  )
   const [savedRides, setSavedRides] = useState<SavedRide[]>([])
   const role = backend.kind === 'mock' ? roleFromDriverStatus(driverStatus) : (session?.role ?? 'rider')
   const guard = driveGuard(role, pathname)
@@ -227,6 +242,17 @@ export function App() {
     window.history.pushState({}, '', `${withBase('/')}${window.location.search}`)
     setPathname('/')
     setTab('ride')
+  }
+
+  async function signOutNow() {
+    setDriverOnline(false)
+    setOwnDriverPoint(null)
+    if (backend.kind === 'supabase') {
+      await clearDriverPresence(supabaseClient(backend)).catch(() => undefined)
+    }
+    await unregisterPush()
+    await auth.signOut()
+    setSession(null)
   }
 
   useEffect(() => {
@@ -283,7 +309,7 @@ export function App() {
   useEffect(() => {
     const applyUrl = (href: string) => {
       setLaunch(parseLaunchUrl(href))
-      if (backend.kind === 'supabase') {
+      if (backend.kind === 'supabase' && isNativePlatform()) {
         void completeAuthFromUrl(supabaseClient(backend), href).catch(() => undefined)
       }
     }
@@ -294,18 +320,69 @@ export function App() {
   useEffect(() => subscribeRideNotices(setRideNotice), [])
 
   useEffect(() => {
-    if (!session) return
+    if (!session) {
+      void unregisterPush()
+      return
+    }
+    let cancelled = false
     let stop: (() => void) | undefined
-    void startPushPlumbing().then((dispose) => {
-      stop = dispose
+    const authToken =
+      backend.kind === 'supabase'
+        ? { accessToken: () => currentAccessToken(supabaseClient(backend)) }
+        : undefined
+    void startPushPlumbing(authToken).then((dispose) => {
+      if (cancelled) dispose()
+      else stop = dispose
     })
-    return () => stop?.()
-  }, [session])
+    return () => {
+      cancelled = true
+      stop?.()
+    }
+  }, [backend, notifyPerm, session])
 
   useEffect(() => {
-    if (!driverOnline || !locationAllowed || launch.freeze) return
-    return watchDriverOnlinePosition(() => undefined)
-  }, [driverOnline, launch.freeze, locationAllowed])
+    if (role !== 'driver' || !session) return
+    void locationPermissionState().then((state) => {
+      if (state === 'granted') setLocationAllowed(true)
+      setLocationChecked(true)
+    })
+  }, [role, session])
+
+  useEffect(() => {
+    const tracking = Boolean(session) && role === 'driver' && driverOnline && locationAllowed && !launch.freeze
+    if (!tracking) {
+      setOwnDriverPoint(null)
+      if (backend.kind === 'supabase' && session && role === 'driver' && !driverOnline) {
+        void clearDriverPresence(supabaseClient(backend)).catch(() => undefined)
+      }
+      return
+    }
+    return watchDriverOnlinePosition(
+      (point) => {
+        setOwnDriverPoint(point)
+        presenceUpload.current(point)
+      },
+      () => {
+        setLocationAllowed(false)
+        setDriverOnline(false)
+        setDriverOfflineSignal((value) => value + 1)
+        setRideNotice({
+          kind: 'trip-update',
+          title: 'Location needed',
+          body: 'Location is required to stay online. You are offline.',
+        })
+      },
+    )
+  }, [backend, driverOnline, launch.freeze, locationAllowed, role, session])
+
+  useEffect(() => {
+    if (session && role === 'driver') return
+    setDriverOnline(false)
+    setOwnDriverPoint(null)
+    if (backend.kind === 'supabase' && session) {
+      void clearDriverPresence(supabaseClient(backend)).catch(() => undefined)
+    }
+  }, [backend, role, session])
 
   const tripNoticeKey = ride.trip ? `${ride.trip.id}:${ride.trip.leg}` : ''
   useEffect(() => {
@@ -343,7 +420,13 @@ export function App() {
   const pinMode = ride.phase === 'pickup' || ride.phase === 'dropoff'
   const onTrip = Boolean(ride.trip) && ride.phase === 'booked'
   const showTabs = !pinMode && !ride.shared && !after
-  const markers = markersFor(ride)
+  const markers = markersFor(ride, showDrive ? ownDriverPoint : null)
+
+  useEffect(() => {
+    if (!rideNotice) return
+    const id = window.setTimeout(() => setRideNotice(null), 6000)
+    return () => window.clearTimeout(id)
+  }, [rideNotice])
 
   async function enableNotifications() {
     setNotifyPrompt(true)
@@ -595,7 +678,7 @@ export function App() {
             session={session}
             onSwitchToRiding={openRiderHome}
             onSignOut={() => {
-              void auth.signOut().then(() => setSession(null))
+              void signOutNow()
             }}
           />
         )}
@@ -649,18 +732,47 @@ export function App() {
                 ? (disputeId, note) => appealDriverDispute(supabaseClient(backend), disputeId, note)
                 : undefined
             }
+            offlineSignal={driverOfflineSignal}
             onOnlineChange={(online) => {
-              if (online && !locationAllowed && !launch.freeze && launch.screen !== 'location-permission') {
-                setLocationPrompt(true)
+              if (!online) {
+                setDriverOnline(false)
+                return true
               }
-              if (!online) setLocationAllowed(false)
-              setDriverOnline(online)
+              if (launch.freeze) {
+                setDriverOnline(true)
+                return true
+              }
+              if (locationAllowed) {
+                setDriverOnline(true)
+                return true
+              }
+              void locationPermissionState().then((state) => {
+                setLocationChecked(true)
+                if (state === 'granted') {
+                  setLocationAllowed(true)
+                  setDriverOnline(true)
+                  return
+                }
+                if (state === 'denied') {
+                  setDriverOnline(false)
+                  setDriverOfflineSignal((value) => value + 1)
+                  setRideNotice({
+                    kind: 'trip-update',
+                    title: 'Location needed',
+                    body: 'Location is required to go online. You are offline.',
+                  })
+                  return
+                }
+                if (!locationChecked || state === 'prompt') setLocationPrompt(true)
+              })
+              return true
             }}
             onRideOffer={(offer) => {
               void announceRideNotice({
                 kind: 'ride-offer',
                 title: 'Ride offer',
                 body: `${offer.riderName} · ${offer.fareLabel}`,
+                lockBody: 'A ride offer is waiting.',
               })
             }}
             onPublishRates={
@@ -940,7 +1052,7 @@ export function App() {
             onOpenPayment={() => setAccountView('payment')}
             onOpenHelp={() => setAccountView('help')}
             onSignOut={() => {
-              void auth.signOut().then(() => setSession(null))
+              void signOutNow()
             }}
           />
         )}
@@ -965,13 +1077,31 @@ export function App() {
             kind="location-online"
             onAllow={() => {
               void requestLocationPermission().then((allowed) => {
-                setLocationAllowed(allowed)
                 setLocationPrompt(false)
+                if (allowed) {
+                  setLocationAllowed(true)
+                  setDriverOnline(true)
+                  return
+                }
+                setLocationAllowed(false)
+                setDriverOnline(false)
+                setDriverOfflineSignal((value) => value + 1)
+                setRideNotice({
+                  kind: 'trip-update',
+                  title: 'Location needed',
+                  body: 'Location is required to go online. You are offline.',
+                })
               })
             }}
             onSkip={() => {
-              setLocationAllowed(false)
               setLocationPrompt(false)
+              setDriverOnline(false)
+              setDriverOfflineSignal((value) => value + 1)
+              setRideNotice({
+                kind: 'trip-update',
+                title: 'Location needed',
+                body: 'Location is required to go online. You are offline.',
+              })
             }}
           />
         )}
@@ -1062,7 +1192,7 @@ function initialTab(screen: string | null): TabId {
   return 'ride'
 }
 
-function markersFor(ride: ReturnType<typeof useRide>): MapMarker[] {
+function markersFor(ride: ReturnType<typeof useRide>, ownDriverPoint: LngLat | null = null): MapMarker[] {
   const markers: MapMarker[] = []
   if (ride.shared) {
     markers.push(
@@ -1080,6 +1210,8 @@ function markersFor(ride: ReturnType<typeof useRide>): MapMarker[] {
   }
   if (ride.trip && ride.driverPoint) {
     markers.push({ id: 'driver', point: ride.driverPoint, label: 'Driver', kind: 'driver' })
+  } else if (ownDriverPoint) {
+    markers.push({ id: 'driver', point: ownDriverPoint, label: 'You', kind: 'driver' })
   }
   if (ride.trip?.leg === 'to-pickup' && ride.riderPoint) {
     markers.push({ id: 'rider', point: ride.riderPoint, label: 'You', kind: 'rider' })
