@@ -12,6 +12,7 @@ const result = spawnSync(
     '--bundle',
     '--format=esm',
     '--platform=neutral',
+    `--alias:@open-rideshare/engine=${resolve(root, 'packages/engine/src/index.ts')}`,
     `--outfile=${resolve(root, 'supabase/functions/rides/bundled.js')}`,
   ],
   { stdio: 'inherit' },

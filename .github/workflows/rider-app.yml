@@ -4,16 +4,20 @@ on:
   push:
     paths:
       - "apps/web/**"
+      - "packages/engine/**"
       - "packages/matching/**"
       - "packages/operator-protocol/**"
       - "packages/payments/**"
+      - "supabase/functions/rides/**"
       - ".github/workflows/rider-app.yml"
   pull_request:
     paths:
       - "apps/web/**"
+      - "packages/engine/**"
       - "packages/matching/**"
       - "packages/operator-protocol/**"
       - "packages/payments/**"
+      - "supabase/functions/rides/**"
       - ".github/workflows/rider-app.yml"
 
 jobs:
@@ -30,6 +34,8 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
+      - run: npm ci --prefix ../../packages/engine
+      - run: npm ci --prefix ../../packages/matching
       - run: npm run lint
       - run: npm test
       - run: npm run build

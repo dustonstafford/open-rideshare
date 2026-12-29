@@ -63,9 +63,12 @@ function brandPlugin() {
 
 export default defineConfig({
   base,
-  resolve: nativeWrap
-    ? { alias: { 'virtual:pwa-register': resolve(rootDir, 'src/pwa-register-stub.ts') } }
-    : undefined,
+  resolve: {
+    alias: {
+      '@open-rideshare/engine': resolve(rootDir, '../../packages/engine/src/index.ts'),
+      ...(nativeWrap ? { 'virtual:pwa-register': resolve(rootDir, 'src/pwa-register-stub.ts') } : {}),
+    },
+  },
   plugins: [
     react(),
     brandPlugin(),

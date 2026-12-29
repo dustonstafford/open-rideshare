@@ -64,6 +64,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
+      - run: npm ci --prefix packages/engine
+      - run: npm ci --prefix packages/matching
       - run: node scripts/bundle-rides-function.mjs
       - run: supabase start
       - run: supabase test db
