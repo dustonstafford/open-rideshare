@@ -1,6 +1,6 @@
 # Backend
 
-Phase 1 stores accounts and personal data. It does not match riders with drivers, and it does not move money. The public operator profile, fee disclosure, and driver busy lock are in `supabase/migrations/20261228120000_operator_competition.sql`. Anon may read the public directory. A driver may hold only their own busy lock. Quote requests are not stored.
+Phase 1 stores accounts and personal data. Matching still uses the in-memory stand-in. Payments now have a ledger, a processor-agnostic provider, and a Stripe Connect adapter locked to test mode. The demo and the tests do not move real money. The public operator profile, fee disclosure, and driver busy lock are in `supabase/migrations/20261228120000_operator_competition.sql`. Anon may read the public directory. A driver may hold only their own busy lock. Quote requests are not stored.
 
 Supabase is the default database and sign-in. The screens do not call it. They call the interfaces below, and a factory picks the Supabase implementation or the in-memory mock. Another backend replaces the Supabase folder and the factory branch. The screens stay as they are.
 
@@ -13,7 +13,7 @@ This change does not add a region system. Pickup eligibility in `apps/web/src/do
 | Sign-in | `AuthService` | Google OAuth for one operator, email magic link, session restore, role from `app_metadata` | `apps/web/src/auth/createAuthService.ts` |
 | Personal data | `DataRepositories` | Profile, saved places, saved rides, receipts, driver profile, vehicle, rates, earnings, the drive application | `apps/web/src/data/createRepositories.ts` |
 | Live trips | `RideService` | Still the in-memory matching stand-in. History on that stand-in is the demo history | `apps/web/src/data/createRideService.ts` |
-| Payments | `PaymentProvider` | A saved card label. `charge`, `transfer`, `payout`, and `refund` refuse with "Payments are not connected yet." | `apps/web/src/data/createPorts.ts` |
+| Payments | `PaymentProvider` | A saved card label on the client. The ledger, holds, payouts, refunds, and disputes live in `packages/payments` and `supabase/migrations`. Clients cannot write balances or payouts, and they cannot execute the money functions. The `payments` Edge Function is the server path. Stripe webhooks call it without a Supabase JWT, so that function sets `verify_jwt = false` and checks the Stripe signature. Other actions require the server token. Outside demo mode the driver and operator screens read Supabase balances, payouts, and disputes. A fleet has no login identity, so only an operator reads a fleet balance. | `apps/web/src/data/createPorts.ts`, `apps/web/src/backend/supabase/payouts.ts`, and `packages/payments` |
 | Geocoding | `Geocoder` | Photon by default, Pelias as the second adapter. The in-memory stand-in stays on when `VITE_DEMO=true` or the base URL is empty | `createGeocoder()` in `apps/web/src/maps/create.ts` |
 | Routing | `Router` | Valhalla by default, OSRM as the second adapter. The in-memory stand-in stays on for the GitHub Pages demo | `createRouter()` in `apps/web/src/maps/create.ts` |
 

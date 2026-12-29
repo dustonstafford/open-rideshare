@@ -5,10 +5,16 @@ import { auditRecord, canPerform, type OperatorRole, type PrivilegedAction } fro
 import { CoverageView } from './coverage'
 import { FleetDesk } from './fleets'
 import { signals } from './sample'
+import {
+  demoOperatorPayments,
+  emptyOperatorPayments,
+  formatOperatorCents,
+  type OperatorPaymentsView,
+} from './payments'
 
-type Page = 'signals' | 'coverage' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'disputes' | 'fleets'
+type Page = 'signals' | 'coverage' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'payouts' | 'disputes' | 'fleets'
 
-const pageIds: Page[] = ['signals', 'coverage', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'disputes', 'fleets']
+const pageIds: Page[] = ['signals', 'coverage', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'payouts', 'disputes', 'fleets']
 
 export function dashboardPage(value: string | null): Page {
   return pageIds.includes(value as Page) ? (value as Page) : 'signals'
@@ -23,22 +29,30 @@ const pages: { id: Page; label: string }[] = [
   { id: 'demand', label: 'Demand' },
   { id: 'safety', label: 'Safety' },
   { id: 'approvals', label: 'Approvals' },
+  { id: 'payouts', label: 'Payouts' },
   { id: 'disputes', label: 'Disputes' },
   { id: 'fleets', label: 'Fleets' },
 ]
+
+const demoBuild = import.meta.env.VITE_DEMO === 'true'
 
 export function Dashboard({
   role,
   initialPage = 'signals',
   onPersist,
+  payments,
+  onDecideDispute,
 }: {
   role: OperatorRole
   initialPage?: Page
   onPersist?: (action: PrivilegedAction) => Promise<void>
+  payments?: OperatorPaymentsView
+  onDecideDispute?: (disputeId: string, finding: 'payee_at_fault' | 'operator_bears', reason: string) => Promise<void>
 }) {
   const [page, setPage] = useState<Page>(initialPage)
   const [notice, setNotice] = useState<string | null>(null)
   const admin = role === 'operator_admin'
+  const paymentView = payments ?? (demoBuild ? demoOperatorPayments : emptyOperatorPayments)
   function save(action: PrivilegedAction) {
     if (!canPerform(role, 'aal2', action)) return
     const entry = auditRecord(role, action)
@@ -79,7 +93,15 @@ export function Dashboard({
         {page === 'demand' && <Demand />}
         {page === 'safety' && <Safety />}
         {page === 'approvals' && <Approvals admin={admin} onSave={() => save('approvals.update')} />}
-        {page === 'disputes' && <Disputes admin={admin} onSave={() => save('disputes.resolve')} />}
+        {page === 'payouts' && <Payouts view={paymentView} />}
+        {page === 'disputes' && (
+          <Disputes
+            admin={admin}
+            view={paymentView}
+            onSave={() => save('disputes.resolve')}
+            onDecide={onDecideDispute}
+          />
+        )}
         {page === 'fleets' && <FleetDesk admin={admin} />}
       </main>
     </div>
@@ -263,21 +285,139 @@ function Approvals({ admin, onSave }: { admin: boolean; onSave: () => void }) {
   )
 }
 
-function Disputes({ admin, onSave }: { admin: boolean; onSave: () => void }) {
+function Payouts({ view }: { view: OperatorPaymentsView }) {
   return (
-    <section>
-      <h1>Disputes</h1>
-      <p className="lede">Open cases. Support can read them. Resolving one is an admin action and is written to the audit table.</p>
-      <LockedNote admin={admin} />
+    <section data-testid="operator-payouts">
+      <h1>Payouts</h1>
+      <p className="lede">
+        Holds release after {view.holdDays} days unless the operator sets another length. A fleet uses that same hold.
+        Standard payouts cost the driver or fleet nothing. Clients cannot write these rows. Fleet balances are readable
+        here because a fleet has no login identity of its own.
+      </p>
+      <div className="grid">
+        <Stat label="Pending holds" value={formatOperatorCents(view.pendingCents)} />
+        <Stat label="Available" value={formatOperatorCents(view.availableCents)} />
+        <Stat label="Paid" value={formatOperatorCents(view.paidCents)} />
+        <Stat label="Hold length" value={`${view.holdDays} days`} />
+      </div>
+      <h2>Recent payouts</h2>
       <ul>
-        <li>
-          <strong>Case 1842</strong> · fare question · open
-          <span className="row-actions">
-            <button type="button" disabled={!admin} onClick={onSave}>
-              Mark resolved
-            </button>
-          </span>
-        </li>
+        {view.payouts.map((row) => (
+          <li key={row.id}>
+            <strong>{formatOperatorCents(row.amountCents)}</strong> {row.payeeKind} · {row.speed} · fee{' '}
+            {formatOperatorCents(row.feeCents)} · {row.status} {row.when}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Disputes({
+  admin,
+  view,
+  onSave,
+  onDecide,
+}: {
+  admin: boolean
+  view: OperatorPaymentsView
+  onSave: () => void
+  onDecide?: (disputeId: string, finding: 'payee_at_fault' | 'operator_bears', reason: string) => Promise<void>
+}) {
+  const [faultId, setFaultId] = useState<string | null>(null)
+  const [reason, setReason] = useState('')
+  const [confirming, setConfirming] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  return (
+    <section data-testid="operator-disputes">
+      <h1>Disputes</h1>
+      <p className="lede">
+        Open cases. Support can read them. Resolving one is an admin action and is written to the audit table. After
+        payout the operator carries a refund or chargeback unless a logged decision finds the driver or fleet at fault.
+        That decision needs a written reason and can be appealed.
+      </p>
+      <LockedNote admin={admin} />
+      {note && <p className="notice">{note}</p>}
+      <ul>
+        {view.disputes.map((row) => (
+          <li key={row.id}>
+            <strong>{row.label}</strong> · {row.detail} · {row.status}
+            <span className="row-actions">
+              {row.id === 'case-1842' || row.status === 'open' ? (
+                <button type="button" disabled={!admin} onClick={onSave}>
+                  Mark resolved
+                </button>
+              ) : null}
+              <button
+                type="button"
+                disabled={!admin}
+                onClick={() => {
+                  setFaultId(row.id)
+                  setConfirming(false)
+                  setReason('')
+                }}
+              >
+                Find payee at fault
+              </button>
+              <button
+                type="button"
+                disabled={!admin}
+                onClick={() => {
+                  void Promise.resolve(onDecide?.(row.id, 'operator_bears', 'The operator bears this loss.'))
+                    .then(() => {
+                      onSave()
+                      setNote(view.source === 'demo' ? 'Demo only. The operator bears the loss.' : 'Decision saved.')
+                    })
+                    .catch((caught: unknown) => {
+                      setNote(caught instanceof Error ? caught.message : 'The decision was refused.')
+                    })
+                }}
+              >
+                Operator bears loss
+              </button>
+            </span>
+            {faultId === row.id && (
+              <div data-testid="fault-reason">
+                <label>
+                  Written reason
+                  <textarea value={reason} onChange={(event) => setReason(event.target.value)} />
+                </label>
+                {!confirming ? (
+                  <button
+                    type="button"
+                    disabled={!admin || reason.trim().length === 0}
+                    onClick={() => setConfirming(true)}
+                  >
+                    Review at-fault decision
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!admin}
+                    onClick={() => {
+                      void Promise.resolve(onDecide?.(row.id, 'payee_at_fault', reason.trim()))
+                        .then(() => {
+                          onSave()
+                          setNote(
+                            view.source === 'demo'
+                              ? 'Demo only. The at-fault decision was recorded locally.'
+                              : 'At-fault decision saved.',
+                          )
+                          setFaultId(null)
+                          setConfirming(false)
+                        })
+                        .catch((caught: unknown) => {
+                          setNote(caught instanceof Error ? caught.message : 'The decision was refused.')
+                        })
+                    }}
+                  >
+                    Confirm payee at fault
+                  </button>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
       </ul>
     </section>
   )

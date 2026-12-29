@@ -10,7 +10,7 @@ grant usage on schema extensions to anon, authenticated;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path to public, extensions, pg_temp;
 
-select plan(81);
+select plan(89);
 
 create function pg_temp.make_user(uid uuid, email text, app_role text, full_name text)
 returns void
@@ -386,6 +386,42 @@ select is(
 select pg_temp.assume_user('a1111111-1111-4111-8111-111111111111', 'rider');
 set local role authenticated;
 select throws_ok('select public.apply_to_drive()', 'P0001');
+
+reset role;
+select pg_temp.assume_user('a3333333-3333-4333-8333-333333333333', 'driver', 'aal2');
+set local role authenticated;
+select is(public.is_operator(), false, 'an aal2 driver is not an operator');
+select is(public.is_operator_admin(), false, 'an aal2 driver is not an operator admin');
+select throws_ok(
+  $$select public.verify_wheelchair_access('a3333333-3333-4333-8333-333333333333', true)$$,
+  'P0001',
+  'operator change refused',
+  'an aal2 driver cannot verify a ramp'
+);
+select throws_ok(
+  $$select public.record_driver_training('a3333333-3333-4333-8333-333333333333', '2026-12-01')$$,
+  'P0001',
+  'operator change refused',
+  'an aal2 driver cannot record training'
+);
+
+reset role;
+select pg_temp.assume_user('a2222222-2222-4222-8222-222222222222', 'rider', 'aal2');
+set local role authenticated;
+select is(public.is_operator(), false, 'an aal2 rider is not an operator');
+select is(public.is_operator_admin(), false, 'an aal2 rider is not an operator admin');
+select throws_ok(
+  $$select public.verify_wheelchair_access('a3333333-3333-4333-8333-333333333333', true)$$,
+  'P0001',
+  'operator change refused',
+  'an aal2 rider cannot verify a ramp'
+);
+select throws_ok(
+  $$select public.record_driver_training('a3333333-3333-4333-8333-333333333333', '2026-12-01')$$,
+  'P0001',
+  'operator change refused',
+  'an aal2 rider cannot record training'
+);
 
 reset role;
 select pg_temp.assume_user('a1111111-1111-4111-8111-111111111111', 'rider');

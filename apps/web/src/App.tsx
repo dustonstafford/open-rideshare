@@ -4,6 +4,14 @@ import { mapStyleUrl } from './maps/styles'
 import { createAuthService } from './auth/createAuthService'
 import type { Session } from './auth/types'
 import { backendConfig } from './backend/config'
+import { supabaseClient } from './backend/supabase/client'
+import {
+  appealDriverDispute,
+  confirmDriverInstantPayout,
+  readDriverPayouts,
+  setDriverInstantPayout,
+} from './backend/supabase/payouts'
+import { demoDriverPayouts, emptyDriverPayouts, type DriverPayoutView } from './driver/payouts'
 import { applyBrand } from './brand/applyBrand'
 import { AccountScreen } from './components/AccountScreen'
 import { ChooseSpotSheet } from './components/ChooseSpotSheet'
@@ -158,6 +166,7 @@ export function App() {
   const [liveReceipts, setLiveReceipts] = useState<Record<string, Receipt>>({})
   const [liveVehicle, setLiveVehicle] = useState<VehicleRecord | null>(null)
   const [liveEarnings, setLiveEarnings] = useState<EarningRecord[] | null>(null)
+  const [livePayouts, setLivePayouts] = useState<DriverPayoutView | null>(null)
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
   const [planner, setPlanner] = useState<'stops' | 'schedule' | 'due' | null>(
     launch.screen === 'stops' ? 'stops' : launch.screen === 'schedule' ? 'schedule' : launch.screen === 'schedule-due' ? 'due' : null,
@@ -335,11 +344,20 @@ export function App() {
       void data.driver.earnings().then((rows) => {
         if (!cancel) setLiveEarnings(rows)
       })
+      if (!demoMode) {
+        void readDriverPayouts(supabaseClient(backend))
+          .then((view) => {
+            if (!cancel) setLivePayouts(view)
+          })
+          .catch(() => {
+            if (!cancel) setLivePayouts(emptyDriverPayouts)
+          })
+      }
     }
     return () => {
       cancel = true
     }
-  }, [backend.kind, data, session])
+  }, [backend, data, session])
 
   const trip = ride.trip
   const sosPoint =
@@ -362,6 +380,7 @@ export function App() {
     () => (backend.kind === 'mock' ? undefined : (liveEarnings ?? [])),
     [backend.kind, liveEarnings],
   )
+  const drivePayouts = demoMode ? demoDriverPayouts : backend.kind === 'supabase' ? (livePayouts ?? emptyDriverPayouts) : emptyDriverPayouts
   const historyItems = backend.kind === 'mock' ? ride.service.history() : (liveHistory ?? [])
   const openReceipt = receiptId
     ? backend.kind === 'mock'
@@ -548,6 +567,22 @@ export function App() {
                   }
             }
             earnings={driveEarnings}
+            payouts={drivePayouts}
+            onInstantPreference={
+              backend.kind === 'supabase'
+                ? (enabled) => setDriverInstantPayout(supabaseClient(backend), enabled)
+                : undefined
+            }
+            onConfirmInstant={
+              backend.kind === 'supabase'
+                ? (amountCents, feeCents) => confirmDriverInstantPayout(supabaseClient(backend), amountCents, feeCents)
+                : undefined
+            }
+            onAppealDispute={
+              backend.kind === 'supabase'
+                ? (disputeId, note) => appealDriverDispute(supabaseClient(backend), disputeId, note)
+                : undefined
+            }
             onPublishRates={
               backend.kind === 'mock'
                 ? undefined

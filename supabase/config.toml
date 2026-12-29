@@ -78,5 +78,10 @@ email_sent = 100
 [edge_runtime]
 enabled = false
 
+# Stripe webhooks send no Supabase JWT. The function still verifies the
+# Stripe signature, and other actions still require the server token.
+[functions.payments]
+verify_jwt = false
+
 [analytics]
 enabled = false

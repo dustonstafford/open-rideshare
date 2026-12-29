@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { DriverDesk } from './DriverDesk'
+import { demoDriverPayouts, emptyDriverPayouts } from '../driver/payouts'
 
 describe('driver offer', () => {
   it('shows New for a rider with fewer than 5 reviews', () => {
@@ -66,13 +67,69 @@ describe('driver offer', () => {
         page="earnings"
         initialOnline
         reviewsBeforeRated={5}
+        payouts={demoDriverPayouts}
         onNavigate={() => undefined}
       />,
     )
     expect(screen.getByTestId('driver-earnings')).toBeInTheDocument()
+    expect(screen.getByTestId('trip-earnings-total')).toHaveTextContent('$63.50')
+    expect(screen.getByText('Trip earnings. Pending, available, and paid below come from the same ledger.')).toBeInTheDocument()
     expect(screen.getByTestId('operator-take-rates')).toHaveTextContent('Harbor Co-op')
     expect(screen.getByTestId('operator-take-rates')).toHaveTextContent(/take rate/)
     expect(screen.getByTestId('cheapest-operator')).toHaveTextContent('Harbor Co-op')
+    expect(screen.getByTestId('driver-payouts')).toHaveTextContent('Pending')
+    expect(screen.getByTestId('driver-payouts')).toHaveTextContent('Available')
+    expect(screen.getByTestId('payout-history')).toHaveTextContent('standard')
+    expect(screen.getByText(/standard payout costs you nothing/i)).toBeInTheDocument()
+  })
+
+  it('keeps instant payout off until the driver picks it and then shows the processor cost', () => {
+    render(
+      <DriverDesk
+        initialView="earnings"
+        page="earnings"
+        initialOnline
+        reviewsBeforeRated={5}
+        payouts={demoDriverPayouts}
+        onNavigate={() => undefined}
+      />,
+    )
+    expect(screen.queryByTestId('instant-payout-quote')).toBeNull()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Use instant payout' }))
+    expect(screen.getByTestId('instant-payout-quote')).toHaveTextContent(/Processor cost/)
+    expect(screen.getByRole('button', { name: 'Confirm instant payout' })).toBeInTheDocument()
+  })
+
+  it('shows a consistent demo total and a way to appeal a fault decision', () => {
+    render(
+      <DriverDesk
+        initialView="earnings"
+        page="earnings"
+        initialOnline
+        reviewsBeforeRated={5}
+        payouts={demoDriverPayouts}
+        onNavigate={() => undefined}
+      />,
+    )
+    expect(screen.getByTestId('driver-payouts')).toHaveTextContent('$22.40')
+    expect(screen.getByTestId('driver-payouts')).toHaveTextContent('$18.60')
+    expect(screen.getByTestId('driver-payouts')).toHaveTextContent('$22.50')
+    expect(screen.getByTestId('driver-dispute-appeal')).toHaveTextContent('Appeal a fault decision')
+  })
+
+  it('does not show demo payout money on a live empty ledger', () => {
+    render(
+      <DriverDesk
+        initialView="earnings"
+        page="earnings"
+        initialOnline
+        reviewsBeforeRated={5}
+        payouts={emptyDriverPayouts}
+        onNavigate={() => undefined}
+      />,
+    )
+    expect(screen.getByTestId('trip-earnings-total')).toHaveTextContent('$0.00')
+    expect(screen.getByTestId('driver-payouts')).not.toHaveTextContent('$22.40')
   })
 
   it('keeps a ramp or lift off until claimed, then shows pending verification', () => {
