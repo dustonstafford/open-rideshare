@@ -398,7 +398,7 @@ async function quoteRequest(runtime: RidesRuntime, user: AuthUser, body: Json) {
   const filters = quoteFilters(body)
   const now = runtime.now?.() ?? new Date()
   const { matching, ride } = await loadSettings(runtime)
-  const approximate = ride.approximate_pilot_routing === true
+  const approximate = ride.pilot_mode === true && ride.approximate_pilot_routing === true
   if (!approximate) routingConfig(runtime)
   const loaded = await loadOnlineDrivers(runtime, now.getTime(), ride.pilot_mode === true)
   const nearestLimit = Math.max(1, Number(ride.quote_nearest_drivers ?? 8))
@@ -776,11 +776,23 @@ async function retrySettlements(runtime: RidesRuntime) {
   return { retried: results.length, results }
 }
 
+function timingSafeEqual(left: string, right: string): boolean {
+  const encoder = new TextEncoder()
+  const a = encoder.encode(left)
+  const b = encoder.encode(right)
+  const length = Math.max(a.length, b.length)
+  let diff = a.length === b.length ? 0 : 1
+  for (let i = 0; i < length; i += 1) {
+    diff |= (a[i] ?? 0) ^ (b[i] ?? 0)
+  }
+  return diff === 0
+}
+
 function serverToken(runtime: RidesRuntime, req: Request): boolean {
   const expected = runtime.env('PAYMENTS_SERVER_TOKEN') ?? ''
   const header = req.headers.get('authorization') ?? ''
   const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : ''
-  return expected.length > 0 && token === expected
+  return expected.length > 0 && timingSafeEqual(token, expected)
 }
 
 export async function handleRidesRequest(req: Request, runtime: RidesRuntime): Promise<Response> {
@@ -800,7 +812,7 @@ export async function handleRidesRequest(req: Request, runtime: RidesRuntime): P
         pilotMode: settings.pilot_mode === true,
         ledgerOnlySettlement: settings.ledger_only_settlement === true,
         declineGraceSeconds: settings.decline_grace_seconds,
-        approximatePilotRouting: settings.approximate_pilot_routing === true,
+        approximatePilotRouting: settings.pilot_mode === true && settings.approximate_pilot_routing === true,
       })
     }
     if (action === 'quote') {

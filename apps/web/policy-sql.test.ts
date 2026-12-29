@@ -85,4 +85,16 @@ describe('supabase role policies', () => {
     expect(sql).toContain('keep_pilot_simulation')
     expect(sql).toContain('match-photos')
   })
+
+  it('keeps presence freshness longer than the heartbeat and gates approximate routing on pilot mode', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261230190000_pilot_round.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('alter column presence_fresh_seconds set default 90')
+    expect(sql).toContain('approximate routing needs pilot mode')
+    expect(sql).toContain('clear_driver_simulation')
+    expect(sql).toContain('settled = p_charged_cents < 1')
+    expect(sql).toContain('approximate_routing boolean not null default false')
+  })
 })

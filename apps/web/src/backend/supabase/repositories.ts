@@ -136,7 +136,7 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
         const { data, error } = await client
           .from('receipts')
           .select(
-            'id, completed_at, pickup_label, dropoff_label, car, quoted_total_cents, hold_release_cents, tip_cents, driver_lines, operator_lines',
+            'id, completed_at, pickup_label, dropoff_label, car, quoted_total_cents, hold_release_cents, tip_cents, driver_lines, operator_lines, approximate_routing',
           )
           .order('completed_at', { ascending: false })
         fail(error)
@@ -146,7 +146,7 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
         const { data, error } = await client
           .from('receipts')
           .select(
-            'id, completed_at, pickup_label, dropoff_label, car, quoted_total_cents, hold_release_cents, tip_cents, driver_lines, operator_lines',
+            'id, completed_at, pickup_label, dropoff_label, car, quoted_total_cents, hold_release_cents, tip_cents, driver_lines, operator_lines, approximate_routing',
           )
           .eq('id', id)
           .maybeSingle()

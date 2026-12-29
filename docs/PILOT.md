@@ -79,23 +79,13 @@ The local seed turns `ledger_only_settlement` on so a machine without Stripe can
 
 ## Pilot test mode
 
-`operator_ride_settings.pilot_mode` is off by default. An operator admin at `aal2` can turn it on:
+`operator_ride_settings.pilot_mode` is off by default. An operator admin at `aal2` turns it on from the operator dashboard, on **Pilot settings**. The SQL editor has no admin JWT, so those switches are not set there. Each switch calls `set_operator_ride_settings` or `set_operator_ride_guards` and leaves the other switches unchanged. A local `psql` session as `postgres` can also update the row for a machine test.
 
-```sql
-select public.set_operator_ride_settings(true, false);
-```
+When it is on, the driver desk shows a labeled control: **Pilot: simulate movement along the route**, including the trip leg. The `pilot_simulate_driver` function refuses the write when `pilot_mode is not true`. A later GPS upload does not overwrite a simulated point while the trip is open. Closing the trip, or the driver going offline, clears the simulated point. Production keeps the switch off. The control is not a hidden bypass.
 
-The function refuses the change unless the caller is an operator admin at `aal2`. A local `psql` session as `postgres` can also update the row for a machine test.
+A phone browser stops GPS when the page is backgrounded. The driver heartbeat republishes the latest point every 30 seconds. A point stays fresh for 90 seconds, so a parked driver can still be booked, marked arrived, and started. Outside pilot mode, a driver point older than 2 minutes expires. While pilot mode is on, that expiry is 30 minutes so a one-phone test can switch browsers. Turn pilot mode off after the test. The longer window is not a production setting.
 
-When it is on, the driver desk shows a labeled control: **Pilot: simulate movement along the route**, including the trip leg. The `pilot_simulate_driver` function refuses the write when `pilot_mode is not true`. A later GPS upload does not overwrite a simulated point while pilot mode stays on. Production keeps the switch off. The control is not a hidden bypass.
-
-A phone browser stops GPS when the page is backgrounded. Outside pilot mode, a driver point older than 2 minutes expires. While pilot mode is on, that expiry is 30 minutes so a one-phone test can switch browsers. Turn pilot mode off after the test. The longer window is not a production setting.
-
-Turn it off after the test:
-
-```sql
-select public.set_operator_ride_settings(false, false);
-```
+Turn pilot mode off from the same Pilot settings panel after the test.
 
 ## Hosted Supabase and a separate web app
 
@@ -128,13 +118,7 @@ supabase secrets set PAYMENTS_SERVER_TOKEN=... ROUTING_PROVIDER=valhalla VALHALL
 
 Use `ROUTING_PROVIDER=osrm` and `OSRM_URL` when that is the configured provider. Add `STRIPE_SECRET_KEY=sk_test_...` and `STRIPE_WEBHOOK_SECRET` only for Stripe test mode. Live Stripe keys are refused.
 
-A free pilot can run without Valhalla only when the operator opts in. Turn on approximate routing, and label it:
-
-```sql
-select public.set_operator_ride_guards(null, null, true);
-```
-
-That function refuses the change unless the caller is an operator admin at `aal2`. The rides function then uses straight-line estimates and marks the quote as approximate. The web build must also set `VITE_APPROXIMATE_PILOT_ROUTING=true`. The fare screen says the times and fares are straight-line estimates. Leave both switches off when a real Valhalla or OSRM URL is available. A missing routing URL still fails the quote when approximate routing is off.
+A free pilot can run without Valhalla only when the operator opts in. On Pilot settings, turn on pilot mode, then turn on approximate pilot routing. The rides function uses straight-line estimates only while both are on, and marks the quote as approximate. The receipt says the same. The web build must also set `VITE_APPROXIMATE_PILOT_ROUTING=true`. The fare screen says the times and fares are straight-line estimates. Leave both switches off when a real Valhalla or OSRM URL is available. A missing routing URL still fails the quote when approximate routing is off, and approximate routing stays off in production while pilot mode is off.
 
 6. Build the web app with the hosted URL and anon key, demo off, and the public routing URL:
 
@@ -148,7 +132,7 @@ VITE_VALHALLA_URL=https://valhalla.example
 Deploy that static build to a pilot origin, for example `https://pilot.example.com`. Do not replace the public preview host. Add the pilot origin to the Supabase Auth site URL and redirect allow list. The GitHub Pages preview stays on `VITE_DEMO=true`.
 
 7. Have the approved driver go online with location allowed.
-8. Leave `pilot_mode` off unless this is a labeled test. Leave `ledger_only_settlement` off when Stripe test mode is configured. Turn ledger-only on only for a pilot that has no Stripe keys.
+8. Leave `pilot_mode` off unless this is a labeled test. Leave `ledger_only_settlement` off when Stripe test mode is configured. Turn ledger-only on from Pilot settings only for a pilot that has no Stripe keys. Turning one switch on does not turn another off.
 
 ## Stored quote fields
 

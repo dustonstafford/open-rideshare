@@ -81,6 +81,7 @@ function asReceipt(row: Record<string, unknown>): Receipt {
     tipCents: Number(row.tip_cents ?? 0),
     driverLines: Array.isArray(row.driver_lines) ? (row.driver_lines as Receipt['driverLines']) : [],
     operatorLines: Array.isArray(row.operator_lines) ? (row.operator_lines as Receipt['operatorLines']) : [],
+    approximateRouting: row.approximate_routing === true,
   })
 }
 

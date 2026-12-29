@@ -62,11 +62,17 @@ export function createPresenceUploader(
   return send
 }
 
+/** Heartbeat interval. Presence stays fresh for longer than this. */
+export const PRESENCE_HEARTBEAT_MS = 30_000
+
+/** Default `presence_fresh_seconds`. Must stay longer than the heartbeat. */
+export const PRESENCE_FRESH_SECONDS = 90
+
 /** Re-sends the latest point while tracking, including when the driver is parked. */
 export function startPresenceHeartbeat(
   readLatest: () => LngLat | null,
   send: (point: LngLat) => void,
-  intervalMs = 45000,
+  intervalMs = PRESENCE_HEARTBEAT_MS,
 ): () => void {
   const id = setInterval(() => {
     const point = readLatest()

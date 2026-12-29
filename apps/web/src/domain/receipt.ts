@@ -20,6 +20,8 @@ export interface Receipt {
   tipCents: number
   driverLines: ReceiptLine[]
   operatorLines: ReceiptLine[]
+  /** True when this ride used labeled approximate pilot routing. */
+  approximateRouting?: boolean
 }
 
 export function fareLinesCents(receipt: Receipt): number {

@@ -139,6 +139,7 @@ export function receiptFromRow(row: Record<string, unknown>): Receipt {
     tipCents: integer(row.tip_cents, 'tipCents'),
     driverLines: lines(row.driver_lines),
     operatorLines: lines(row.operator_lines),
+    approximateRouting: row.approximate_routing === true,
   })
 }
 

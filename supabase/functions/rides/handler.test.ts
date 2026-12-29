@@ -299,6 +299,75 @@ describe('rides handler', () => {
     expect(payload.approximateRouting).toBe(true)
   })
 
+  it('ignores approximate routing when pilot mode is off', async () => {
+    const env = {
+      SUPABASE_URL: 'http://supabase.test',
+      SUPABASE_ANON_KEY: 'anon',
+      SUPABASE_SERVICE_ROLE_KEY: 'service',
+      ROUTING_PROVIDER: 'osrm',
+    }
+    const fetchImpl: typeof fetch = async (input) => {
+      const url = String(input)
+      if (url.endsWith('/auth/v1/user')) {
+        return new Response(JSON.stringify({ id: '11111111-1111-4111-8111-111111111111', app_metadata: { app_role: 'rider' } }), { status: 200 })
+      }
+      if (url.includes('/rpc/claim_ride_quote_slot')) return new Response('null', { status: 200 })
+      if (url.includes('/rpc/ride_settings')) {
+        return new Response(JSON.stringify({ approximate_pilot_routing: true, pilot_mode: false, decline_grace_seconds: 45 }), { status: 200 })
+      }
+      if (url.includes('operator_fee_disclosure')) return new Response('[]', { status: 200 })
+      return new Response(JSON.stringify({ error: url }), { status: 500 })
+    }
+    const response = await handleRidesRequest(
+      new Request('http://rides.test', {
+        method: 'POST',
+        headers: { authorization: 'Bearer user-token', 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'quote',
+          pickup: { lat: 32.72, lng: -117.16, name: 'Little Italy' },
+          dropoff: { lat: 32.73, lng: -117.15, name: 'Balboa Park' },
+        }),
+      }),
+      runtime(env, fetchImpl),
+    )
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'Routing is not configured. Set OSRM_URL for the OSRM provider.' })
+  })
+
+  it('accepts the matching server token and refuses a same-length mismatch', async () => {
+    const fetchImpl: typeof fetch = async (input) => {
+      const url = String(input)
+      if (url.includes('/rpc/list_unsettled_rides')) return new Response('[]', { status: 200 })
+      return new Response(JSON.stringify({ error: url }), { status: 500 })
+    }
+    const accepted = await handleRidesRequest(
+      new Request('http://rides.test', {
+        method: 'POST',
+        headers: { authorization: 'Bearer server-token', 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'retrySettlements' }),
+      }),
+      runtime(
+        {
+          PAYMENTS_SERVER_TOKEN: 'server-token',
+          SUPABASE_URL: 'http://supabase.test',
+          SUPABASE_ANON_KEY: 'anon',
+          SUPABASE_SERVICE_ROLE_KEY: 'service',
+        },
+        fetchImpl,
+      ),
+    )
+    expect(accepted.status).toBe(200)
+    const refused = await handleRidesRequest(
+      new Request('http://rides.test', {
+        method: 'POST',
+        headers: { authorization: 'Bearer server-tokeN', 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'retrySettlements' }),
+      }),
+      runtime({ PAYMENTS_SERVER_TOKEN: 'server-token' }, fetch),
+    )
+    expect(refused.status).toBe(403)
+  })
+
   it('refuses settlement retry without the server token', async () => {
     const response = await handleRidesRequest(
       new Request('http://rides.test', {

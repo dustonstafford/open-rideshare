@@ -88,7 +88,7 @@ import {
 } from './backend/supabase/rides'
 import type { RiderRequest } from './domain/driverWork'
 import { isNativePlatform } from './platform/native'
-import { createPresenceUploader, startPresenceHeartbeat } from './platform/presenceUpload'
+import { createPresenceUploader, PRESENCE_HEARTBEAT_MS, startPresenceHeartbeat } from './platform/presenceUpload'
 import type { LngLat } from './domain/geo'
 import { useRide } from './ride/useRide'
 
@@ -379,7 +379,7 @@ export function App() {
     const stopHeartbeat = startPresenceHeartbeat(
       () => ownDriverPoint,
       (point) => uploader(point),
-      15000,
+      PRESENCE_HEARTBEAT_MS,
     )
     const stopWatch = watchDriverOnlinePosition(
       (point) => {

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createPresenceUploader, startPresenceHeartbeat } from './presenceUpload'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { createPresenceUploader, PRESENCE_FRESH_SECONDS, PRESENCE_HEARTBEAT_MS, startPresenceHeartbeat } from './presenceUpload'
 
 describe('presence upload throttle', () => {
   it('sends the first point immediately and keeps only the latest pending point', () => {
@@ -43,16 +45,28 @@ describe('presence heartbeat', () => {
     vi.useFakeTimers()
     const send = vi.fn()
     let latest = { lat: 32.7, lng: -117.1 }
-    const stop = startPresenceHeartbeat(() => latest, send, 45000)
-    vi.advanceTimersByTime(45000)
+    const stop = startPresenceHeartbeat(() => latest, send)
+    vi.advanceTimersByTime(PRESENCE_HEARTBEAT_MS)
     expect(send).toHaveBeenCalledTimes(1)
     expect(send).toHaveBeenLastCalledWith(latest)
     latest = { lat: 32.8, lng: -117.2 }
-    vi.advanceTimersByTime(45000)
+    vi.advanceTimersByTime(PRESENCE_HEARTBEAT_MS)
     expect(send).toHaveBeenLastCalledWith(latest)
     stop()
-    vi.advanceTimersByTime(45000)
+    vi.advanceTimersByTime(PRESENCE_HEARTBEAT_MS)
     expect(send).toHaveBeenCalledTimes(2)
     vi.useRealTimers()
+  })
+
+  it('keeps presence freshness comfortably longer than the heartbeat', () => {
+    expect(PRESENCE_HEARTBEAT_MS).toBe(30_000)
+    expect(PRESENCE_FRESH_SECONDS).toBe(90)
+    expect(PRESENCE_FRESH_SECONDS * 1000).toBeGreaterThan(PRESENCE_HEARTBEAT_MS * 2)
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261230190000_pilot_round.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('alter column presence_fresh_seconds set default 90')
+    expect(sql).toContain('90')
   })
 })

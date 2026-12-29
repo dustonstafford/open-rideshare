@@ -37,6 +37,11 @@ export function ReceiptView({
           <span>{formatDiscount(receipt.holdReleaseCents)}</span>
         </div>
       )}
+      {receipt.approximateRouting && (
+        <p className="note" data-testid="receipt-approximate">
+          Approximate pilot routing. Times and fares used straight-line estimates, not a road route.
+        </p>
+      )}
       <p className="quoted-line">Quoted maximum {formatCents(receipt.quotedTotalCents)}</p>
       <h2>Amount charged</h2>
       <p className="fare" data-testid="amount-charged">
