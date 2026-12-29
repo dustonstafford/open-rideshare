@@ -21,4 +21,4 @@ npm run typecheck
 - Signed webhooks reject livemode events and timestamps that are not decimal digits
 - The `payments` Edge Function handler is covered by mocked `fetch` tests, including settle argument checks, released-amount transfers, Stripe payout dispatch, refund order, and webhook signatures
 
-The ride flow talks to `PaymentProvider`. It does not call Stripe by name. See [Payments](../../docs/design/PAYMENTS.md).
+The ride flow talks to `PaymentProvider`. It does not call Stripe by name. Hold release and payout dispatch can be called by an optional scheduler that stays off by default. See [Payments](../../docs/design/PAYMENTS.md) and [`supabase/examples/payments-scheduler.sql`](../../supabase/examples/payments-scheduler.sql).

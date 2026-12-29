@@ -91,6 +91,19 @@ export interface OperatorConfig {
       emailMagicLink: boolean
       apple: boolean
     }
+    /**
+     * Extra OAuth and magic-link return URLs. The app always allows the site
+     * origin, the custom URL scheme, and local Capacitor origins.
+     */
+    redirectAllowlist: string[]
+  }
+  /**
+   * Native push. Off until the operator sets an HTTPS register URL.
+   * The device posts its token there. Provider keys stay on the operator's server.
+   */
+  push: {
+    enabled: boolean
+    registerUrl: string
   }
   payments: {
     provider: 'stripe'
@@ -198,6 +211,11 @@ export const operator: OperatorConfig = {
       emailMagicLink: true,
       apple: false,
     },
+    redirectAllowlist: [],
+  },
+  push: {
+    enabled: false,
+    registerUrl: '',
   },
   payments: {
     provider: 'stripe',

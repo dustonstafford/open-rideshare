@@ -176,6 +176,8 @@ img { max-width: 100%; }
   max-height: min(68vh, 640px);
 }
 .sheet.tall { max-height: min(78vh, 760px); }
+.permission-sheet { position: absolute; z-index: 9; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+html.is-native .topbar { top: calc(12px + env(safe-area-inset-top)); }
 .sheet h1, .sos-sheet h1 {
   margin: 0 0 12px;
   text-align: center;

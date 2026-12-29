@@ -1,5 +1,6 @@
 import { copyFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -33,7 +34,9 @@ if (tileNeedsStyleUrl(operator.maps.tiles)) {
 }
 
 const pages = process.env.GITHUB_PAGES === 'true'
+const nativeWrap = process.env.CAPACITOR === 'true'
 const base = pages ? '/open-rideshare/' : '/'
+const rootDir = dirname(fileURLToPath(import.meta.url))
 
 function rooted(path: string): string {
   return `${base}${path.replace(/^\//, '')}`
@@ -60,10 +63,13 @@ function brandPlugin() {
 
 export default defineConfig({
   base,
+  resolve: nativeWrap
+    ? { alias: { 'virtual:pwa-register': resolve(rootDir, 'src/pwa-register-stub.ts') } }
+    : undefined,
   plugins: [
     react(),
     brandPlugin(),
-    process.env.VITEST
+    process.env.VITEST || nativeWrap
       ? undefined
       : VitePWA({
           registerType: 'autoUpdate',

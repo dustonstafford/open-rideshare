@@ -204,6 +204,31 @@ describe('payments edge handler', () => {
     expect(calls.filter((call) => call.url.includes('/rpc/list_untransferred_releases')).length).toBeGreaterThanOrEqual(2)
   })
 
+  it('uses the function clock when a release omits now', async () => {
+    const { runtime, calls } = runtimeFor((call) => {
+      if (call.url.includes('/rpc/release_due_holds')) return jsonResponse(200, 0)
+      if (call.url.includes('/rpc/list_untransferred_releases')) return jsonResponse(200, [])
+      return jsonResponse(500, { error: call.url })
+    })
+    const response = await handlePaymentsRequest(actionRequest('release'), runtime)
+    expect(response.status).toBe(200)
+    const releaseCall = calls.find((call) => call.url.includes('/rpc/release_due_holds'))
+    expect(JSON.parse(releaseCall?.body ?? '{}')).toEqual({ p_now: '2026-12-29T12:00:00.000Z' })
+  })
+
+  it('uses the function clock when a release sends an invalid now', async () => {
+    const { runtime, calls } = runtimeFor((call) => {
+      if (call.url.includes('/rpc/release_due_holds')) return jsonResponse(200, 0)
+      if (call.url.includes('/rpc/list_untransferred_releases')) return jsonResponse(200, [])
+      return jsonResponse(500, { error: call.url })
+    })
+    const response = await handlePaymentsRequest(actionRequest('release', {}, { now: 'not-a-date' }), runtime)
+    expect(response.status).toBe(200)
+    const releaseCall = calls.find((call) => call.url.includes('/rpc/release_due_holds'))
+    expect(JSON.parse(releaseCall?.body ?? '{}')).toEqual({ p_now: '2026-12-29T12:00:00.000Z' })
+  })
+
+
   it('dispatches a pending payout to Stripe and stores the processor id', async () => {
     const { runtime, calls } = runtimeFor((call) => {
       if (call.url.includes('/rpc/record_standard_payout')) return jsonResponse(200, 'po-row')

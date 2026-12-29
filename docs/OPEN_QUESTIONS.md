@@ -16,7 +16,7 @@ Resolved. Peer-to-peer was dropped. Each operator runs its own lightweight serve
 
 ## 3. How do riders and drivers find each other?
 
-Resolved. Peer-to-peer was dropped. The operator's server holds the request and the drivers who are online. The rider app and the driver app talk to that server. See [Decisions](DECISIONS.md#p2p-dropped). A phone still cannot keep sharing location after the page is in the background. That limit is already in the routing note. It is not a second way to find a trip.
+Resolved. Peer-to-peer was dropped. The operator's server holds the request and the drivers who are online. The rider app and the driver app talk to that server. See [Decisions](DECISIONS.md#p2p-dropped). A backgrounded web page still cannot keep sharing location. The Capacitor apps can keep driver location while the driver is online. That limit is already in the routing note. It is not a second way to find a trip.
 
 ## 4. How do payments work?
 
@@ -28,11 +28,11 @@ Verified identity, proof of insurance, and ratings are already in scope, as reco
 
 ## 6. Which platform comes first?
 
-Not decided. The current client is the web app in `apps/web`. An operator can wrap that same build with Capacitor and publish it to the Apple App Store or Google Play. Driver background GPS is web-only for now. A separate native codebase is not part of this design. See [Operator app](OPERATOR_APP.md) and [Routing](design/ROUTING.md).
+Decided. The web app stays the primary client. One Capacitor wrapper produces both the Android and iOS apps from that same build. There is no separate native codebase. The wrap bundles the local web build. It does not load a remote server URL by default. Each operator sets the app id, display name, icon, and backend config, then publishes their own branded store apps. In the phone apps, driver background location runs only while the driver is online, with a foreground service on Android. The browser still cannot keep a location watch after the page is in the background. See [Operator app](OPERATOR_APP.md), [Mobile apps](MOBILE.md), and [Routing](design/ROUTING.md).
 
 ## 7. What is the tech stack?
 
-Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Routing is a separate service the operator runs. It does not run inside Supabase. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md), [Driver records](design/DRIVER_DATA.md), and [Routing](design/ROUTING.md). The client platform is still question 6. Each operator runs the server. That is decided in question 2. The web app in `apps/web` is the current client.
+Partly decided. The default data path is Supabase: Postgres, Auth, and Storage. Sign-in is Supabase Auth. Email and Google are the defaults. Google uses an OAuth client the operator owns. Phone SMS sign-in needs a paid SMS provider. Self-hosted Supabase has no license fee. Hosted prices are on the pricing page and are not a claim that a hosted plan is free. Routing is a separate service the operator runs. It does not run inside Supabase. Firebase Auth, Firestore, Cloud Storage, and Secret Manager stay an example. The Spark plan cannot use Cloud Storage or Secret Manager, and phone SMS authentication needs Blaze. The example does not say any of those services is free. See [Self-hosting](design/SELF_HOSTING.md), [Driver records](design/DRIVER_DATA.md), and [Routing](design/ROUTING.md). The client platform is decided in question 6. Each operator runs the server. That is decided in question 2. The web app in `apps/web` is the primary client. The Android and iOS apps are a Capacitor wrap of that same build.
 
 ## 8. What is the final name?
 

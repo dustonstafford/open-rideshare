@@ -1,0 +1,45 @@
+-- Optional payments scheduler. OFF BY DEFAULT.
+-- Do not apply this file as a migration. An operator runs it by hand after
+-- storing the function URL and the server token in Supabase Vault.
+-- The payments Edge Function defaults `now` to its own clock when the body omits it.
+--
+-- Enable pg_cron and pg_net in the Supabase dashboard first.
+-- Store secrets (values never belong in git):
+--   select vault.create_secret('https://PROJECT.supabase.co/functions/v1/payments', 'payments_function_url');
+--   select vault.create_secret('replace-with-PAYMENTS_SERVER_TOKEN', 'payments_server_token');
+--
+-- Then schedule, for example every five minutes:
+--
+-- select cron.schedule(
+--   'payments-release-holds',
+--   '*/5 * * * *',
+--   $$
+--   select net.http_post(
+--     url := (select decrypted_secret from vault.decrypted_secrets where name = 'payments_function_url' limit 1),
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'payments_server_token' limit 1)
+--     ),
+--     body := '{"action":"release"}'::jsonb
+--   );
+--   $$
+-- );
+--
+-- select cron.schedule(
+--   'payments-dispatch-payouts',
+--   '*/5 * * * *',
+--   $$
+--   select net.http_post(
+--     url := (select decrypted_secret from vault.decrypted_secrets where name = 'payments_function_url' limit 1),
+--     headers := jsonb_build_object(
+--       'Content-Type', 'application/json',
+--       'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'payments_server_token' limit 1)
+--     ),
+--     body := '{"action":"dispatch"}'::jsonb
+--   );
+--   $$
+-- );
+--
+-- To leave the jobs off:
+--   select cron.unschedule('payments-release-holds');
+--   select cron.unschedule('payments-dispatch-payouts');

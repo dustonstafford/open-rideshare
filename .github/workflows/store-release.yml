@@ -44,6 +44,8 @@ jobs:
           IOS_BUNDLE_ID: ${{ secrets.IOS_BUNDLE_ID }}
         run: |
           bash "$GITHUB_WORKSPACE/scripts/setup-native.sh"
+          npm ci
+          npm run native:sync
           cd ios
           bundle install
           bundle exec fastlane beta
@@ -91,6 +93,8 @@ jobs:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
         run: |
           bash "$GITHUB_WORKSPACE/scripts/setup-native.sh"
+          npm ci
+          npm run native:sync
           cd android
           bundle install
           bundle exec fastlane internal

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatBps, formatCents } from '../domain/money'
 import { defaultDriverFilters, requestPasses, type DriverFilters, type RiderRequest } from '../domain/driverWork'
 import { appleMapsNavigate, googleMapsNavigate } from '../domain/navigation'
@@ -57,6 +57,8 @@ export function DriverDesk({
   onInstantPreference,
   onConfirmInstant,
   onAppealDispute,
+  onOnlineChange,
+  onRideOffer,
 }: {
   initialView: DriverView
   page: 'home' | 'earnings' | 'rates' | 'hotspots'
@@ -76,6 +78,8 @@ export function DriverDesk({
   onInstantPreference?: (enabled: boolean) => Promise<void>
   onConfirmInstant?: (amountCents: number, feeCents: number) => Promise<void>
   onAppealDispute?: (disputeId: string, note: string) => Promise<void>
+  onOnlineChange?: (online: boolean) => void
+  onRideOffer?: (offer: { riderName: string; fareLabel: string }) => void
 }) {
   const [view, setView] = useState<DriverView>(initialView)
   useEffect(() => {
@@ -112,6 +116,17 @@ export function DriverDesk({
     [online, idleDemo, filters, multiHome],
   )
   const offer = (focusRequestId ? visible.find((request) => request.id === focusRequestId) : undefined) ?? visible[0] ?? null
+  const onlineChangeRef = useRef(onOnlineChange)
+  const rideOfferRef = useRef(onRideOffer)
+  onlineChangeRef.current = onOnlineChange
+  rideOfferRef.current = onRideOffer
+  useEffect(() => {
+    onlineChangeRef.current?.(online)
+  }, [online])
+  useEffect(() => {
+    if (!online || !offer) return
+    rideOfferRef.current?.({ riderName: offer.riderName, fareLabel: formatCents(offer.fareCents) })
+  }, [offer, online])
   const recommendation = useMemo(
     () => (online && !offer && !accepted ? demoDriverRecommendation(dismissedZoneIds) : null),
     [online, offer, accepted, dismissedZoneIds],

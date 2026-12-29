@@ -21,6 +21,8 @@ Supabase stores charges, trip payments, balances, holds, payouts, refunds, payme
 
 Settlement, hold release, payouts, refunds, dispute decisions, and Stripe webhooks run through the `payments` Edge Function. The browser never receives the service-role key. Outside demo mode, the driver and operator screens read those Supabase rows and do not show the demo ledger.
 
+Hold release and payout dispatch can be called by an optional scheduler. That scheduler is off by default. An example using `pg_cron`, `pg_net`, and the server token stored in Supabase Vault is in [`supabase/examples/payments-scheduler.sql`](../../supabase/examples/payments-scheduler.sql). Do not apply that file as a migration. If a release call omits `now`, or sends a value that is not a date, the function uses its own clock.
+
 A driver confirm creates a pending payout. The server then sends that payout to Stripe with an idempotency key scoped to the payee, stores the processor id, and leaves the row pending until a `payout.paid` or `payout.failed` webhook finishes it. A failed payout credits the available balance back through the ledger. Hold release transfers the amount the hold actually released, not the original share. A refund is recorded only after Stripe accepts it, and a transfer is reversed only for the amount the ledger took from the payee.
 
 A fleet row has no login identity. A fleet cannot read its own balance until a fleet identity exists. An operator at aal2 can read fleet balances, payouts, and disputes.

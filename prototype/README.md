@@ -1,6 +1,6 @@
 # Throwaway mockup
 
-This folder is a disposable design mockup. It is not the foundation of the app. The current client is the web app in `apps/web`. An operator can wrap that build with Capacitor. Routing is a separate service. See [Routing](../docs/design/ROUTING.md). This folder is not that app.
+This folder is a disposable design mockup. It is not the foundation of the app. The web app in `apps/web` is the primary client. One Capacitor wrapper produces the Android and iOS apps from that same build. Routing is a separate service. See [Routing](../docs/design/ROUTING.md) and [Mobile apps](../docs/MOBILE.md). This folder is not that app.
 
 Nothing in the rest of the repository depends on this folder. Do not import these scripts into a real client. The Pages workflow also publishes the app in `apps/web`.
 
