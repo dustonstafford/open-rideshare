@@ -12,7 +12,7 @@ The aim is as close to 0% of ride revenue as possible. That aim is not a ban on 
 
 A trip already has real costs: a vehicle, a driver or an autonomous system, energy, insurance, and the work of running a lawful local service. There is no redistribution of costs, except a balance a driver leaves behind, which can be a labeled operator cost on rides. The operator passes each driver's own cost through to that driver at cost. Drivers do not subsidize each other. See [Pricing](design/PRICING.md).
 
-Riders still pay for the ride. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. On the driver and operator side, the driver's charge and the operator's charge are separate lines, and neither is mixed into the other. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
+Riders still pay for the ride. The booking view shows each option's total fare, the car, and the time timeline. Every quote and receipt shows the operator fee and the driver share. The receipt after the ride shows where the charge went. On the driver and operator side, the driver's charge and the operator's charge are separate lines, and neither is mixed into the other. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
 
 ## Design principles
 
@@ -40,7 +40,7 @@ Riders still pay for the ride. The booking view shows each option's total fare, 
 
 ## The long-term picture
 
-In a city, several independent services run software from this project. Some are small companies. Some are driver cooperatives. A rider compares them and picks one. The fare is mostly the cost of the vehicle, the driver or the autonomous system, energy, insurance, and keeping the service running.
+In a city, several independent services run software from this project. Some are small companies. Some are driver cooperatives. A rider compares them on a signed public quote and picks one. The fare is mostly the cost of the vehicle, the driver or the autonomous system, energy, insurance, and keeping the service running.
 
 The rider requests a trip once. A person can take it. Where the law allows, an autonomous vehicle can take the same request. Identity, insurance, and ratings are already part of the network, so a new operator inherits a trust model that already exists.
 

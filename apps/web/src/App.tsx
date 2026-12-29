@@ -32,6 +32,7 @@ import { TabBar, type TabId } from './components/TabBar'
 import { TipPrompt } from './components/TipPrompt'
 import { TripCard } from './components/TripCard'
 import { FleetDashboard } from './components/FleetDashboard'
+import { CompareOperators } from './components/CompareOperators'
 import { DriverlessConsentScreen } from './components/DriverlessConsent'
 import { agreeToDriverlessRide } from './domain/driverlessConsent'
 import { OperatorCheckLabel } from './components/OperatorCheckLabel'
@@ -161,6 +162,7 @@ export function App() {
   const [planner, setPlanner] = useState<'stops' | 'schedule' | 'due' | null>(
     launch.screen === 'stops' ? 'stops' : launch.screen === 'schedule' ? 'schedule' : launch.screen === 'schedule-due' ? 'due' : null,
   )
+  const [compareOpen, setCompareOpen] = useState(launch.screen === 'compare-operators')
   const [savedRides, setSavedRides] = useState<SavedRide[]>([])
   const role = backend.kind === 'mock' ? roleFromDriverStatus(driverStatus) : (session?.role ?? 'rider')
   const guard = driveGuard(role, pathname)
@@ -622,7 +624,17 @@ export function App() {
         {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && launch.screen === 'av-consent' && (
           <DriverlessConsentDemo />
         )}
-        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && launch.screen !== 'fleet' && launch.screen !== 'av-consent' && (
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && compareOpen && ride.pickup && ride.dropoff && (
+          <CompareOperators
+            trip={{ pickup: ride.pickup, dropoff: ride.dropoff }}
+            onPickHome={() => {
+              setCompareOpen(false)
+              void ride.requestFromHome()
+            }}
+            onClose={() => setCompareOpen(false)}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'home' && !planner && !compareOpen && launch.screen !== 'fleet' && launch.screen !== 'av-consent' && (
           <HomeCard
             pickup={ride.pickup}
             dropoff={ride.dropoff}
@@ -632,6 +644,7 @@ export function App() {
             onRequest={() => void ride.requestFromHome()}
             onAddStops={() => setPlanner('stops')}
             onSchedule={() => setPlanner('schedule')}
+            onCompareOperators={() => setCompareOpen(true)}
             wheelchairAccessibleOnly={ride.filters.wheelchairAccessibleOnly}
             onWheelchairAccessibleOnly={(wheelchairAccessibleOnly) =>
               ride.setFilters({ ...ride.filters, wheelchairAccessibleOnly })
@@ -677,7 +690,14 @@ export function App() {
             onAgree={() => ride.agreeDriverless()}
           />
         )}
-        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'request' && !ride.consentForId && (
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'request' && !ride.consentForId && compareOpen && ride.pickup && ride.dropoff && (
+          <CompareOperators
+            trip={{ pickup: ride.pickup, dropoff: ride.dropoff }}
+            onPickHome={() => setCompareOpen(false)}
+            onClose={() => setCompareOpen(false)}
+          />
+        )}
+        {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'request' && !ride.consentForId && !compareOpen && (
           <RequestCard
             standbySeconds={ride.settings.standbyWindowSeconds}
             remainingSeconds={ride.remainingSeconds}
@@ -692,6 +712,7 @@ export function App() {
             onConfirm={() => void ride.confirmFare()}
             onWaitAgain={ride.waitAgain}
             onCancel={ride.cancelRequest}
+            onCompareOperators={() => setCompareOpen(true)}
           />
         )}
         {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.phase === 'reprice' && ride.reprice && (

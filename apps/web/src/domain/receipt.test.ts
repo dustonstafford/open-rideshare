@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { historyReceipts } from '../data/mock/receipts'
-import { buildReceipt, chargedCents, expectedChargedCents, receiptBalances } from './receipt'
+import { buildReceipt, chargedCents, expectedChargedCents, receiptBalances, receiptSplit } from './receipt'
 
 describe('receipt cents', () => {
   it('balances every sample receipt to the cent, including tip', () => {
@@ -23,6 +23,9 @@ describe('receipt cents', () => {
       'High-demand adjustment',
     ])
     expect(airport.operatorLines.map((line) => line.label)).toContain('Card processing')
+    const split = receiptSplit(airport)
+    expect(split.driverShareCents + split.operatorFeeCents).toBe(split.fareCents)
+    expect(split.operatorFeeBps + split.driverShareBps).toBe(10_000)
   })
 
   it('rejects a receipt that does not add up', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { formatCents } from '../domain/money'
+import { formatBps, formatCents } from '../domain/money'
 import { defaultDriverFilters, requestPasses, type DriverFilters, type RiderRequest } from '../domain/driverWork'
 import { appleMapsNavigate, googleMapsNavigate } from '../domain/navigation'
 import { driverVisibleRider } from '../domain/visibility'
@@ -13,6 +13,16 @@ import { PickupWaitPanel } from './PickupWaitPanel'
 import { PositioningCard, PositioningNavigateNote } from './PositioningCard'
 import { PrimaryButton } from './PrimaryButton'
 import { RateAssistant } from './RateAssistant'
+import {
+  acceptOnOperator,
+  cheapestTakeRate,
+  createMultiHome,
+  finishRide,
+  offersVisible,
+  setOperatorOnline,
+  type MultiHomeState,
+} from '../domain/multiHome'
+import { memoryAssignmentLock } from '@open-rideshare/operator-protocol'
 
 export type DriverView = 'home' | 'offer' | 'navigate' | 'arrived' | 'trip' | 'earnings' | 'rates' | 'hotspots'
 
@@ -73,13 +83,18 @@ export function DriverDesk({
   const [earned, setEarned] = useState(earnings ?? sampleEarnings)
   const [dismissedZoneIds, setDismissedZoneIds] = useState<string[]>([])
   const [headingZoneLabel, setHeadingZoneLabel] = useState<string | null>(null)
+  const multiLock = useMemo(() => memoryAssignmentLock(), [])
+  const [multiHome, setMultiHome] = useState<MultiHomeState>(() => createMultiHome().state)
   useEffect(() => {
     if (earnings) setEarned(earnings)
   }, [earnings])
 
   const visible = useMemo(
-    () => (online && !idleDemo ? sampleRequests.filter((request) => requestPasses(request, filters)) : []),
-    [online, idleDemo, filters],
+    () =>
+      online && !idleDemo && offersVisible(multiHome, 'open-rideshare')
+        ? sampleRequests.filter((request) => requestPasses(request, filters))
+        : [],
+    [online, idleDemo, filters, multiHome],
   )
   const offer = (focusRequestId ? visible.find((request) => request.id === focusRequestId) : undefined) ?? visible[0] ?? null
   const recommendation = useMemo(
@@ -88,6 +103,12 @@ export function DriverDesk({
   )
 
   function accept(request: RiderRequest) {
+    try {
+      const next = acceptOnOperator(multiHome, multiLock, 'open-rideshare', request.id)
+      setMultiHome(next)
+    } catch {
+      return
+    }
     setAccepted(request)
     setHeadingZoneLabel(null)
     setView('navigate')
@@ -189,6 +210,7 @@ export function DriverDesk({
                 { id: `live-${accepted.id}`, when: 'Today', route: `${accepted.pickupLabel} to ${accepted.dropoffLabel}`, cents: accepted.fareCents },
                 ...rows,
               ])
+              setMultiHome((current) => finishRide(current, multiLock))
               onNavigate('earnings')
             }}
           >
@@ -196,7 +218,16 @@ export function DriverDesk({
           </PrimaryButton>
         </section>
       )}
-      {view === 'earnings' && <EarningsCard rows={earned} onBack={() => onNavigate('home')} />}
+      {view === 'earnings' && (
+        <EarningsCard
+          rows={earned}
+          seats={multiHome.seats}
+          cheapest={cheapestTakeRate(multiHome)}
+          onToggle={(operatorId, online) => setMultiHome((current) => setOperatorOnline(current, operatorId, online))}
+          busyOperatorId={multiHome.busyOperatorId}
+          onBack={() => onNavigate('home')}
+        />
+      )}
       {view === 'rates' && (
         <RateAssistant
           demo={demoMode}
@@ -362,16 +393,63 @@ function NavigateCard({
 
 function EarningsCard({
   rows,
+  seats,
+  cheapest,
+  busyOperatorId,
+  onToggle,
   onBack,
 }: {
   rows: { id: string; when: string; route: string; cents: number }[]
+  seats: MultiHomeState['seats']
+  cheapest: MultiHomeState['seats'][number] | null
+  busyOperatorId: string | null
+  onToggle: (operatorId: string, online: boolean) => void
   onBack: () => void
 }) {
   const total = rows.reduce((sum, row) => sum + row.cents, 0)
   return (
-    <section className="sheet" aria-labelledby="earn-title">
+    <section className="sheet tall" aria-labelledby="earn-title" data-testid="driver-earnings">
       <h1 id="earn-title">Earnings</h1>
       <p className="fare">{formatCents(total)}</p>
+      <h2>Operators</h2>
+      <p className="lede">
+        You can be online with several operators. The take rate is the operator fee. A lower take rate leaves more of
+        the fare with you.
+      </p>
+      {cheapest && (
+        <p className="note" data-testid="cheapest-operator">
+          Lowest take rate: {cheapest.name} at {formatBps(cheapest.takeRateBps)}
+        </p>
+      )}
+      <ul className="plain-list" data-testid="operator-take-rates">
+        {seats.map((seat) => (
+          <li key={seat.operatorId}>
+            <strong>{seat.name}</strong> · take rate {formatBps(seat.takeRateBps)} · {formatCents(seat.earnedCents)} ·{' '}
+            {seat.rides} {seat.rides === 1 ? 'ride' : 'rides'}
+            <div className="presence" role="group" aria-label={`${seat.name} online or offline`}>
+              <button
+                type="button"
+                aria-pressed={seat.online}
+                className={seat.online ? 'is-on' : ''}
+                disabled={Boolean(busyOperatorId && busyOperatorId !== seat.operatorId)}
+                onClick={() => onToggle(seat.operatorId, true)}
+              >
+                Online
+              </button>
+              <button
+                type="button"
+                aria-pressed={!seat.online}
+                className={seat.online ? '' : 'is-on'}
+                disabled={Boolean(busyOperatorId)}
+                onClick={() => onToggle(seat.operatorId, false)}
+              >
+                Offline
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {busyOperatorId && <p className="note">On a trip. Other operators have this driver marked busy.</p>}
       <ul className="plain-list">
         {rows.map((row) => (
           <li key={row.id}>

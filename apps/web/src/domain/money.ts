@@ -2,6 +2,14 @@ export function sumCents(amounts: number[]): number {
   return amounts.reduce((total, amount) => total + amount, 0)
 }
 
+/** Basis points as a percent with one decimal. 652 bps is 6.5%. */
+export function formatBps(bps: number): string {
+  const tenths = Math.round(bps / 10)
+  const whole = Math.floor(Math.abs(tenths) / 10)
+  const frac = Math.abs(tenths) % 10
+  return `${tenths < 0 ? '-' : ''}${whole}.${frac}%`
+}
+
 export function formatCents(cents: number): string {
   const sign = cents < 0 ? '-' : ''
   const abs = Math.abs(Math.round(cents))

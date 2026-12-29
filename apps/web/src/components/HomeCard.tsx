@@ -11,6 +11,7 @@ export function HomeCard({
   onRequest,
   onAddStops,
   onSchedule,
+  onCompareOperators,
   wheelchairAccessibleOnly,
   onWheelchairAccessibleOnly,
   savedPlaces,
@@ -24,6 +25,7 @@ export function HomeCard({
   onRequest: () => void
   onAddStops: () => void
   onSchedule: () => void
+  onCompareOperators?: () => void
   wheelchairAccessibleOnly: boolean
   onWheelchairAccessibleOnly: (value: boolean) => void
   savedPlaces?: { id: string; name: string }[]
@@ -57,6 +59,11 @@ export function HomeCard({
         <PrimaryButton disabled={!pickup || outside} onClick={onRequest}>
           Request ride
         </PrimaryButton>
+      )}
+      {dropoff && onCompareOperators && (
+        <button type="button" className="text-btn" onClick={onCompareOperators}>
+          Compare operators
+        </button>
       )}
       <label className="switch-row">
         <input

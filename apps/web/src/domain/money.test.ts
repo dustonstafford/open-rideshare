@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCents, formatDiscount, formatRateMicrocents, parseCents, parsePercentToPpm, parseRateMicrocents, sumCents } from './money'
+import { formatBps, formatCents, formatDiscount, formatRateMicrocents, parseCents, parsePercentToPpm, parseRateMicrocents, sumCents } from './money'
 
 describe('money', () => {
   it('formats exact cents', () => {
@@ -11,6 +11,12 @@ describe('money', () => {
 
   it('formats a discount with a leading minus', () => {
     expect(formatDiscount(380)).toBe('−$3.80')
+  })
+
+  it('formats a fee share from basis points', () => {
+    expect(formatBps(0)).toBe('0.0%')
+    expect(formatBps(652)).toBe('6.5%')
+    expect(formatBps(10_000)).toBe('100.0%')
   })
 
   it('sums cents without rounding slack', () => {

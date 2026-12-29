@@ -1,0 +1,28 @@
+name: Operator protocol
+
+on:
+  push:
+    paths:
+      - "packages/operator-protocol/**"
+      - ".github/workflows/operator-protocol.yml"
+  pull_request:
+    paths:
+      - "packages/operator-protocol/**"
+      - ".github/workflows/operator-protocol.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/operator-protocol
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/operator-protocol/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck

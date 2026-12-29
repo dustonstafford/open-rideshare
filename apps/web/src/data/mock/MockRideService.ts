@@ -135,6 +135,7 @@ export class MockRideService implements RideService {
       const bumped: RideCandidate = {
         ...stored.candidate,
         totalCents: stored.candidate.totalCents + stored.driver.priceBumpCents,
+        driverShareCents: (stored.candidate.driverShareCents ?? stored.candidate.totalCents) + stored.driver.priceBumpCents,
       }
       stored.bumped = true
       stored.candidate = bumped

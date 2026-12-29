@@ -151,6 +151,8 @@ describe('receipt view', () => {
     const receipt = historyReceipts[0]
     render(<ReceiptView receipt={receipt} timeZone={zone} onBack={() => undefined} onReport={() => undefined} />)
     expect(screen.getByText('Card processing')).toBeInTheDocument()
+    expect(screen.getByTestId('receipt-split')).toHaveTextContent(/Operator fee/)
+    expect(screen.getByTestId('receipt-split')).toHaveTextContent(/Driver share/)
     expect(screen.getByText('High-demand adjustment')).toBeInTheDocument()
     expect(screen.getByText('Tip')).toBeInTheDocument()
     expect(screen.getByTestId('amount-charged')).toHaveTextContent('$28.10')

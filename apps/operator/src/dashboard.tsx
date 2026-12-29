@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { operator } from '../../web/operator.config'
 import { operatorFeeCents } from '../../../packages/engine/src/operatorFee'
 import { auditRecord, canPerform, type OperatorRole, type PrivilegedAction } from './access'
 import { CoverageView } from './coverage'
@@ -133,8 +134,10 @@ function Rates({ admin, onSave }: { admin: boolean; onSave: () => void }) {
 }
 
 function Fees({ admin, onSave }: { admin: boolean; onSave: () => void }) {
-  const [humanCents, setHumanCents] = useState(0)
-  const [autonomousText, setAutonomousText] = useState('')
+  const [humanCents, setHumanCents] = useState(operator.fees.humanTripFeeCents)
+  const [autonomousText, setAutonomousText] = useState(
+    operator.fees.autonomousTripFeeCents == null ? '' : String(operator.fees.autonomousTripFeeCents),
+  )
   const autonomousCents = autonomousText.trim() === '' ? null : Number(autonomousText)
   const autonomousOk = autonomousCents === null || (Number.isSafeInteger(autonomousCents) && autonomousCents >= 0)
   const humanOk = Number.isSafeInteger(humanCents) && humanCents >= 0
@@ -174,6 +177,14 @@ function Fees({ admin, onSave }: { admin: boolean; onSave: () => void }) {
         {effective === null
           ? 'Enter a whole number of cents.'
           : `Self-driving trips use ${effective} cents. A blank self-driving fee uses the human trip fee.`}
+      </p>
+      <p className="lede" data-testid="fee-disclosure">
+        Public quotes and receipts show this operator fee and the driver share. There is no hidden fee. The directory
+        listing fee is 0. Discovery is at `/v1/public/operator`. Quotes are at `/v1/public/quote`.
+      </p>
+      <p>
+        Published human trip fee: {humanOk ? humanCents : '—'} cents. Margin stays capped at 5%. Driver share is the rest
+        of the fare.
       </p>
       <button type="button" disabled={!admin || effective === null} onClick={onSave}>
         Save fee

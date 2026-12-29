@@ -1,6 +1,6 @@
 # Backend
 
-Phase 1 stores accounts and personal data. It does not match riders with drivers, and it does not move money.
+Phase 1 stores accounts and personal data. It does not match riders with drivers, and it does not move money. The public operator profile, fee disclosure, and driver busy lock are in `supabase/migrations/20261228120000_operator_competition.sql`. Anon may read the public directory. A driver may hold only their own busy lock. Quote requests are not stored.
 
 Supabase is the default database and sign-in. The screens do not call it. They call the interfaces below, and a factory picks the Supabase implementation or the in-memory mock. Another backend replaces the Supabase folder and the factory branch. The screens stay as they are.
 

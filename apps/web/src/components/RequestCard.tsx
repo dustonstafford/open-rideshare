@@ -38,6 +38,7 @@ export function RequestCard({
   onConfirm,
   onWaitAgain,
   onCancel,
+  onCompareOperators,
   checkLabelFor = riderLabelFor,
 }: {
   standbySeconds: number
@@ -53,6 +54,7 @@ export function RequestCard({
   onConfirm: () => void
   onWaitAgain: () => void
   onCancel: () => void
+  onCompareOperators?: () => void
   /** Defaults to the active region. Tests pass the none-region label here. */
   checkLabelFor?: (checks: OperatorChecks | undefined) => string | null
 }) {
@@ -207,6 +209,11 @@ export function RequestCard({
           Cancel
         </button>
       </div>
+      {onCompareOperators && (
+        <button type="button" className="text-btn" onClick={onCompareOperators}>
+          Compare operators
+        </button>
+      )}
       <p className="fine">Canceling before you book is free.</p>
     </section>
   )

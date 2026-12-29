@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Open Rideshare operator protocol
+  version: "1"
+  description: >
+    Public discovery and quote API. Each operator serves its own copy.
+    A quote request carries coarse coordinates and no rider personal data.
+    Responses are Ed25519-signed. The directory fee is 0.
+paths:
+  /v1/public/operator:
+    get:
+      summary: Operator discovery document
+      responses:
+        "200":
+          description: Signed operator discovery document
+        "429":
+          description: Rate limited
+  /.well-known/open-rideshare-operator:
+    get:
+      summary: Well-known discovery document
+      responses:
+        "200":
+          description: Same document as /v1/public/operator
+  /v1/public/directory:
+    get:
+      summary: This operator and peer discovery links
+      responses:
+        "200":
+          description: Signed directory with directoryFeeCents 0
+  /v1/public/quote:
+    get:
+      summary: Signed trip quote
+      parameters:
+        - in: query
+          name: version
+          required: true
+          schema: { type: integer, enum: [1] }
+        - in: query
+          name: pickupLat
+          required: true
+          schema: { type: number }
+        - in: query
+          name: pickupLng
+          required: true
+          schema: { type: number }
+        - in: query
+          name: dropoffLat
+          required: true
+          schema: { type: number }
+        - in: query
+          name: dropoffLng
+          required: true
+          schema: { type: number }
+        - in: query
+          name: region
+          schema: { type: string }
+      responses:
+        "200":
+          description: Signed quote with priceCents, etaMinutes, operator fee, and driver share
+        "400":
+          description: Invalid input or rider personal data
+        "404":
+          description: Pickup outside the service area
+        "429":
+          description: Rate limited
