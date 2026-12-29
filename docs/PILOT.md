@@ -58,9 +58,10 @@ VITE_DEMO=false
 VITE_SUPABASE_URL=http://127.0.0.1:54321
 VITE_SUPABASE_ANON_KEY=<local anon key from supabase start>
 VITE_VALHALLA_URL=http://127.0.0.1:5000
+VITE_PHOTON_URL=http://127.0.0.1:5000
 ```
 
-The default routing provider in `operator.config.ts` is Valhalla. Set `VITE_OSRM_URL` when that provider is selected. The rides function uses `ROUTING_PROVIDER` and the matching server URL. A missing URL fails the quote with a clear error.
+The default routing provider in `operator.config.ts` is Valhalla. Set `VITE_OSRM_URL` when that provider is selected. Set `VITE_PHOTON_URL` for address search. The local routing stub on port 5000 also answers Photon `/api` and `/reverse`, so a machine test can set both URLs to `http://127.0.0.1:5000`. The rides function uses `ROUTING_PROVIDER` and the matching server URL. A missing URL fails the quote with a clear error.
 
 ```bash
 cd apps/web
@@ -118,7 +119,7 @@ supabase secrets set PAYMENTS_SERVER_TOKEN=... ROUTING_PROVIDER=valhalla VALHALL
 
 Use `ROUTING_PROVIDER=osrm` and `OSRM_URL` when that is the configured provider. Add `STRIPE_SECRET_KEY=sk_test_...` and `STRIPE_WEBHOOK_SECRET` only for Stripe test mode. Live Stripe keys are refused.
 
-A free pilot can run without Valhalla only when the operator opts in. On Pilot settings, turn on pilot mode, then turn on approximate pilot routing. The rides function uses straight-line estimates only while both are on, and marks the quote as approximate. The receipt says the same. The web build must also set `VITE_APPROXIMATE_PILOT_ROUTING=true`. The fare screen says the times and fares are straight-line estimates. Leave both switches off when a real Valhalla or OSRM URL is available. A missing routing URL still fails the quote when approximate routing is off, and approximate routing stays off in production while pilot mode is off.
+A free pilot can run without a self-hosted router in either of two labeled ways. Approximate pilot routing stays the straight-line fallback: turn on pilot mode, then approximate pilot routing, and set `VITE_APPROXIMATE_PILOT_ROUTING=true`. The fare screen says the times and fares are straight-line estimates. The other labeled path is `VITE_PUBLIC_OSM=true`, with the rides function pointed at the public FOSSGIS Valhalla (`VALHALLA_URL=https://valhalla1.openstreetmap.de`) and the web app using public Photon. That opt-in uses a real road route for the fare and the drawn line. FOSSGIS limits commercial use and request volume, and a live quote can use several routing calls, so a production operator self-hosts. Leave both opt-ins off when a real Valhalla or OSRM URL is available. A missing routing URL still fails the quote when neither opt-in is on.
 
 6. Build the web app with the hosted URL and anon key, demo off, and the public routing URL:
 
@@ -127,6 +128,7 @@ VITE_DEMO=false
 VITE_SUPABASE_URL=https://<project>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon key>
 VITE_VALHALLA_URL=https://valhalla.example
+VITE_PHOTON_URL=https://photon.example
 ```
 
 Deploy that static build to a pilot origin, for example `https://pilot.example.com`. Do not replace the public preview host. Add the pilot origin to the Supabase Auth site URL and redirect allow list. The GitHub Pages preview stays on `VITE_DEMO=true`.
@@ -146,4 +148,4 @@ The rider payment screen still stores a card label. Charging a saved Stripe test
 
 ## Demo preview
 
-`VITE_DEMO=true`, or a missing Supabase URL or anon key, keeps the in-memory ride stand-in. The GitHub Pages preview uses that path.
+`VITE_DEMO=true`, or a missing Supabase URL or anon key, keeps the in-memory ride stand-in. The GitHub Pages preview uses that path for rides and payments. It sets `VITE_PUBLIC_OSM=true`, so address search and the drawn route use the public OpenStreetMap services named in [Maps](MAPS.md). Demo drivers cover the sample San Diego area, including downtown and San Carlos, so a rider using a real San Diego location still sees fares.

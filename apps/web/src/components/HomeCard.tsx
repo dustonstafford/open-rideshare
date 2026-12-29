@@ -1,17 +1,23 @@
 import type { Place } from '../data/types'
-import { IconSearch } from './Icons'
+import { IconDropoff, IconPickup, IconSearch } from './Icons'
 import { PrimaryButton } from './PrimaryButton'
 
 export function HomeCard({
   pickup,
   dropoff,
   outside,
+  locating,
+  offerSamplePickup,
+  areaName,
+  hasArea,
   onChangePickup,
   onChooseDropoff,
   onRequest,
   onAddStops,
   onSchedule,
   onCompareOperators,
+  onUseLocation,
+  onUseSamplePickup,
   wheelchairAccessibleOnly,
   onWheelchairAccessibleOnly,
   savedPlaces,
@@ -20,12 +26,18 @@ export function HomeCard({
   pickup: Place | null
   dropoff: Place | null
   outside: boolean
+  locating?: boolean
+  offerSamplePickup?: boolean
+  areaName?: string
+  hasArea?: boolean
   onChangePickup: () => void
   onChooseDropoff: () => void
   onRequest: () => void
   onAddStops: () => void
   onSchedule: () => void
   onCompareOperators?: () => void
+  onUseLocation?: () => void
+  onUseSamplePickup?: () => void
   wheelchairAccessibleOnly: boolean
   onWheelchairAccessibleOnly: (value: boolean) => void
   savedPlaces?: { id: string; name: string }[]
@@ -35,25 +47,42 @@ export function HomeCard({
     <section className="sheet" aria-labelledby="where-title">
       <h1 id="where-title">Where to?</h1>
       <button type="button" className="place-row" onClick={onChangePickup}>
-        <span className="dot" aria-hidden="true" />
+        <span className="place-icon is-pickup" aria-hidden="true">
+          <IconPickup />
+        </span>
         <span>
-          <strong>{pickup?.name ?? 'Set pickup'}</strong>
-          <small>{pickup?.subtitle ?? 'Current location or a search'}</small>
+          <strong>{pickup?.name ?? (locating ? 'Finding your location…' : 'Set pickup')}</strong>
+          <small>{pickup?.subtitle ?? 'Use your location or enter an address'}</small>
         </span>
         <em>Change</em>
       </button>
       <button type="button" className="search search-button" onClick={onChooseDropoff}>
-        <span>{dropoff ? dropoff.name : 'Drop-off'}</span>
+        <span className="place-icon is-dropoff" aria-hidden="true">
+          <IconDropoff />
+        </span>
+        <span>{dropoff ? dropoff.name : 'Drop-off address'}</span>
         <IconSearch />
       </button>
+      {onUseLocation && (
+        <button type="button" className="text-btn" onClick={onUseLocation}>
+          Use my current location
+        </button>
+      )}
+      {offerSamplePickup && onUseSamplePickup && (
+        <button type="button" className="text-btn" onClick={onUseSamplePickup}>
+          Use sample San Diego pickup
+        </button>
+      )}
       {outside && (
         <p className="note warn" role="alert">
           This pickup is outside the service area. Move the pin inside the highlighted area. Drop-offs can be
           anywhere.
         </p>
       )}
-      {!outside && (
-        <p className="note">Pickups must be inside the highlighted area. Drop-offs can be anywhere.</p>
+      {!outside && hasArea && (
+        <p className="note">
+          Pickups must be inside the highlighted area{areaName ? ` (${areaName})` : ''}. Drop-offs can be anywhere.
+        </p>
       )}
       {dropoff && (
         <PrimaryButton disabled={!pickup || outside} onClick={onRequest}>

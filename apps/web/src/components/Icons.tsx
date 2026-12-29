@@ -68,6 +68,24 @@ export function IconPerson(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function IconPickup(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)} viewBox="0 0 24 24">
+      <path d="M12 21s6.2-5.4 6.2-10.1A6.2 6.2 0 0 0 5.8 10.9C5.8 15.6 12 21 12 21Z" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="10.6" r="2.1" fill="#fff" stroke="none" />
+    </svg>
+  )
+}
+
+export function IconDropoff(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)} viewBox="0 0 24 24">
+      <path d="M7 21V4.5" />
+      <path d="M7 5.2h9.2l-1.8 3.3 1.8 3.3H7" fill="currentColor" />
+    </svg>
+  )
+}
+
 export function IconShare(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base(props)}>

@@ -1420,7 +1420,9 @@ function keyOf(from, to) {
 }
 async function osrmLeg(runtime, baseUrl, from, to) {
   const path = `${baseUrl}/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
-  const response = await runtime.fetch(path);
+  const response = await runtime.fetch(path, {
+    headers: { "user-agent": "OpenRideshare/1.0 (https://github.com/dustonstafford/open-rideshare)" }
+  });
   if (!response.ok) throw new Error(`OSRM returned HTTP ${response.status}.`);
   const body = await response.json();
   if (body.code !== "Ok" || !body.routes?.[0]) throw new Error("OSRM returned no route.");
@@ -1429,6 +1431,7 @@ async function osrmLeg(runtime, baseUrl, from, to) {
   const seconds = route.duration;
   if (typeof meters !== "number" || typeof seconds !== "number") throw new Error("OSRM returned an unreadable route.");
   const polyline = (route.geometry?.coordinates ?? []).map(([lng, lat]) => ({ lat, lng }));
+  if (polyline.length < 2) throw new Error("OSRM returned no route line.");
   return {
     milliMiles: metersToMilliMiles(Math.round(meters)),
     seconds: Math.round(seconds),
@@ -1438,7 +1441,11 @@ async function osrmLeg(runtime, baseUrl, from, to) {
 async function valhallaLeg(runtime, baseUrl, from, to) {
   const response = await runtime.fetch(`${baseUrl}/route`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "user-agent": "OpenRideshare/1.0 (https://github.com/dustonstafford/open-rideshare)",
+      "x-client-id": "open-rideshare"
+    },
     body: JSON.stringify({
       locations: [
         { lat: from.lat, lon: from.lng },
@@ -1455,11 +1462,13 @@ async function valhallaLeg(runtime, baseUrl, from, to) {
   const seconds = body.trip?.summary?.time;
   if (typeof length !== "number" || typeof seconds !== "number") throw new Error("Valhalla returned no trip.");
   const shape = body.trip?.legs?.[0]?.shape;
-  const polyline = typeof shape === "string" && shape.length > 0 ? decodePolyline(shape) : [from, to];
+  if (typeof shape !== "string" || shape.length === 0) throw new Error("Valhalla returned no route line.");
+  const polyline = decodePolyline(shape);
+  if (polyline.length < 2) throw new Error("Valhalla returned no route line.");
   return {
     milliMiles: metersToMilliMiles(Math.round(length * 1e3)),
     seconds: Math.round(seconds),
-    polyline: polyline.length > 0 ? polyline : [from, to]
+    polyline
   };
 }
 async function prefetchRouting(runtime, pairs, approximate = false) {
@@ -1785,12 +1794,15 @@ async function quoteRequest(runtime, user, body) {
     if (!leftFix || !rightFix) return 0;
     return haversineMeters4(leftFix, pickup) - haversineMeters4(rightFix, pickup);
   }).slice(0, nearestLimit);
+  const stopPairs = filters.stops.flatMap((stop, index) => {
+    const from = index === 0 ? pickup : filters.stops[index - 1];
+    return from ? [{ from, to: stop }] : [];
+  });
+  const lastStop = filters.stops[filters.stops.length - 1];
   const pairs = [
     { from: pickup, to: dropoff },
-    ...filters.stops.flatMap((stop, index, stops) => {
-      const from = index === 0 ? pickup : stops[index - 1];
-      return from ? [{ from, to: stop }] : [];
-    }),
+    ...stopPairs,
+    ...lastStop ? [{ from: lastStop, to: dropoff }] : [],
     ...drivers.flatMap(
       (driver) => driver.location ? [{ from: { lat: driver.location.lat, lng: driver.location.lng }, to: pickup }] : []
     )
@@ -1825,6 +1837,19 @@ async function quoteRequest(runtime, user, body) {
     availability: "online"
   });
   const occupied = legs.get(`${pickup.lat},${pickup.lng}->${dropoff.lat},${dropoff.lng}`);
+  const hops = [pickup, ...filters.stops, dropoff];
+  const drawn = [];
+  for (let index = 1; index < hops.length; index += 1) {
+    const from = hops[index - 1];
+    const to = hops[index];
+    if (!from || !to) continue;
+    const piece = legs.get(`${from.lat},${from.lng}->${to.lat},${to.lng}`)?.polyline ?? [];
+    drawn.push(...index === 1 ? piece : piece.slice(1));
+  }
+  const routeLine = drawn.length >= 2 ? drawn : occupied?.polyline ?? [];
+  if (!usedApproximate && routeLine.length < 2) {
+    throw new Error("The road route could not be drawn. Try again.");
+  }
   const rows = selected.offers.map((offer) => {
     const id = crypto.randomUUID();
     const meta = loaded.names.get(offer.driverId) ?? {
@@ -1877,6 +1902,7 @@ async function quoteRequest(runtime, user, body) {
     options,
     requestId,
     approximateRouting: usedApproximate,
+    route: routeLine,
     driversByQuote: Object.fromEntries(rows.map((row) => [row.option.id, row.driverId]))
   };
 }
@@ -2176,7 +2202,8 @@ async function handleRidesRequest(req, runtime) {
         askedCount: quoted.askedCount,
         options: quoted.options,
         requestId: quoted.requestId,
-        approximateRouting: quoted.approximateRouting
+        approximateRouting: quoted.approximateRouting,
+        route: quoted.route
       });
     }
     if (action === "recheck") return json(200, await recheckQuote(runtime, user, body));

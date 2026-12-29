@@ -42,3 +42,5 @@ jobs:
       - run: node ../../scripts/check-app-bundle-secrets.mjs dist
       - run: npm run build:native
       - run: node ../../scripts/check-app-bundle-secrets.mjs dist
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/demo-rider.spec.ts

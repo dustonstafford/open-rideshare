@@ -100,7 +100,7 @@ The in-memory ride stand-in in `quoteMath.ts` still draws sample fares for the G
 - Quote, route fill, and return hold call the router they are given.
 - The license row cites the current terms. A forbidden combination warns at build time.
 - Keys stay out of git and out of `operator.config.ts`. A server key goes through the proxy stub.
-- The GitHub Pages defaults stay `openfreemap`, `valhalla`, and `photon`, with `VITE_DEMO=true` so the preview does not call a private server.
+- The GitHub Pages defaults stay `openfreemap`, `valhalla`, and `photon`, with `VITE_DEMO=true` so the preview does not call a private server. The Pages build also sets `VITE_PUBLIC_OSM=true` for the public OpenStreetMap demo services named in [Maps](MAPS.md).
 - Do not ship a Google or Mapbox client in this repository. Document the warning and leave the adapter to the community.
 
 Costs, self-host versus a keyed service, and which keys are safe in a browser build are in [Maps, routing and address search](MAPS.md).

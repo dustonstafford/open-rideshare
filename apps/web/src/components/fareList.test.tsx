@@ -98,12 +98,9 @@ describe('request filters', () => {
     expect(onSelect).toHaveBeenCalledWith('b')
   })
 
-  it('hides fares during the standby wait', () => {
+  it('shows fares immediately and does not start a standby wait', () => {
     render(
       <RequestCard
-        standbySeconds={30}
-        remainingSeconds={30}
-        standbyActive
         askedCount={2}
         filters={filters}
         onFilters={() => undefined}
@@ -116,8 +113,10 @@ describe('request filters', () => {
         onCancel={() => undefined}
       />,
     )
-    expect(screen.queryByText(/\$/)).not.toBeInTheDocument()
-    expect(screen.getByText('Wait 30 seconds for more drivers')).toBeInTheDocument()
+    expect(screen.getByText('Choose a ride')).toBeInTheDocument()
+    expect(screen.getAllByTestId('ride-option')).toHaveLength(2)
+    expect(screen.queryByText('Wait 30 seconds for more drivers')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirm ride' })).toBeInTheDocument()
   })
 
   it('says when no verified wheelchair-accessible vehicle is available', () => {

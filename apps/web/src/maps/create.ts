@@ -6,6 +6,7 @@ import { mapsEnv, type MapsEnv } from './env'
 import { peliasGeocoder } from './geocoders/pelias'
 import { photonGeocoder } from './geocoders/photon'
 import type { Transport } from './http'
+import { PUBLIC_PHOTON_URL, PUBLIC_VALHALLA_URL } from './publicOsm'
 import { assertKnownGeocoder, assertKnownRouter } from './registry'
 import { osrmRouter } from './routers/osrm'
 import { valhallaRouter } from './routers/valhalla'
@@ -14,8 +15,13 @@ function browserFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   return fetch(input, init)
 }
 
+function resolvedUrl(configured: string, publicUrl: string, env: MapsEnv): string {
+  if (configured) return configured
+  if (env.publicOsm) return publicUrl
+  return ''
+}
+
 function transport(env: MapsEnv, baseUrl: string): Transport | null {
-  if (env.demo) return null
   if (env.proxy) {
     if (!env.proxyUrl) {
       throw new Error('VITE_MAPS_PROXY is true but VITE_MAPS_PROXY_URL is empty.')
@@ -26,6 +32,7 @@ function transport(env: MapsEnv, baseUrl: string): Transport | null {
       proxyUrl: env.proxyUrl,
       anonKey: env.supabaseAnonKey,
       fetchImpl: env.fetchImpl ?? browserFetch,
+      publicOsm: env.publicOsm,
     }
   }
   if (!baseUrl) return null
@@ -35,26 +42,32 @@ function transport(env: MapsEnv, baseUrl: string): Transport | null {
     proxyUrl: '',
     anonKey: '',
     fetchImpl: env.fetchImpl ?? browserFetch,
+    publicOsm: env.publicOsm || baseUrl === PUBLIC_VALHALLA_URL || baseUrl === PUBLIC_PHOTON_URL,
   }
+}
+
+function liveBackend(env: MapsEnv): boolean {
+  return !env.demo && Boolean(env.supabaseUrl && env.supabaseAnonKey)
 }
 
 /**
  * The operator's router.
- * VITE_DEMO, or a missing base URL when the proxy is off, keeps the in-memory
- * stand-in so the GitHub Pages demo and a local preview still run.
- * A set URL uses Valhalla or OSRM. The id comes from operator.config.ts.
+ * An operator URL wins. VITE_PUBLIC_OSM opts a demo or a labeled pilot into
+ * the public FOSSGIS Valhalla. Otherwise the in-memory stand-in stays on
+ * unless a live backend is missing a URL, which fails the quote.
  */
 export function createRouter(env: MapsEnv = mapsEnv(), provider: string = operator.maps.routing): Router {
   const id = assertKnownRouter(provider)
-  const baseUrl = id === 'valhalla' ? env.valhallaUrl : env.osrmUrl
+  const configured = id === 'valhalla' ? env.valhallaUrl : env.osrmUrl
+  const publicUrl = id === 'valhalla' ? PUBLIC_VALHALLA_URL : ''
+  const baseUrl = resolvedUrl(configured, publicUrl, env)
   const link = transport(env, baseUrl)
   if (!link) {
-    const liveBackend = !env.demo && Boolean(env.supabaseUrl && env.supabaseAnonKey)
-    if (liveBackend && env.approximatePilotRouting) return new MockRouter()
-    if (liveBackend) {
+    if (liveBackend(env) && env.approximatePilotRouting) return new MockRouter()
+    if (liveBackend(env)) {
       throw new Error(
         id === 'valhalla'
-          ? 'Routing is not configured. Set VITE_VALHALLA_URL.'
+          ? 'Routing is not configured. Set VITE_VALHALLA_URL, or opt in to public OSM for a labeled pilot.'
           : 'Routing is not configured. Set VITE_OSRM_URL.',
       )
     }
@@ -65,12 +78,23 @@ export function createRouter(env: MapsEnv = mapsEnv(), provider: string = operat
 
 /**
  * The operator's geocoder.
- * Same demo rule as the router. Photon is the default. Pelias is the second.
+ * Same URL and public-OSM rule as the router. Photon is the default.
  */
 export function createGeocoder(env: MapsEnv = mapsEnv(), provider: string = operator.maps.search): Geocoder {
   const id = assertKnownGeocoder(provider)
-  const baseUrl = id === 'photon' ? env.photonUrl : env.peliasUrl
+  const configured = id === 'photon' ? env.photonUrl : env.peliasUrl
+  const publicUrl = id === 'photon' ? PUBLIC_PHOTON_URL : ''
+  const baseUrl = resolvedUrl(configured, publicUrl, env)
   const link = transport(env, baseUrl)
-  if (!link) return new MockGeocoder()
+  if (!link) {
+    if (liveBackend(env)) {
+      throw new Error(
+        id === 'photon'
+          ? 'Address search is not configured. Set VITE_PHOTON_URL, or opt in to public OSM for a labeled pilot.'
+          : 'Address search is not configured. Set VITE_PELIAS_URL.',
+      )
+    }
+    return new MockGeocoder()
+  }
   return id === 'photon' ? photonGeocoder(link) : peliasGeocoder(link)
 }

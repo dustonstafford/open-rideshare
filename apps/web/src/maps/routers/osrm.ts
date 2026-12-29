@@ -38,7 +38,9 @@ export function osrmRouter(transport: Transport): Router {
         path,
         query: { overview: 'full', geometries: 'polyline6' },
       })
-      return routeLegFromOsrm(body)
+      const leg = routeLegFromOsrm(body)
+      if (leg.polyline.length < 2) throw new Error('OSRM returned no route line.')
+      return leg
     },
   }
 }

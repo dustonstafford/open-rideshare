@@ -11,6 +11,7 @@ describe('MockRideService', () => {
   it('quotes options whose internal parts match the total, and balances a finished receipt', async () => {
     const service = new MockRideService(() => now)
     const opened = await service.openRequest({ pickup: currentLocationPlace, dropoff: balboa, now })
+    expect(opened.route.length).toBeGreaterThan(2)
     expect(opened.options.length).toBeGreaterThan(3)
     expect(opened.askedCount).toBeGreaterThan(1)
     const cheapest = [...opened.options].sort((a, b) => a.totalCents - b.totalCents)[0]
@@ -76,5 +77,28 @@ describe('MockRideService', () => {
     const maverick = opened.options.find((option) => option.id === 'maverick')
     expect(maverick).toBeTruthy()
     expect(maverick!.minutesUntilPickup).toBeGreaterThan(15)
+  })
+
+  it('lists a nearby demo fare for a San Carlos pickup', async () => {
+    const service = new MockRideService(() => now)
+    const pickup = {
+      id: 'san-carlos',
+      name: 'Current location',
+      subtitle: '5700 Cowles Mountain Boulevard, San Carlos',
+      lng: -117.0324,
+      lat: 32.7842,
+    }
+    const opened = await service.openRequest({ pickup, dropoff: balboa, now })
+    const nearby = listRides(opened.options, {
+      maxPickupMinutes: 15,
+      minSeats: 1,
+      minRating: null,
+      includeNewDrivers: true,
+      reviewsBeforeRated: 5,
+      wheelchairAccessibleOnly: false,
+      mode: 'cheapest',
+    })
+    expect(nearby.length).toBeGreaterThan(0)
+    expect(nearby.some((option) => option.id === 'fit' || option.id === 'leaf')).toBe(true)
   })
 })

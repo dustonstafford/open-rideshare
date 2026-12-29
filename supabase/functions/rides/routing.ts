@@ -94,7 +94,9 @@ function keyOf(from: LatLng, to: LatLng): string {
 
 async function osrmLeg(runtime: RidesRuntime, baseUrl: string, from: LatLng, to: LatLng): Promise<PrefetchedLeg> {
   const path = `${baseUrl}/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`
-  const response = await runtime.fetch(path)
+  const response = await runtime.fetch(path, {
+    headers: { 'user-agent': 'OpenRideshare/1.0 (https://github.com/dustonstafford/open-rideshare)' },
+  })
   if (!response.ok) throw new Error(`OSRM returned HTTP ${response.status}.`)
   const body = (await response.json()) as {
     code?: string
@@ -106,6 +108,7 @@ async function osrmLeg(runtime: RidesRuntime, baseUrl: string, from: LatLng, to:
   const seconds = route.duration
   if (typeof meters !== 'number' || typeof seconds !== 'number') throw new Error('OSRM returned an unreadable route.')
   const polyline = (route.geometry?.coordinates ?? []).map(([lng, lat]) => ({ lat, lng }))
+  if (polyline.length < 2) throw new Error('OSRM returned no route line.')
   return {
     milliMiles: metersToMilliMiles(Math.round(meters)),
     seconds: Math.round(seconds),
@@ -116,7 +119,11 @@ async function osrmLeg(runtime: RidesRuntime, baseUrl: string, from: LatLng, to:
 async function valhallaLeg(runtime: RidesRuntime, baseUrl: string, from: LatLng, to: LatLng): Promise<PrefetchedLeg> {
   const response = await runtime.fetch(`${baseUrl}/route`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      'user-agent': 'OpenRideshare/1.0 (https://github.com/dustonstafford/open-rideshare)',
+      'x-client-id': 'open-rideshare',
+    },
     body: JSON.stringify({
       locations: [
         { lat: from.lat, lon: from.lng },
@@ -135,11 +142,13 @@ async function valhallaLeg(runtime: RidesRuntime, baseUrl: string, from: LatLng,
   const seconds = body.trip?.summary?.time
   if (typeof length !== 'number' || typeof seconds !== 'number') throw new Error('Valhalla returned no trip.')
   const shape = body.trip?.legs?.[0]?.shape
-  const polyline = typeof shape === 'string' && shape.length > 0 ? decodePolyline(shape) : [from, to]
+  if (typeof shape !== 'string' || shape.length === 0) throw new Error('Valhalla returned no route line.')
+  const polyline = decodePolyline(shape)
+  if (polyline.length < 2) throw new Error('Valhalla returned no route line.')
   return {
     milliMiles: metersToMilliMiles(Math.round(length * 1000)),
     seconds: Math.round(seconds),
-    polyline: polyline.length > 0 ? polyline : [from, to],
+    polyline,
   }
 }
 

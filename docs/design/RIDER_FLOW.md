@@ -10,17 +10,11 @@ A later Best Match is planned. It is not this rule yet. It ranks the ride option
 
 The list and Best Match include drivers who are online. A driver on offline standby is not listed and cannot be booked until that driver comes online. See [Driver flow](DRIVER_FLOW.md).
 
-After the rider sets the pickup and the drop-off, the rider sees a short prompt for a standby window. The default length is 30 seconds. The operator can set a different length. See [Operator settings](../OPERATOR_SETTINGS.md). The prompt sits with the list. When there are no online drivers, or only a few, the prompt can stand in place of the list. The prompt is plain. It has no price breakdown.
-
-At the default, the prompt says:
-
-> Wait 30 seconds for more drivers
-
-The words use the length the operator set. During that window, standby drivers who would be top candidates for this request are notified. There is no separate button to send the request. There is no charge during the window.
+After the rider sets the pickup and the drop-off, the fare list appears immediately. Standby outreach may still notify nearby standby drivers in the background. The operator standby window setting remains the outreach length. It does not hide the list. See [Operator settings](../OPERATOR_SETTINGS.md) and [Decisions](../DECISIONS.md). While the rider stays on the list, it refreshes quietly about every 30 seconds.
 
 The notice is one tap. Tapping it immediately puts that driver online and shows this rider's request. There is no extra screen. The driver then appears in the list like any other option: the total fare, the make and model, and the timeline. The time until pickup includes the time for that driver to come online. See [Driver flow](DRIVER_FLOW.md).
 
-When the window ends, the list shows whoever is available: drivers who were already online, and drivers who came online from standby. The rider picks, or Best Match picks. Nothing books automatically.
+The list shows whoever is available: drivers who were already online, and drivers who came online from standby. The rider picks, or Best Match picks. Nothing books automatically.
 
 Before a standby driver is online, the rider does not see that driver's name, car, or location. The rider sees an aggregate status, such as:
 

@@ -5,8 +5,11 @@
  * The edge function in supabase/functions/maps-proxy reads those.
  */
 
+import { operator } from '../../operator.config'
+
 export interface MapsEnvInput {
   demo?: string
+  publicOsm?: string
   proxy?: string
   proxyUrl?: string
   valhallaUrl?: string
@@ -23,6 +26,7 @@ export interface MapsEnvInput {
 
 export interface MapsEnv {
   demo: boolean
+  publicOsm: boolean
   proxy: boolean
   proxyUrl: string
   valhallaUrl: string
@@ -41,9 +45,13 @@ function trim(value: string | undefined): string {
   return (value ?? '').trim()
 }
 
-export function mapsEnv(input?: MapsEnvInput): MapsEnv {
+export function mapsEnv(
+  input?: MapsEnvInput,
+  file: { supabaseUrl: string; supabaseAnonKey: string } = operator.auth,
+): MapsEnv {
   const source: MapsEnvInput = input ?? {
     demo: import.meta.env.VITE_DEMO,
+    publicOsm: import.meta.env.VITE_PUBLIC_OSM,
     proxy: import.meta.env.VITE_MAPS_PROXY,
     proxyUrl: import.meta.env.VITE_MAPS_PROXY_URL,
     valhallaUrl: import.meta.env.VITE_VALHALLA_URL,
@@ -58,6 +66,7 @@ export function mapsEnv(input?: MapsEnvInput): MapsEnv {
   }
   return {
     demo: trim(source.demo) === 'true',
+    publicOsm: trim(source.publicOsm) === 'true',
     proxy: trim(source.proxy) === 'true',
     proxyUrl: trim(source.proxyUrl),
     valhallaUrl: trim(source.valhallaUrl),
@@ -66,8 +75,8 @@ export function mapsEnv(input?: MapsEnvInput): MapsEnv {
     peliasUrl: trim(source.peliasUrl),
     lightStyleUrl: trim(source.lightStyleUrl),
     darkStyleUrl: trim(source.darkStyleUrl),
-    supabaseUrl: trim(source.supabaseUrl),
-    supabaseAnonKey: trim(source.supabaseAnonKey),
+    supabaseUrl: trim(source.supabaseUrl) || trim(file.supabaseUrl),
+    supabaseAnonKey: trim(source.supabaseAnonKey) || trim(file.supabaseAnonKey),
     approximatePilotRouting: trim(source.approximatePilotRouting) === 'true',
     fetchImpl: source.fetchImpl,
   }
@@ -76,6 +85,7 @@ export function mapsEnv(input?: MapsEnvInput): MapsEnv {
 export function emptyMapsEnv(partial: Partial<MapsEnv> = {}): MapsEnv {
   return {
     demo: false,
+    publicOsm: false,
     proxy: false,
     proxyUrl: '',
     valhallaUrl: '',

@@ -410,12 +410,15 @@ async function quoteRequest(runtime: RidesRuntime, user: AuthUser, body: Json) {
       return haversineMeters(leftFix, pickup) - haversineMeters(rightFix, pickup)
     })
     .slice(0, nearestLimit)
+  const stopPairs = filters.stops.flatMap((stop, index) => {
+    const from = index === 0 ? pickup : filters.stops[index - 1]
+    return from ? [{ from, to: stop }] : []
+  })
+  const lastStop = filters.stops[filters.stops.length - 1]
   const pairs = [
     { from: pickup, to: dropoff },
-    ...filters.stops.flatMap((stop, index, stops) => {
-      const from = index === 0 ? pickup : stops[index - 1]
-      return from ? [{ from, to: stop }] : []
-    }),
+    ...stopPairs,
+    ...(lastStop ? [{ from: lastStop, to: dropoff }] : []),
     ...drivers.flatMap((driver) =>
       driver.location ? [{ from: { lat: driver.location.lat, lng: driver.location.lng }, to: pickup }] : [],
     ),
@@ -450,6 +453,19 @@ async function quoteRequest(runtime: RidesRuntime, user: AuthUser, body: Json) {
     availability: 'online',
   })
   const occupied = legs.get(`${pickup.lat},${pickup.lng}->${dropoff.lat},${dropoff.lng}`)
+  const hops = [pickup, ...filters.stops, dropoff]
+  const drawn: { lat: number; lng: number }[] = []
+  for (let index = 1; index < hops.length; index += 1) {
+    const from = hops[index - 1]
+    const to = hops[index]
+    if (!from || !to) continue
+    const piece = legs.get(`${from.lat},${from.lng}->${to.lat},${to.lng}`)?.polyline ?? []
+    drawn.push(...(index === 1 ? piece : piece.slice(1)))
+  }
+  const routeLine = drawn.length >= 2 ? drawn : (occupied?.polyline ?? [])
+  if (!usedApproximate && routeLine.length < 2) {
+    throw new Error('The road route could not be drawn. Try again.')
+  }
   const rows = selected.offers.map((offer) => {
     const id = crypto.randomUUID()
     const meta = loaded.names.get(offer.driverId) ?? {
@@ -502,6 +518,7 @@ async function quoteRequest(runtime: RidesRuntime, user: AuthUser, body: Json) {
     options,
     requestId,
     approximateRouting: usedApproximate,
+    route: routeLine,
     driversByQuote: Object.fromEntries(rows.map((row) => [row.option.id, row.driverId])),
   }
 }
@@ -822,6 +839,7 @@ export async function handleRidesRequest(req: Request, runtime: RidesRuntime): P
         options: quoted.options,
         requestId: quoted.requestId,
         approximateRouting: quoted.approximateRouting,
+        route: quoted.route,
       })
     }
     if (action === 'recheck') return json(200, await recheckQuote(runtime, user, body))

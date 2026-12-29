@@ -18,12 +18,25 @@ The setup wizard writes those three fields. An unknown id stops `npm run dev` an
 
 `protomaps`, `maptiler`, `stadia`, and `style-url` are one adapter. The wizard writes `protomaps`, `maptiler`, or `stadia`. `style-url` is the same adapter for a style the wizard does not name. There is no vendor field. OpenFreeMap and Protomaps are treated as OpenStreetMap. MapTiler and Stadia are not.
 
-The GitHub Pages demo keeps `openfreemap`, `valhalla`, and `photon`. The Pages build sets `VITE_DEMO=true`, so routing and address search stay on the in-memory stand-in. The map still loads the public OpenFreeMap styles:
+The GitHub Pages demo keeps `openfreemap`, `valhalla`, and `photon`. The Pages build sets `VITE_DEMO=true` and `VITE_PUBLIC_OSM=true`, so routing uses FOSSGIS Valhalla and address search uses komoot Photon. The map still loads the public OpenFreeMap styles:
 
 - light: `https://tiles.openfreemap.org/styles/positron`
 - dark: `https://tiles.openfreemap.org/styles/dark`
 
-Leave the base URLs blank and you get that same stand-in locally. Set a URL, and leave demo mode off, to call your own service.
+Leave the base URLs blank and leave `VITE_PUBLIC_OSM` off, and you get the in-memory stand-in locally. Set a URL to call your own service. That URL wins even when demo mode or the public-OSM opt-in is on. A live Supabase build with no routing URL fails the quote unless approximate pilot routing is on. A live build with no search URL fails address search unless the public-OSM opt-in is on.
+
+## Public demo and a no-infrastructure pilot
+
+`VITE_PUBLIC_OSM=true` is the explicit opt-in. It is set on the GitHub Pages demo. A labeled pilot with no Valhalla or Photon host may set the same flag. Production operators leave it off.
+
+Checked 2026-12-29:
+
+- FOSSGIS Valhalla, `https://valhalla1.openstreetmap.de`. The [FOSSGIS terms](https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/) allow human-initiated use up to about 10 requests per minute across the whole application, require OpenStreetMap attribution, and say commercial use is allowed only when routing is not a substantial part of the offering. Browser calls from this app succeed with CORS, including `X-Client-Id`. The [Valhalla docs](https://valhalla.github.io/valhalla/start/introduction/) ask published apps to send `X-Client-Id`. There is no availability guarantee. A production rideshare operator should self-host.
+- komoot Photon, `https://photon.komoot.io`. The [Photon terms](https://photon.komoot.io/) allow project use if it stays fair; extensive use is throttled. CORS is `Access-Control-Allow-Origin: *`. Search is biased to the rider with `lat` and `lon`.
+
+The app caches recent search, reverse, and route answers and spaces public calls. The public demo shows OpenStreetMap attribution and a Fix the map link. Tests mock these services and do not call them. If the router fails, the rider sees an error and can retry. The map does not draw a straight line and call it the route.
+
+A live quote asks the rides function for the trip route and a pickup route for each nearby driver. That can exceed the FOSSGIS average of 10 requests per minute once more than one rider is quoting. Use the public Valhalla only for the demo or a very small labeled pilot. A production operator self-hosts.
 
 ## What each adapter does
 
@@ -33,11 +46,11 @@ Leave the base URLs blank and you get that same stand-in locally. Set a URL, and
 
 The wizard stores `MAPTILER_API_KEY` or `STADIA_API_KEY` in the gitignored `.env`. The rider app does not read those names. MapLibre loads the style in the browser, so the style URL has to be in the Vite env. A Mapbox or Google style is not one of these ids.
 
-**valhalla.** Self-hosted [Valhalla](https://github.com/valhalla/valhalla) (MIT). This is the engine the [routing note](design/ROUTING.md) designs against, because it stores speeds by time of day. Set `VITE_VALHALLA_URL` to the origin you host, such as `http://127.0.0.1:8002`. The adapter posts to `/route` with `units=kilometers` and `shape_format=polyline6`. Do not point production at the public demo.
+**valhalla.** Self-hosted [Valhalla](https://github.com/valhalla/valhalla) (MIT). This is the engine the [routing note](design/ROUTING.md) designs against, because it stores speeds by time of day. Set `VITE_VALHALLA_URL` to the origin you host, such as `http://127.0.0.1:8002`. The adapter posts to `/route` with `units=kilometers` and `shape_format=polyline6`. Do not point production at the public demo. The public demo and a labeled pilot may opt in with `VITE_PUBLIC_OSM=true`.
 
 **osrm.** Self-hosted [OSRM](https://github.com/Project-OSRM/osrm-backend) (BSD-2-Clause). It does not store Valhalla’s weekly speed profile. Set `VITE_OSRM_URL`. The adapter calls `/route/v1/driving/…?geometries=polyline6`. Do not point production at the public demo.
 
-**photon.** Self-hosted [Photon](https://github.com/komoot/photon) (Apache-2.0). Set `VITE_PHOTON_URL`. Search is `/api` and reverse is `/reverse`.
+**photon.** Self-hosted [Photon](https://github.com/komoot/photon) (Apache-2.0). Set `VITE_PHOTON_URL`. Search is `/api` and reverse is `/reverse`. Search requests send the rider's location as `lat` and `lon` when it is known. The public demo and a labeled pilot may opt in with `VITE_PUBLIC_OSM=true`.
 
 **pelias.** Self-hosted [Pelias](https://github.com/pelias/pelias) (MIT), or a hosted Pelias. Search is `/v1/search` and reverse is `/v1/reverse`. A self-hosted Pelias needs no key: set `VITE_PELIAS_URL`. A hosted key stays on the server. See Keys below.
 
@@ -68,6 +81,7 @@ Never put a key in `operator.config.ts` or in git.
 **Safe in the browser build** (`VITE_` names). The bundle can contain them.
 
 - `VITE_VALHALLA_URL`, `VITE_OSRM_URL`, `VITE_PHOTON_URL`, `VITE_PELIAS_URL`: origins of services you host, with no key in the URL.
+- `VITE_PUBLIC_OSM`: set to `true` only for the public demo or a labeled pilot that has no self-hosted Valhalla or Photon. An operator URL still wins. Production leaves this off.
 - `VITE_MAP_LIGHT_STYLE_URL` and `VITE_MAP_DARK_STYLE_URL`: style JSON. A MapTiler or Stadia URL may include a key only when that vendor documents it as publishable and restricted by referrer. It is still visible to anyone who loads the app.
 - `VITE_MAPS_PROXY` and `VITE_MAPS_PROXY_URL`: the address of your own proxy. Not a vendor secret.
 - `VITE_SUPABASE_ANON_KEY`: already public. The browser sends it to your proxy so Supabase will accept the call. It is not sent to Valhalla, OSRM, Photon, or Pelias on a direct call.

@@ -1,12 +1,13 @@
 import { haversineMeters } from '../../domain/geo'
 import type { LngLat } from '../../domain/geo'
-import type { Geocoder, Place } from '../types'
+import type { GeocodeOptions, Geocoder, Place } from '../types'
 import { samplePlaces } from './places'
 
 export class MockGeocoder implements Geocoder {
   constructor(private readonly places: Place[] = samplePlaces) {}
 
-  search(query: string): Promise<Place[]> {
+  search(query: string, options?: GeocodeOptions): Promise<Place[]> {
+    if (options?.signal?.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'))
     const needle = query.trim().toLowerCase()
     if (needle.length === 0) return Promise.resolve([])
     const hits = this.places
@@ -25,7 +26,8 @@ export class MockGeocoder implements Geocoder {
     return Promise.resolve(hits)
   }
 
-  reverse(point: LngLat): Promise<Place> {
+  reverse(point: LngLat, options?: GeocodeOptions): Promise<Place> {
+    if (options?.signal?.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'))
     let nearest: Place | null = null
     let best = 450
     for (const place of this.places) {

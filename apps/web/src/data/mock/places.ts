@@ -20,10 +20,14 @@ export const samplePlaces: Place[] = [
   { id: 'alpine', name: 'Alpine', subtitle: 'Outside the pickup area', lng: -116.766, lat: 32.835 },
 ]
 
-export const currentLocationPlace: Place = {
-  id: 'current-location',
-  name: 'Current location',
+/** Sample San Diego pickup for the public demo. Never labeled as the rider's location. */
+export const samplePickupPlace: Place = {
+  id: 'sample-san-diego',
+  name: 'Sample San Diego pickup',
   subtitle: 'India St, San Diego',
   lng: -117.1687,
   lat: 32.7234,
 }
+
+/** @deprecated Use samplePickupPlace. Kept so older tests still have a San Diego point. */
+export const currentLocationPlace: Place = samplePickupPlace

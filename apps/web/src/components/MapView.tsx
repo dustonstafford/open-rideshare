@@ -11,8 +11,16 @@ export interface MapMarker {
   kind: 'pickup' | 'dropoff' | 'rider' | 'driver'
 }
 
+export interface MapPadding {
+  top: number
+  bottom: number
+  left: number
+  right: number
+}
+
 export interface MapHandle {
   flyTo: (center: LngLat, zoom?: number) => void
+  fitRoute: (points: LngLat[], padding: MapPadding) => void
   resize: () => void
 }
 
@@ -25,6 +33,7 @@ export interface MapViewProps {
   markers: MapMarker[]
   pinMode: boolean
   onUserMove?: (point: LngLat) => void
+  onMapClick?: (point: LngLat) => void
 }
 
 function accentColor(): string {
@@ -104,6 +113,17 @@ export const MapView = forwardRef<MapHandle, MapViewProps>(function MapView(prop
         programmatic.current = false
       })
     },
+    fitRoute(points, padding) {
+      const map = mapRef.current
+      if (!map || points.length < 2) return
+      const bounds = new maplibregl.LngLatBounds()
+      for (const point of points) bounds.extend([point.lng, point.lat])
+      programmatic.current = true
+      map.fitBounds(bounds, { padding, maxZoom: 15, duration: 400 })
+      map.once('moveend', () => {
+        programmatic.current = false
+      })
+    },
     resize() {
       mapRef.current?.resize()
     },
@@ -141,6 +161,14 @@ export const MapView = forwardRef<MapHandle, MapViewProps>(function MapView(prop
       const center = map.getCenter()
       propsRef.current.onUserMove?.({ lng: center.lng, lat: center.lat })
     })
+    map.on('click', (event) => {
+      const point = { lng: event.lngLat.lng, lat: event.lngLat.lat }
+      if (propsRef.current.pinMode) {
+        propsRef.current.onUserMove?.(point)
+        return
+      }
+      propsRef.current.onMapClick?.(point)
+    })
     mapRef.current = map
     return () => {
       markersRef.current.forEach((marker) => marker.remove())
@@ -174,7 +202,16 @@ export const MapView = forwardRef<MapHandle, MapViewProps>(function MapView(prop
       const element = document.createElement('div')
       element.className = `map-marker is-${item.kind}`
       element.title = item.label
-      return new maplibregl.Marker({ element }).setLngLat([item.point.lng, item.point.lat]).addTo(map)
+      element.setAttribute('aria-label', item.label)
+      if (item.kind === 'pickup') {
+        element.innerHTML =
+          '<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 41s13-12.2 13-23A13 13 0 1 0 3 18c0 10.8 13 23 13 23Z" fill="currentColor"/><circle cx="16" cy="17.5" r="5" fill="#fff"/></svg>'
+      } else if (item.kind === 'dropoff') {
+        element.innerHTML =
+          '<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M8 40V6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M9 7h16l-3.4 6.2L25 19.5H9V7Z" fill="currentColor"/></svg>'
+      }
+      const anchor = item.kind === 'pickup' || item.kind === 'dropoff' ? 'bottom' : 'center'
+      return new maplibregl.Marker({ element, anchor }).setLngLat([item.point.lng, item.point.lat]).addTo(map)
     })
   }, [props.markers])
 

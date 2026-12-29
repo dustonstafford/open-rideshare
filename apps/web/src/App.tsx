@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { operator } from '../operator.config'
+import { mapsEnv } from './maps/env'
 import { mapStyleUrl } from './maps/styles'
 import { createAuthService } from './auth/createAuthService'
 import type { Session } from './auth/types'
@@ -22,7 +23,7 @@ import { DriverTabBar } from './components/DriverTabBar'
 import { HelpScreen } from './components/HelpScreen'
 import { HistoryScreen } from './components/HistoryScreen'
 import { HomeCard } from './components/HomeCard'
-import { IconBack, IconLocate } from './components/Icons'
+import { IconBack, IconDropoff, IconLocate, IconPickup } from './components/Icons'
 import { IconButton } from './components/IconButton'
 import { MapView, type MapHandle, type MapMarker } from './components/MapView'
 import { PaymentScreen } from './components/PaymentScreen'
@@ -223,12 +224,71 @@ export function App() {
     }),
   )
   const [savedRides, setSavedRides] = useState<SavedRide[]>([])
+  const [panelHidden, setPanelHidden] = useState(false)
+  const panelHiddenRef = useRef(false)
+  panelHiddenRef.current = panelHidden
+  const hrefRef = useRef(window.location.href)
+  const rideRef = useRef(ride)
+  rideRef.current = ride
+  const tabRef = useRef(tab)
+  tabRef.current = tab
+  const sosOpenRef = useRef(sosOpen)
+  sosOpenRef.current = sosOpen
+  const safetyOpenRef = useRef(safetyOpen)
+  safetyOpenRef.current = safetyOpen
   const role = backend.kind === 'mock' ? roleFromDriverStatus(driverStatus) : (session?.role ?? 'rider')
   const guard = driveGuard(role, pathname)
   const showDrive = guard.allowed && guard.page !== null && Boolean(session)
 
   useEffect(() => {
-    const onPop = () => setPathname(appPathname())
+    const trap = () => {
+      window.history.pushState({ ors: 'panel' }, '', window.location.href)
+    }
+    if (window.history.state?.ors !== 'panel') trap()
+    const onPop = () => {
+      const href = window.location.href
+      if (href !== hrefRef.current) {
+        hrefRef.current = href
+        setPathname(appPathname())
+        trap()
+        return
+      }
+      if (sosOpenRef.current) {
+        setSosOpen(false)
+        trap()
+        return
+      }
+      if (safetyOpenRef.current) {
+        setSafetyOpen(false)
+        trap()
+        return
+      }
+      if (!panelHiddenRef.current) {
+        setPanelHidden(true)
+        trap()
+        return
+      }
+      const current = rideRef.current
+      if (current.phase === 'pickup' || current.phase === 'dropoff') {
+        current.backToMap()
+        setPanelHidden(false)
+        trap()
+        return
+      }
+      if (current.phase === 'request' || current.phase === 'reprice') {
+        current.cancelRequest()
+        setPanelHidden(false)
+        trap()
+        return
+      }
+      if (tabRef.current !== 'ride') {
+        setTab('ride')
+        setPanelHidden(false)
+        trap()
+        return
+      }
+      trap()
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -324,7 +384,10 @@ export function App() {
 
   useEffect(() => {
     const applyUrl = (href: string) => {
-      setLaunch(parseLaunchUrl(href))
+      setLaunch((current) => {
+        const next = parseLaunchUrl(href)
+        return JSON.stringify(current) === JSON.stringify(next) ? current : next
+      })
       if (backend.kind === 'supabase' && isNativePlatform()) {
         void completeAuthFromUrl(supabaseClient(backend), href).catch(() => undefined)
       }
@@ -500,8 +563,17 @@ export function App() {
 
   useEffect(() => {
     if (!ride.ready) return
+    const pinModeNow = ride.phase === 'pickup' || ride.phase === 'dropoff'
+    if (ride.route.length >= 2 && !pinModeNow) {
+      const sheet = sheetRef.current
+      const sheetTop = sheet && !panelHidden ? sheet.getBoundingClientRect().top : window.innerHeight
+      const bottom = panelHidden ? 96 : Math.max(140, Math.round(window.innerHeight - sheetTop + 28))
+      const top = demoMode ? 156 : 108
+      mapRef.current?.fitRoute(ride.route, { top, bottom, left: 48, right: 56 })
+      return
+    }
     mapRef.current?.flyTo(ride.camera.center, ride.camera.zoom)
-  }, [ride.camera, ride.ready])
+  }, [panelHidden, ride.camera, ride.phase, ride.ready, ride.route])
 
   useEffect(() => {
     const node = sheetRef.current
@@ -684,13 +756,17 @@ export function App() {
           route={ride.route}
           markers={markers}
           pinMode={pinMode}
-          onUserMove={(point) => void ride.onMapMove(point)}
+          onUserMove={(point) => {
+            mapRef.current?.flyTo(point)
+            void ride.onMapMove(point)
+          }}
+          onMapClick={() => setPanelHidden(true)}
         />
       )}
-      {pinMode && <p className="hint">Drag to select a spot</p>}
+      {pinMode && <p className="hint">Tap or drag to place the pin</p>}
       {pinMode && (
-        <div className="pin-wrap" aria-hidden="true">
-          <div className="pin" />
+        <div className={`pin-wrap ${ride.phase === 'dropoff' ? 'is-dropoff' : 'is-pickup'}`} aria-hidden="true">
+          {ride.phase === 'dropoff' ? <IconDropoff width={40} height={40} /> : <IconPickup width={40} height={40} />}
           <div className="pin-shadow" />
         </div>
       )}
@@ -721,7 +797,24 @@ export function App() {
           </IconButton>
         </div>
       )}
-      <div className="sheet-slot" ref={sheetRef}>
+      {mapsEnv().publicOsm && (
+        <p className="osm-credit">
+          Routing and search ©{' '}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            OpenStreetMap
+          </a>{' '}
+          contributors ·{' '}
+          <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">
+            Fix the map
+          </a>
+        </p>
+      )}
+      {panelHidden && (
+        <button type="button" className="panel-reopen" onClick={() => setPanelHidden(false)}>
+          Show panel
+        </button>
+      )}
+      <div className={`sheet-slot${panelHidden ? ' is-hidden' : ''}`} ref={sheetRef} hidden={panelHidden}>
         {showSignIn && (
           <SignInCard
             appName={operator.appName}
@@ -1031,6 +1124,11 @@ export function App() {
         )}
         {!showSignIn && !ride.shared && !after && !showDrive && tab === 'ride' && ride.phase === 'home' && planner === 'stops' && (
           <StopsCompare
+            pickupLabel={ride.pickup?.name ?? 'Pickup'}
+            dropoffLabel={ride.dropoff?.name ?? 'Drop-off'}
+            stop={ride.stops[0] ?? null}
+            onSearch={(query, signal) => ride.searchPlaces(query, signal)}
+            onPickStop={(place) => ride.setStops(place ? [place] : [])}
             onWait={() => {
               setPlanner(null)
               void ride.requestFromHome()
@@ -1111,12 +1209,18 @@ export function App() {
             pickup={ride.pickup}
             dropoff={ride.dropoff}
             outside={ride.outside}
+            locating={ride.locating}
+            offerSamplePickup={ride.offerSamplePickup}
+            areaName={ride.settings.areaName}
+            hasArea={Boolean(ride.area)}
             onChangePickup={ride.openPickup}
             onChooseDropoff={ride.openDropoff}
             onRequest={() => void ride.requestFromHome()}
             onAddStops={() => setPlanner('stops')}
             onSchedule={() => setPlanner('schedule')}
             onCompareOperators={() => setCompareOpen(true)}
+            onUseLocation={() => void ride.useDeviceLocation()}
+            onUseSamplePickup={ride.useSamplePickup}
             wheelchairAccessibleOnly={ride.filters.wheelchairAccessibleOnly}
             onWheelchairAccessibleOnly={(wheelchairAccessibleOnly) =>
               ride.setFilters({ ...ride.filters, wheelchairAccessibleOnly })
@@ -1151,6 +1255,9 @@ export function App() {
                 : null
             }
             onConfirm={() => void ride.confirmSpot()}
+            searchStatus={ride.searchStatus}
+            onUseLocation={() => void ride.useDeviceLocation()}
+            kind={ride.phase === 'pickup' ? 'pickup' : 'dropoff'}
           />
         )}
         {!showSignIn && !ride.shared && !after && tab === 'ride' && !showDrive && ride.consentForId && ride.phase !== 'booked' && (
@@ -1177,7 +1284,7 @@ export function App() {
             askedCount={ride.askedCount}
             filters={ride.filters}
             onFilters={ride.setFilters}
-            options={ride.standbyActive ? [] : ride.list}
+            options={ride.list}
             selectedId={ride.selectedId}
             onSelect={ride.selectFare}
             timeZone={ride.settings.timezone}
