@@ -10,6 +10,11 @@ export interface Place extends LngLat {
   subtitle: string
 }
 
+export interface GeocodeOptions {
+  near?: LngLat
+  signal?: AbortSignal
+}
+
 /** @deprecated Use RouteLeg. Kept as the name RideService already publishes. */
 export type RouteEstimate = RouteLeg
 
@@ -97,8 +102,8 @@ export interface RideService {
   pickupArea(): LngLat[] | null
   containsPickup(point: LngLat): boolean
   sampleCurrentLocation(): Place
-  search(query: string): Promise<Place[]>
-  reverse(point: LngLat): Promise<Place>
+  search(query: string, options?: GeocodeOptions): Promise<Place[]>
+  reverse(point: LngLat, options?: GeocodeOptions): Promise<Place>
   route(from: LngLat, to: LngLat): Promise<RouteEstimate>
   openRequest(input: {
     pickup: Place
@@ -111,6 +116,7 @@ export interface RideService {
     askedCount: number
     options: RideCandidate[]
     approximateRouting?: boolean
+    route?: LngLat[]
   }>
   recheck(id: string, now: Date): Promise<{ changed: boolean; option: RideCandidate }>
   book(id: string, now: Date): Promise<ActiveTrip>
@@ -137,8 +143,8 @@ export interface RideService {
  * Screens call this interface. They do not name a provider.
  */
 export interface Geocoder {
-  search(query: string): Promise<Place[]>
-  reverse(point: LngLat): Promise<Place>
+  search(query: string, options?: GeocodeOptions): Promise<Place[]>
+  reverse(point: LngLat, options?: GeocodeOptions): Promise<Place>
 }
 
 /** Routing boundary. Valhalla is the default. OSRM is the second adapter. */

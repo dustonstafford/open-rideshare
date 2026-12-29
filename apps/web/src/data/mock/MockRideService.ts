@@ -20,7 +20,7 @@ import { pickupAreaRing } from './area'
 import { drivers, type DriverRecord } from './drivers'
 import { MockGeocoder } from './MockGeocoder'
 import { MockRouter } from './MockRouter'
-import { currentLocationPlace } from './places'
+import { samplePickupPlace } from './places'
 import { historyReceipts } from './receipts'
 import {
   driverFareCents,
@@ -89,30 +89,47 @@ export class MockRideService implements RideService {
   }
 
   sampleCurrentLocation(): Place {
-    return currentLocationPlace
+    return samplePickupPlace
   }
 
-  search(query: string): Promise<Place[]> {
-    return this.geocoder.search(query)
+  search(query: string, options?: import('../types').GeocodeOptions): Promise<Place[]> {
+    return this.geocoder.search(query, options)
   }
 
-  reverse(point: LngLat): Promise<Place> {
-    return this.geocoder.reverse(point)
+  reverse(point: LngLat, options?: import('../types').GeocodeOptions): Promise<Place> {
+    return this.geocoder.reverse(point, options)
   }
 
   route(from: LngLat, to: LngLat): Promise<RouteEstimate> {
     return this.router.route(from, to)
   }
 
-  openRequest(input: { pickup: Place; dropoff: Place; now: Date }): Promise<{
+  async openRequest(input: {
+    pickup: Place
+    dropoff: Place
+    now: Date
+    stops?: Place[]
+  }): Promise<{
     askedCount: number
     options: RideCandidate[]
+    route: LngLat[]
   }> {
-    const trip = routeBetween(input.pickup, input.dropoff)
+    const hops = [input.pickup, ...(input.stops ?? []), input.dropoff]
+    let meters = 0
+    const polyline: LngLat[] = []
+    for (let index = 1; index < hops.length; index += 1) {
+      const from = hops[index - 1]
+      const to = hops[index]
+      if (!from || !to) continue
+      const leg = await this.router.route(from, to)
+      meters += leg.meters
+      polyline.push(...(index === 1 ? leg.polyline : leg.polyline.slice(1)))
+    }
+    if (polyline.length < 2) throw new Error('The road route could not be drawn. Try again.')
     const options: RideCandidate[] = []
     let asked = 0
     for (const driver of drivers) {
-      const quoted = quoteDriver(driver, input.pickup, input.dropoff, trip.meters, input.now)
+      const quoted = quoteDriver(driver, input.pickup, input.dropoff, meters, input.now)
       this.quotes.set(driver.id, {
         driver,
         candidate: quoted.candidate,
@@ -125,7 +142,7 @@ export class MockRideService implements RideService {
       if (driver.standby && quoted.candidate.minutesUntilPickup <= 20) asked += 1
     }
     options.sort((a, b) => a.totalCents - b.totalCents)
-    return Promise.resolve({ askedCount: asked, options })
+    return { askedCount: asked, options, route: polyline }
   }
 
   recheck(id: string, _now: Date): Promise<{ changed: boolean; option: RideCandidate }> {
@@ -260,7 +277,7 @@ export class MockRideService implements RideService {
 
   /** Mock links survive a reload by showing a sample trip. A real backend looks the token up. */
   private sampleShared(token: string): SharedTrip {
-    const pickup = currentLocationPlace
+    const pickup = samplePickupPlace
     const dropoff = { id: 'balboa', name: 'Balboa Park', subtitle: 'San Diego', lng: -117.1538, lat: 32.7312 }
     const driver = drivers[0]
     const routed = routeBetween(pickup, dropoff)

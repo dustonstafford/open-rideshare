@@ -2,6 +2,7 @@ import { metersToMilliMiles, quoteFare, quoteReturn } from '@open-rideshare/engi
 import { describe, expect, it } from 'vitest'
 import type { Router } from '../data/types'
 import { roundHalfAway, toRouteLeg, type RouteLeg } from './contract'
+import { clearMapsCache } from './cache'
 import { emptyMapsEnv } from './env'
 import { osrmFixture, peliasFixture, photonFixture, valhallaFixture } from './fixtures'
 import { placesFromPelias } from './geocoders/pelias'
@@ -173,6 +174,7 @@ describe('route contract', () => {
   })
 
   it('runs each adapter against its fixture and does not send a server key', async () => {
+    clearMapsCache()
     const calls: { url: string; body: string }[] = []
     const fetchImpl: typeof fetch = async (_input, init) => {
       calls.push({ url: String(_input), body: typeof init?.body === 'string' ? init.body : '' })

@@ -200,7 +200,7 @@ Decided. The booking list does not show a driver who is still offline. There is 
 
 ## 36. How long does an open rider request last?
 
-Decided. The open request is a standby window. The default is 30 seconds, and that number is a starting point until measured data replaces it. The operator can set a different length. That setting is in [Operator settings](OPERATOR_SETTINGS.md). At the default, the prompt says "Wait 30 seconds for more drivers." During the window, standby drivers who would be top candidates are notified. There is no charge. When the window ends, the list shows whoever is available, and the rider picks or Best Match picks. Nothing books automatically. The rider can start another window of the same length, or cancel with no fee. See [Rider flow](design/RIDER_FLOW.md).
+Decided. The fare list appears as soon as pickup and drop-off are set. The standby window still defaults to 30 seconds as the outreach length for standby drivers, and the operator can set a different length. That setting is in [Operator settings](OPERATOR_SETTINGS.md). Standby outreach may run in the background. It does not hide the list. There is no charge before booking. The rider picks or Best Match picks. Nothing books automatically. The rider can refresh the list, or cancel with no fee. See [Rider flow](design/RIDER_FLOW.md) and [Decisions](DECISIONS.md).
 
 ## 37. Should the offline-driver prompt be suggested only when online options are few or expensive?
 

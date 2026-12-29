@@ -6,6 +6,9 @@ export {}
 declare global {
   interface ImportMetaEnv {
     readonly VITE_DEMO?: string
+    /** Explicit opt-in to public FOSSGIS Valhalla and komoot Photon. */
+    readonly VITE_PUBLIC_OSM?: string
+    readonly VITE_APPROXIMATE_PILOT_ROUTING?: string
     readonly VITE_SUPABASE_URL?: string
     readonly VITE_SUPABASE_ANON_KEY?: string
     readonly VITE_GOOGLE_CLIENT_ID?: string

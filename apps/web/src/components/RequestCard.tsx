@@ -7,7 +7,7 @@ import {
   type VehiclePreference,
 } from '../domain/match'
 import type { FareCardOption } from './RideOptionCard'
-import { askedDriversCopy, formatRemaining, standbyAgainLabel, standbyTitle } from '../domain/standby'
+import { askedDriversCopy } from '../domain/standby'
 import { riderLabelFor } from '../regions/active'
 import { RideOptionCard } from './RideOptionCard'
 import { PrimaryButton } from './PrimaryButton'
@@ -25,9 +25,6 @@ const modes: { id: MatchMode; label: string }[] = [
 ]
 
 export function RequestCard({
-  standbySeconds,
-  remainingSeconds,
-  standbyActive,
   askedCount,
   filters,
   onFilters,
@@ -41,9 +38,9 @@ export function RequestCard({
   onCompareOperators,
   checkLabelFor = riderLabelFor,
 }: {
-  standbySeconds: number
-  remainingSeconds: number
-  standbyActive: boolean
+  standbySeconds?: number
+  remainingSeconds?: number
+  standbyActive?: boolean
   askedCount: number
   filters: RideListFilters
   onFilters: (filters: RideListFilters) => void
@@ -69,14 +66,9 @@ export function RequestCard({
           ? 'No human driver matches these filters.'
           : 'No driver matches these filters. Raise the pickup time or include more drivers.'
   return (
-    <section className="sheet" aria-labelledby="request-title" data-testid="fare-list">
-      <h1 id="request-title">{standbyActive ? standbyTitle(standbySeconds) : 'Choose a ride'}</h1>
-      {standbyActive && (
-        <p className="countdown" aria-live="polite">
-          {formatRemaining(remainingSeconds)}
-        </p>
-      )}
-      <p className="note center">{askedDriversCopy(askedCount)}</p>
+    <section className="sheet sheet-fares" aria-labelledby="request-title" data-testid="fare-list">
+      <h1 id="request-title">Choose a ride</h1>
+      {askedCount > 0 && <p className="note center">{askedDriversCopy(askedCount)}</p>}
       <div className="mode-picker" role="radiogroup" aria-label="Matching mode">
         {modes.map((item) => (
           <button
@@ -165,25 +157,23 @@ export function RequestCard({
           </button>
         ))}
       </div>
-      {standbyActive && <p className="note center">No charge during this wait.</p>}
-      {!standbyActive &&
-        options.map((option) => (
-          <RideOptionCard
-            key={option.id}
-            option={option}
-            timeZone={timeZone}
-            selected={option.id === selectedId}
-            reviewsBeforeRated={filters.reviewsBeforeRated}
-            onSelect={onSelect}
-            checkLabel={checkLabelFor(option.operatorChecks)}
-          />
-        ))}
-      {!standbyActive && options.length === 0 && (
+      {options.map((option) => (
+        <RideOptionCard
+          key={option.id}
+          option={option}
+          timeZone={timeZone}
+          selected={option.id === selectedId}
+          reviewsBeforeRated={filters.reviewsBeforeRated}
+          onSelect={onSelect}
+          checkLabel={checkLabelFor(option.operatorChecks)}
+        />
+      ))}
+      {options.length === 0 && (
         <p className="note warn" role="status">
           {empty}
         </p>
       )}
-      {!standbyActive && options.length === 0 && filters.wheelchairAccessibleOnly && (
+      {options.length === 0 && filters.wheelchairAccessibleOnly && (
         <button
           type="button"
           className="text-btn"
@@ -192,19 +182,15 @@ export function RequestCard({
           Use a folding wheelchair instead
         </button>
       )}
-      {!standbyActive && (
-        <div className="sheet-actions">
-          <PrimaryButton disabled={!selected} onClick={onConfirm}>
-            Confirm ride
-          </PrimaryButton>
-        </div>
-      )}
+      <div className="sheet-actions">
+        <PrimaryButton disabled={!selected} onClick={onConfirm}>
+          Confirm ride
+        </PrimaryButton>
+      </div>
       <div className="text-actions">
-        {!standbyActive && (
-          <button type="button" className="text-btn" onClick={onWaitAgain}>
-            {standbyAgainLabel(standbySeconds)}
-          </button>
-        )}
+        <button type="button" className="text-btn" onClick={onWaitAgain}>
+          Refresh rides
+        </button>
         <button type="button" className="text-btn" onClick={onCancel}>
           Cancel
         </button>

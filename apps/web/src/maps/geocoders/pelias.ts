@@ -1,4 +1,4 @@
-import type { Geocoder, Place } from '../../data/types'
+import type { GeocodeOptions, Geocoder, Place } from '../../data/types'
 import type { LngLat } from '../../domain/geo'
 import { providerRequest, type Transport } from '../http'
 import { readFeatures, subtitle, text } from './read'
@@ -22,21 +22,28 @@ function one(body: unknown): Place {
 
 export function peliasGeocoder(transport: Transport): Geocoder {
   return {
-    async search(query: string) {
+    async search(query: string, options?: GeocodeOptions) {
+      const near = options?.near
       const body = await providerRequest(transport, {
         provider: 'pelias',
         method: 'GET',
         path: 'v1/search',
-        query: { text: query, size: '5' },
+        query: {
+          text: query,
+          size: '6',
+          ...(near ? { 'focus.point.lat': String(near.lat), 'focus.point.lon': String(near.lng) } : {}),
+        },
+        signal: options?.signal,
       })
       return placesFromPelias(body)
     },
-    async reverse(point: LngLat) {
+    async reverse(point: LngLat, options?: GeocodeOptions) {
       const body = await providerRequest(transport, {
         provider: 'pelias',
         method: 'GET',
         path: 'v1/reverse',
         query: { 'point.lat': String(point.lat), 'point.lon': String(point.lng) },
+        signal: options?.signal,
       })
       return one(body)
     },

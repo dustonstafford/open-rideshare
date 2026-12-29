@@ -50,8 +50,8 @@ describe('provider registry', () => {
     ).toBe('https://tiles.example/dark.json')
   })
 
-  it('uses the in-memory stand-in for the demo and when no URL is set', () => {
-    expect(createRouter(emptyMapsEnv({ demo: true, valhallaUrl: 'http://valhalla.test' }))).toBeInstanceOf(MockRouter)
+  it('uses the in-memory stand-in when no URL is set and public OSM is off', () => {
+    expect(createRouter(emptyMapsEnv({ demo: true }))).toBeInstanceOf(MockRouter)
     expect(createRouter(emptyMapsEnv())).toBeInstanceOf(MockRouter)
     expect(() =>
       createRouter(emptyMapsEnv({ supabaseUrl: 'http://supabase.test', supabaseAnonKey: 'anon' })),
@@ -60,7 +60,17 @@ describe('provider registry', () => {
       createRouter(emptyMapsEnv({ supabaseUrl: 'http://supabase.test', supabaseAnonKey: 'anon', approximatePilotRouting: true })),
     ).toBeInstanceOf(MockRouter)
     expect(createRouter(emptyMapsEnv({ valhallaUrl: 'http://valhalla.test' }))).not.toBeInstanceOf(MockRouter)
-    expect(createGeocoder(emptyMapsEnv({ demo: true, photonUrl: 'http://photon.test' }))).toBeInstanceOf(MockGeocoder)
+    expect(createGeocoder(emptyMapsEnv({ demo: true }))).toBeInstanceOf(MockGeocoder)
     expect(() => createRouter(emptyMapsEnv({ proxy: true }))).toThrow(/VITE_MAPS_PROXY_URL/)
+  })
+
+  it('lets an operator URL win, and uses public OSM only after an explicit opt-in', () => {
+    expect(createRouter(emptyMapsEnv({ demo: true, valhallaUrl: 'http://valhalla.test' }))).not.toBeInstanceOf(MockRouter)
+    expect(createGeocoder(emptyMapsEnv({ demo: true, photonUrl: 'http://photon.test' }))).not.toBeInstanceOf(MockGeocoder)
+    expect(createRouter(emptyMapsEnv({ demo: true, publicOsm: true }))).not.toBeInstanceOf(MockRouter)
+    expect(createGeocoder(emptyMapsEnv({ demo: true, publicOsm: true }))).not.toBeInstanceOf(MockGeocoder)
+    expect(
+      createRouter(emptyMapsEnv({ supabaseUrl: 'http://supabase.test', supabaseAnonKey: 'anon', publicOsm: true })),
+    ).not.toBeInstanceOf(MockRouter)
   })
 })

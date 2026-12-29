@@ -2,13 +2,12 @@ import { operator } from '../../operator.config'
 import type { BackendConfig } from '../backend/config'
 import { supabaseClient } from '../backend/supabase/client'
 import { ridesActionWithKey, subscribeTripStatus, type LiveTripPayload } from '../backend/supabase/rides'
-import { pointInRing, type LngLat } from '../domain/geo'
+import type { LngLat } from '../domain/geo'
 import { photoPlaceholderUrl } from '../domain/matchPhotos'
 import type { RideCandidate } from '../domain/match'
 import { buildReceipt, type Receipt } from '../domain/receipt'
 import { tripShareUrl } from '../domain/share'
-import { pickupAreaRing } from './mock/area'
-import { currentLocationPlace } from './mock/places'
+import { samplePickupPlace } from './mock/places'
 import type {
   ActiveTrip,
   Geocoder,
@@ -108,30 +107,28 @@ export class SupabaseRideService implements RideService {
       reviewsBeforeRated: operator.service.reviewsBeforeRated,
       tipsEnabled: operator.service.tipsEnabled,
       timezone: operator.service.timezone,
-      areaName: 'San Diego',
+      areaName: operator.serviceArea.name.trim(),
     }
   }
 
   pickupArea(): LngLat[] | null {
-    return pickupAreaRing
+    return null
   }
 
-  containsPickup(point: LngLat): boolean {
-    const area = this.pickupArea()
-    if (!area) return true
-    return pointInRing(point, area)
+  containsPickup(_point: LngLat): boolean {
+    return true
   }
 
   sampleCurrentLocation(): Place {
-    return currentLocationPlace
+    return samplePickupPlace
   }
 
-  search(query: string): Promise<Place[]> {
-    return this.geocoder.search(query)
+  search(query: string, options?: import('./types').GeocodeOptions): Promise<Place[]> {
+    return this.geocoder.search(query, options)
   }
 
-  reverse(point: LngLat): Promise<Place> {
-    return this.geocoder.reverse(point)
+  reverse(point: LngLat, options?: import('./types').GeocodeOptions): Promise<Place> {
+    return this.geocoder.reverse(point, options)
   }
 
   route(from: LngLat, to: LngLat): Promise<RouteEstimate> {
@@ -149,11 +146,13 @@ export class SupabaseRideService implements RideService {
     askedCount: number
     options: RideCandidate[]
     approximateRouting?: boolean
+    route?: LngLat[]
   }> {
     const result = await this.call<{
       askedCount: number
       options: Record<string, unknown>[]
       approximateRouting?: boolean
+      route?: { lat: number; lng: number }[]
     }>('quote', {
       pickup: input.pickup,
       dropoff: input.dropoff,
@@ -161,10 +160,16 @@ export class SupabaseRideService implements RideService {
       pet: input.pet === true,
       stops: input.stops ?? [],
     })
+    const route = Array.isArray(result.route)
+      ? result.route
+          .filter((point) => Number.isFinite(point.lat) && Number.isFinite(point.lng))
+          .map((point) => ({ lat: point.lat, lng: point.lng }))
+      : undefined
     return {
       askedCount: result.askedCount,
       options: result.options.map(asCandidate),
       approximateRouting: result.approximateRouting === true,
+      route,
     }
   }
 

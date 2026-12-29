@@ -2,6 +2,8 @@
 
 Live location is the most sensitive data this software handles. It must be minimized.
 
+Address searches, reverse lookups of a pin or the rider's location, and route requests go to the map provider the operator configured. That provider sees the typed query or the coordinates. The public demo and a labeled pilot that opt in to public OpenStreetMap services send those requests to FOSSGIS Valhalla and komoot Photon. A production operator's self-hosted or contracted provider receives them instead. The app does not send those lookups to Google or Mapbox.
+
 A public operator quote carries coarse pickup and dropoff coordinates, rounded to 3 decimal places. It does not carry a rider id, name, email, phone, account, payment, or exact address. The exact pin is sent only after the rider picks an operator. See [Operator competition](OPERATOR_COMPETITION.md).
 
 From the moment a ride is booked until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops once the rider is picked up. Sharing also stops the moment the ride is canceled. It is not shared before booking, and it is not shared after that stop. Once the rider is picked up, the rider's phone stops sharing its location. The driver's GPS covers the trip. See [Driver flow](DRIVER_FLOW.md) and [Rider flow](RIDER_FLOW.md).

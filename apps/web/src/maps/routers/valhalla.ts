@@ -58,7 +58,9 @@ export function valhallaRouter(transport: Transport): Router {
           shape_format: 'polyline6',
         },
       })
-      return routeLegFromValhalla(body)
+      const leg = routeLegFromValhalla(body)
+      if (leg.polyline.length < 2) throw new Error('Valhalla returned no route line.')
+      return leg
     },
   }
 }

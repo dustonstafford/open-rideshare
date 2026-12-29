@@ -60,7 +60,7 @@ function readBody(req) {
 
 const cors = {
   'access-control-allow-origin': '*',
-  'access-control-allow-headers': 'content-type',
+  'access-control-allow-headers': 'content-type, x-client-id',
   'access-control-allow-methods': 'GET,POST,OPTIONS',
 }
 
@@ -113,6 +113,51 @@ const server = createServer(async (req, res) => {
         summary: { length: route.meters / 1000, time: route.seconds },
         legs: [{ shape: encodePolyline(points) }],
       },
+    })
+    return
+  }
+
+  if (url.pathname === '/api' || url.pathname === '/api/') {
+    const q = (url.searchParams.get('q') ?? '').toLowerCase()
+    const features = []
+    if (q.includes('balboa') || q.includes('lake murray') || q.length === 0) {
+      features.push({
+        type: 'Feature',
+        properties: { osm_type: 'R', osm_id: 1, name: q.includes('lake') ? 'Lake Murray' : 'Balboa Park', city: 'San Diego', state: 'California' },
+        geometry: { type: 'Point', coordinates: q.includes('lake') ? [-117.045, 32.786] : [-117.1538, 32.7312] },
+      })
+    } else if (q.includes('san carlos') || q.includes('el cajon')) {
+      features.push({
+        type: 'Feature',
+        properties: {
+          osm_type: 'W',
+          osm_id: 2,
+          housenumber: '6305',
+          street: 'El Cajon Blvd',
+          name: 'San Carlos',
+          city: 'San Diego',
+          state: 'California',
+        },
+        geometry: { type: 'Point', coordinates: [-117.032, 32.784] },
+      })
+    }
+    send(res, 200, { type: 'FeatureCollection', features })
+    return
+  }
+
+  if (url.pathname === '/reverse' || url.pathname === '/reverse/') {
+    send(res, 200, {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { osm_type: 'W', osm_id: 3, name: 'India Street', street: 'India St', city: 'San Diego', state: 'California' },
+          geometry: {
+            type: 'Point',
+            coordinates: [Number(url.searchParams.get('lon') ?? -117.1687), Number(url.searchParams.get('lat') ?? 32.7234)],
+          },
+        },
+      ],
     })
     return
   }
