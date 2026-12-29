@@ -8,7 +8,7 @@ grant usage on schema extensions to anon, authenticated;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path to public, extensions, pg_temp;
 
-select plan(90);
+select plan(108);
 
 create function pg_temp.make_user(uid uuid, email text, app_role text, full_name text, operator_role text default null)
 returns void
@@ -166,6 +166,21 @@ select is(
   0,
   'a standard payout charges the driver nothing'
 );
+select is(
+  (select status from public.payouts where idempotency_key = 'payout-rls-1'),
+  'pending',
+  'a standard payout stays pending until the processor confirms it'
+);
+select public.attach_payout_processor(
+  (select id from public.payouts where idempotency_key = 'payout-rls-1'),
+  'po_rls_1'
+);
+select public.complete_payout_by_processor('po_rls_1', true, '2026-12-23T13:05:00Z');
+select is(
+  (select status from public.payouts where idempotency_key = 'payout-rls-1'),
+  'paid',
+  'a payout.paid confirmation marks the payout paid'
+);
 
 select public.record_refund(
   'c1111111-1111-4111-8111-111111111111',
@@ -234,6 +249,11 @@ select is(
   50,
   'an opted-in instant payout records the confirmed processor cost'
 );
+select is(
+  (select status from public.payouts where idempotency_key = 'instant-on'),
+  'pending',
+  'an instant payout stays pending until the processor confirms it'
+);
 
 select throws_ok(
   $$select public.record_adjustment('driver', 'b2222222-2222-4222-8222-222222222222', null, -100, 'correction', 'adj-neg', '2026-12-24T15:00:00Z')$$,
@@ -264,6 +284,11 @@ select public.record_standard_payout(
   'payout-rls-3',
   '2026-12-28T13:00:00Z'
 );
+select public.attach_payout_processor(
+  (select id from public.payouts where payee_id = 'b2222222-2222-4222-8222-222222222222' and idempotency_key = 'payout-rls-3'),
+  'po_rls_3'
+);
+select public.complete_payout_by_processor('po_rls_3', true, '2026-12-28T13:05:00Z');
 select public.record_refund(
   'c3333333-3333-4333-8333-333333333333',
   1500,
@@ -506,8 +531,208 @@ select is(
 );
 select is(has_function_privilege('anon', 'public.apply_webhook_event(text,jsonb)', 'execute'), false, 'anon cannot execute apply_webhook_event');
 select is(has_function_privilege('authenticated', 'public.apply_webhook_event(text,jsonb)', 'execute'), false, 'authenticated cannot execute apply_webhook_event');
-select is(has_function_privilege('anon', 'public.attach_processor_ids(uuid,text,text)', 'execute'), false, 'anon cannot execute attach_processor_ids');
+select is(has_function_privilege('anon', 'public.attach_processor_ids(uuid,text,text,text)', 'execute'), false, 'anon cannot execute attach_processor_ids');
 select is(has_function_privilege('authenticated', 'public.driver_confirm_instant_payout(integer,integer,text)', 'execute'), true, 'a signed-in driver can call the instant payout wrapper');
+
+reset role;
+select pg_temp.assume_user('b2222222-2222-4222-8222-222222222222', 'driver', 'aal2');
+select is(public.is_operator_admin(), false, 'an aal2 driver is not an operator admin');
+select throws_ok(
+  $$select public.operator_decide_payment_dispute(
+    (select id from public.payment_disputes where trip_id = 'c3333333-3333-4333-8333-333333333333'),
+    'operator_bears',
+    'Driver appeal stands.'
+  )$$,
+  '42501',
+  'only an operator admin at aal2 can decide a payment dispute',
+  'an aal2 driver cannot decide a payment dispute'
+);
+select pg_temp.assume_user('b1111111-1111-4111-8111-111111111111', 'rider', 'aal2');
+select is(public.is_operator_admin(), false, 'an aal2 rider is not an operator admin');
+select throws_ok(
+  $$select public.operator_decide_payment_dispute(
+    (select id from public.payment_disputes where trip_id = 'c3333333-3333-4333-8333-333333333333'),
+    'operator_bears',
+    'Driver appeal stands.'
+  )$$,
+  '42501',
+  'only an operator admin at aal2 can decide a payment dispute',
+  'an aal2 rider cannot decide a payment dispute'
+);
+
+reset role;
+select public.decide_payment_dispute(
+  (select id from public.payment_disputes where trip_id = 'c3333333-3333-4333-8333-333333333333'),
+  'operator_bears',
+  '2026-12-30T12:00:00Z',
+  'The appeal stands.'
+);
+select public.release_due_holds('2026-12-31T12:00:00Z');
+select public.record_standard_payout(
+  'driver',
+  'b3333333-3333-4333-8333-333333333333',
+  900,
+  'shared-payout',
+  '2026-12-31T13:00:00Z'
+);
+select public.settle_trip_payment(
+  'c5555555-5555-4555-8555-555555555555',
+  'b1111111-1111-4111-8111-111111111111',
+  'driver',
+  'b2222222-2222-4222-8222-222222222222',
+  null,
+  1000,
+  100,
+  'A',
+  'B',
+  '2026-12-28T12:00:00Z',
+  'settle-shared-key',
+  1000
+);
+select public.release_due_holds('2026-12-31T14:00:00Z');
+select public.record_standard_payout(
+  'driver',
+  'b2222222-2222-4222-8222-222222222222',
+  900,
+  'shared-payout',
+  '2026-12-31T15:00:00Z'
+);
+select is(
+  (select count(*)::integer from public.payouts where idempotency_key = 'shared-payout'),
+  2,
+  'the same payout key can be used by two payees'
+);
+select public.attach_payout_processor(
+  (select id from public.payouts where payee_id = 'b3333333-3333-4333-8333-333333333333' and idempotency_key = 'shared-payout'),
+  'po_fail_1'
+);
+select is(
+  (select available_cents from public.balances where payee_id = 'b3333333-3333-4333-8333-333333333333'),
+  0,
+  'a pending payout reserves the available balance'
+);
+select public.complete_payout_by_processor('po_fail_1', false, '2026-12-31T16:00:00Z');
+select is(
+  (select available_cents from public.balances where payee_id = 'b3333333-3333-4333-8333-333333333333'),
+  900,
+  'a failed payout credits the available balance back'
+);
+select is(
+  (select status from public.payouts where processor_payout_id = 'po_fail_1'),
+  'failed',
+  'a failed payout is marked failed'
+);
+
+select public.attach_processor_ids('c4444444-4444-4444-8444-444444444444', 'ch_dispute', null, 'pi_dispute');
+select is(
+  public.apply_webhook_event(
+    'charge.dispute.created',
+    jsonb_build_object(
+      'id', 'evt_dispute_1',
+      'data', jsonb_build_object(
+        'object', jsonb_build_object(
+          'id', 'dp_1',
+          'amount', 1000,
+          'charge', 'ch_other',
+          'payment_intent', 'pi_dispute',
+          'status', 'needs_response'
+        )
+      )
+    )
+  ) is not null,
+  true,
+  'a dispute webhook matches the stored payment intent'
+);
+select is(
+  public.apply_webhook_event(
+    'charge.dispute.closed',
+    jsonb_build_object(
+      'id', 'evt_dispute_lost',
+      'data', jsonb_build_object(
+        'object', jsonb_build_object(
+          'id', 'dp_1',
+          'amount', 1000,
+          'charge', 'ch_dispute',
+          'payment_intent', 'pi_dispute',
+          'status', 'lost',
+          'metadata', jsonb_build_object('trip_id', 'c4444444-4444-4444-8444-444444444444')
+        )
+      )
+    )
+  ),
+  'lost',
+  'a lost dispute records the chargeback'
+);
+select public.settle_trip_payment(
+  'c6666666-6666-4666-8666-666666666666',
+  'b1111111-1111-4111-8111-111111111111',
+  'driver',
+  'b3333333-3333-4333-8333-333333333333',
+  null,
+  800,
+  80,
+  'A',
+  'B',
+  '2026-12-31T17:00:00Z',
+  'settle-dispute-won',
+  800
+);
+select public.apply_webhook_event(
+  'charge.dispute.created',
+  jsonb_build_object(
+    'id', 'evt_dispute_won_open',
+    'data', jsonb_build_object(
+      'object', jsonb_build_object(
+        'id', 'dp_won',
+        'amount', 800,
+        'status', 'needs_response',
+        'metadata', jsonb_build_object('trip_id', 'c6666666-6666-4666-8666-666666666666')
+      )
+    )
+  )
+);
+select is(
+  public.apply_webhook_event(
+    'charge.dispute.closed',
+    jsonb_build_object(
+      'id', 'evt_dispute_won',
+      'data', jsonb_build_object(
+        'object', jsonb_build_object(
+          'id', 'dp_won',
+          'amount', 800,
+          'status', 'won',
+          'metadata', jsonb_build_object('trip_id', 'c6666666-6666-4666-8666-666666666666')
+        )
+      )
+    )
+  ),
+  'won',
+  'a won dispute closes without recording a chargeback'
+);
+select is(
+  (select status from public.payment_disputes where trip_id = 'c6666666-6666-4666-8666-666666666666'),
+  'decided',
+  'a won dispute is decided so payouts can continue'
+);
+select public.apply_webhook_event(
+  'account.updated',
+  jsonb_build_object(
+    'id', 'evt_acct_secret',
+    'data', jsonb_build_object('object', jsonb_build_object('id', 'acct_1', 'email', 'hidden@example.com'))
+  )
+);
+select ok(
+  (
+    select detail ? 'email' is not true and detail ->> 'object_id' = 'acct_1'
+    from public.payment_audit
+    where action = 'webhook.account_updated'
+    order by at desc
+    limit 1
+  ),
+  'webhook audit stores only the needed fields'
+);
+select is(has_function_privilege('anon', 'public.complete_payout(uuid,boolean,timestamptz)', 'execute'), false, 'anon cannot execute complete_payout');
+select is(has_function_privilege('authenticated', 'public.list_pending_payouts(uuid,integer)', 'execute'), false, 'authenticated cannot execute list_pending_payouts');
 
 select * from finish();
 rollback;

@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "packages/payments/**"
+      - "supabase/functions/payments/**"
       - ".github/workflows/payments.yml"
   pull_request:
     paths:
       - "packages/payments/**"
+      - "supabase/functions/payments/**"
       - ".github/workflows/payments.yml"
 
 jobs:

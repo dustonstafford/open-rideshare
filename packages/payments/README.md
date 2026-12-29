@@ -19,5 +19,6 @@ npm run typecheck
 - Stripe Connect adapter locked to test mode, plus an in-memory fake for tests and the demo
 - Charges succeed only when the PaymentIntent status is `succeeded`, connected accounts use a manual payout schedule, and transfers wait until the hold releases
 - Signed webhooks reject livemode events and timestamps that are not decimal digits
+- The `payments` Edge Function handler is covered by mocked `fetch` tests, including settle argument checks, released-amount transfers, Stripe payout dispatch, refund order, and webhook signatures
 
 The ride flow talks to `PaymentProvider`. It does not call Stripe by name. See [Payments](../../docs/design/PAYMENTS.md).
