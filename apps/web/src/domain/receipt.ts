@@ -33,6 +33,21 @@ export function chargedCents(receipt: Receipt): number {
   return fareLinesCents(receipt) + receipt.tipCents
 }
 
+export function receiptSplit(receipt: Receipt): {
+  driverShareCents: number
+  operatorFeeCents: number
+  fareCents: number
+  operatorFeeBps: number
+  driverShareBps: number
+} {
+  const driverShareCents = sumCents(receipt.driverLines.map((line) => line.amountCents))
+  const operatorFeeCents = sumCents(receipt.operatorLines.map((line) => line.amountCents))
+  const fareCents = driverShareCents + operatorFeeCents
+  const operatorFeeBps = fareCents === 0 ? 0 : Math.round((operatorFeeCents * 10_000) / fareCents)
+  const driverShareBps = fareCents === 0 ? 0 : 10_000 - operatorFeeBps
+  return { driverShareCents, operatorFeeCents, fareCents, operatorFeeBps, driverShareBps }
+}
+
 export function expectedChargedCents(receipt: Receipt): number {
   return receipt.quotedTotalCents - receipt.holdReleaseCents + receipt.tipCents
 }

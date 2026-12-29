@@ -6,7 +6,7 @@ Practical experience is welcome, whether you have run a local service, organized
 
 ## 1. How do operators fund their costs?
 
-Decided. No redistribution of costs, with one bounded exception. The operator passes each driver's own cost through to that driver at cost. An optional operator margin defaults to 0% and cannot exceed 5% of the fare before the margin. Drivers do not subsidize each other. A balance a driver leaves behind, or a cost that cannot be attributed to a driver, becomes an operator cost. The operator can apply that cost to rides as a labeled line. That exception is question 44. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects every pass-through on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline, and does not show the split. The receipt after the ride shows where the amount charged went. A shared cost is split by the usage that matches what it covers, and each driver's share is collected on that driver's fares. A percentage uses the base the bill names. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
+Decided. No redistribution of costs, with one bounded exception. The operator passes each driver's own cost through to that driver at cost. An optional operator margin defaults to 0% and cannot exceed 5% of the fare before the margin. Drivers do not subsidize each other. A balance a driver leaves behind, or a cost that cannot be attributed to a driver, becomes an operator cost. The operator can apply that cost to rides as a labeled line. That exception is question 44. The cost of that driver's insurance gaps follows the per-driver split. A driver whose verified policy covers those gaps owes nothing for them. The operator collects every pass-through on fare lines, by usage. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Fare collection uses a per-mile amount, a per-minute amount, a per-ride amount, and a percentage of the fare. Those amounts are the operator line. The driver line is separate. The booking view shows each option's total fare, the make and model, and the time timeline. Every quote and receipt shows the operator fee and the driver share. The receipt after the ride shows where the amount charged went. A shared cost is split by the usage that matches what it covers, and each driver's share is collected on that driver's fares. A percentage uses the base the bill names. See [Pricing](design/PRICING.md) and [Operator settings](OPERATOR_SETTINGS.md).
 
 For the per-mile component and the per-minute component, the operator chooses the span. The suggested default is from accept through drop-off. The operator may include the billed return. That is question 27. How a charge to the driver affects the Proposition 22 check in California is decided in question 28. It is a conservative default, not legal advice.
 
@@ -398,7 +398,7 @@ Decided. Each driver has a training completion flag and the date they finished. 
 
 ## 77. How does a rider see more than one operator?
 
-Decided. A rider sees one operator at a time, in that operator's own white-label app. A public directory was rejected. A shared quote protocol was rejected. A driver may still be online for several operators. That is question 78. See [More than one operator](design/MULTI_OPERATOR.md).
+Decided. A rider can compare operators from the home operator's app through the public directory and quote protocol, then book with one operator. The quote request carries coarse coordinates and no rider personal data. This supersedes the 2026-12-08 rejection of a directory and a quote protocol. A driver may still be online for several operators. That is question 78. See [Operator competition](design/OPERATOR_COMPETITION.md) and [More than one operator](design/MULTI_OPERATOR.md).
 
 ## 78. May a driver be online for two operators at once?
 
@@ -408,7 +408,7 @@ A driver may be online for several operators at the same time. Each operator is 
 
 ## 79. May a directory of operators charge a fee?
 
-Decided. Moot. There is no directory, so there is no directory fee. See [question 77](#77-how-does-a-rider-see-more-than-one-operator).
+Decided. The directory fee is 0. A listing is not a paid placement. See [question 77](#77-how-does-a-rider-see-more-than-one-operator) and [Operator competition](design/OPERATOR_COMPETITION.md).
 
 ## 80. Does a personal vehicle seat eight people including the driver, or seven including the driver?
 

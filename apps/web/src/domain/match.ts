@@ -29,6 +29,10 @@ export interface RideOption {
   pickupGraceMinutes: number
   /** Kept on the option so a region label can read it. The us-ca list does not render it. */
   operatorChecks: OperatorChecks
+  /** Operator line on this quote, in cents. Shown so the fee is not hidden. */
+  operatorFeeCents?: number
+  /** Driver line on this quote, in cents. */
+  driverShareCents?: number
 }
 
 export type VehicleKind = 'human' | 'autonomous'
@@ -102,6 +106,8 @@ const VIEW_KEYS = [
   'dropoffAt',
   'pickupGraceMinutes',
   'operatorChecks',
+  'operatorFeeCents',
+  'driverShareCents',
 ] as const
 
 export function showsNewBadge(reviewCount: number, reviewsBeforeRated: number): boolean {
@@ -124,12 +130,15 @@ export function toRideOption(candidate: RideCandidate): RideOption {
     dropoffAt: candidate.dropoffAt,
     pickupGraceMinutes: candidate.pickupGraceMinutes,
     operatorChecks: candidate.operatorChecks,
+    operatorFeeCents: candidate.operatorFeeCents,
+    driverShareCents: candidate.driverShareCents,
   }
 }
 
 export function isFareRow(option: RideOption): boolean {
-  const keys = Object.keys(option).sort()
-  return JSON.stringify(keys) === JSON.stringify([...VIEW_KEYS].sort())
+  const keys = Object.keys(option).filter((key) => option[key as keyof RideOption] !== undefined).sort()
+  const expected = VIEW_KEYS.filter((key) => option[key] !== undefined).sort()
+  return JSON.stringify(keys) === JSON.stringify(expected)
 }
 
 function allowed(option: RideCandidate, filters: RideListFilters): boolean {

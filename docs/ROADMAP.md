@@ -1,6 +1,6 @@
 # Roadmap
 
-The first-run wizard is in [Setup wizard](SETUP_WIZARD.md). `npm run setup` opens it locally. Docker Compose is still open.
+The first-run wizard is in [Setup wizard](SETUP_WIZARD.md). `npm run setup` opens it locally. Docker Compose is still open. The public quote server in `packages/operator-protocol` is the reference for each operator's discovery and quote routes.
 
 ## One-command operator deploy
 

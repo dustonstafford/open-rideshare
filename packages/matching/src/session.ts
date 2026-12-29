@@ -16,7 +16,7 @@ import type { CancellationKind, CancellationResult, ScheduledReminder } from '@o
 import { selectCandidates } from './candidates.js'
 import { offersBySoonestPickup } from './replacement.js'
 import { MatchingError } from './errors.js'
-import { fleetCarKey, type CarAssignmentLock } from './cars.js'
+import { assignmentKey, type CarAssignmentLock } from './cars.js'
 import { optimizeMatchingFleet, type DriverPositioningState } from './fleet-tracking.js'
 import type { DemandZoneInput, FleetPositioningPlan, PositioningConfig, TrackedVehicle } from './positioning.js'
 import { normalizeRequest } from './request.js'
@@ -876,7 +876,7 @@ export class MatchingSession {
     const identityKind = offer.vehicleKind
     const slot: 'primary' | 'chain' =
       driver.activeRideId && driver.activePhase === 'in_trip' && !driver.chainedRideId ? 'chain' : 'primary'
-    const carKey = fleetCarKey(driver)
+    const carKey = assignmentKey(driver)
     if (carKey && this.cars && !this.cars.tryHold(carKey, { operatorId: ride.operatorId, rideId: ride.rideId })) {
       return false
     }
@@ -1106,8 +1106,14 @@ export class MatchingSession {
   private releaseAssignment(ride: RideRecord, events: MatchingEvent[], atMs: number, offline: boolean): void {
     const driverId = ride.assignedDriverId
     const slot = ride.assignSlot
-    if (ride.vehicleKind === 'autonomous' && ride.fleetId && ride.vehicleId && this.cars) {
-      this.cars.release(`${ride.fleetId}:${ride.vehicleId}`, ride.rideId, ride.operatorId)
+    if (this.cars) {
+      const key =
+        ride.vehicleKind === 'autonomous' && ride.fleetId && ride.vehicleId
+          ? `${ride.fleetId}:${ride.vehicleId}`
+          : ride.assignedDriverId
+            ? `driver:${ride.assignedDriverId}`
+            : null
+      if (key) this.cars.release(key, ride.rideId, ride.operatorId)
     }
     if (!driverId || !slot || !ride.vehicleKind) return
     const before = this.store.getDriver(driverId)
@@ -1148,8 +1154,14 @@ export class MatchingSession {
     if (other.fleetTrack === 'offered') this.fleetClose(other, 'declined')
     else this.fleetEnd(other, 'driver_no_show')
     this.addIncident(other, 'driver_no_show', driverId, settlement, atMs, events)
-    if (other.vehicleKind === 'autonomous' && other.fleetId && other.vehicleId && this.cars) {
-      this.cars.release(`${other.fleetId}:${other.vehicleId}`, other.rideId, other.operatorId)
+    if (this.cars) {
+      const key =
+        other.vehicleKind === 'autonomous' && other.fleetId && other.vehicleId
+          ? `${other.fleetId}:${other.vehicleId}`
+          : driverId
+            ? `driver:${driverId}`
+            : null
+      if (key) this.cars.release(key, other.rideId, other.operatorId)
     }
     other.assignedDriverId = null
     other.assignSlot = null

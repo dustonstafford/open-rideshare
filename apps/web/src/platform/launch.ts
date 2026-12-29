@@ -1,3 +1,5 @@
+import { parseHandoff, type HandoffInput } from '@open-rideshare/operator-protocol'
+
 export type ThemeChoice = 'system' | 'light' | 'dark'
 
 export type DemoScreen =
@@ -41,6 +43,7 @@ export type DemoScreen =
   | 'av-ride'
   | 'av-consent'
   | 'fleet'
+  | 'compare-operators'
 
 export type DriverStatus = 'none' | 'pending' | 'approved'
 
@@ -54,6 +57,8 @@ export interface LaunchParams {
   receiptId: string | null
   /** Demo: the rider asked for a verified wheelchair-accessible vehicle. */
   wheelchairAccessibleOnly: boolean
+  /** Coarse trip from another operator. Null when this is not a handoff. */
+  handoff: HandoffInput | null
 }
 
 const screens = new Set<DemoScreen>([
@@ -97,6 +102,7 @@ const screens = new Set<DemoScreen>([
   'av-ride',
   'av-consent',
   'fleet',
+  'compare-operators',
 ])
 
 export function parseLaunchUrl(href: string): LaunchParams {
@@ -118,5 +124,14 @@ export function parseLaunchUrl(href: string): LaunchParams {
     freeze: url.searchParams.get('freeze') === '1',
     receiptId: url.searchParams.get('receipt'),
     wheelchairAccessibleOnly: url.searchParams.get('wav') === 'only',
+    handoff: readHandoff(href),
+  }
+}
+
+function readHandoff(href: string): HandoffInput | null {
+  try {
+    return parseHandoff(href)
+  } catch {
+    return null
   }
 }

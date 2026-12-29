@@ -4,7 +4,7 @@ Open Rideshare (working name) is free software for running a local rideshare ser
 
 ## Mission
 
-Make rideshare as cheap as possible for riders. The aim is as close to 0% of ride revenue as possible. Cost-recovery fees stay. An optional operator margin defaults to 0% and cannot exceed 5% of the fare before the margin. Riders still pay for the trip. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost: insurance for that driver's coverage gaps, and that driver's share of shared costs such as servers. Drivers do not subsidize each other. On the driver and operator side, the driver's charge and the operator's charge are separate lines. The booking view shows each option's total fare, the car, and the time timeline, and does not show the split. The receipt after the ride shows where the charge went. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
+Make rideshare as cheap as possible for riders. The aim is as close to 0% of ride revenue as possible. Cost-recovery fees stay. An optional operator margin defaults to 0% and cannot exceed 5% of the fare before the margin. Riders still pay for the trip. There is no redistribution of costs. The operator passes each driver's own cost through to that driver at cost: insurance for that driver's coverage gaps, and that driver's share of shared costs such as servers. Drivers do not subsidize each other. On the driver and operator side, the driver's charge and the operator's charge are separate lines. The booking view shows each option's total fare, the car, and the time timeline. Every quote and receipt shows the operator fee and the driver share. The receipt after the ride shows where the charge went. There is no monthly subscription, no sign-up fee, and no other fee to join or to be on the network. Operator costs are collected on fare lines by usage.
 
 ## How it is meant to be used
 
@@ -16,7 +16,7 @@ This is not legal advice.
 
 ## Status
 
-Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The rider and driver app shell is in `apps/web`. The operator dashboard is in `apps/operator`. The pricing and cost library is [`packages/engine`](packages/engine/README.md). The matching library is [`packages/matching`](packages/matching/README.md). Both are standalone TypeScript packages with no UI and no network calls. The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
+Early planning. Contributions are welcome. The design docs are the source of the product. The `prototype/` folder is a throwaway exploration. It is not the base app, and it does not reflect the current design. The rider and driver app shell is in `apps/web`. The operator dashboard is in `apps/operator`. The pricing and cost library is [`packages/engine`](packages/engine/README.md). The matching library is [`packages/matching`](packages/matching/README.md). Both are standalone TypeScript packages with no UI and no network calls. The public operator directory and quote protocol is [`packages/operator-protocol`](packages/operator-protocol/README.md). The [open questions](docs/OPEN_QUESTIONS.md) are a good place to start.
 
 ## First-time setup
 
@@ -78,6 +78,18 @@ npm test
 npm run typecheck
 ```
 
+## Operator competition
+
+Each operator publishes a signed discovery document and a signed public quote. The rider app can compare operators in range. Drivers can be online with several operators and see each take rate. See [Operator competition](docs/design/OPERATOR_COMPETITION.md).
+
+```bash
+cd packages/operator-protocol
+npm install
+npm test
+npm run typecheck
+npm run serve
+```
+
 ## License
 
 [Apache License 2.0](LICENSE).
@@ -96,7 +108,8 @@ npm run typecheck
 - [Insurance](docs/design/INSURANCE.md) — California coverage periods, a recommended fleet arrangement, and cost estimates
 - [Accessibility and pets](docs/design/ACCESSIBILITY_AND_PETS.md) — service animals, pets, and wheelchair-accessible vehicles
 - [Driver onboarding](docs/design/DRIVER_ONBOARDING.md) — California preset documents, who checks them, and published prices
-- [More than one operator](docs/design/MULTI_OPERATOR.md) — separate white-label apps, and a driver online for several operators
+- [More than one operator](docs/design/MULTI_OPERATOR.md) — separate deployments, a driver online for several operators, and a clean handoff
+- [Operator competition](docs/design/OPERATOR_COMPETITION.md) — public directory, signed quotes, Compare operators, and take rates
 - [Compliance modules](docs/design/COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks, off until the operator turns them on
 - [Autonomous fleets](docs/AV_FLEETS.md) — a robotaxi fleet on the operator's network
 - [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules

@@ -59,6 +59,22 @@ describe('driver offer', () => {
     if (next) expect(next.textContent).not.toBe(firstZone)
   })
 
+  it('shows per-operator take rates so a driver can move to the cheapest operator', () => {
+    render(
+      <DriverDesk
+        initialView="earnings"
+        page="earnings"
+        initialOnline
+        reviewsBeforeRated={5}
+        onNavigate={() => undefined}
+      />,
+    )
+    expect(screen.getByTestId('driver-earnings')).toBeInTheDocument()
+    expect(screen.getByTestId('operator-take-rates')).toHaveTextContent('Harbor Co-op')
+    expect(screen.getByTestId('operator-take-rates')).toHaveTextContent(/take rate/)
+    expect(screen.getByTestId('cheapest-operator')).toHaveTextContent('Harbor Co-op')
+  })
+
   it('keeps a ramp or lift off until claimed, then shows pending verification', () => {
     render(
       <DriverDesk initialView="rates" page="rates" initialOnline reviewsBeforeRated={5} onNavigate={() => undefined} />,

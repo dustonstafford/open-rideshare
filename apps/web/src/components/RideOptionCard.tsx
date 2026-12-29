@@ -1,4 +1,4 @@
-import { formatCents } from '../domain/money'
+import { formatBps, formatCents } from '../domain/money'
 import { autonomousBadge, fareListFleetName, showsNewBadge, type RideOption, type VehicleKind } from '../domain/match'
 import { OperatorCheckLabel } from './OperatorCheckLabel'
 import { Timeline } from './Timeline'
@@ -36,6 +36,12 @@ export function RideOptionCard({
         <p className="fare">{formatCents(option.totalCents)}</p>
         <p className="eta">{option.minutesUntilPickup} min</p>
       </div>
+      {option.operatorFeeCents != null && option.driverShareCents != null && option.totalCents > 0 && (
+        <p className="note" data-testid="quote-split">
+          Operator fee {formatBps(Math.round((option.operatorFeeCents * 10_000) / option.totalCents))} · Driver share{' '}
+          {formatBps(10_000 - Math.round((option.operatorFeeCents * 10_000) / option.totalCents))}
+        </p>
+      )}
       <p className="driver-line">
         <span>{option.firstName}</span>
         {badge && <span className="badge-av">{badge}</span>}

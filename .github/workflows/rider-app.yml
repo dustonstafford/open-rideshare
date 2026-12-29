@@ -5,11 +5,13 @@ on:
     paths:
       - "apps/web/**"
       - "packages/matching/**"
+      - "packages/operator-protocol/**"
       - ".github/workflows/rider-app.yml"
   pull_request:
     paths:
       - "apps/web/**"
       - "packages/matching/**"
+      - "packages/operator-protocol/**"
       - ".github/workflows/rider-app.yml"
 
 jobs:

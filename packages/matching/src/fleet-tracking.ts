@@ -1,5 +1,5 @@
 import type { AreaCell } from '@open-rideshare/engine'
-import { fleetCarKey, type CarAssignmentLock } from './cars.js'
+import { assignmentKey, type CarAssignmentLock } from './cars.js'
 import {
   optimizeFleetPositioning,
   type Coordinate,
@@ -67,7 +67,7 @@ export function driversToTrackedVehicles(input: {
     if (driver.availability !== 'online') continue
     if (!driver.location) continue
 
-    const carKey = fleetCarKey(driver)
+    const carKey = assignmentKey(driver)
     const heldElsewhere = carKey !== null && heldElsewhereKeys.has(carKey)
     const state = input.stateByDriverId?.get(driver.driverId)
     const repositioningZoneId = driver.activeRideId === null ? (state?.repositioningZoneId ?? null) : null

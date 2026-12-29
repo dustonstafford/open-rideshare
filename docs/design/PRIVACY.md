@@ -2,6 +2,8 @@
 
 Live location is the most sensitive data this software handles. It must be minimized.
 
+A public operator quote carries coarse pickup and dropoff coordinates, rounded to 3 decimal places. It does not carry a rider id, name, email, phone, account, payment, or exact address. The exact pin is sent only after the rider picks an operator. See [Operator competition](OPERATOR_COMPETITION.md).
+
 From the moment a ride is booked until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops once the rider is picked up. Sharing also stops the moment the ride is canceled. It is not shared before booking, and it is not shared after that stop. Once the rider is picked up, the rider's phone stops sharing its location. The driver's GPS covers the trip. See [Driver flow](DRIVER_FLOW.md) and [Rider flow](RIDER_FLOW.md).
 
 An off-app flag can use location the app already collected while the driver stayed online, for a short window after a cancel that came after arrival or after pickup. That check is for the operator's issues queue. It is not shared with the rider. It does not run after the driver goes offline. The points used for it are deleted within 7 days. They are not an idle-time record. See [Cancellation](CANCELLATION.md).

@@ -1,5 +1,5 @@
-import { chargedCents, type Receipt } from '../domain/receipt'
-import { formatCents, formatDiscount } from '../domain/money'
+import { chargedCents, receiptSplit, type Receipt } from '../domain/receipt'
+import { formatBps, formatCents, formatDiscount } from '../domain/money'
 import { formatWhen } from '../domain/time'
 
 export function ReceiptView({
@@ -44,6 +44,10 @@ export function ReceiptView({
       </p>
       <LineTable title="Driver" lines={receipt.driverLines} testId="driver-lines" />
       <LineTable title="Operator" lines={receipt.operatorLines} testId="operator-lines" />
+      <p className="note" data-testid="receipt-split">
+        Operator fee {formatBps(receiptSplit(receipt).operatorFeeBps)} · Driver share{' '}
+        {formatBps(receiptSplit(receipt).driverShareBps)}
+      </p>
       {receipt.tipCents > 0 && (
         <div className="total-row">
           <span>Tip</span>

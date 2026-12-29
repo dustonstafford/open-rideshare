@@ -471,6 +471,28 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
     return state
   }
 
+  if (launch.handoff) {
+    state.pickup = {
+      id: 'handoff-pickup',
+      name: 'Pickup',
+      subtitle: 'Approximate pickup from another operator',
+      lat: launch.handoff.pickup.lat,
+      lng: launch.handoff.pickup.lng,
+    }
+    state.dropoff = {
+      id: 'handoff-dropoff',
+      name: 'Dropoff',
+      subtitle: 'Approximate dropoff from another operator',
+      lat: launch.handoff.dropoff.lat,
+      lng: launch.handoff.dropoff.lng,
+    }
+    state.phase = 'home'
+    state.notice = 'Confirm the exact pickup before you request. The other operator did not send your account.'
+    const route = await service.route(state.pickup, state.dropoff)
+    state.route = route.polyline
+    return state
+  }
+
   const screen = launch.screen
   const stayHome =
     !screen ||
@@ -503,6 +525,13 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
   }
   if (screen === 'dropoff') {
     state.phase = 'dropoff'
+    return state
+  }
+  if (screen === 'compare-operators') {
+    state.dropoff = dropoff
+    state.phase = 'home'
+    const route = await service.route(pickup, dropoff)
+    state.route = route.polyline
     return state
   }
 

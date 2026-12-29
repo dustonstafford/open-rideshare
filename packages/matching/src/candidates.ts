@@ -1,6 +1,6 @@
 import { EngineError, haversineMeters, matchDrivers, ratingState } from '@open-rideshare/engine'
 import type { PersonRating } from '@open-rideshare/engine'
-import { fleetCarKey } from './cars.js'
+import { assignmentKey } from './cars.js'
 import { compareFair, offerScore } from './fairness.js'
 import { quoteDriver } from './quote.js'
 import type { Routing } from './ports.js'
@@ -132,7 +132,7 @@ export function selectCandidates(input: {
       continue
     }
     if (!requote && input.heldCarKeys) {
-      const carKey = fleetCarKey(driver)
+      const carKey = assignmentKey(driver)
       if (carKey && input.heldCarKeys.has(carKey)) {
         drop(driver.driverId, 'booked_elsewhere')
         continue

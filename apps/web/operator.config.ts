@@ -126,6 +126,23 @@ export interface OperatorConfig {
     /** Site path when placement is path. A leading slash, no query. */
     path: string
   }
+  /**
+   * Public competition settings. The signing private key stays on the server.
+   * Peer discovery URLs are other operators this app may quote.
+   */
+  competition: {
+    operatorId: string
+    /** Empty uses https://<domain>/v1/public/operator when peer discovery URLs are set. */
+    discoveryUrl: string
+    peerDiscoveryUrls: string[]
+  }
+  /** Published fee schedule. Integer cents. The public quote repeats these. */
+  fees: {
+    humanTripFeeCents: number
+    autonomousTripFeeCents: number | null
+    /** Optional operator margin. 0 to 50_000 ppm. Default 0. Cap is 5%. */
+    marginPpm: number
+  }
 }
 
 export const operator: OperatorConfig = {
@@ -202,6 +219,16 @@ export const operator: OperatorConfig = {
     placement: 'subdomain',
     subdomain: 'ops',
     path: '/ops',
+  },
+  competition: {
+    operatorId: 'open-rideshare',
+    discoveryUrl: '',
+    peerDiscoveryUrls: [],
+  },
+  fees: {
+    humanTripFeeCents: 86,
+    autonomousTripFeeCents: null,
+    marginPpm: 0,
   },
 }
 

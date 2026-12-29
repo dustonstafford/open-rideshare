@@ -50,7 +50,7 @@ export function quoteDriver(
 
   const minutesUntilPickup = pickupMinutes
   const highDemandCents = driver.highDemandCents
-  const totalCents = perMileCents + perMinuteCents + pickupCents + returnCents + highDemandCents
+  const driverShareCents = perMileCents + perMinuteCents + pickupCents + returnCents + highDemandCents
   const parts: FareParts = {
     perMileCents,
     perMinuteCents,
@@ -62,11 +62,15 @@ export function quoteDriver(
     rideMinutes,
     pickupMinutes,
   }
+  const operatorFeeCents = sumCents(operatorLinesFor(pickupMilli, tripMilli, driverShareCents).map((line) => line.amountCents))
+  const totalCents = driverShareCents + operatorFeeCents
   return {
     parts,
     candidate: {
       id: driver.id,
       totalCents,
+      operatorFeeCents,
+      driverShareCents,
       firstName: driver.firstName,
       make: driver.make,
       model: driver.model,

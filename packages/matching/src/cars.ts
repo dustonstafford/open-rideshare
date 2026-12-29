@@ -48,3 +48,20 @@ export function fleetCarKey(driver: {
   if (!fleetId || !driver.vehicle.vehicleId) return null
   return `${fleetId}:${driver.vehicle.vehicleId}`
 }
+
+/**
+ * Lock key for one driver or one fleet car.
+ * A human driver uses `driver:<id>`. A fleet car keeps `<fleetId>:<vehicleId>`.
+ * The same hold refuses a second booking on another operator.
+ */
+export function assignmentKey(driver: {
+  driverId: string
+  vehicleKind: 'human' | 'autonomous'
+  fleetId: string | null
+  vehicle: { vehicleId: string; vehicleKind: 'human' | 'autonomous'; fleetId: string | null }
+}): string | null {
+  const carKey = fleetCarKey(driver)
+  if (carKey) return carKey
+  if (driver.vehicleKind === 'human' && driver.driverId) return `driver:${driver.driverId}`
+  return null
+}
