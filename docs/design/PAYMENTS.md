@@ -2,14 +2,44 @@
 
 The operator is the payment middleman. The default implementation is Stripe Connect. The operator's account is the platform account. Each driver is a connected account, and each fleet is its own connected account. A fleet is paid through the same collection as a driver. The processor collects what the rider pays and pays the driver or the fleet.
 
-The app does not call Stripe by name from the ride flow. It calls four operations:
+The app does not call Stripe by name from the ride flow. It calls a processor-agnostic provider:
 
+- create a connected-account onboarding link
 - charge the rider
 - transfer the driver's or the fleet's share
 - pay out to the driver or the fleet
 - refund
+- verify a signed webhook
 
-Stripe Connect is the default implementation of those four operations. Another provider can implement the same four. The operator is not locked to Stripe.
+Stripe Connect is the default implementation. Another provider can implement the same operations. The operator is not locked to Stripe. The Stripe adapter accepts test keys only. Tests and the demo use an in-memory fake and do not need a secret.
+
+## Ledger
+
+Money is integer cents. The ledger is double-entry: every transaction sums to zero. Entries are append-only. A correction is a new adjustment. A retry with the same idempotency key writes once.
+
+Supabase stores charges, trip payments, balances, holds, payouts, refunds, payment disputes, and adjustments, plus the trips those rows belong to. Clients can read their own rows. Clients cannot write balances or payouts. Hold release takes a clock, so a test can move time without waiting.
+
+Each ride's driver or fleet share stays pending for the payout hold. The default is 3 days. The operator can change that length. A fleet uses the same hold.
+
+## Refunds and chargebacks
+
+During the hold, a refund or a chargeback comes out of the held balance first. If the hold has released and the share has not been paid out, the amount comes out of that unpaid available balance.
+
+After payout, the operator carries the loss by default. Recovery from the driver or the fleet happens only after an operator dispute decision that finds that payee at fault. The decision is logged and can be appealed, the same way a review removal can be appealed. Recovery comes from future earnings and never pushes the payee into a negative balance unless that payee consented.
+
+## Payout fees
+
+A standard scheduled payout costs the driver or the fleet nothing. The processor cost stays inside the disclosed operator fee.
+
+Instant payout is optional and stays off until the driver or the fleet picks it. The exact processor cost is shown before they confirm. Instant payout does not skip the hold, an open dispute, or the other fraud safeguards.
+
+## Breakdown
+
+A self-driving breakdown charges the rider nothing. The fleet pays for the replacement ride.
+
+## Disclosure
+
+The operator fee and the driver or fleet share are always disclosed. They stay separate lines.
 
 ## Stripe's published prices
 
@@ -22,7 +52,7 @@ Two Connect models are on the [Connect pricing page](https://stripe.com/connect/
 
 Card processing [starts at 2.9% plus 30 cents](https://stripe.com/pricing) per successful domestic card charge. International cards and currency conversion add more. Those add-ons are on the same page.
 
-Payout timing is an operator setting. The default releases each ride's driver or fleet payout 3 days after the ride. A fleet uses that same hold. The operator can change that hold length. Who bears a processor payout fee is [question 109](../OPEN_QUESTIONS.md). A chargeback or a refund after the hold releases is [question 108](../OPEN_QUESTIONS.md).
+Instant Payouts, when a payee picks them, use Stripe's published instant rate as an illustration, not a quote. The confirm screen shows the processor's exact cost for that payout.
 
 ## Short rides
 
@@ -40,3 +70,4 @@ Whether an operator who holds rider funds and pays drivers from the operator's o
 - [Pricing](PRICING.md) — cost-recovery fees and the optional margin
 - [Open questions](../OPEN_QUESTIONS.md) — question 4 and question 59
 - [Decisions](../DECISIONS.md)
+- [`packages/payments`](../../packages/payments/README.md)

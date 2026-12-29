@@ -5,6 +5,7 @@ import { appleMapsNavigate, googleMapsNavigate } from '../domain/navigation'
 import { driverVisibleRider } from '../domain/visibility'
 import { groupedHotspots } from '../engine/stub'
 import { sampleEarnings, sampleHotspots, sampleRequests } from '../driver/samples'
+import { instantQuote, samplePayouts } from '../driver/payouts'
 import type { DriverRatesRecord, EarningRecord } from '../data/records'
 import type { VehicleAccess } from '../domain/vehicle'
 import { demoMode } from '../demo/preview'
@@ -407,10 +408,65 @@ function EarningsCard({
   onBack: () => void
 }) {
   const total = rows.reduce((sum, row) => sum + row.cents, 0)
+  const [instantOn, setInstantOn] = useState(false)
+  const [confirmInstant, setConfirmInstant] = useState(false)
+  const instant = samplePayouts.availableCents > 0 ? instantQuote(samplePayouts.availableCents) : null
   return (
     <section className="sheet tall" aria-labelledby="earn-title" data-testid="driver-earnings">
       <h1 id="earn-title">Earnings</h1>
       <p className="fare">{formatCents(total)}</p>
+      <div className="stat-grid" data-testid="driver-payouts">
+        <p>
+          <strong>{formatCents(samplePayouts.pendingCents)}</strong>
+          <span>Pending · {samplePayouts.holdDays}-day hold</span>
+        </p>
+        <p>
+          <strong>{formatCents(samplePayouts.availableCents)}</strong>
+          <span>Available</span>
+        </p>
+      </div>
+      <p className="note">
+        Operator fee {formatCents(samplePayouts.pendingTrip.operatorFeeCents)} and your share{' '}
+        {formatCents(samplePayouts.pendingTrip.driverShareCents)} on {samplePayouts.pendingTrip.route}. A standard
+        payout costs you nothing. The processor cost stays inside the disclosed operator fee.
+      </p>
+      <h2>Payout history</h2>
+      <ul className="plain-list" data-testid="payout-history">
+        {samplePayouts.history.map((row) => (
+          <li key={row.id}>
+            <strong>{formatCents(row.netCents)}</strong> {row.when} · {row.speed} · fee {formatCents(row.feeCents)} ·{' '}
+            {row.status}
+          </li>
+        ))}
+      </ul>
+      <h2>Instant payout</h2>
+      <p className="note">Off unless you pick it. The hold and any open dispute still apply.</p>
+      <label className="check-label">
+        <input
+          type="checkbox"
+          checked={instantOn}
+          onChange={(event) => {
+            setInstantOn(event.target.checked)
+            setConfirmInstant(false)
+          }}
+        />{' '}
+        Use instant payout
+      </label>
+      {instantOn && instant && (
+        <div data-testid="instant-payout-quote">
+          <p className="note">
+            Processor cost {formatCents(instant.payeeFeeCents)}. You receive {formatCents(instant.netCents)}.
+          </p>
+          <button type="button" className="text-button" onClick={() => setConfirmInstant(true)}>
+            Confirm instant payout
+          </button>
+          {confirmInstant && (
+            <p className="note" role="status">
+              Demo only. Instant payout would send {formatCents(instant.netCents)} after the confirmed fee.
+            </p>
+          )}
+        </div>
+      )}
       <h2>Operators</h2>
       <p className="lede">
         You can be online with several operators. The take rate is the operator fee. A lower take rate leaves more of

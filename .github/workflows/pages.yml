@@ -28,6 +28,7 @@ jobs:
           cache-dependency-path: |
             apps/web/package-lock.json
             apps/operator/package-lock.json
+            packages/payments/package-lock.json
       - name: Build the rider and driver app
         working-directory: apps/web
         # Demo region is us-ca in apps/web/operator.config.ts. There is no fallback.

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource/outfit": "^5.2.6",
+    "@open-rideshare/payments": "file:../../packages/payments",
     "@supabase/supabase-js": "^2.120.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

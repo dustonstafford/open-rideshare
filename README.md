@@ -78,6 +78,17 @@ npm test
 npm run typecheck
 ```
 
+## Payments
+
+The ledger, the processor-agnostic provider, the Stripe Connect test-mode adapter, and the in-memory fake are in [`packages/payments`](packages/payments/README.md). Tests need no secret and move no real money.
+
+```bash
+cd packages/payments
+npm install
+npm test
+npm run typecheck
+```
+
 ## Operator competition
 
 Each operator publishes a signed discovery document and a signed public quote. The rider app can compare operators in range. Drivers can be online with several operators and see each take rate. See [Operator competition](docs/design/OPERATOR_COMPETITION.md).

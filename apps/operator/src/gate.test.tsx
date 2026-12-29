@@ -36,5 +36,8 @@ describe('operator screens', () => {
     render(<Dashboard role="operator_support" initialPage="disputes" />)
     expect(screen.getByRole('button', { name: 'Mark resolved' })).toBeDisabled()
     expect(screen.getByText(/Case 1842/)).toBeInTheDocument()
+    render(<Dashboard role="operator_admin" initialPage="payouts" />)
+    expect(screen.getByTestId('operator-payouts')).toHaveTextContent('3 days')
+    expect(screen.getByTestId('operator-payouts')).toHaveTextContent('fee $0.00')
   })
 })

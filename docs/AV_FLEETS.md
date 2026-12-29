@@ -171,7 +171,7 @@ These are the choices the code makes so a fleet can run. The settled batch is al
 
 ## Open questions
 
-Which operator's permit and insurance cover a waiting, unbooked car stays [question 94](OPEN_QUESTIONS.md). How long a fleet location point is kept, and who may see it, stays [question 98](OPEN_QUESTIONS.md). A chargeback or a refund after the payout has gone out is [question 108](OPEN_QUESTIONS.md). Who pays the processor fee on a payout is [question 109](OPEN_QUESTIONS.md).
+Which operator's permit and insurance cover a waiting, unbooked car stays [question 94](OPEN_QUESTIONS.md). How long a fleet location point is kept, and who may see it, stays [question 98](OPEN_QUESTIONS.md). A chargeback or a refund after the payout is decided in [question 108](OPEN_QUESTIONS.md). Who pays the processor fee on a payout is decided in [question 109](OPEN_QUESTIONS.md).
 
 ## Draft schema
 

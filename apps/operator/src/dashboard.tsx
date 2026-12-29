@@ -6,9 +6,9 @@ import { CoverageView } from './coverage'
 import { FleetDesk } from './fleets'
 import { signals } from './sample'
 
-type Page = 'signals' | 'coverage' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'disputes' | 'fleets'
+type Page = 'signals' | 'coverage' | 'rates' | 'fees' | 'supply' | 'demand' | 'safety' | 'approvals' | 'payouts' | 'disputes' | 'fleets'
 
-const pageIds: Page[] = ['signals', 'coverage', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'disputes', 'fleets']
+const pageIds: Page[] = ['signals', 'coverage', 'rates', 'fees', 'supply', 'demand', 'safety', 'approvals', 'payouts', 'disputes', 'fleets']
 
 export function dashboardPage(value: string | null): Page {
   return pageIds.includes(value as Page) ? (value as Page) : 'signals'
@@ -23,6 +23,7 @@ const pages: { id: Page; label: string }[] = [
   { id: 'demand', label: 'Demand' },
   { id: 'safety', label: 'Safety' },
   { id: 'approvals', label: 'Approvals' },
+  { id: 'payouts', label: 'Payouts' },
   { id: 'disputes', label: 'Disputes' },
   { id: 'fleets', label: 'Fleets' },
 ]
@@ -79,6 +80,7 @@ export function Dashboard({
         {page === 'demand' && <Demand />}
         {page === 'safety' && <Safety />}
         {page === 'approvals' && <Approvals admin={admin} onSave={() => save('approvals.update')} />}
+        {page === 'payouts' && <Payouts />}
         {page === 'disputes' && <Disputes admin={admin} onSave={() => save('disputes.resolve')} />}
         {page === 'fleets' && <FleetDesk admin={admin} />}
       </main>
@@ -263,11 +265,42 @@ function Approvals({ admin, onSave }: { admin: boolean; onSave: () => void }) {
   )
 }
 
+function Payouts() {
+  return (
+    <section data-testid="operator-payouts">
+      <h1>Payouts</h1>
+      <p className="lede">
+        Holds release after 3 days unless the operator sets another length. A fleet uses that same hold. Standard
+        payouts cost the driver or fleet nothing. Clients cannot write these rows.
+      </p>
+      <div className="grid">
+        <Stat label="Pending holds" value="$39.60" />
+        <Stat label="Available" value="$18.60" />
+        <Stat label="Paid this week" value="$22.50" />
+        <Stat label="Hold length" value="3 days" />
+      </div>
+      <h2>Recent payouts</h2>
+      <ul>
+        <li>
+          <strong>$22.50</strong> driver · standard · fee $0.00 · paid Dec 23
+        </li>
+        <li>
+          <strong>$17.20</strong> fleet · held · dispute open · fee $0.00
+        </li>
+      </ul>
+    </section>
+  )
+}
+
 function Disputes({ admin, onSave }: { admin: boolean; onSave: () => void }) {
   return (
-    <section>
+    <section data-testid="operator-disputes">
       <h1>Disputes</h1>
-      <p className="lede">Open cases. Support can read them. Resolving one is an admin action and is written to the audit table.</p>
+      <p className="lede">
+        Open cases. Support can read them. Resolving one is an admin action and is written to the audit table. After
+        payout the operator carries a refund or chargeback unless a logged decision finds the driver or fleet at fault.
+        That decision can be appealed.
+      </p>
       <LockedNote admin={admin} />
       <ul>
         <li>
@@ -275,6 +308,17 @@ function Disputes({ admin, onSave }: { admin: boolean; onSave: () => void }) {
           <span className="row-actions">
             <button type="button" disabled={!admin} onClick={onSave}>
               Mark resolved
+            </button>
+          </span>
+        </li>
+        <li>
+          <strong>Chargeback 2201</strong> · fleet trip · operator bears the loss · appealable
+          <span className="row-actions">
+            <button type="button" disabled={!admin} onClick={onSave}>
+              Find payee at fault
+            </button>
+            <button type="button" disabled={!admin} onClick={onSave}>
+              Operator bears loss
             </button>
           </span>
         </li>

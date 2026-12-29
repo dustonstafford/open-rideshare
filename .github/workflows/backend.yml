@@ -5,12 +5,14 @@ on:
     paths:
       - "apps/web/**"
       - "packages/engine/**"
+      - "packages/payments/**"
       - "supabase/**"
       - ".github/workflows/backend.yml"
   pull_request:
     paths:
       - "apps/web/**"
       - "packages/engine/**"
+      - "packages/payments/**"
       - "supabase/**"
       - ".github/workflows/backend.yml"
 

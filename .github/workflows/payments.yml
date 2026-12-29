@@ -1,0 +1,28 @@
+name: Payments
+
+on:
+  push:
+    paths:
+      - "packages/payments/**"
+      - ".github/workflows/payments.yml"
+  pull_request:
+    paths:
+      - "packages/payments/**"
+      - ".github/workflows/payments.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/payments
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/payments/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck

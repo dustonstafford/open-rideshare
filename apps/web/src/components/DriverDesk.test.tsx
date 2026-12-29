@@ -73,6 +73,26 @@ describe('driver offer', () => {
     expect(screen.getByTestId('operator-take-rates')).toHaveTextContent('Harbor Co-op')
     expect(screen.getByTestId('operator-take-rates')).toHaveTextContent(/take rate/)
     expect(screen.getByTestId('cheapest-operator')).toHaveTextContent('Harbor Co-op')
+    expect(screen.getByTestId('driver-payouts')).toHaveTextContent('Pending')
+    expect(screen.getByTestId('driver-payouts')).toHaveTextContent('Available')
+    expect(screen.getByTestId('payout-history')).toHaveTextContent('standard')
+    expect(screen.getByText(/standard payout costs you nothing/i)).toBeInTheDocument()
+  })
+
+  it('keeps instant payout off until the driver picks it and then shows the processor cost', () => {
+    render(
+      <DriverDesk
+        initialView="earnings"
+        page="earnings"
+        initialOnline
+        reviewsBeforeRated={5}
+        onNavigate={() => undefined}
+      />,
+    )
+    expect(screen.queryByTestId('instant-payout-quote')).toBeNull()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Use instant payout' }))
+    expect(screen.getByTestId('instant-payout-quote')).toHaveTextContent(/Processor cost/)
+    expect(screen.getByRole('button', { name: 'Confirm instant payout' })).toBeInTheDocument()
   })
 
   it('keeps a ramp or lift off until claimed, then shows pending verification', () => {
