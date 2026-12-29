@@ -190,6 +190,9 @@ export class PaymentsEngine {
     dropoffLabel: string
     idempotencyKey: string
     riderChargeCents?: number
+    customerId?: string
+    paymentMethodId?: string
+    offSession?: boolean
   }): Promise<TripPaymentRecord> {
     const prior = this.keys.get(input.idempotencyKey)
     if (prior) {
@@ -214,20 +217,15 @@ export class PaymentsEngine {
         riderId: input.riderId,
         tripId: input.tripId,
         idempotencyKey: `${input.idempotencyKey}:charge`,
+        paymentMethodId: input.paymentMethodId ?? 'pm_test_engine',
+        customerId: input.customerId,
+        offSession: input.offSession ?? true,
       })
-      processorChargeId = charge.id
+      processorChargeId = charge.chargeId ?? charge.id
     }
     const payeeCents = input.collectedCents - input.operatorFeeCents
     const recovered = this.takeRecovery(input.payee, payeeCents)
     const heldCents = payeeCents - recovered
-    if (heldCents > 0) {
-      await this.provider.transfer({
-        payee: input.payee,
-        amountCents: heldCents,
-        tripId: input.tripId,
-        idempotencyKey: `${input.idempotencyKey}:transfer`,
-      })
-    }
     const now = this.clock.now()
     this.trips.set(input.tripId, {
       id: input.tripId,
@@ -288,6 +286,8 @@ export class PaymentsEngine {
       riderChargeCents,
       holdId,
       paidOutCents: 0,
+      processorChargeId,
+      processorTransferId: null,
       idempotencyKey: input.idempotencyKey,
       createdAt: now.toISOString(),
     }
@@ -351,6 +351,8 @@ export class PaymentsEngine {
       riderChargeCents: 0,
       holdId: null,
       paidOutCents: 0,
+      processorChargeId: 'none',
+      processorTransferId: null,
       idempotencyKey: `${input.idempotencyKey}:original`,
       createdAt: now.toISOString(),
     }
@@ -419,12 +421,24 @@ export class PaymentsEngine {
     }
   }
 
-  releaseDueHolds(now = this.clock.now()): HoldRecord[] {
+  async releaseDueHolds(now = this.clock.now()): Promise<HoldRecord[]> {
     const released: HoldRecord[] = []
     for (const hold of this.holds) {
       if (hold.releasedAt || hold.frozen || hold.remainingCents <= 0) continue
       if (new Date(hold.releaseAt).getTime() > now.getTime()) continue
       const amount = hold.remainingCents
+      const payment = this.tripPayments.find((row) => row.tripId === hold.tripId)
+      if (payment && amount > 0) {
+        const transfer = await this.provider.transfer({
+          payee: hold.payee,
+          amountCents: amount,
+          tripId: hold.tripId,
+          idempotencyKey: `release-transfer:${hold.id}`,
+          sourceTransaction: payment.processorChargeId === 'none' ? undefined : payment.processorChargeId,
+          transferGroup: hold.tripId,
+        })
+        payment.processorTransferId = transfer.id
+      }
       this.ledger.post({
         idempotencyKey: `release:${hold.id}:${amount}`,
         kind: 'hold_release',
@@ -591,11 +605,27 @@ export class PaymentsEngine {
     if (input.amountCents > payment.riderChargeCents) {
       throw new PaymentsError('BAD_AMOUNT', 'refund cannot exceed the rider charge')
     }
+    const alreadyRefunded = this.refunds
+      .filter((row) => row.tripId === input.tripId)
+      .reduce((sum, row) => sum + row.amountCents, 0)
+    if (alreadyRefunded + input.amountCents > payment.riderChargeCents) {
+      throw new PaymentsError('BAD_AMOUNT', 'refund cannot exceed the rider charge')
+    }
     const processor = await this.provider.refund({
       chargeId: charge.processorChargeId,
       amountCents: input.amountCents,
       idempotencyKey: input.idempotencyKey,
     })
+    if (payment.processorTransferId) {
+      const reversible = Math.min(input.amountCents, payment.payeeCents)
+      if (reversible > 0) {
+        await this.provider.reverseTransfer({
+          transferId: payment.processorTransferId,
+          amountCents: reversible,
+          idempotencyKey: `${input.idempotencyKey}:reversal`,
+        })
+      }
+    }
     const now = this.clock.now()
     const hold = payment.holdId ? this.holds.find((row) => row.id === payment.holdId) : undefined
     const stillHeld = Boolean(hold && !hold.releasedAt && hold.remainingCents > 0)
@@ -699,11 +729,18 @@ export class PaymentsEngine {
     return record
   }
 
-  decideDispute(input: { disputeId: string; finding: 'payee_at_fault' | 'operator_bears' }): DisputeRecord {
+  decideDispute(input: {
+    disputeId: string
+    finding: 'payee_at_fault' | 'operator_bears'
+    reason?: string
+  }): DisputeRecord {
     const dispute = this.disputes.find((row) => row.id === input.disputeId)
     if (!dispute) throw new PaymentsError('NO_DISPUTE', 'dispute not found')
     if (dispute.status !== 'open' && dispute.status !== 'appealed') {
       throw new PaymentsError('DISPUTE_CLOSED', 'only an open or appealed dispute can be decided')
+    }
+    if (input.finding === 'payee_at_fault' && !input.reason?.trim()) {
+      throw new PaymentsError('BAD_NOTE', 'an at-fault decision needs a written reason')
     }
     const previous = dispute.finding
     dispute.finding = input.finding

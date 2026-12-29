@@ -2,16 +2,20 @@ import { PaymentsError } from './errors.js'
 import { assertCents } from './money.js'
 import type {
   ChargeRequest,
+  ConnectAccountStore,
   OnboardRequest,
   OnboardResult,
   PaymentProvider,
   PaymentResult,
   PayoutRequest,
   RefundRequest,
+  ReverseTransferRequest,
   TransferRequest,
   WebhookEvent,
+  WebhookEventStore,
 } from './provider.js'
-import { parseEventBody, ReplayGuard, verifySignedWebhook } from './webhooks.js'
+import { parseEventBody, verifySignedWebhook } from './webhooks.js'
+import type { PayeeRef } from './types.js'
 
 export interface StripeConnectOptions {
   /** Must be a Stripe test secret. Live keys are refused. */
@@ -20,19 +24,27 @@ export interface StripeConnectOptions {
   fetchImpl?: typeof fetch
   now?: () => Date
   apiBase?: string
+  accounts?: ConnectAccountStore
+  webhooks?: WebhookEventStore
 }
 
-interface StripeListAccount {
-  id: string
-}
+class MemoryAccountStore implements ConnectAccountStore {
+  private readonly accounts = new Map<string, string>()
 
-interface StripeLink {
-  url: string
+  async get(payee: PayeeRef): Promise<string | null> {
+    return this.accounts.get(`${payee.kind}:${payee.id}`) ?? null
+  }
+
+  async save(payee: PayeeRef, accountId: string): Promise<void> {
+    this.accounts.set(`${payee.kind}:${payee.id}`, accountId)
+  }
 }
 
 /**
  * Stripe Connect adapter. Test mode only. A live key is refused before any
  * request. Tests inject fetch and do not need a real key or network.
+ * Connected-account ids are stored through ConnectAccountStore so a restart
+ * does not lose them. The default store is in memory for tests.
  */
 export class StripeConnectProvider implements PaymentProvider {
   readonly id = 'stripe'
@@ -42,8 +54,8 @@ export class StripeConnectProvider implements PaymentProvider {
   private readonly fetchImpl: typeof fetch
   private readonly now: () => Date
   private readonly apiBase: string
-  private readonly replay = new ReplayGuard()
-  private readonly accounts = new Map<string, string>()
+  private readonly accounts: ConnectAccountStore
+  private readonly webhooks: WebhookEventStore | null
 
   constructor(options: StripeConnectOptions) {
     if (!options.secretKey.startsWith('sk_test_')) {
@@ -57,9 +69,16 @@ export class StripeConnectProvider implements PaymentProvider {
     this.fetchImpl = options.fetchImpl ?? fetch
     this.now = options.now ?? (() => new Date())
     this.apiBase = options.apiBase ?? 'https://api.stripe.com'
+    this.accounts = options.accounts ?? new MemoryAccountStore()
+    this.webhooks = options.webhooks ?? null
   }
 
-  private async stripe<T>(path: string, body: Record<string, string>, idempotencyKey: string, account?: string): Promise<T> {
+  private async stripe<T>(
+    path: string,
+    body: Record<string, string>,
+    idempotencyKey: string,
+    account?: string,
+  ): Promise<T> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${this.secretKey}`,
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -78,28 +97,26 @@ export class StripeConnectProvider implements PaymentProvider {
     return json
   }
 
-  private payeeKey(payee: { kind: string; id: string }): string {
-    return `${payee.kind}:${payee.id}`
-  }
-
   async createOnboardingLink(request: OnboardRequest): Promise<OnboardResult> {
-    const key = this.payeeKey(request.payee)
-    let accountId = this.accounts.get(key)
+    assertRedirectUrl(request.refreshUrl)
+    assertRedirectUrl(request.returnUrl)
+    let accountId = await this.accounts.get(request.payee)
     if (!accountId) {
-      const account = await this.stripe<StripeListAccount>(
+      const account = await this.stripe<{ id: string }>(
         '/v1/accounts',
         {
           type: 'express',
           'capabilities[transfers][requested]': 'true',
+          'settings[payouts][schedule][interval]': 'manual',
           'metadata[payee_kind]': request.payee.kind,
           'metadata[payee_id]': request.payee.id,
         },
         `${request.idempotencyKey}:account`,
       )
       accountId = account.id
-      this.accounts.set(key, accountId)
+      await this.accounts.save(request.payee, accountId)
     }
-    const link = await this.stripe<StripeLink>(
+    const link = await this.stripe<{ url: string }>(
       '/v1/account_links',
       {
         account: accountId,
@@ -114,44 +131,62 @@ export class StripeConnectProvider implements PaymentProvider {
 
   async charge(request: ChargeRequest): Promise<PaymentResult> {
     assertCents(request.amountCents, 'amountCents', false)
-    const intent = await this.stripe<{ id: string }>(
+    if (!request.paymentMethodId && !request.customerId) {
+      throw new PaymentsError('NO_PAYMENT_METHOD', 'a charge needs a customer or a payment method')
+    }
+    const body: Record<string, string> = {
+      amount: String(request.amountCents),
+      currency: 'usd',
+      confirm: 'true',
+      'metadata[trip_id]': request.tripId,
+      'metadata[rider_id]': request.riderId,
+    }
+    if (request.customerId) body.customer = request.customerId
+    if (request.paymentMethodId) body.payment_method = request.paymentMethodId
+    if (request.offSession) body.off_session = 'true'
+    const intent = await this.stripe<{ id: string; status?: string; latest_charge?: string | { id?: string } }>(
       '/v1/payment_intents',
-      {
-        amount: String(request.amountCents),
-        currency: 'usd',
-        confirm: 'true',
-        'automatic_payment_methods[enabled]': 'true',
-        'automatic_payment_methods[allow_redirects]': 'never',
-        'metadata[trip_id]': request.tripId,
-        'metadata[rider_id]': request.riderId,
-      },
+      body,
       request.idempotencyKey,
     )
-    return { id: intent.id }
+    if (intent.status !== 'succeeded') {
+      throw new PaymentsError('CHARGE_INCOMPLETE', `charge status is ${intent.status ?? 'missing'}, not succeeded`)
+    }
+    const chargeId = typeof intent.latest_charge === 'string' ? intent.latest_charge : intent.latest_charge?.id
+    return { id: intent.id, chargeId }
   }
 
   async transfer(request: TransferRequest): Promise<PaymentResult> {
     assertCents(request.amountCents, 'amountCents', false)
-    const destination = this.accounts.get(this.payeeKey(request.payee))
+    const destination = await this.accounts.get(request.payee)
     if (!destination) throw new PaymentsError('NO_ACCOUNT', 'payee has no connected account')
-    const transfer = await this.stripe<{ id: string }>(
-      '/v1/transfers',
-      {
-        amount: String(request.amountCents),
-        currency: 'usd',
-        destination,
-        'metadata[trip_id]': request.tripId,
-      },
+    const body: Record<string, string> = {
+      amount: String(request.amountCents),
+      currency: 'usd',
+      destination,
+      transfer_group: request.transferGroup ?? request.tripId,
+      'metadata[trip_id]': request.tripId,
+    }
+    if (request.sourceTransaction) body.source_transaction = request.sourceTransaction
+    const transfer = await this.stripe<{ id: string }>('/v1/transfers', body, request.idempotencyKey)
+    return { id: transfer.id }
+  }
+
+  async reverseTransfer(request: ReverseTransferRequest): Promise<PaymentResult> {
+    assertCents(request.amountCents, 'amountCents', false)
+    const reversal = await this.stripe<{ id: string }>(
+      `/v1/transfers/${request.transferId}/reversals`,
+      { amount: String(request.amountCents) },
       request.idempotencyKey,
     )
-    return { id: transfer.id }
+    return { id: reversal.id }
   }
 
   async payout(request: PayoutRequest): Promise<PaymentResult> {
     assertCents(request.amountCents, 'amountCents', false)
-    const account = this.accounts.get(this.payeeKey(request.payee))
+    const account = await this.accounts.get(request.payee)
     if (!account) throw new PaymentsError('NO_ACCOUNT', 'payee has no connected account')
-    const payout = await this.stripe<{ id: string }>(
+    const payout = await this.stripe<{ id: string; status?: string }>(
       '/v1/payouts',
       {
         amount: String(request.amountCents),
@@ -166,14 +201,13 @@ export class StripeConnectProvider implements PaymentProvider {
 
   async refund(request: RefundRequest): Promise<PaymentResult> {
     assertCents(request.amountCents, 'amountCents', false)
-    const refund = await this.stripe<{ id: string }>(
-      '/v1/refunds',
-      {
-        payment_intent: request.chargeId,
-        amount: String(request.amountCents),
-      },
-      request.idempotencyKey,
-    )
+    const refundBody: Record<string, string> = { amount: String(request.amountCents) }
+    if (request.chargeId.startsWith('ch_')) refundBody.charge = request.chargeId
+    else refundBody.payment_intent = request.chargeId
+    const refund = await this.stripe<{ id: string; status?: string }>('/v1/refunds', refundBody, request.idempotencyKey)
+    if (refund.status && refund.status !== 'succeeded' && refund.status !== 'pending') {
+      throw new PaymentsError('REFUND_FAILED', `refund status is ${refund.status}`)
+    }
     return { id: refund.id }
   }
 
@@ -185,12 +219,24 @@ export class StripeConnectProvider implements PaymentProvider {
       signatureHeader,
       nowSeconds,
     })
-    const event = parseEventBody(rawBody)
-    if (!this.replay.accept(event.id, nowSeconds)) {
-      throw new PaymentsError('REPLAY', 'webhook event was already processed')
-    }
-    return event
+    return parseEventBody(rawBody)
   }
+
+  async finishWebhook(eventId: string, ok: boolean, error?: string): Promise<void> {
+    if (this.webhooks) await this.webhooks.finish(eventId, ok, error)
+  }
+}
+
+export function assertRedirectUrl(value: string): void {
+  let parsed: URL
+  try {
+    parsed = new URL(value)
+  } catch {
+    throw new PaymentsError('BAD_REDIRECT', 'onboarding redirect must be an absolute URL')
+  }
+  const local = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'
+  if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && local)) return
+  throw new PaymentsError('BAD_REDIRECT', 'onboarding redirect must be https, or http on localhost')
 }
 
 export function createStripeConnectProvider(options: StripeConnectOptions): StripeConnectProvider {

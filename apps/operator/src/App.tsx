@@ -5,6 +5,13 @@ import { Dashboard, dashboardPage } from './dashboard'
 import { demoBanner, riderAndDriverLinks } from './demo'
 import { ConfigScreen, DeniedScreen, demoEnrollment, EnrollScreen, LoginScreen } from './gate'
 import { commitPrivileged, createSupabaseAuth, readLiveSession, type LiveSession } from './supabaseAuth'
+import {
+  decideOperatorDispute,
+  demoOperatorPayments,
+  emptyOperatorPayments,
+  readOperatorPayments,
+  type OperatorPaymentsView,
+} from './payments'
 
 const demo = import.meta.env.VITE_DEMO === 'true'
 
@@ -29,7 +36,26 @@ export function OperatorApp({ preview = null }: { preview?: Preview | null }) {
   const [busy, setBusy] = useState(false)
   const [factorId, setFactorId] = useState<string | null>(null)
   const [enrollment, setEnrollment] = useState(demoEnrollment)
+  const [payments, setPayments] = useState<OperatorPaymentsView>(demo ? demoOperatorPayments : emptyOperatorPayments)
   const links = riderAndDriverLinks(import.meta.env.BASE_URL, window.location.origin)
+
+  useEffect(() => {
+    if (demo || !configured || step !== 'desk') return
+    let cancel = false
+    void (async () => {
+      const { createClient } = await import('@supabase/supabase-js')
+      const client = createClient(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey)
+      try {
+        const view = await readOperatorPayments(client as never)
+        if (!cancel) setPayments(view)
+      } catch {
+        if (!cancel) setPayments(emptyOperatorPayments)
+      }
+    })()
+    return () => {
+      cancel = true
+    }
+  }, [configured, step])
 
   useEffect(() => {
     if (demo || preview || !configured) return
@@ -144,11 +170,22 @@ export function OperatorApp({ preview = null }: { preview?: Preview | null }) {
     body = (
       <Dashboard
         role={role}
+        payments={demo ? demoOperatorPayments : payments}
         onPersist={
           demo || !configured
             ? undefined
             : (action: PrivilegedAction) =>
                 commitPrivileged(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey, action, 90)
+        }
+        onDecideDispute={
+          demo || !configured
+            ? undefined
+            : async (disputeId, finding, reason) => {
+                const { createClient } = await import('@supabase/supabase-js')
+                const client = createClient(operator.auth.supabaseUrl, operator.auth.supabaseAnonKey)
+                await decideOperatorDispute(client as never, disputeId, finding, reason)
+                setPayments(await readOperatorPayments(client as never))
+              }
         }
       />
     )

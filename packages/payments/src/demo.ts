@@ -45,7 +45,7 @@ export async function createDemoPayments(): Promise<PaymentsEngine> {
     idempotencyKey: 'demo-trip-released',
   })
   clock.advanceDays(3)
-  engine.releaseDueHolds()
+  await engine.releaseDueHolds()
   await engine.payout({
     payee: DEMO_DRIVER,
     amountCents: 2250,
@@ -63,7 +63,7 @@ export async function createDemoPayments(): Promise<PaymentsEngine> {
     idempotencyKey: 'demo-trip-available',
   })
   clock.advanceDays(3)
-  engine.releaseDueHolds()
+  await engine.releaseDueHolds()
   await engine.settleTrip({
     tripId: 'trip-pending',
     riderId: 'rider-sam',

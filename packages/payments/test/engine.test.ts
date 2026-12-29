@@ -17,7 +17,7 @@ function setup(holdDays = 3) {
 
 describe('trip settlement and holds', () => {
   it('holds the driver share for 3 days by default and releases on the test clock', async () => {
-    const { clock, engine } = setup()
+    const { clock, engine, provider } = setup()
     await engine.settleTrip({
       tripId: 't1',
       riderId: 'r1',
@@ -29,10 +29,14 @@ describe('trip settlement and holds', () => {
       idempotencyKey: 'settle-1',
     })
     expect(engine.balance(driver)).toMatchObject({ pendingCents: 2250, availableCents: 0 })
+    expect(provider.transfers).toHaveLength(0)
     clock.advanceDays(2)
-    expect(engine.releaseDueHolds()).toHaveLength(0)
+    expect(await engine.releaseDueHolds()).toHaveLength(0)
     clock.advanceDays(1)
-    expect(engine.releaseDueHolds()).toHaveLength(1)
+    expect(await engine.releaseDueHolds()).toHaveLength(1)
+    expect(provider.transfers).toHaveLength(1)
+    expect(provider.transfers[0]?.transferGroup).toBe('t1')
+    expect(provider.transfers[0]?.sourceTransaction).toMatch(/^ch_fake_/)
     expect(engine.balance(driver)).toMatchObject({ pendingCents: 0, availableCents: 2250 })
   })
 
@@ -50,7 +54,7 @@ describe('trip settlement and holds', () => {
       idempotencyKey: 'settle-hold',
     })
     clock.advanceDays(1)
-    engine.releaseDueHolds()
+    await engine.releaseDueHolds()
     expect(engine.balance(driver).availableCents).toBe(900)
   })
 
@@ -155,7 +159,7 @@ describe('refunds, chargebacks, and disputes', () => {
   })
 
   it('takes a refund from available funds after the hold and before payout', async () => {
-    const { clock, engine } = setup()
+    const { clock, engine, provider } = setup()
     await engine.settleTrip({
       tripId: 't1',
       riderId: 'r1',
@@ -167,12 +171,16 @@ describe('refunds, chargebacks, and disputes', () => {
       idempotencyKey: 's1',
     })
     clock.advanceDays(3)
-    engine.releaseDueHolds()
+    await engine.releaseDueHolds()
     const refund = await engine.refund({ tripId: 't1', amountCents: 1000, idempotencyKey: 'rf-available' })
     expect(refund.fromHoldCents).toBe(0)
     expect(refund.fromAvailableCents).toBe(1000)
     expect(refund.operatorLossCents).toBe(0)
     expect(engine.balance(driver).availableCents).toBe(1250)
+    expect(provider.reversals).toHaveLength(1)
+    await expect(engine.refund({ tripId: 't1', amountCents: 2000, idempotencyKey: 'rf-too-much' })).rejects.toThrow(
+      /cannot exceed the rider charge/,
+    )
   })
 
   it('leaves the operator carrying a chargeback after payout by default', async () => {
@@ -188,7 +196,7 @@ describe('refunds, chargebacks, and disputes', () => {
       idempotencyKey: 's1',
     })
     clock.advanceDays(3)
-    engine.releaseDueHolds()
+    await engine.releaseDueHolds()
     await engine.payout({ payee: driver, amountCents: 2250, speed: 'standard', idempotencyKey: 'po1' })
     const chargeback = await engine.refund({
       tripId: 't1',
@@ -215,13 +223,22 @@ describe('refunds, chargebacks, and disputes', () => {
       idempotencyKey: 's1',
     })
     clock.advanceDays(3)
-    engine.releaseDueHolds()
+    await engine.releaseDueHolds()
     await engine.payout({ payee: driver, amountCents: 2250, speed: 'standard', idempotencyKey: 'po1' })
     await engine.refund({ tripId: 't1', amountCents: 2500, idempotencyKey: 'cb1', kind: 'chargeback' })
     const dispute = engine.openDispute({ tripId: 't1', amountCents: 2500, kind: 'chargeback' })
-    engine.decideDispute({ disputeId: dispute.id, finding: 'payee_at_fault' })
+    expect(() => engine.decideDispute({ disputeId: dispute.id, finding: 'payee_at_fault' })).toThrow(/written reason/)
+    engine.decideDispute({
+      disputeId: dispute.id,
+      finding: 'payee_at_fault',
+      reason: 'The trip log does not match the route.',
+    })
     engine.appealDispute({ disputeId: dispute.id, note: 'GPS shows the trip finished.' })
-    engine.decideDispute({ disputeId: dispute.id, finding: 'payee_at_fault' })
+    engine.decideDispute({
+      disputeId: dispute.id,
+      finding: 'payee_at_fault',
+      reason: 'The appeal did not change the trip log.',
+    })
     expect(engine.balance(driver).availableCents).toBe(0)
     expect(engine.balance(driver).recoveryDueCents).toBe(2500)
     await engine.settleTrip({
@@ -253,7 +270,7 @@ describe('refunds, chargebacks, and disputes', () => {
       idempotencyKey: 's1',
     })
     clock.advanceDays(3)
-    engine.releaseDueHolds()
+    await engine.releaseDueHolds()
     await engine.refund({ tripId: 't1', amountCents: 1000, idempotencyKey: 'rf' })
     const dispute = engine.openDispute({ tripId: 't1', amountCents: 1000, kind: 'refund' })
     engine.decideDispute({ disputeId: dispute.id, finding: 'operator_bears' })
@@ -276,7 +293,7 @@ describe('payouts', () => {
       idempotencyKey: 's1',
     })
     clock.advanceDays(3)
-    engine.releaseDueHolds()
+    await engine.releaseDueHolds()
     const quote = engine.quotePayout(driver, 2250, 'standard')
     expect(quote.payeeFeeCents).toBe(0)
     expect(quote.netCents).toBe(2250)
@@ -304,7 +321,7 @@ describe('payouts', () => {
       idempotencyKey: 's1',
     })
     clock.advanceDays(3)
-    engine.releaseDueHolds()
+    await engine.releaseDueHolds()
     await expect(
       engine.payout({ payee: driver, amountCents: 2250, speed: 'instant', confirmInstantFeeCents: 50, idempotencyKey: 'i1' }),
     ).rejects.toThrow(/instant payout stays off/)

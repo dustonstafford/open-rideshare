@@ -27,12 +27,23 @@ export interface ChargeRequest {
   riderId: string
   tripId: string
   idempotencyKey: string
+  customerId?: string
+  paymentMethodId?: string
+  offSession?: boolean
 }
 
 export interface TransferRequest {
   payee: PayeeRef
   amountCents: number
   tripId: string
+  idempotencyKey: string
+  sourceTransaction?: string
+  transferGroup?: string
+}
+
+export interface ReverseTransferRequest {
+  transferId: string
+  amountCents: number
   idempotencyKey: string
 }
 
@@ -51,6 +62,8 @@ export interface RefundRequest {
 
 export interface PaymentResult {
   id: string
+  /** Stripe charge id, used as source_transaction on a later transfer. */
+  chargeId?: string
 }
 
 export interface WebhookEvent {
@@ -71,7 +84,18 @@ export interface PaymentProvider {
   createOnboardingLink(request: OnboardRequest): Promise<OnboardResult>
   charge(request: ChargeRequest): Promise<PaymentResult>
   transfer(request: TransferRequest): Promise<PaymentResult>
+  reverseTransfer(request: ReverseTransferRequest): Promise<PaymentResult>
   payout(request: PayoutRequest): Promise<PaymentResult>
   refund(request: RefundRequest): Promise<PaymentResult>
   parseWebhook(rawBody: string, signatureHeader: string | null): Promise<WebhookEvent>
+}
+
+export interface ConnectAccountStore {
+  get(payee: PayeeRef): Promise<string | null>
+  save(payee: PayeeRef, accountId: string): Promise<void>
+}
+
+export interface WebhookEventStore {
+  claim(eventId: string, provider: string, type: string): Promise<'claimed' | 'duplicate'>
+  finish(eventId: string, ok: boolean, error?: string): Promise<void>
 }

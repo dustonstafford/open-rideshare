@@ -51,6 +51,8 @@ export interface TripPaymentRecord {
   riderChargeCents: number
   holdId: string | null
   paidOutCents: number
+  processorChargeId: string
+  processorTransferId: string | null
   idempotencyKey: string
   createdAt: string
 }

@@ -8,6 +8,7 @@ import type {
   PaymentResult,
   PayoutRequest,
   RefundRequest,
+  ReverseTransferRequest,
   TransferRequest,
   WebhookEvent,
 } from './provider.js'
@@ -33,6 +34,7 @@ export class FakePaymentProvider implements PaymentProvider {
   readonly transfers: TransferRequest[] = []
   readonly payouts: PayoutRequest[] = []
   readonly refunds: RefundRequest[] = []
+  readonly reversals: ReverseTransferRequest[] = []
 
   constructor(webhookSecret = 'whsec_fake_demo_only') {
     this.webhookSecret = webhookSecret
@@ -77,6 +79,12 @@ export class FakePaymentProvider implements PaymentProvider {
     assertCents(request.amountCents, 'amountCents', false)
     this.payouts.push(request)
     return this.remember(request.idempotencyKey, 'po_fake')
+  }
+
+  async reverseTransfer(request: ReverseTransferRequest): Promise<PaymentResult> {
+    assertCents(request.amountCents, 'amountCents', false)
+    this.reversals.push(request)
+    return this.remember(request.idempotencyKey, 'trr_fake')
   }
 
   async refund(request: RefundRequest): Promise<PaymentResult> {

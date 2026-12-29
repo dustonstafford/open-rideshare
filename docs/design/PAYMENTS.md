@@ -17,7 +17,11 @@ Stripe Connect is the default implementation. Another provider can implement the
 
 Money is integer cents. The ledger is double-entry: every transaction sums to zero. Entries are append-only. A correction is a new adjustment. A retry with the same idempotency key writes once.
 
-Supabase stores charges, trip payments, balances, holds, payouts, refunds, payment disputes, and adjustments, plus the trips those rows belong to. Clients can read their own rows. Clients cannot write balances or payouts. Hold release takes a clock, so a test can move time without waiting.
+Supabase stores charges, trip payments, balances, holds, payouts, refunds, payment disputes, and adjustments, plus the trips those rows belong to. Clients can read their own rows. Clients cannot write balances or payouts. The money functions are executable only by `service_role`. A driver changes instant payout, confirms an instant payout, or appeals a dispute through a wrapper that checks the signed-in driver. An operator admin at aal2 decides a dispute through a wrapper that checks that role. Hold release takes a clock, so a test can move time without waiting.
+
+Settlement, hold release, payouts, refunds, dispute decisions, and Stripe webhooks run through the `payments` Edge Function. The browser never receives the service-role key. Outside demo mode, the driver and operator screens read those Supabase rows and do not show the demo ledger.
+
+A fleet row has no login identity. A fleet cannot read its own balance until a fleet identity exists. An operator at aal2 can read fleet balances, payouts, and disputes.
 
 Each ride's driver or fleet share stays pending for the payout hold. The default is 3 days. The operator can change that length. A fleet uses the same hold.
 

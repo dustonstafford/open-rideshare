@@ -18,7 +18,12 @@ export function parseStripeSignatureHeader(header: string): { timestamp: number;
     if (eq < 0) continue
     const key = part.slice(0, eq)
     const value = part.slice(eq + 1)
-    if (key === 't') timestamp = Number(value)
+    if (key === 't') {
+      if (!/^\d+$/.test(value)) {
+        throw new PaymentsError('BAD_SIGNATURE', 'webhook timestamp must be decimal digits')
+      }
+      timestamp = Number(value)
+    }
     if (key === 'v1') signatures.push(value)
   }
   if (!Number.isSafeInteger(timestamp) || signatures.length === 0) {
@@ -83,10 +88,24 @@ export function parseEventBody(rawBody: string): WebhookEvent {
   if (!parsed || typeof parsed !== 'object') {
     throw new PaymentsError('BAD_WEBHOOK', 'webhook body must be an object')
   }
-  const body = parsed as { id?: unknown; type?: unknown; created?: unknown }
+  const body = parsed as { id?: unknown; type?: unknown; created?: unknown; livemode?: unknown }
   if (typeof body.id !== 'string' || typeof body.type !== 'string') {
     throw new PaymentsError('BAD_WEBHOOK', 'webhook body needs id and type')
+  }
+  if (body.livemode === true) {
+    throw new PaymentsError('LIVE_EVENT', 'livemode webhook events are refused')
   }
   const created = typeof body.created === 'number' ? body.created : Math.floor(Date.now() / 1000)
   return { id: body.id, type: body.type, created, payload: parsed }
 }
+
+export const HANDLED_WEBHOOK_TYPES = [
+  'payment_intent.succeeded',
+  'payment_intent.payment_failed',
+  'charge.refunded',
+  'charge.dispute.created',
+  'charge.dispute.closed',
+  'payout.paid',
+  'payout.failed',
+  'account.updated',
+] as const

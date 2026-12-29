@@ -4,8 +4,13 @@ import { defaultDriverFilters, requestPasses, type DriverFilters, type RiderRequ
 import { appleMapsNavigate, googleMapsNavigate } from '../domain/navigation'
 import { driverVisibleRider } from '../domain/visibility'
 import { groupedHotspots } from '../engine/stub'
-import { sampleEarnings, sampleHotspots, sampleRequests } from '../driver/samples'
-import { instantQuote, samplePayouts } from '../driver/payouts'
+import { sampleHotspots, sampleRequests } from '../driver/samples'
+import {
+  demoDriverPayouts,
+  emptyDriverPayouts,
+  instantQuote,
+  type DriverPayoutView,
+} from '../driver/payouts'
 import type { DriverRatesRecord, EarningRecord } from '../data/records'
 import type { VehicleAccess } from '../domain/vehicle'
 import { demoMode } from '../demo/preview'
@@ -47,7 +52,11 @@ export function DriverDesk({
   vehicleLabel,
   onVehicleChange,
   earnings,
+  payouts,
   onPublishRates,
+  onInstantPreference,
+  onConfirmInstant,
+  onAppealDispute,
 }: {
   initialView: DriverView
   page: 'home' | 'earnings' | 'rates' | 'hotspots'
@@ -62,7 +71,11 @@ export function DriverDesk({
   vehicleLabel?: string
   onVehicleChange?: (next: VehicleAccess) => void
   earnings?: EarningRecord[]
+  payouts?: DriverPayoutView
   onPublishRates?: (rates: DriverRatesRecord) => void
+  onInstantPreference?: (enabled: boolean) => Promise<void>
+  onConfirmInstant?: (amountCents: number, feeCents: number) => Promise<void>
+  onAppealDispute?: (disputeId: string, note: string) => Promise<void>
 }) {
   const [view, setView] = useState<DriverView>(initialView)
   useEffect(() => {
@@ -81,7 +94,8 @@ export function DriverDesk({
   const [accepted, setAccepted] = useState<RiderRequest | null>(
     initialView === 'navigate' || initialView === 'arrived' || initialView === 'trip' ? sampleRequests[0] ?? null : null,
   )
-  const [earned, setEarned] = useState(earnings ?? sampleEarnings)
+  const payoutView = payouts ?? (demoMode ? demoDriverPayouts : emptyDriverPayouts)
+  const [earned, setEarned] = useState(earnings ?? payoutView.trips)
   const [dismissedZoneIds, setDismissedZoneIds] = useState<string[]>([])
   const [headingZoneLabel, setHeadingZoneLabel] = useState<string | null>(null)
   const multiLock = useMemo(() => memoryAssignmentLock(), [])
@@ -221,7 +235,11 @@ export function DriverDesk({
       )}
       {view === 'earnings' && (
         <EarningsCard
-          rows={earned}
+          rows={payoutView.trips.length > 0 ? payoutView.trips : earned}
+          payouts={payoutView}
+          onInstantPreference={onInstantPreference}
+          onConfirmInstant={onConfirmInstant}
+          onAppealDispute={onAppealDispute}
           seats={multiHome.seats}
           cheapest={cheapestTakeRate(multiHome)}
           onToggle={(operatorId, online) => setMultiHome((current) => setOperatorOnline(current, operatorId, online))}
@@ -394,45 +412,64 @@ function NavigateCard({
 
 function EarningsCard({
   rows,
+  payouts,
   seats,
   cheapest,
   busyOperatorId,
   onToggle,
   onBack,
+  onInstantPreference,
+  onConfirmInstant,
+  onAppealDispute,
 }: {
   rows: { id: string; when: string; route: string; cents: number }[]
+  payouts: DriverPayoutView
   seats: MultiHomeState['seats']
   cheapest: MultiHomeState['seats'][number] | null
   busyOperatorId: string | null
   onToggle: (operatorId: string, online: boolean) => void
   onBack: () => void
+  onInstantPreference?: (enabled: boolean) => Promise<void>
+  onConfirmInstant?: (amountCents: number, feeCents: number) => Promise<void>
+  onAppealDispute?: (disputeId: string, note: string) => Promise<void>
 }) {
-  const total = rows.reduce((sum, row) => sum + row.cents, 0)
   const [instantOn, setInstantOn] = useState(false)
   const [confirmInstant, setConfirmInstant] = useState(false)
-  const instant = samplePayouts.availableCents > 0 ? instantQuote(samplePayouts.availableCents) : null
+  const [appealNote, setAppealNote] = useState('')
+  const [actionNote, setActionNote] = useState<string | null>(null)
+  const instant = payouts.availableCents > 0 ? instantQuote(payouts.availableCents) : null
+  const fault = payouts.disputes.find((row) => row.finding === 'payee_at_fault' && row.status === 'decided')
   return (
     <section className="sheet tall" aria-labelledby="earn-title" data-testid="driver-earnings">
       <h1 id="earn-title">Earnings</h1>
-      <p className="fare">{formatCents(total)}</p>
+      <p className="fare" data-testid="trip-earnings-total">
+        {formatCents(payouts.tripEarningsCents)}
+      </p>
+      <p className="note">Trip earnings. Pending, available, and paid below come from the same ledger.</p>
       <div className="stat-grid" data-testid="driver-payouts">
         <p>
-          <strong>{formatCents(samplePayouts.pendingCents)}</strong>
-          <span>Pending · {samplePayouts.holdDays}-day hold</span>
+          <strong>{formatCents(payouts.pendingCents)}</strong>
+          <span>Pending · {payouts.holdDays}-day hold</span>
         </p>
         <p>
-          <strong>{formatCents(samplePayouts.availableCents)}</strong>
+          <strong>{formatCents(payouts.availableCents)}</strong>
           <span>Available</span>
         </p>
+        <p>
+          <strong>{formatCents(payouts.paidCents)}</strong>
+          <span>Paid</span>
+        </p>
       </div>
-      <p className="note">
-        Operator fee {formatCents(samplePayouts.pendingTrip.operatorFeeCents)} and your share{' '}
-        {formatCents(samplePayouts.pendingTrip.driverShareCents)} on {samplePayouts.pendingTrip.route}. A standard
-        payout costs you nothing. The processor cost stays inside the disclosed operator fee.
-      </p>
+      {payouts.pendingTrip && (
+        <p className="note">
+          Operator fee {formatCents(payouts.pendingTrip.operatorFeeCents)} and your share{' '}
+          {formatCents(payouts.pendingTrip.driverShareCents)} on {payouts.pendingTrip.route}. A standard payout costs
+          you nothing. The processor cost stays inside the disclosed operator fee.
+        </p>
+      )}
       <h2>Payout history</h2>
       <ul className="plain-list" data-testid="payout-history">
-        {samplePayouts.history.map((row) => (
+        {payouts.history.map((row) => (
           <li key={row.id}>
             <strong>{formatCents(row.netCents)}</strong> {row.when} · {row.speed} · fee {formatCents(row.feeCents)} ·{' '}
             {row.status}
@@ -457,14 +494,56 @@ function EarningsCard({
           <p className="note">
             Processor cost {formatCents(instant.payeeFeeCents)}. You receive {formatCents(instant.netCents)}.
           </p>
-          <button type="button" className="text-button" onClick={() => setConfirmInstant(true)}>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              setConfirmInstant(true)
+              void Promise.resolve(onInstantPreference?.(true))
+                .then(() => onConfirmInstant?.(payouts.availableCents, instant.payeeFeeCents))
+                .then(() => {
+                  if (payouts.source === 'demo') {
+                    setActionNote(
+                      `Demo only. Instant payout would send ${formatCents(instant.netCents)} after the confirmed fee.`,
+                    )
+                  }
+                })
+                .catch((caught: unknown) => {
+                  setActionNote(caught instanceof Error ? caught.message : 'Instant payout was refused.')
+                })
+            }}
+          >
             Confirm instant payout
           </button>
-          {confirmInstant && (
+          {confirmInstant && actionNote && (
             <p className="note" role="status">
-              Demo only. Instant payout would send {formatCents(instant.netCents)} after the confirmed fee.
+              {actionNote}
             </p>
           )}
+        </div>
+      )}
+      {fault && (
+        <div data-testid="driver-dispute-appeal">
+          <h2>Appeal a fault decision</h2>
+          <p className="note">{fault.reason ?? 'The operator found you at fault.'}</p>
+          <label>
+            Appeal note
+            <input value={appealNote} onChange={(event) => setAppealNote(event.target.value)} />
+          </label>
+          <button
+            type="button"
+            className="text-button"
+            disabled={appealNote.trim().length === 0}
+            onClick={() => {
+              void Promise.resolve(onAppealDispute?.(fault.id, appealNote.trim()))
+                .then(() => setActionNote(payouts.source === 'demo' ? 'Demo only. The appeal was recorded locally.' : 'Appeal sent.'))
+                .catch((caught: unknown) => {
+                  setActionNote(caught instanceof Error ? caught.message : 'The appeal was refused.')
+                })
+            }}
+          >
+            Appeal decision
+          </button>
         </div>
       )}
       <h2>Operators</h2>
