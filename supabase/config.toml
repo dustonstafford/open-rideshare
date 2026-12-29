@@ -34,7 +34,7 @@ enabled = true
 port = 54324
 
 [storage]
-enabled = false
+enabled = true
 file_size_limit = "50MiB"
 
 [auth]
@@ -83,9 +83,10 @@ enabled = true
 [functions.payments]
 verify_jwt = false
 
-# The rides function checks the user JWT itself and then calls RPCs as that user.
+# The rides function checks the user itself. Gateway JWT verification stays off
+# so a hosted publishable key, which is not a user JWT, can still reach it.
 [functions.rides]
-verify_jwt = true
+verify_jwt = false
 
 [analytics]
 enabled = false

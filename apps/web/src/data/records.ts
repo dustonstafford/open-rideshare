@@ -43,6 +43,12 @@ export interface DriverProfileRecord {
   petFeeCents: number
   /** Null means no cleaning charge can be applied. */
   petCleaningCapCents: number | null
+  /** Null means the driver set no rider-rating minimum. */
+  minimumRiderRating: number | null
+  includeNewRiders: boolean
+  acceptsStops: boolean
+  /** Null means the driver set no stop wait. */
+  maxStopWaitMinutes: number | null
 }
 
 export interface VehicleRecord extends VehicleAccess {
@@ -51,6 +57,8 @@ export interface VehicleRecord extends VehicleAccess {
   color: string
   modelYear: number | null
   plate: string
+  /** Null means the driver has not stored a seat count. Live quotes skip that car. */
+  seats: number | null
 }
 
 /**

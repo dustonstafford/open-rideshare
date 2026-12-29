@@ -1,11 +1,12 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
 const mailpit = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324'
 const riderEmail = 'rider@example.com'
 const driverEmail = 'driver@example.com'
-const artifactDir = process.env.LIVE_RIDE_ARTIFACT_DIR ?? '/opt/cursor/artifacts'
+const artifactDir = process.env.LIVE_RIDE_ARTIFACT_DIR ?? resolve(tmpdir(), 'live-ride-artifacts')
 
 async function latestMagicLink(email: string, afterMs: number): Promise<string> {
   for (let attempt = 0; attempt < 30; attempt += 1) {
@@ -77,9 +78,9 @@ test('rider and driver complete a live ride in two browsers', async ({ browser }
   await rider.page.getByRole('button', { name: /Balboa Park/ }).click()
   await rider.page.getByRole('button', { name: 'Confirm dropoff' }).click()
   await expect(rider.page.getByText(/Wait 30 seconds|Choose a ride|Asked nearby/i).first()).toBeVisible({ timeout: 20000 })
+  await rider.page.getByRole('radio', { name: 'Best match' }).click()
   await expect(rider.page.getByRole('button', { name: 'Confirm ride' })).toBeVisible({ timeout: 45000 })
   await expect(rider.page.getByText(/Honda Civic/i).first()).toBeVisible()
-  await rider.page.getByRole('radio', { name: 'Best match' }).click()
   await rider.page.getByTestId('ride-option').scrollIntoViewIfNeeded()
   await rider.page.screenshot({ path: resolve(artifactDir, 'live-rider-fares-390.png'), fullPage: true })
   await rider.page.getByRole('button', { name: 'Confirm ride' }).click()

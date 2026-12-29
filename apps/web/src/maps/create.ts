@@ -50,6 +50,7 @@ export function createRouter(env: MapsEnv = mapsEnv(), provider: string = operat
   const link = transport(env, baseUrl)
   if (!link) {
     const liveBackend = !env.demo && Boolean(env.supabaseUrl && env.supabaseAnonKey)
+    if (liveBackend && env.approximatePilotRouting) return new MockRouter()
     if (liveBackend) {
       throw new Error(
         id === 'valhalla'

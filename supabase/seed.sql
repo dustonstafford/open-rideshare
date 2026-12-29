@@ -101,7 +101,8 @@ insert into public.vehicles (
   model,
   color,
   model_year,
-  plate
+  plate,
+  seats
 ) values (
   '33333333-3333-4333-8333-333333333333',
   false,
@@ -111,8 +112,12 @@ insert into public.vehicles (
   'Civic',
   'gray',
   2016,
-  '7ABC123'
+  '7ABC123',
+  5
 );
+
+insert into public.driver_approvals (driver_user_id, status, decided_at)
+values ('33333333-3333-4333-8333-333333333333', 'approved', now());
 
 -- 92 cents per mile and 30 cents per minute, in engine microcents.
 insert into public.driver_rates (user_id, per_mile_microcents, per_minute_microcents, minimum_fare_cents)

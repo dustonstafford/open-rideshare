@@ -46,6 +46,10 @@ export function DriverDesk({
   reviewsBeforeRated,
   focusRequestId,
   acceptStops,
+  savedFilters,
+  onFiltersChange,
+  vehicleSeats,
+  onSeatsChange,
   idleDemo,
   onNavigate,
   vehicle,
@@ -76,6 +80,10 @@ export function DriverDesk({
   reviewsBeforeRated: number
   focusRequestId?: string
   acceptStops?: boolean
+  savedFilters?: DriverFilters
+  onFiltersChange?: (filters: DriverFilters) => void
+  vehicleSeats?: number | null
+  onSeatsChange?: (seats: number) => void
   /** Demo idle home: no sample request, so the optional positioning card can show. */
   idleDemo?: boolean
   onNavigate: (page: 'home' | 'earnings' | 'rates' | 'hotspots') => void
@@ -114,9 +122,14 @@ export function DriverDesk({
   const [online, setOnline] = useState(initialOnline)
   const [filters, setFilters] = useState<DriverFilters>(() => ({
     ...defaultDriverFilters(reviewsBeforeRated),
-    acceptStops: acceptStops ?? false,
-    maxWaitMinutes: acceptStops ? 15 : 10,
+    ...(savedFilters ?? {}),
+    acceptStops: savedFilters?.acceptStops ?? acceptStops ?? false,
+    maxWaitMinutes: savedFilters?.maxWaitMinutes ?? (acceptStops ? 15 : 10),
   }))
+  useEffect(() => {
+    if (!savedFilters) return
+    setFilters((current) => ({ ...current, ...savedFilters }))
+  }, [savedFilters])
   const [accepted, setAccepted] = useState<RiderRequest | null>(
     liveRequests !== undefined
       ? null
@@ -224,7 +237,13 @@ export function DriverDesk({
               Offline
             </button>
           </div>
-          <DriverFiltersForm filters={filters} onChange={setFilters} />
+          <DriverFiltersForm
+            filters={filters}
+            onChange={(next) => {
+              setFilters(next)
+              onFiltersChange?.(next)
+            }}
+          />
           {online && offer && (
             <button type="button" className="offer-peek" onClick={() => setView('offer')}>
               <strong>{offer.riderName}</strong>
@@ -332,6 +351,11 @@ export function DriverDesk({
             {accepted.pickupLabel} to {accepted.dropoffLabel}
           </p>
           <NavigateLinks latitude={accepted.latitude} longitude={accepted.longitude} />
+          {live && livePilotMode && (
+            <button type="button" className="text-button" onClick={() => onLiveSimulate?.(accepted)}>
+              Pilot: simulate movement along the route
+            </button>
+          )}
           <PrimaryButton
             onClick={() => {
               if (live) {
@@ -374,6 +398,8 @@ export function DriverDesk({
           vehicleLabel={vehicleLabel}
           onVehicleChange={onVehicleChange}
           onPublishRates={onPublishRates}
+          seats={vehicleSeats ?? null}
+          onSeatsChange={onSeatsChange}
           onBack={() => onNavigate('home')}
         />
       )}
@@ -544,8 +570,7 @@ function NavigateCard({
           Pilot: simulate movement along the route
         </button>
       )}
-      {live && <PrimaryButton onClick={onArrive}>Arrived</PrimaryButton>}
-      <PrimaryButton onClick={onStart}>Start trip</PrimaryButton>
+      {live ? <PrimaryButton onClick={onArrive}>Arrived</PrimaryButton> : <PrimaryButton onClick={onStart}>Start trip</PrimaryButton>}
       <button type="button" className="text-button" onClick={onBack}>
         Decline
       </button>

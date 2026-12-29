@@ -56,6 +56,9 @@ describe('provider registry', () => {
     expect(() =>
       createRouter(emptyMapsEnv({ supabaseUrl: 'http://supabase.test', supabaseAnonKey: 'anon' })),
     ).toThrow(/VITE_VALHALLA_URL/)
+    expect(
+      createRouter(emptyMapsEnv({ supabaseUrl: 'http://supabase.test', supabaseAnonKey: 'anon', approximatePilotRouting: true })),
+    ).toBeInstanceOf(MockRouter)
     expect(createRouter(emptyMapsEnv({ valhallaUrl: 'http://valhalla.test' }))).not.toBeInstanceOf(MockRouter)
     expect(createGeocoder(emptyMapsEnv({ demo: true, photonUrl: 'http://photon.test' }))).toBeInstanceOf(MockGeocoder)
     expect(() => createRouter(emptyMapsEnv({ proxy: true }))).toThrow(/VITE_MAPS_PROXY_URL/)

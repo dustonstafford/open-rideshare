@@ -35,7 +35,8 @@ export function TripCard({
   const share = locationSharing(trip.leg)
   const waiting = trip.leg === 'to-pickup'
   const autonomous = trip.vehicleKind === 'autonomous'
-  const atPickup = waiting && trip.pickupWait
+  const atPickup = waiting && (trip.status === 'arrived' || Boolean(trip.pickupWait))
+  const canEnterCar = waiting && (trip.status ? trip.status === 'arrived' : true)
   function send(command: RiderCommand) {
     onCommand?.(command)
   }
@@ -108,7 +109,7 @@ export function TripCard({
         <button type="button" className="text-btn" onClick={onShare}>
           Share trip
         </button>
-        {waiting && (
+        {canEnterCar && (
           <button type="button" className="text-btn" onClick={onEnteredCar}>
             I'm in the car
           </button>

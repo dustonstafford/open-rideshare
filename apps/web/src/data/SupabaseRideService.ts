@@ -1,9 +1,9 @@
 import { operator } from '../../operator.config'
 import type { BackendConfig } from '../backend/config'
 import { supabaseClient } from '../backend/supabase/client'
-import { ridesActionWithKey, type LiveTripPayload } from '../backend/supabase/rides'
+import { ridesActionWithKey, subscribeTripStatus, type LiveTripPayload } from '../backend/supabase/rides'
 import { pointInRing, type LngLat } from '../domain/geo'
-import { matchPhotoUrls } from '../domain/matchPhotos'
+import { photoPlaceholderUrl } from '../domain/matchPhotos'
 import type { RideCandidate } from '../domain/match'
 import { buildReceipt, type Receipt } from '../domain/receipt'
 import { tripShareUrl } from '../domain/share'
@@ -29,7 +29,7 @@ function asCandidate(row: Record<string, unknown>): RideCandidate {
     firstName: String(row.firstName ?? ''),
     make: String(row.make ?? ''),
     model: String(row.model ?? ''),
-    seats: Number(row.seats ?? 4),
+    seats: Number(row.seats ?? 0),
     rating: Number(row.rating ?? 0),
     reviewCount: Number(row.reviewCount ?? 0),
     minutesUntilPickup: Number(row.minutesUntilPickup ?? 1),
@@ -43,25 +43,23 @@ function asCandidate(row: Record<string, unknown>): RideCandidate {
     vehicleKind: row.vehicleKind === 'autonomous' ? 'autonomous' : 'human',
     wheelchairAccessible: row.wheelchairAccessible === true,
     wavVerified: row.wavVerified === true,
-    carriesFoldingWheelchair: row.carriesFoldingWheelchair !== false,
+    carriesFoldingWheelchair: row.carriesFoldingWheelchair === true,
   }
 }
 
 function asTrip(payload: LiveTripPayload): ActiveTrip {
   const option = asCandidate(payload.option)
-  const photos = matchPhotoUrls({
-    firstName: payload.firstName || option.firstName,
-    make: payload.make || option.make,
-    model: payload.model || option.model,
-    plate: payload.plate,
-  })
+  const driverPhotoUrl = payload.driverPhotoUrl || photoPlaceholderUrl('Photo unavailable')
+  const vehiclePhotoUrl = payload.vehiclePhotoUrl || photoPlaceholderUrl('Vehicle photo unavailable')
   return {
     id: payload.id,
     option,
     plate: payload.plate,
     vehicleKind: option.vehicleKind,
-    ...photos,
+    driverPhotoUrl,
+    vehiclePhotoUrl,
     leg: payload.leg,
+    status: payload.status,
     driver: payload.driver,
     driverStart: payload.driverStart,
     pickupPoint: payload.pickupPoint,
@@ -139,15 +137,34 @@ export class SupabaseRideService implements RideService {
     return this.router.route(from, to)
   }
 
-  async openRequest(input: { pickup: Place; dropoff: Place; now: Date }): Promise<{
+  async openRequest(input: {
+    pickup: Place
+    dropoff: Place
+    now: Date
+    filters?: import('../domain/match').RideListFilters
+    pet?: boolean
+    stops?: Place[]
+  }): Promise<{
     askedCount: number
     options: RideCandidate[]
+    approximateRouting?: boolean
   }> {
-    const result = await this.call<{ askedCount: number; options: Record<string, unknown>[] }>('quote', {
+    const result = await this.call<{
+      askedCount: number
+      options: Record<string, unknown>[]
+      approximateRouting?: boolean
+    }>('quote', {
       pickup: input.pickup,
       dropoff: input.dropoff,
+      filters: input.filters,
+      pet: input.pet === true,
+      stops: input.stops ?? [],
     })
-    return { askedCount: result.askedCount, options: result.options.map(asCandidate) }
+    return {
+      askedCount: result.askedCount,
+      options: result.options.map(asCandidate),
+      approximateRouting: result.approximateRouting === true,
+    }
   }
 
   async recheck(id: string, _now: Date): Promise<{ changed: boolean; option: RideCandidate }> {
@@ -228,5 +245,9 @@ export class SupabaseRideService implements RideService {
 
   async publishRiderPoint(tripId: string, point: LngLat): Promise<void> {
     await this.call('riderPresence', { tripId, lat: point.lat, lng: point.lng })
+  }
+
+  subscribeTrip(tripId: string, onChange: () => void): () => void {
+    return subscribeTripStatus(supabaseClient(this.config), tripId, onChange)
   }
 }

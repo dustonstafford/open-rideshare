@@ -158,7 +158,9 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
       async profile() {
         const { data, error } = await client
           .from('driver_profiles')
-          .select('first_name, accepts_pets, pet_fee_cents, pet_cleaning_cap_cents')
+          .select(
+            'first_name, accepts_pets, pet_fee_cents, pet_cleaning_cap_cents, accepts_stops, max_stop_wait_minutes, minimum_rider_rating_milli, include_new_riders',
+          )
           .maybeSingle()
         fail(error)
         return data ? driverProfileFromRow(data as Row) : null
@@ -171,12 +173,18 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
           accepts_pets: patch.acceptsPets,
           pet_fee_cents: patch.petFeeCents,
           pet_cleaning_cap_cents: patch.petCleaningCapCents,
+          accepts_stops: patch.acceptsStops,
+          max_stop_wait_minutes: patch.maxStopWaitMinutes,
+          minimum_rider_rating_milli: patch.minimumRiderRating === null ? null : Math.round(patch.minimumRiderRating * 1000),
+          include_new_riders: patch.includeNewRiders,
           updated_at: new Date().toISOString(),
         }
         const { data, error } = await client
           .from('driver_profiles')
           .upsert(row)
-          .select('first_name, accepts_pets, pet_fee_cents, pet_cleaning_cap_cents')
+          .select(
+            'first_name, accepts_pets, pet_fee_cents, pet_cleaning_cap_cents, accepts_stops, max_stop_wait_minutes, minimum_rider_rating_milli, include_new_riders',
+          )
           .single()
         fail(error)
         return driverProfileFromRow(data as Row)
@@ -185,7 +193,7 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
         const { data, error } = await client
           .from('vehicles')
           .select(
-            'wheelchair_accessible, wav_verified, carries_folding_wheelchair, make, model, color, model_year, plate',
+            'wheelchair_accessible, wav_verified, carries_folding_wheelchair, make, model, color, model_year, plate, seats',
           )
           .maybeSingle()
         fail(error)
@@ -201,6 +209,7 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
           color: patch.color,
           model_year: patch.modelYear,
           plate: patch.plate,
+          seats: patch.seats,
           wheelchair_accessible: patch.wheelchairAccessible,
           carries_folding_wheelchair: patch.carriesFoldingWheelchair,
         }
@@ -210,14 +219,14 @@ export function createSupabaseRepositories(client: SupabaseClient): DataReposito
               .update(columns)
               .eq('driver_user_id', userId)
               .select(
-                'wheelchair_accessible, wav_verified, carries_folding_wheelchair, make, model, color, model_year, plate',
+                'wheelchair_accessible, wav_verified, carries_folding_wheelchair, make, model, color, model_year, plate, seats',
               )
               .single()
           : await client
               .from('vehicles')
               .insert({ ...columns, driver_user_id: userId, wav_verified: false })
               .select(
-                'wheelchair_accessible, wav_verified, carries_folding_wheelchair, make, model, color, model_year, plate',
+                'wheelchair_accessible, wav_verified, carries_folding_wheelchair, make, model, color, model_year, plate, seats',
               )
               .single()
         fail(written.error)

@@ -67,4 +67,22 @@ describe('supabase role policies', () => {
     expect(sql).toContain('pg_advisory_xact_lock')
     expect(sql).not.toContain('grant select on table public.booked_trips to authenticated')
   })
+
+  it('keeps the live ride review guards on the server', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261230180000_live_rides_review.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('trip_shares_location(t.status)')
+    expect(sql).toContain('the ride starts only after arrival')
+    expect(sql).toContain('consumed_at = now()')
+    expect(sql).toContain('settlement_pending = true')
+    expect(sql).toContain('if trip.receipt_id is not null then')
+    expect(sql).toContain('approximate_pilot_routing boolean not null default false')
+    expect(sql).toContain("interval '30 minutes'")
+    expect(sql).toContain('revoke all on function public.claim_ride_quote_slot() from public, anon, authenticated')
+    expect(sql).toContain('grant update (seats) on public.vehicles to authenticated')
+    expect(sql).toContain('keep_pilot_simulation')
+    expect(sql).toContain('match-photos')
+  })
 })

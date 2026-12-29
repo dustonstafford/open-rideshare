@@ -17,6 +17,7 @@ export interface MapsEnvInput {
   darkStyleUrl?: string
   supabaseUrl?: string
   supabaseAnonKey?: string
+  approximatePilotRouting?: string
   fetchImpl?: typeof fetch
 }
 
@@ -32,6 +33,7 @@ export interface MapsEnv {
   darkStyleUrl: string
   supabaseUrl: string
   supabaseAnonKey: string
+  approximatePilotRouting: boolean
   fetchImpl?: typeof fetch
 }
 
@@ -52,6 +54,7 @@ export function mapsEnv(input?: MapsEnvInput): MapsEnv {
     darkStyleUrl: import.meta.env.VITE_MAP_DARK_STYLE_URL,
     supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
     supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    approximatePilotRouting: import.meta.env.VITE_APPROXIMATE_PILOT_ROUTING,
   }
   return {
     demo: trim(source.demo) === 'true',
@@ -65,6 +68,7 @@ export function mapsEnv(input?: MapsEnvInput): MapsEnv {
     darkStyleUrl: trim(source.darkStyleUrl),
     supabaseUrl: trim(source.supabaseUrl),
     supabaseAnonKey: trim(source.supabaseAnonKey),
+    approximatePilotRouting: trim(source.approximatePilotRouting) === 'true',
     fetchImpl: source.fetchImpl,
   }
 }
@@ -82,6 +86,7 @@ export function emptyMapsEnv(partial: Partial<MapsEnv> = {}): MapsEnv {
     darkStyleUrl: '',
     supabaseUrl: '',
     supabaseAnonKey: '',
+    approximatePilotRouting: false,
     ...partial,
   }
 }

@@ -1356,18 +1356,64 @@ function selectCandidates(input) {
 function trim(value) {
   return (value ?? "").trim().replace(/\/$/, "");
 }
-function routingConfig(runtime) {
+function routingConfig(runtime, approximate = false) {
   const providerRaw = trim(runtime.env("ROUTING_PROVIDER")) || "valhalla";
   if (providerRaw !== "valhalla" && providerRaw !== "osrm") {
     throw new Error(`Routing provider "${providerRaw}" is not valhalla or osrm.`);
   }
   const baseUrl = providerRaw === "valhalla" ? trim(runtime.env("VALHALLA_URL")) : trim(runtime.env("OSRM_URL"));
   if (!baseUrl) {
+    if (approximate) return { provider: "approximate", baseUrl: "" };
     throw new Error(
       providerRaw === "valhalla" ? "Routing is not configured. Set VALHALLA_URL for the Valhalla provider." : "Routing is not configured. Set OSRM_URL for the OSRM provider."
     );
   }
   return { provider: providerRaw, baseUrl };
+}
+function decodePolyline(encoded, precision = 6) {
+  const factor = 10 ** precision;
+  const points = [];
+  let index = 0;
+  let lat = 0;
+  let lng = 0;
+  while (index < encoded.length) {
+    const deltaLat = readDelta(encoded);
+    const deltaLng = readDelta(encoded);
+    lat += deltaLat.value;
+    lng += deltaLng.value;
+    index = deltaLng.index;
+    points.push({ lat: lat / factor, lng: lng / factor });
+  }
+  return points;
+  function readDelta(text2) {
+    let result = 0;
+    let shift = 0;
+    let byte = 0;
+    do {
+      if (index >= text2.length) throw new Error("Route polyline ended early.");
+      byte = text2.charCodeAt(index) - 63;
+      index += 1;
+      result |= (byte & 31) << shift;
+      shift += 5;
+    } while (byte >= 32);
+    const value = result & 1 ? ~(result >> 1) : result >> 1;
+    return { value, index };
+  }
+}
+function haversineMeters3(from, to) {
+  const toRad = (degrees) => degrees * Math.PI / 180;
+  const dLat = toRad(to.lat - from.lat);
+  const dLng = toRad(to.lng - from.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(from.lat)) * Math.cos(toRad(to.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371e3 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function approximateLeg(from, to) {
+  const meters = haversineMeters3(from, to);
+  return {
+    milliMiles: metersToMilliMiles(Math.round(meters)),
+    seconds: Math.max(60, Math.round(meters / 11)),
+    polyline: [from, to]
+  };
 }
 function keyOf(from, to) {
   return `${from.lat},${from.lng}->${to.lat},${to.lng}`;
@@ -1399,7 +1445,8 @@ async function valhallaLeg(runtime, baseUrl, from, to) {
         { lat: to.lat, lon: to.lng }
       ],
       costing: "auto",
-      units: "kilometers"
+      units: "kilometers",
+      shape_format: "polyline6"
     })
   });
   if (!response.ok) throw new Error(`Valhalla returned HTTP ${response.status}.`);
@@ -1407,19 +1454,21 @@ async function valhallaLeg(runtime, baseUrl, from, to) {
   const length = body.trip?.summary?.length;
   const seconds = body.trip?.summary?.time;
   if (typeof length !== "number" || typeof seconds !== "number") throw new Error("Valhalla returned no trip.");
+  const shape = body.trip?.legs?.[0]?.shape;
+  const polyline = typeof shape === "string" && shape.length > 0 ? decodePolyline(shape) : [from, to];
   return {
     milliMiles: metersToMilliMiles(Math.round(length * 1e3)),
     seconds: Math.round(seconds),
-    polyline: [from, to]
+    polyline: polyline.length > 0 ? polyline : [from, to]
   };
 }
-async function prefetchRouting(runtime, pairs) {
-  const config = routingConfig(runtime);
+async function prefetchRouting(runtime, pairs, approximate = false) {
+  const config = routingConfig(runtime, approximate);
   const legs = /* @__PURE__ */ new Map();
   for (const pair of pairs) {
     const key = keyOf(pair.from, pair.to);
     if (legs.has(key)) continue;
-    const leg = config.provider === "osrm" ? await osrmLeg(runtime, config.baseUrl, pair.from, pair.to) : await valhallaLeg(runtime, config.baseUrl, pair.from, pair.to);
+    const leg = config.provider === "approximate" ? approximateLeg(pair.from, pair.to) : config.provider === "osrm" ? await osrmLeg(runtime, config.baseUrl, pair.from, pair.to) : await valhallaLeg(runtime, config.baseUrl, pair.from, pair.to);
     legs.set(key, leg);
   }
   return {
@@ -1429,7 +1478,8 @@ async function prefetchRouting(runtime, pairs) {
         const hit = legs.get(keyOf(query.from, query.to));
         return hit ? { milliMiles: hit.milliMiles, seconds: hit.seconds } : null;
       }
-    }
+    },
+    approximate: config.provider === "approximate"
   };
 }
 
@@ -1439,6 +1489,8 @@ var cors = {
   "access-control-allow-headers": "authorization, content-type, apikey, x-client-info",
   "cache-control": "no-store"
 };
+var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+var LABEL_MAX = 120;
 function json(status, payload) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -1454,20 +1506,44 @@ function text(value, label) {
   if (typeof value !== "string" || value.trim() === "") throw new Error(`${label} is required`);
   return value.trim();
 }
+function uuid(value, label) {
+  const parsed = text(value, label);
+  if (!UUID.test(parsed)) throw new Error(`${label} is invalid`);
+  return parsed;
+}
 function num(value, label) {
   const parsed = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(parsed)) throw new Error(`${label} is required`);
   return parsed;
 }
+function coord(value, label, min, max) {
+  const parsed = num(value, label);
+  if (parsed < min || parsed > max) throw new Error(`${label} is out of range`);
+  return parsed;
+}
+function labelText(value, fallback) {
+  const raw = typeof value === "string" && value.trim() ? value.trim() : fallback;
+  return raw.slice(0, LABEL_MAX);
+}
 function point(value, label) {
   if (!value || typeof value !== "object") throw new Error(`${label} is required`);
   const row = value;
   return {
-    lat: num(row.lat, `${label} latitude`),
-    lng: num(row.lng, `${label} longitude`),
-    name: typeof row.name === "string" && row.name.trim() ? row.name.trim() : label,
-    subtitle: typeof row.subtitle === "string" ? row.subtitle : ""
+    lat: coord(row.lat, `${label} latitude`, -90, 90),
+    lng: coord(row.lng, `${label} longitude`, -180, 180),
+    name: labelText(
+      typeof row.name === "string" && row.name.trim() === "Current location" && typeof row.subtitle === "string" && row.subtitle.trim() ? row.subtitle : row.name,
+      label
+    ),
+    subtitle: typeof row.subtitle === "string" ? row.subtitle.slice(0, LABEL_MAX) : ""
   };
+}
+function haversineMeters4(from, to) {
+  const toRad = (degrees) => degrees * Math.PI / 180;
+  const dLat = toRad(to.lat - from.lat);
+  const dLng = toRad(to.lng - from.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(from.lat)) * Math.cos(toRad(to.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371e3 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 async function rest(runtime, path, init) {
   const url = requiredEnv(runtime, "SUPABASE_URL");
@@ -1512,11 +1588,15 @@ function isoAfter(now, seconds) {
   return new Date(now.getTime() + seconds * 1e3).toISOString();
 }
 function receiptLines(lines) {
-  const released = lines.filter((line) => line.side === "discount").reduce((sum, line) => sum + Math.max(0, -line.cents), 0);
   const driverLines = lines.filter((line) => line.side === "driver" && line.cents > 0).map((line) => ({ id: line.id, label: line.label, amountCents: line.cents }));
-  if (released > 0) {
+  for (const discount of lines.filter((line) => line.side === "discount")) {
+    const released = Math.max(0, -discount.cents);
+    if (discount.id !== "return-hold-released") {
+      throw new Error("settled receipt has a discount that is not a return release");
+    }
     const returnLine = driverLines.find((line) => line.id === "driver-return");
-    if (returnLine) returnLine.amountCents = Math.max(0, returnLine.amountCents - released);
+    if (!returnLine) throw new Error("return release has no return line");
+    returnLine.amountCents = Math.max(0, returnLine.amountCents - released);
   }
   const operatorLines = lines.filter((line) => (line.side === "operator" || line.side === "processor") && line.cents > 0).map((line) => ({
     label: line.label,
@@ -1542,37 +1622,45 @@ async function loadSettings(runtime) {
     ride
   };
 }
-async function loadOnlineDrivers(runtime, nowMs) {
+async function loadOnlineDrivers(runtime, nowMs, pilot) {
   const presence = await rpc(runtime, "matching_online_driver_presence", {}, "", true);
-  const ids = presence.map((row) => row.driver_user_id);
+  const ids = presence.map((row) => row.driver_user_id).filter((id) => UUID.test(id));
   if (ids.length === 0) return { drivers: [], names: /* @__PURE__ */ new Map() };
   const filter = `in.(${ids.join(",")})`;
-  const [profiles, rates, vehicles, locks] = await Promise.all([
-    select(runtime, `/rest/v1/driver_profiles?user_id=${filter}&select=user_id,first_name,accepts_pets,pet_fee_cents,pet_cleaning_cap_cents`),
+  const [profiles, rates, vehicles, locks, approvals] = await Promise.all([
+    select(runtime, `/rest/v1/driver_profiles?user_id=${filter}&select=user_id,first_name,accepts_pets,pet_fee_cents,pet_cleaning_cap_cents,accepts_stops,max_stop_wait_minutes,minimum_rider_rating_milli,include_new_riders,rating_milli,review_count`),
     select(runtime, `/rest/v1/driver_rates?user_id=${filter}&select=user_id,per_mile_microcents,per_minute_microcents,minimum_fare_cents,pickup_grace_minutes,max_extra_pickup_wait_minutes`),
-    select(runtime, `/rest/v1/vehicles?driver_user_id=${filter}&select=driver_user_id,make,model,wheelchair_accessible,wav_verified,carries_folding_wheelchair`),
-    select(runtime, `/rest/v1/driver_assignment_locks?driver_user_id=${filter}&select=driver_user_id,trip_id`)
+    select(runtime, `/rest/v1/vehicles?driver_user_id=${filter}&select=driver_user_id,make,model,seats,wheelchair_accessible,wav_verified,carries_folding_wheelchair`),
+    select(runtime, `/rest/v1/driver_assignment_locks?driver_user_id=${filter}&select=driver_user_id,trip_id`),
+    select(runtime, `/rest/v1/driver_approvals?driver_user_id=${filter}&status=eq.approved&select=driver_user_id`)
   ]);
   const profileBy = new Map(profiles.map((row) => [String(row.user_id), row]));
   const rateBy = new Map(rates.map((row) => [String(row.user_id), row]));
   const vehicleBy = new Map(vehicles.map((row) => [String(row.driver_user_id), row]));
   const busy = new Set(locks.map((row) => String(row.driver_user_id)));
+  const approved = new Set(approvals.map((row) => String(row.driver_user_id)));
   const names = /* @__PURE__ */ new Map();
   const drivers = [];
   for (const fix of presence) {
+    if (!approved.has(fix.driver_user_id)) continue;
     const profile = profileBy.get(fix.driver_user_id);
     const rate = rateBy.get(fix.driver_user_id);
     const vehicle = vehicleBy.get(fix.driver_user_id);
     if (!profile || !rate || !vehicle) continue;
+    const seats = Number(vehicle.seats);
+    if (!Number.isInteger(seats) || seats < 1) continue;
+    const reviewCount = Number(profile.review_count ?? 0);
+    const ratingMilli = profile.rating_milli === null || profile.rating_milli === void 0 ? null : Number(profile.rating_milli);
     const firstName = String(profile.first_name ?? "Driver");
     names.set(fix.driver_user_id, {
       firstName,
-      rating: 0,
-      reviewCount: 0,
+      rating: ratingMilli === null ? 0 : ratingMilli / 1e3,
+      reviewCount,
       wheelchairAccessible: vehicle.wheelchair_accessible === true,
       wavVerified: vehicle.wav_verified === true,
-      carriesFoldingWheelchair: vehicle.carries_folding_wheelchair !== false
+      carriesFoldingWheelchair: vehicle.carries_folding_wheelchair === true
     });
+    const observed = Date.parse(fix.updated_at) || nowMs;
     drivers.push({
       driverId: fix.driver_user_id,
       operatorId: "open-rideshare",
@@ -1584,9 +1672,9 @@ async function loadOnlineDrivers(runtime, nowMs) {
         fleetId: null,
         make: String(vehicle.make ?? ""),
         model: String(vehicle.model ?? ""),
-        seats: 4,
+        seats,
         wheelchairAccessibleVerified: vehicle.wav_verified === true,
-        carriesFoldingWheelchair: vehicle.carries_folding_wheelchair !== false
+        carriesFoldingWheelchair: vehicle.carries_folding_wheelchair === true
       },
       perMileMicrocents: Number(rate.per_mile_microcents),
       perMinuteMicrocents: Number(rate.per_minute_microcents),
@@ -1594,18 +1682,18 @@ async function loadOnlineDrivers(runtime, nowMs) {
       petFeeCents: Number(profile.pet_fee_cents ?? 0),
       acceptsPets: profile.accepts_pets === true,
       cleaningCapCents: profile.pet_cleaning_cap_cents === null || profile.pet_cleaning_cap_cents === void 0 ? null : Number(profile.pet_cleaning_cap_cents),
-      acceptsStops: true,
-      maxStopWaitSeconds: null,
+      acceptsStops: profile.accepts_stops === true,
+      maxStopWaitSeconds: profile.max_stop_wait_minutes === null || profile.max_stop_wait_minutes === void 0 ? null : Number(profile.max_stop_wait_minutes) * 60,
       pickupGraceSeconds: Number(rate.pickup_grace_minutes ?? 2) * 60,
       maxExtraPickupWaitSeconds: Number(rate.max_extra_pickup_wait_minutes ?? 10) * 60,
-      rating: { reviewCount: 0, averageMilliStars: null },
-      minimumRiderRatingMilliStars: null,
-      includeNewRiders: true,
+      rating: { reviewCount, averageMilliStars: ratingMilli },
+      minimumRiderRatingMilliStars: profile.minimum_rider_rating_milli === null || profile.minimum_rider_rating_milli === void 0 ? null : Number(profile.minimum_rider_rating_milli),
+      includeNewRiders: profile.include_new_riders !== false,
       availability: "online",
       location: {
         lat: Number(fix.latitude),
         lng: Number(fix.longitude),
-        observedAtMs: Date.parse(fix.updated_at) || nowMs
+        observedAtMs: pilot ? nowMs : observed
       },
       clockOffAtMs: null,
       chainingEnabled: false,
@@ -1638,6 +1726,7 @@ function publicOption(offer, quoteId, meta, now) {
     rideMinutes: Math.max(1, Math.round(offer.rideSeconds / 60)),
     dropoffAt: isoAfter(now, offer.dropoffSeconds),
     pickupGraceMinutes: Math.round(offer.pickupGraceSeconds / 60),
+    // Operator check results are not stored yet. The list does not invent a pass.
     operatorChecks: { backgroundCheckOnFile: false, vehicleInspectionOnFile: false },
     operatorFeeCents: operatorFeeCents2,
     driverShareCents: offer.totalFareCents - operatorFeeCents2,
@@ -1648,57 +1737,108 @@ function publicOption(offer, quoteId, meta, now) {
     preselected: offer.preselected
   };
 }
+function quoteFilters(body) {
+  const filters = body.filters && typeof body.filters === "object" ? body.filters : {};
+  const mode = filters.mode === "quickest" || filters.mode === "best" || filters.mode === "cheapest" ? filters.mode : "best";
+  const preference = filters.vehiclePreference === "human" || filters.vehiclePreference === "autonomous" ? filters.vehiclePreference : "any";
+  const minRating = filters.minRating === null || filters.minRating === void 0 ? null : num(filters.minRating, "minimum rating");
+  const stops = Array.isArray(body.stops) ? body.stops.map((stop, index) => point(stop, `stop ${index + 1}`)) : [];
+  return {
+    mode,
+    minRating,
+    minSeats: filters.minSeats === void 0 ? 1 : Math.max(1, Math.round(num(filters.minSeats, "seats"))),
+    includeNewDrivers: filters.includeNewDrivers !== false,
+    maxPickupMinutes: filters.maxPickupMinutes === void 0 ? 15 : Math.max(1, Math.round(num(filters.maxPickupMinutes, "maximum wait"))),
+    wheelchairAccessibleOnly: filters.wheelchairAccessibleOnly === true,
+    vehiclePreference: preference,
+    reviewsBeforeRated: filters.reviewsBeforeRated === void 0 ? 5 : Math.max(1, Math.round(num(filters.reviewsBeforeRated, "reviews"))),
+    pet: body.pet === true,
+    stops
+  };
+}
+function sortOptions(options, mode) {
+  const fareScale = Math.max(...options.map((option) => option.totalCents), 1);
+  const waitScale = Math.max(...options.map((option) => option.minutesUntilPickup), 1);
+  return [...options].sort((left, right) => {
+    if (mode === "cheapest") return left.totalCents - right.totalCents || left.minutesUntilPickup - right.minutesUntilPickup;
+    if (mode === "quickest") return left.minutesUntilPickup - right.minutesUntilPickup || left.totalCents - right.totalCents;
+    const leftScore = left.totalCents / fareScale + left.minutesUntilPickup / waitScale;
+    const rightScore = right.totalCents / fareScale + right.minutesUntilPickup / waitScale;
+    return leftScore - rightScore || left.totalCents - right.totalCents;
+  });
+}
 async function quoteRequest(runtime, user, body) {
   if (user.role !== "rider") throw new Error("only a rider can request quotes");
-  routingConfig(runtime);
+  await rpc(runtime, "claim_ride_quote_slot", {}, user.token);
   const pickup = point(body.pickup, "pickup");
   const dropoff = point(body.dropoff, "dropoff");
+  const filters = quoteFilters(body);
   const now = runtime.now?.() ?? /* @__PURE__ */ new Date();
-  const { matching } = await loadSettings(runtime);
-  const { drivers, names } = await loadOnlineDrivers(runtime, now.getTime());
+  const { matching, ride } = await loadSettings(runtime);
+  const approximate = ride.approximate_pilot_routing === true;
+  if (!approximate) routingConfig(runtime);
+  const loaded = await loadOnlineDrivers(runtime, now.getTime(), ride.pilot_mode === true);
+  const nearestLimit = Math.max(1, Number(ride.quote_nearest_drivers ?? 8));
+  const drivers = [...loaded.drivers].sort((left, right) => {
+    const leftFix = left.location;
+    const rightFix = right.location;
+    if (!leftFix || !rightFix) return 0;
+    return haversineMeters4(leftFix, pickup) - haversineMeters4(rightFix, pickup);
+  }).slice(0, nearestLimit);
   const pairs = [
     { from: pickup, to: dropoff },
+    ...filters.stops.flatMap((stop, index, stops) => {
+      const from = index === 0 ? pickup : stops[index - 1];
+      return from ? [{ from, to: stop }] : [];
+    }),
     ...drivers.flatMap(
       (driver) => driver.location ? [{ from: { lat: driver.location.lat, lng: driver.location.lng }, to: pickup }] : []
     )
   ];
-  const { routing, legs } = await prefetchRouting(runtime, pairs);
+  const { routing, legs, approximate: usedApproximate } = await prefetchRouting(runtime, pairs, approximate);
   const requestId = crypto.randomUUID();
   const request = normalizeRequest({
     pickup: { lat: pickup.lat, lng: pickup.lng },
     dropoff: { lat: dropoff.lat, lng: dropoff.lng },
-    mode: "best"
+    stops: filters.stops,
+    minimumSeats: filters.minSeats,
+    maxPickupSeconds: filters.maxPickupMinutes * 60,
+    wheelchairAccessibleOnly: filters.wheelchairAccessibleOnly,
+    pet: filters.pet,
+    vehiclePreference: filters.vehiclePreference,
+    mode: filters.mode
   });
   const selected = selectCandidates({
     drivers,
     rider: {
       riderId: user.id,
       rating: { reviewCount: 0, averageMilliStars: null },
-      minimumDriverRatingMilliStars: null,
-      includeNewDrivers: true
+      minimumDriverRatingMilliStars: filters.minRating === null ? null : Math.round(filters.minRating * 1e3),
+      includeNewDrivers: filters.includeNewDrivers
     },
     request,
     requestId,
     operatorId: "open-rideshare",
     nowMs: now.getTime(),
-    settings: matching,
+    settings: { ...matching, minimumReviews: filters.reviewsBeforeRated },
     routing,
     availability: "online"
   });
   const occupied = legs.get(`${pickup.lat},${pickup.lng}->${dropoff.lat},${dropoff.lng}`);
   const rows = selected.offers.map((offer) => {
     const id = crypto.randomUUID();
-    const meta = names.get(offer.driverId) ?? {
+    const meta = loaded.names.get(offer.driverId) ?? {
       firstName: "Driver",
       rating: 0,
       reviewCount: 0,
       wheelchairAccessible: false,
       wavVerified: false,
-      carriesFoldingWheelchair: true
+      carriesFoldingWheelchair: false
     };
     const option = publicOption(offer, id, meta, now);
     return {
       option,
+      driverId: offer.driverId,
       store: {
         id,
         request_id: requestId,
@@ -1723,38 +1863,75 @@ async function quoteRequest(runtime, user, body) {
         ride_seconds: offer.rideSeconds,
         pickup_grace_minutes: option.pickupGraceMinutes,
         locked_quote: offer.quote,
-        route_polyline: occupied?.polyline ?? []
+        route_polyline: occupied?.polyline ?? [],
+        request_filters: filters
       }
     };
   });
+  const options = sortOptions(rows.map((row) => row.option), filters.mode);
   if (rows.length > 0) {
     await rpc(runtime, "store_ride_quotes", { p_quotes: rows.map((row) => row.store) }, "", true);
   }
   return {
     askedCount: drivers.length,
-    options: rows.map((row) => row.option),
-    requestId
+    options,
+    requestId,
+    approximateRouting: usedApproximate,
+    driversByQuote: Object.fromEntries(rows.map((row) => [row.option.id, row.driverId]))
   };
 }
 async function recheckQuote(runtime, user, body) {
-  const quoteId = text(body.quoteId, "quote id");
+  const quoteId = uuid(body.quoteId, "quote id");
   const quotes = await select(
     runtime,
     `/rest/v1/ride_quotes?id=eq.${quoteId}&rider_user_id=eq.${user.id}&select=*`
   );
   const quote = quotes[0];
-  if (!quote) throw new Error("that ride is no longer available");
+  if (!quote || quote.consumed_at) throw new Error("that ride is no longer available");
+  const storedFilters = quote.request_filters && typeof quote.request_filters === "object" ? quote.request_filters : {};
   const again = await quoteRequest(runtime, user, {
     pickup: { lat: quote.pickup_lat, lng: quote.pickup_lng, name: quote.pickup_label },
-    dropoff: { lat: quote.dropoff_lat, lng: quote.dropoff_lng, name: quote.dropoff_label }
+    dropoff: { lat: quote.dropoff_lat, lng: quote.dropoff_lng, name: quote.dropoff_label },
+    filters: storedFilters,
+    pet: storedFilters.pet === true,
+    stops: storedFilters.stops
   });
-  const match = again.options.find((option) => option.make === quote.make && option.model === quote.model && option.firstName === quote.first_name) ?? again.options[0];
-  if (!match) throw new Error("that ride is no longer available");
-  return { changed: match.totalCents !== Number(quote.total_cents), option: match };
+  const driverId = String(quote.driver_user_id ?? "");
+  const matchId = Object.entries(again.driversByQuote).find(([, id]) => id === driverId)?.[0];
+  const match = again.options.find((option) => option.id === matchId);
+  if (!match) throw new Error("that driver is no longer available");
+  return { changed: match.totalCents !== Number(quote.total_cents), option: match, approximateRouting: again.approximateRouting };
 }
-function tripPayload(trip, driver, live) {
+function ownedPhotoPath(path, driverId) {
+  if (typeof path !== "string") return "";
+  const clean = path.trim().replace(/^\/+/, "");
+  if (!clean.startsWith(`${driverId}/`) || clean.includes("..")) return "";
+  return clean;
+}
+async function signedPhoto(runtime, path) {
+  if (typeof path !== "string" || path.trim() === "") return "";
+  const clean = path.trim().replace(/^\/+/, "");
+  if (clean.includes("..") || clean.length > 240) return "";
+  try {
+    const signed = await rest(runtime, `/storage/v1/object/sign/match-photos/${clean}`, {
+      method: "POST",
+      token: "",
+      service: true,
+      body: JSON.stringify({ expiresIn: 120 })
+    });
+    const relative = signed.signedURL ?? signed.signedUrl ?? "";
+    if (!relative) return "";
+    if (relative.startsWith("http")) return relative;
+    return `${requiredEnv(runtime, "SUPABASE_URL")}/storage/v1${relative.startsWith("/") ? "" : "/"}${relative}`;
+  } catch {
+    return "";
+  }
+}
+function tripPayload(trip, driver, live, photos) {
   const status = String(trip.status ?? "");
   const leg = status === "in_trip" ? "on-trip" : "to-pickup";
+  const shareDriver = leg === "to-pickup" && live;
+  const pointOrNull = shareDriver ? { lat: Number(live.latitude), lng: Number(live.longitude) } : null;
   return {
     id: trip.id,
     status,
@@ -1764,7 +1941,7 @@ function tripPayload(trip, driver, live) {
       firstName: driver?.first_name ?? "",
       make: driver?.make ?? "",
       model: driver?.model ?? "",
-      seats: 4,
+      seats: driver?.seats ?? null,
       rating: 0,
       reviewCount: 0,
       minutesUntilPickup: Math.max(1, Math.round(Number(trip.pickup_seconds ?? 0) / 60)),
@@ -1777,8 +1954,8 @@ function tripPayload(trip, driver, live) {
       driverShareCents: trip.driver_share_cents
     },
     plate: driver?.plate ?? "",
-    driverPhotoUrl: "",
-    vehiclePhotoUrl: "",
+    driverPhotoUrl: photos.driver,
+    vehiclePhotoUrl: photos.vehicle,
     driverPhotoPath: driver?.driver_photo_path ?? "",
     vehiclePhotoPath: driver?.vehicle_photo_path ?? "",
     firstName: driver?.first_name ?? "",
@@ -1787,8 +1964,8 @@ function tripPayload(trip, driver, live) {
     model: driver?.model ?? "",
     color: driver?.color ?? "",
     leg,
-    driver: live ? { lat: Number(live.latitude), lng: Number(live.longitude) } : { lat: Number(trip.pickup_lat), lng: Number(trip.pickup_lng) },
-    driverStart: live ? { lat: Number(live.latitude), lng: Number(live.longitude) } : { lat: Number(trip.pickup_lat), lng: Number(trip.pickup_lng) },
+    driver: pointOrNull,
+    driverStart: pointOrNull,
     pickupPoint: { lat: Number(trip.pickup_lat), lng: Number(trip.pickup_lng) },
     dropoffPoint: { lat: Number(trip.dropoff_lat), lng: Number(trip.dropoff_lng) },
     pickupLabel: trip.pickup_label,
@@ -1805,19 +1982,37 @@ async function readTrip(runtime, user, tripId) {
   if (user.role === "rider") {
     const rows = await rest(
       runtime,
-      `/rest/v1/rider_trip_driver?trip_id=eq.${trip.id}&select=trip_id,first_name,make,model,color,plate,driver_photo_path,vehicle_photo_path`,
+      `/rest/v1/rider_trip_driver?trip_id=eq.${trip.id}&select=trip_id,first_name,make,model,color,plate,seats,driver_photo_path,vehicle_photo_path`,
       { method: "GET", token: user.token }
     );
     driver = rows[0] ?? null;
+    const owners = await select(runtime, `/rest/v1/booked_trips?id=eq.${trip.id}&select=driver_user_id`);
+    const owner = String(owners[0]?.driver_user_id ?? "");
+    if (driver && UUID.test(owner)) {
+      driver = {
+        ...driver,
+        driver_photo_path: ownedPhotoPath(driver.driver_photo_path, owner),
+        vehicle_photo_path: ownedPhotoPath(driver.vehicle_photo_path, owner)
+      };
+    } else if (driver) {
+      driver = { ...driver, driver_photo_path: "", vehicle_photo_path: "" };
+    }
   }
   const liveRows = await rest(runtime, `/rest/v1/trip_live_driver?trip_id=eq.${trip.id}&select=latitude,longitude`, {
     method: "GET",
     token: user.token
   });
-  return tripPayload(trip, driver, liveRows[0] ?? null);
+  const photos = {
+    driver: user.role === "rider" ? await signedPhoto(runtime, driver?.driver_photo_path) : "",
+    vehicle: user.role === "rider" ? await signedPhoto(runtime, driver?.vehicle_photo_path) : ""
+  };
+  return tripPayload(trip, driver, liveRows[0] ?? null, photos);
 }
 async function settleTrip(runtime, trip, charged, operatorFee) {
-  if (charged < 1) return;
+  if (charged < 1) {
+    await rpc(runtime, "mark_ride_settled", { p_trip_id: trip.id }, "", true);
+    return;
+  }
   const token = requiredEnv(runtime, "PAYMENTS_SERVER_TOKEN");
   const response = await runtime.fetch(`${requiredEnv(runtime, "SUPABASE_URL")}/functions/v1/payments`, {
     method: "POST",
@@ -1847,20 +2042,30 @@ async function settleTrip(runtime, trip, charged, operatorFee) {
   if (!response.ok) throw new Error(body.error ?? "settlement failed");
   await rpc(runtime, "mark_ride_settled", { p_trip_id: trip.id }, "", true);
 }
+async function receiptFor(runtime, receiptId) {
+  const receipts = await select(runtime, `/rest/v1/receipts?id=eq.${receiptId}&select=*`);
+  return receipts[0];
+}
 async function completeTrip(runtime, user, tripId) {
   const rows = await select(runtime, `/rest/v1/booked_trips?id=eq.${tripId}&select=*`);
   const trip = rows[0];
   if (!trip) throw new Error("ride not found");
-  if (trip.rider_user_id !== user.id && trip.driver_user_id !== user.id) throw new Error("ride not found");
-  if (trip.status === "completed" && trip.receipt_id) {
-    const receipts2 = await select(runtime, `/rest/v1/receipts?id=eq.${trip.receipt_id}&select=*`);
-    return receipts2[0];
+  if (user && trip.rider_user_id !== user.id && trip.driver_user_id !== user.id) throw new Error("ride not found");
+  if (trip.receipt_id) {
+    if (trip.settled !== true) {
+      await settleTrip(runtime, trip, Number(trip.charged_cents ?? 0), Number(trip.operator_fee_cents ?? 0));
+    }
+    return receiptFor(runtime, String(trip.receipt_id));
   }
-  if (trip.status !== "in_trip" && trip.status !== "rider_cancelled") {
+  if (trip.status !== "in_trip" && !(trip.status === "rider_cancelled" && trip.settlement_pending === true)) {
     throw new Error("ride cannot be completed");
+  }
+  if (user?.role === "driver" && trip.status === "in_trip") {
+    await rpc(runtime, "assert_driver_can_complete", { p_trip_id: tripId }, "", true);
   }
   const quote = trip.locked_quote;
   if (!quote || !quote.trip) throw new Error("locked quote is missing");
+  const cancelInCar = trip.status === "rider_cancelled";
   const settled = settleFare({
     quote,
     measured: {
@@ -1874,15 +2079,15 @@ async function completeTrip(runtime, user, tripId) {
   });
   const split = settlementSplit(settled.lines);
   const quotedTotal = Number(trip.quoted_total_cents);
-  const charged = Math.min(quotedTotal, settled.fareCents);
+  const charged = cancelInCar ? quotedTotal : Math.min(quotedTotal, settled.fareCents);
   const holdRelease = Math.max(0, quotedTotal - charged);
   const { driverLines, operatorLines } = receiptLines(settled.lines);
   const lineSum = driverLines.reduce((sum, line) => sum + line.amountCents, 0) + operatorLines.reduce((sum, line) => sum + line.amountCents, 0);
-  if (lineSum !== quotedTotal - holdRelease) {
+  if (!cancelInCar && lineSum !== quotedTotal - holdRelease) {
     throw new Error("settled receipt does not balance");
   }
   const receiptId = crypto.randomUUID();
-  const driverShare = Math.max(0, split.driverCents);
+  const driverShare = cancelInCar ? Number(trip.driver_share_cents) : Math.max(0, split.driverCents);
   const operatorFee = Math.max(0, charged - driverShare);
   await rpc(
     runtime,
@@ -1895,8 +2100,8 @@ async function completeTrip(runtime, user, tripId) {
       p_driver_share_cents: driverShare,
       p_quoted_total_cents: quotedTotal,
       p_hold_release_cents: holdRelease,
-      p_driver_lines: driverLines,
-      p_operator_lines: operatorLines,
+      p_driver_lines: cancelInCar ? [{ label: "Fare", amountCents: driverShare }] : driverLines,
+      p_operator_lines: cancelInCar ? [{ label: "Operator fee", amountCents: operatorFee, costType: "Operator fee" }] : operatorLines,
       p_car: trip.car_label
     },
     "",
@@ -1904,90 +2109,111 @@ async function completeTrip(runtime, user, tripId) {
   );
   const fresh = (await select(runtime, `/rest/v1/booked_trips?id=eq.${tripId}&select=*`))[0];
   await settleTrip(runtime, fresh, charged, operatorFee);
-  const receipts = await select(runtime, `/rest/v1/receipts?id=eq.${receiptId}&select=*`);
-  return receipts[0];
+  return receiptFor(runtime, String(fresh.receipt_id ?? receiptId));
 }
 async function cancelTrip(runtime, user, tripId) {
   const trip = await rpc(runtime, "cancel_ride", { p_trip_id: tripId }, user.token);
   if (trip.status === "rider_cancelled" && Number(trip.charged_cents) > 0) {
-    await rpc(
-      runtime,
-      "complete_ride_record",
-      {
-        p_trip_id: tripId,
-        p_receipt_id: crypto.randomUUID(),
-        p_charged_cents: trip.quoted_total_cents,
-        p_operator_fee_cents: trip.operator_fee_cents,
-        p_driver_share_cents: trip.driver_share_cents,
-        p_quoted_total_cents: trip.quoted_total_cents,
-        p_hold_release_cents: 0,
-        p_driver_lines: [{ label: "Fare", amountCents: trip.driver_share_cents }],
-        p_operator_lines: [{ label: "Operator fee", amountCents: trip.operator_fee_cents, costType: "Operator fee" }],
-        p_car: trip.car_label
-      },
-      "",
-      true
-    );
-    const fresh = (await select(runtime, `/rest/v1/booked_trips?id=eq.${tripId}&select=*`))[0];
-    await settleTrip(runtime, fresh, Number(trip.quoted_total_cents), Number(trip.operator_fee_cents));
+    await completeTrip(runtime, user, tripId);
     return { chargedCents: Number(trip.quoted_total_cents) };
   }
   return { chargedCents: 0 };
 }
+async function retrySettlements(runtime) {
+  const rows = await rpc(runtime, "list_unsettled_rides", {}, "", true);
+  const results = [];
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const tripId = String(row.id ?? "");
+    if (!UUID.test(tripId)) continue;
+    try {
+      await completeTrip(runtime, null, tripId);
+      results.push({ id: tripId, ok: true });
+    } catch (caught) {
+      results.push({ id: tripId, ok: false, error: caught instanceof Error ? caught.message : "retry failed" });
+    }
+  }
+  return { retried: results.length, results };
+}
+function serverToken(runtime, req) {
+  const expected = runtime.env("PAYMENTS_SERVER_TOKEN") ?? "";
+  const header = req.headers.get("authorization") ?? "";
+  const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
+  return expected.length > 0 && token === expected;
+}
 async function handleRidesRequest(req, runtime) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   try {
-    const user = await requireUser(runtime, req);
     const body = req.method === "GET" ? {} : await req.json();
     const action = typeof body.action === "string" ? body.action : new URL(req.url).searchParams.get("action") ?? "";
+    if (action === "retrySettlements") {
+      if (!serverToken(runtime, req)) throw new Error("sign in required");
+      return json(200, await retrySettlements(runtime));
+    }
+    const user = await requireUser(runtime, req);
     if (action === "settings") {
       const settings = await rpc(runtime, "ride_settings", {}, user.token);
       return json(200, {
         pilotMode: settings.pilot_mode === true,
         ledgerOnlySettlement: settings.ledger_only_settlement === true,
-        declineGraceSeconds: settings.decline_grace_seconds
+        declineGraceSeconds: settings.decline_grace_seconds,
+        approximatePilotRouting: settings.approximate_pilot_routing === true
       });
     }
-    if (action === "quote") return json(200, await quoteRequest(runtime, user, body));
+    if (action === "quote") {
+      const quoted = await quoteRequest(runtime, user, body);
+      return json(200, {
+        askedCount: quoted.askedCount,
+        options: quoted.options,
+        requestId: quoted.requestId,
+        approximateRouting: quoted.approximateRouting
+      });
+    }
     if (action === "recheck") return json(200, await recheckQuote(runtime, user, body));
     if (action === "book") {
       if (user.role !== "rider") throw new Error("only a rider can book");
-      await rpc(runtime, "book_quoted_ride", { p_quote_id: text(body.quoteId, "quote id") }, user.token);
+      await rpc(runtime, "book_quoted_ride", { p_quote_id: uuid(body.quoteId, "quote id") }, user.token);
       const trip = await readTrip(runtime, user);
       return json(200, { trip });
     }
-    if (action === "active") return json(200, { trip: await readTrip(runtime, user, typeof body.tripId === "string" ? body.tripId : void 0) });
+    if (action === "active") {
+      const tripId = typeof body.tripId === "string" ? uuid(body.tripId, "trip id") : void 0;
+      return json(200, { trip: await readTrip(runtime, user, tripId) });
+    }
     if (action === "offer") {
       const offer = await rpc(runtime, "read_driver_offer", {}, user.token);
       const active = await readTrip(runtime, user);
       return json(200, { offer, trip: active });
     }
     if (action === "accept") {
-      await rpc(runtime, "driver_accept_ride", { p_trip_id: text(body.tripId, "trip id") }, user.token);
+      await rpc(runtime, "driver_accept_ride", { p_trip_id: uuid(body.tripId, "trip id") }, user.token);
       return json(200, { trip: await readTrip(runtime, user) });
     }
     if (action === "decline") {
-      await rpc(runtime, "driver_decline_ride", { p_trip_id: text(body.tripId, "trip id") }, user.token);
+      await rpc(runtime, "driver_decline_ride", { p_trip_id: uuid(body.tripId, "trip id") }, user.token);
       return json(200, { declined: true });
     }
     if (action === "arrive") {
-      await rpc(runtime, "driver_mark_arrived", { p_trip_id: text(body.tripId, "trip id") }, user.token);
+      await rpc(runtime, "driver_mark_arrived", { p_trip_id: uuid(body.tripId, "trip id") }, user.token);
       return json(200, { trip: await readTrip(runtime, user) });
     }
     if (action === "start") {
-      await rpc(runtime, "start_ride", { p_trip_id: text(body.tripId, "trip id") }, user.token);
+      await rpc(runtime, "start_ride", { p_trip_id: uuid(body.tripId, "trip id") }, user.token);
       return json(200, { trip: await readTrip(runtime, user) });
     }
     if (action === "complete") {
-      const receipt = await completeTrip(runtime, user, text(body.tripId, "trip id"));
+      const receipt = await completeTrip(runtime, user, uuid(body.tripId, "trip id"));
       return json(200, { receipt });
     }
-    if (action === "cancel") return json(200, await cancelTrip(runtime, user, text(body.tripId, "trip id")));
+    if (action === "cancel") return json(200, await cancelTrip(runtime, user, uuid(body.tripId, "trip id")));
     if (action === "riderPresence") {
       await rpc(
         runtime,
         "publish_rider_presence",
-        { p_trip_id: text(body.tripId, "trip id"), p_lat: num(body.lat, "latitude"), p_lng: num(body.lng, "longitude") },
+        {
+          p_trip_id: uuid(body.tripId, "trip id"),
+          p_lat: coord(body.lat, "latitude", -90, 90),
+          p_lng: coord(body.lng, "longitude", -180, 180)
+        },
         user.token
       );
       return json(200, { ok: true });
@@ -1996,7 +2222,11 @@ async function handleRidesRequest(req, runtime) {
       await rpc(
         runtime,
         "pilot_simulate_driver",
-        { p_trip_id: text(body.tripId, "trip id"), p_lat: num(body.lat, "latitude"), p_lng: num(body.lng, "longitude") },
+        {
+          p_trip_id: uuid(body.tripId, "trip id"),
+          p_lat: coord(body.lat, "latitude", -90, 90),
+          p_lng: coord(body.lng, "longitude", -180, 180)
+        },
         user.token
       );
       return json(200, { ok: true });
@@ -2009,5 +2239,6 @@ async function handleRidesRequest(req, runtime) {
   }
 }
 export {
-  handleRidesRequest
+  handleRidesRequest,
+  receiptLines
 };

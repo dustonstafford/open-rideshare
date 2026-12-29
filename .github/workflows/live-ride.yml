@@ -38,6 +38,7 @@ jobs:
       - run: npm test
         working-directory: apps/web
       - run: node scripts/bundle-rides-function.mjs
+      - run: git diff --exit-code supabase/functions/rides/bundled.js
       - name: Start routing stub
         run: node scripts/osrm-stub.mjs &
       - name: Write function env

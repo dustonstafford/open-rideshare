@@ -72,7 +72,7 @@ export function createMockRepositories(): DataRepositories {
       },
       vehicle: () => Promise.resolve(vehicle),
       saveVehicle(patch) {
-        const base = vehicle ?? { ...defaultVehicleAccess(), make: '', model: '', color: '', modelYear: null, plate: '' }
+        const base = vehicle ?? { ...defaultVehicleAccess(), make: '', model: '', color: '', modelYear: null, plate: '', seats: null }
         vehicle = { ...base, ...patch, wavVerified: patch.wheelchairAccessible ? base.wavVerified : false }
         if (patch.wheelchairAccessible && !base.wheelchairAccessible) vehicle.wavVerified = false
         return Promise.resolve(vehicle)

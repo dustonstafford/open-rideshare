@@ -34,8 +34,11 @@ export interface ActiveTrip {
   /** Shown after a human match, with the plate. Not on the fare list. */
   vehiclePhotoUrl: string
   leg: TripLeg
-  driver: LngLat
-  driverStart: LngLat
+  /** Live trip status. Demo trips may leave this unset. */
+  status?: string
+  /** Null when no current fix is shared. The map does not invent a pickup point. */
+  driver: LngLat | null
+  driverStart: LngLat | null
   pickupPoint: LngLat
   dropoffPoint: LngLat
   pickupLabel: string
@@ -77,7 +80,7 @@ export interface SharedTrip {
   car: string
   plate: string
   leg: TripLeg
-  driver: LngLat
+  driver: LngLat | null
   pickup: LngLat
   dropoff: LngLat
   pickupLabel: string
@@ -97,9 +100,17 @@ export interface RideService {
   search(query: string): Promise<Place[]>
   reverse(point: LngLat): Promise<Place>
   route(from: LngLat, to: LngLat): Promise<RouteEstimate>
-  openRequest(input: { pickup: Place; dropoff: Place; now: Date }): Promise<{
+  openRequest(input: {
+    pickup: Place
+    dropoff: Place
+    now: Date
+    filters?: import('../domain/match').RideListFilters
+    pet?: boolean
+    stops?: Place[]
+  }): Promise<{
     askedCount: number
     options: RideCandidate[]
+    approximateRouting?: boolean
   }>
   recheck(id: string, now: Date): Promise<{ changed: boolean; option: RideCandidate }>
   book(id: string, now: Date): Promise<ActiveTrip>
@@ -117,6 +128,8 @@ export interface RideService {
   /** Live trips poll the matched driver's current point. Demo trips omit this. */
   refreshTrip?(tripId: string): Promise<ActiveTrip | null>
   publishRiderPoint?(tripId: string, point: LngLat): Promise<void>
+  /** Live trips can refresh when the server publishes a status change. */
+  subscribeTrip?(tripId: string, onChange: () => void): () => void
 }
 
 /**

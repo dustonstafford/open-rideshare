@@ -56,6 +56,24 @@ export async function ridesActionWithKey<T>(
   return payload
 }
 
+export function subscribeTripStatus(
+  client: SupabaseClient,
+  tripId: string,
+  onChange: () => void,
+): () => void {
+  const channel = client
+    .channel(`trip-status-${tripId}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'party_trip_status', filter: `trip_id=eq.${tripId}` },
+      () => onChange(),
+    )
+    .subscribe()
+  return () => {
+    void client.removeChannel(channel)
+  }
+}
+
 export function subscribeDriverOffers(
   client: SupabaseClient,
   driverUserId: string,
@@ -87,8 +105,10 @@ export type LiveTripPayload = {
   driverPhotoPath: string
   vehiclePhotoPath: string
   leg: 'to-pickup' | 'on-trip'
-  driver: LngLat
-  driverStart: LngLat
+  driver: LngLat | null
+  driverStart: LngLat | null
+  driverPhotoUrl?: string
+  vehiclePhotoUrl?: string
   pickupPoint: LngLat
   dropoffPoint: LngLat
   pickupLabel: string

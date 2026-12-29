@@ -73,6 +73,7 @@ export function vehicleFromRow(row: Record<string, unknown>): VehicleRecord {
     color: text(row.color),
     modelYear: row.model_year === null || row.model_year === undefined ? null : integer(row.model_year, 'modelYear'),
     plate: text(row.plate),
+    seats: row.seats === null || row.seats === undefined ? null : integer(row.seats, 'seats'),
   }
 }
 
@@ -85,6 +86,16 @@ export function driverProfileFromRow(row: Record<string, unknown>): DriverProfil
       row.pet_cleaning_cap_cents === null || row.pet_cleaning_cap_cents === undefined
         ? null
         : integer(row.pet_cleaning_cap_cents, 'petCleaningCapCents'),
+    minimumRiderRating:
+      row.minimum_rider_rating_milli === null || row.minimum_rider_rating_milli === undefined
+        ? null
+        : Number(row.minimum_rider_rating_milli) / 1000,
+    includeNewRiders: row.include_new_riders !== false,
+    acceptsStops: row.accepts_stops === true,
+    maxStopWaitMinutes:
+      row.max_stop_wait_minutes === null || row.max_stop_wait_minutes === undefined
+        ? null
+        : integer(row.max_stop_wait_minutes, 'maxStopWaitMinutes'),
   }
 }
 

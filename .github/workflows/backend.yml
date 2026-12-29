@@ -67,5 +67,6 @@ jobs:
       - run: npm ci --prefix packages/engine
       - run: npm ci --prefix packages/matching
       - run: node scripts/bundle-rides-function.mjs
+      - run: git diff --exit-code supabase/functions/rides/bundled.js
       - run: supabase start
       - run: supabase test db

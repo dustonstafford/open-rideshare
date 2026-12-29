@@ -334,6 +334,8 @@ export function RateAssistant({
   vehicleLabel,
   onVehicleChange,
   onPublishRates,
+  seats = null,
+  onSeatsChange,
 }: {
   onBack: () => void
   demo?: boolean
@@ -343,6 +345,8 @@ export function RateAssistant({
   vehicleLabel?: string
   onVehicleChange?: (next: VehicleAccess) => void
   onPublishRates?: (rates: DriverRatesRecord) => void
+  seats?: number | null
+  onSeatsChange?: (seats: number) => void
 }) {
   const [form, setForm] = useState<RateForm>(emptyForm)
   const [areaMode, setAreaMode] = useState<'shown' | 'hidden'>('shown')
@@ -416,6 +420,18 @@ export function RateAssistant({
     <section className="sheet rates-sheet" aria-labelledby="rates-title">
       <h1 id="rates-title">Rate assistant</h1>
       {vehicleLabel ? <p className="car">{vehicleLabel}</p> : null}
+      {onSeatsChange && (
+        <div className="wait-stepper">
+          <span>Seats, including you</span>
+          <button type="button" aria-label="Fewer seats" onClick={() => onSeatsChange(Math.max(1, (seats ?? 1) - 1))}>
+            −
+          </button>
+          <strong>{seats ?? 'Not set'}</strong>
+          <button type="button" aria-label="More seats" onClick={() => onSeatsChange(Math.min(15, (seats ?? 0) + 1))}>
+            +
+          </button>
+        </div>
+      )}
       <p className="lede">Suggested from your costs. You can use it, or type a different rate.</p>
       <MinuteStepper
         label="Free pickup grace, minutes"

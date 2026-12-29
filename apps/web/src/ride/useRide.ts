@@ -102,6 +102,7 @@ export function useRide(launch: LaunchParams) {
     })
   }, [filterKey])
 
+
   useEffect(() => {
     if (!state.standbyEndsAt || launch.freeze) return
     const tick = () => {
@@ -151,13 +152,19 @@ export function useRide(launch: LaunchParams) {
             return
           }
           setState((current) =>
-            current.trip?.id === tripId ? { ...current, trip, driverPoint: trip.driver } : current,
+            current.trip?.id === tripId
+              ? { ...current, trip, driverPoint: trip.leg === 'to-pickup' ? trip.driver : null }
+              : current,
           )
         })
       }
       tick()
-      const id = window.setInterval(tick, 2000)
-      return () => window.clearInterval(id)
+      const stop = service.subscribeTrip?.(tripId, tick)
+      const id = window.setInterval(tick, 10000)
+      return () => {
+        stop?.()
+        window.clearInterval(id)
+      }
     }
     const target = state.trip.leg === 'to-pickup' ? state.trip.pickupPoint : state.trip.dropoffPoint
     const id = window.setInterval(() => {
@@ -183,7 +190,7 @@ export function useRide(launch: LaunchParams) {
       : null
 
   const camera = useMemo(() => {
-    if (state.shared) return { center: state.shared.driver, zoom: 13 }
+    if (state.shared) return { center: state.shared.driver ?? state.shared.pickup, zoom: 13 }
     if (state.phase === 'dropoff') {
       const center = state.dropoff ?? { lng: cameras.lakeMurray.lng, lat: cameras.lakeMurray.lat }
       return { center, zoom: cameras.lakeMurray.zoom }
@@ -196,10 +203,10 @@ export function useRide(launch: LaunchParams) {
     return { center: { lng: cameras.city.lng, lat: cameras.city.lat }, zoom: cameras.city.zoom }
   }, [state.dropoff, state.phase, state.pickup, state.shared])
 
-  async function beginRequest(pickup: Place, dropoff: Place) {
+  async function beginRequest(pickup: Place, dropoff: Place, keepStandby = false) {
     const now = new Date()
     const [opened, route] = await Promise.all([
-      service.openRequest({ pickup, dropoff, now }),
+      service.openRequest({ pickup, dropoff, now, filters: stateRef.current.filters }),
       service.route(pickup, dropoff),
     ])
     const filters = stateRef.current.filters
@@ -213,14 +220,16 @@ export function useRide(launch: LaunchParams) {
       pool: opened.options,
       askedCount: opened.askedCount,
       selectedId: listRides(opened.options, filters)[0]?.id ?? null,
-      standbyEndsAt: Date.now() + seconds * 1000,
-      remainingSeconds: seconds,
+      standbyEndsAt: keepStandby ? current.standbyEndsAt : Date.now() + seconds * 1000,
+      remainingSeconds: keepStandby ? current.remainingSeconds : seconds,
       draft: null,
       draftReady: false,
       query: '',
       results: [],
       reprice: null,
-      notice: null,
+      notice: opened.approximateRouting
+        ? 'Approximate pilot routing is on. Times and fares use straight-line estimates, not a road route.'
+        : null,
     }))
   }
 
@@ -238,7 +247,7 @@ export function useRide(launch: LaunchParams) {
       ...current,
       phase: 'booked',
       trip,
-      driverPoint: trip.driver,
+      driverPoint: trip.leg === 'to-pickup' ? trip.driver : null,
       riderPoint: trip.pickupPoint,
       reprice: null,
       shareUrl: null,
@@ -258,7 +267,21 @@ export function useRide(launch: LaunchParams) {
     area: service.pickupArea(),
     outside: Boolean(state.pickup && !service.containsPickup(state.pickup)),
     setFilters(filters: RideListFilters) {
-      setState((current) => ({ ...current, filters }))
+      const current = stateRef.current
+      if (JSON.stringify(filters) === JSON.stringify(current.filters)) return
+      setState((next) => ({ ...next, filters }))
+      if (
+        ('live' in service) &&
+        (service as { live?: boolean }).live &&
+        current.phase === 'request' &&
+        current.pickup &&
+        current.dropoff
+      ) {
+        stateRef.current = { ...current, filters }
+        void beginRequest(current.pickup, current.dropoff, true).catch((error: Error) => {
+          setState((next) => ({ ...next, notice: error.message }))
+        })
+      }
     },
     selectFare(id: string) {
       setState((current) => ({ ...current, selectedId: id }))
@@ -419,8 +442,13 @@ export function useRide(launch: LaunchParams) {
     async enterCar() {
       const trip = stateRef.current.trip
       if (!trip) return
-      const next = await service.enterCar(trip.id)
-      setState((current) => ({ ...current, trip: next, driverPoint: next.driver, riderPoint: null }))
+      try {
+        const next = await service.enterCar(trip.id)
+        setState((current) => ({ ...current, trip: next, driverPoint: next.leg === 'to-pickup' ? next.driver : null, riderPoint: null }))
+      } catch (caught) {
+        const message = caught instanceof Error ? caught.message : 'The ride starts only after arrival.'
+        setState((current) => ({ ...current, notice: message }))
+      }
     },
     async endTrip() {
       const trip = stateRef.current.trip
@@ -578,7 +606,7 @@ async function hydrate(service: RideService, launch: LaunchParams): Promise<Ride
   if (launch.wheelchairAccessibleOnly) {
     state.filters = { ...state.filters, wheelchairAccessibleOnly: true }
   }
-  const opened = await service.openRequest({ pickup, dropoff, now })
+  const opened = await service.openRequest({ pickup, dropoff, now, filters: state.filters })
   const route = await service.route(pickup, dropoff)
   state.dropoff = dropoff
   state.pool = opened.options

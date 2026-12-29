@@ -91,6 +91,8 @@ supabase test db
 
 Do not commit `.env`, `.env.local`, or `supabase/.temp`.
 
+The `rides` function verifies the signed-in user itself. Gateway JWT verification is off so a hosted publishable key can call it. An unsettled ride can be retried by the server. That retry is optional and off by default. See [`supabase/examples/rides-settlement-scheduler.sql`](../supabase/examples/rides-settlement-scheduler.sql).
+
 The payments `release` and `dispatch` actions can be called on a timer. That scheduler is optional and off by default. Store the function URL and `PAYMENTS_SERVER_TOKEN` in Supabase Vault, then run the example in [`supabase/examples/payments-scheduler.sql`](../supabase/examples/payments-scheduler.sql) by hand. Do not put that example in `supabase/migrations`. A release that omits `now` uses the function clock.
 
 ## See also
