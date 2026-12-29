@@ -79,8 +79,15 @@ import {
 import { applyNativeChrome, subscribeNativeBackButton } from './platform/shell'
 import { completeAuthFromUrl } from './backend/supabase/oauth'
 import { clearDriverPresence, currentAccessToken, upsertDriverPresence } from './backend/supabase/presence'
+import {
+  ridesActionWithKey,
+  subscribeDriverOffers,
+  type LiveOfferPayload,
+  type LiveTripPayload,
+} from './backend/supabase/rides'
+import type { RiderRequest } from './domain/driverWork'
 import { isNativePlatform } from './platform/native'
-import { createPresenceUploader } from './platform/presenceUpload'
+import { createPresenceUploader, startPresenceHeartbeat } from './platform/presenceUpload'
 import type { LngLat } from './domain/geo'
 import { useRide } from './ride/useRide'
 
@@ -201,6 +208,12 @@ export function App() {
   const [rideNotice, setRideNotice] = useState<RideNotice | null>(null)
   const [ownDriverPoint, setOwnDriverPoint] = useState<LngLat | null>(null)
   const [driverOfflineSignal, setDriverOfflineSignal] = useState(0)
+  const [liveRequests, setLiveRequests] = useState<RiderRequest[]>([])
+  const [liveTripRequest, setLiveTripRequest] = useState<RiderRequest | null>(null)
+  const [liveTripId, setLiveTripId] = useState<string | null>(null)
+  const [liveRoute, setLiveRoute] = useState<LngLat[]>([])
+  const [livePilotMode, setLivePilotMode] = useState(false)
+  const liveSimIndex = useRef(0)
   const presenceUpload = useRef(
     createPresenceUploader((point) => {
       if (backend.kind !== 'supabase') return
@@ -361,6 +374,11 @@ export function App() {
       return
     }
     uploader.start()
+    const stopHeartbeat = startPresenceHeartbeat(
+      () => ownDriverPoint,
+      (point) => uploader(point),
+      15000,
+    )
     const stopWatch = watchDriverOnlinePosition(
       (point) => {
         setOwnDriverPoint(point)
@@ -380,9 +398,76 @@ export function App() {
     )
     return () => {
       uploader.stop()
+      stopHeartbeat()
       stopWatch()
     }
-  }, [backend, driverOnline, launch.freeze, locationAllowed, role, session])
+  }, [backend, driverOnline, launch.freeze, locationAllowed, ownDriverPoint, role, session])
+
+  useEffect(() => {
+    if (backend.kind !== 'supabase' || role !== 'driver' || !session || !driverOnline) {
+      setLiveRequests([])
+      return
+    }
+    const client = supabaseClient(backend)
+    const load = () => {
+      void ridesActionWithKey<{ pilotMode: boolean }>(client, backend, 'settings')
+        .then((settings) => setLivePilotMode(settings.pilotMode === true))
+        .catch(() => undefined)
+      void ridesActionWithKey<{ offer: LiveOfferPayload | null; trip: LiveTripPayload | null }>(client, backend, 'offer')
+        .then((result) => {
+          if (result.offer && result.offer.status === 'open') {
+            setLiveTripId(result.offer.trip_id)
+            setLiveRequests([
+              {
+                id: result.offer.id,
+                riderName: result.offer.rider_first_name,
+                reviewCount: 0,
+                rating: 0,
+                pickupLabel: result.offer.pickup_label,
+                dropoffLabel: result.offer.dropoff_label,
+                stops: [],
+                requestedWaitMinutes: 0,
+                fareCents: result.offer.fare_cents,
+                pickupMinutes: result.offer.pickup_minutes,
+                latitude: result.offer.pickup_lat,
+                longitude: result.offer.pickup_lng,
+              },
+            ])
+          } else {
+            setLiveRequests([])
+          }
+          if (result.trip) {
+            setLiveTripId(result.trip.id)
+            setLiveRoute(Array.isArray(result.trip.route) ? result.trip.route : [])
+            setLiveTripRequest({
+              id: result.trip.id,
+              riderName: result.trip.riderFirstName || result.trip.pickupLabel,
+              reviewCount: 0,
+              rating: 0,
+              pickupLabel: result.trip.pickupLabel,
+              dropoffLabel: result.trip.dropoffLabel,
+              stops: [],
+              requestedWaitMinutes: 0,
+              fareCents: result.trip.quotedTotalCents,
+              pickupMinutes: 1,
+              latitude: result.trip.pickupPoint.lat,
+              longitude: result.trip.pickupPoint.lng,
+              tripStatus: result.trip.status,
+            })
+          } else if (!result.offer) {
+            setLiveTripRequest(null)
+          }
+        })
+        .catch(() => undefined)
+    }
+    load()
+    const stop = subscribeDriverOffers(client, session.userId, load)
+    const id = window.setInterval(load, 3000)
+    return () => {
+      stop()
+      window.clearInterval(id)
+    }
+  }, [backend, driverOnline, role, session])
 
   useEffect(() => {
     if (session && role === 'driver') return
@@ -516,6 +601,26 @@ export function App() {
       cancel = true
     }
   }, [backend, data, session])
+
+  const hadLiveTrip = useRef(false)
+  useEffect(() => {
+    if (backend.kind !== 'supabase' || !session) return
+    if (ride.trip) {
+      hadLiveTrip.current = true
+      return
+    }
+    if (!hadLiveTrip.current) return
+    hadLiveTrip.current = false
+    void data.history.list().then(async (items) => {
+      setLiveHistory(items)
+      const receipts: Record<string, Receipt> = {}
+      for (const item of items) {
+        const receipt = await data.history.receipt(item.id)
+        if (receipt) receipts[item.id] = receipt
+      }
+      setLiveReceipts(receipts)
+    })
+  }, [backend.kind, data, ride.trip, session])
 
   const trip = ride.trip
   const sosPoint =
@@ -742,6 +847,68 @@ export function App() {
                 : undefined
             }
             offlineSignal={driverOfflineSignal}
+            liveRequests={backend.kind === 'supabase' ? liveRequests : undefined}
+            liveTrip={backend.kind === 'supabase' ? liveTripRequest : undefined}
+            livePilotMode={backend.kind === 'supabase' ? livePilotMode : false}
+            onLiveAccept={(request) => {
+              if (!liveTripId) return
+              void ridesActionWithKey(supabaseClient(backend), backend, 'accept', { tripId: liveTripId }).then(() => {
+                setLiveRequests([])
+                setLiveTripRequest(request)
+              })
+            }}
+            onLiveDecline={() => {
+              if (!liveTripId) return
+              void ridesActionWithKey(supabaseClient(backend), backend, 'decline', { tripId: liveTripId }).then(() => {
+                setLiveRequests([])
+                setLiveTripRequest(null)
+                setLiveTripId(null)
+              })
+            }}
+            onLiveArrive={() => {
+              if (!liveTripId) return false
+              return ridesActionWithKey(supabaseClient(backend), backend, 'arrive', { tripId: liveTripId })
+                .then(() => {
+                  setLiveTripRequest((current) => (current ? { ...current, tripStatus: 'arrived' } : current))
+                  return true
+                })
+                .catch((error: Error) => {
+                  setRideNotice({ kind: 'trip-update', title: 'Not at pickup', body: error.message })
+                  return false
+                })
+            }}
+            onLiveStart={() => {
+              if (!liveTripId) return
+              return ridesActionWithKey(supabaseClient(backend), backend, 'start', { tripId: liveTripId })
+                .then(() => {
+                  setLiveTripRequest((current) => (current ? { ...current, tripStatus: 'in_trip' } : current))
+                })
+                .catch((error: Error) => {
+                  setRideNotice({ kind: 'trip-update', title: 'Trip not started', body: error.message })
+                  throw error
+                })
+            }}
+            onLiveEnd={() => {
+              if (!liveTripId) return
+              return ridesActionWithKey(supabaseClient(backend), backend, 'complete', { tripId: liveTripId }).then(() => {
+                setLiveTripRequest(null)
+                setLiveTripId(null)
+                void data.driver.earnings().then(setLiveEarnings)
+              })
+            }}
+            onLiveSimulate={() => {
+              if (!liveTripId) return
+              const route = liveRoute.length > 0 ? liveRoute : liveTripRequest ? [{ lat: liveTripRequest.latitude, lng: liveTripRequest.longitude }] : []
+              if (route.length === 0) return
+              const index = Math.min(liveSimIndex.current, route.length - 1)
+              const point = route[index] ?? route[route.length - 1]
+              liveSimIndex.current = Math.min(index + 1, route.length - 1)
+              void ridesActionWithKey(supabaseClient(backend), backend, 'simulate', {
+                tripId: liveTripId,
+                lat: point.lat,
+                lng: point.lng,
+              })
+            }}
             onOnlineChange={(online) => {
               if (!online) {
                 setDriverOnline(false)
@@ -980,6 +1147,17 @@ export function App() {
               void ride.endTrip().then((done) => {
                 if (!done) return
                 setAfter({ stage: 'rate', receiptId: done.id, car: done.car, vehicleKind, fleetName })
+                if (backend.kind === 'supabase') {
+                  void data.history.list().then(async (items) => {
+                    setLiveHistory(items)
+                    const receipts: Record<string, Receipt> = {}
+                    for (const item of items) {
+                      const receipt = await data.history.receipt(item.id)
+                      if (receipt) receipts[item.id] = receipt
+                    }
+                    setLiveReceipts(receipts)
+                  })
+                }
               })
             }}
             onCancel={() => void ride.cancelTrip()}

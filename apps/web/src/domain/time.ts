@@ -1,9 +1,11 @@
 export function formatClock(iso: string, timeZone: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
   return new Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
     minute: '2-digit',
     timeZone,
-  }).format(new Date(iso))
+  }).format(date)
 }
 
 export function formatWhen(iso: string, timeZone: string): string {

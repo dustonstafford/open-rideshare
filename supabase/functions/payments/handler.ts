@@ -428,6 +428,12 @@ export async function handlePaymentsRequest(req: Request, runtime: PaymentsRunti
 
     if (action === 'settle') {
       const charging = Boolean(optionalEnv(runtime, 'STRIPE_SECRET_KEY'))
+      if (!charging) {
+        const settings = (await rpc(runtime, 'ride_settings', {})) as { ledger_only_settlement?: boolean } | null
+        if (settings?.ledger_only_settlement !== true) {
+          throw new Error('Stripe is not configured and ledger-only settlement is off')
+        }
+      }
       const settleArgs = validateSettle(args, charging)
       const riderCharge = Number(settleArgs.p_rider_charge ?? 0)
       let chargeId = ''

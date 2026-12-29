@@ -53,6 +53,9 @@ describe('provider registry', () => {
   it('uses the in-memory stand-in for the demo and when no URL is set', () => {
     expect(createRouter(emptyMapsEnv({ demo: true, valhallaUrl: 'http://valhalla.test' }))).toBeInstanceOf(MockRouter)
     expect(createRouter(emptyMapsEnv())).toBeInstanceOf(MockRouter)
+    expect(() =>
+      createRouter(emptyMapsEnv({ supabaseUrl: 'http://supabase.test', supabaseAnonKey: 'anon' })),
+    ).toThrow(/VITE_VALHALLA_URL/)
     expect(createRouter(emptyMapsEnv({ valhallaUrl: 'http://valhalla.test' }))).not.toBeInstanceOf(MockRouter)
     expect(createGeocoder(emptyMapsEnv({ demo: true, photonUrl: 'http://photon.test' }))).toBeInstanceOf(MockGeocoder)
     expect(() => createRouter(emptyMapsEnv({ proxy: true }))).toThrow(/VITE_MAPS_PROXY_URL/)

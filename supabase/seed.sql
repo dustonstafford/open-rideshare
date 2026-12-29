@@ -136,6 +136,12 @@ values (
   'Ocean Beach Pier'
 );
 
+-- Local pilot settlement uses the ledger when Stripe is not configured.
+-- Production keeps ledger_only_settlement off until the operator turns it on.
+update public.operator_ride_settings
+set ledger_only_settlement = true
+where id = 1;
+
 -- Driver lines 612+490+204 and operator lines 112+71+28 equal the 1517 cent quote.
 insert into public.receipts (
   id,

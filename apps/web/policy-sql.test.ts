@@ -50,4 +50,21 @@ describe('supabase role policies', () => {
     expect(trigger.slice(0, trigger.indexOf('create trigger'))).not.toContain('expire_stale_driver_presence')
     expect(sql).not.toContain('history')
   })
+
+  it('keeps live ride writes off the client and leaves pilot mode off', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261230120000_live_rides.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('pilot_mode boolean not null default false')
+    expect(sql).toContain('ledger_only_settlement boolean not null default false')
+    expect(sql).toContain('revoke all on table public.ride_quotes from public, anon, authenticated')
+    expect(sql).toContain('revoke all on table public.booked_trips from public, anon, authenticated')
+    expect(sql).toContain('revoke all on function public.book_quoted_ride(uuid) from public, anon, authenticated')
+    expect(sql).toContain('revoke all on function public.complete_ride_record(uuid, uuid, integer, integer, integer, integer, integer, jsonb, jsonb, text) from public, anon, authenticated')
+    expect(sql).toContain('public.is_operator_admin() is not true')
+    expect(sql).toContain('if pilot is not true')
+    expect(sql).toContain('pg_advisory_xact_lock')
+    expect(sql).not.toContain('grant select on table public.booked_trips to authenticated')
+  })
 })

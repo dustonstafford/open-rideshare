@@ -131,11 +131,34 @@ export function useRide(launch: LaunchParams) {
     if (!ready || state.trip?.leg !== 'to-pickup' || launch.freeze) return
     return watchPosition((point) => {
       setState((current) => (current.trip?.leg === 'to-pickup' ? { ...current, riderPoint: point } : current))
+      const tripId = stateRef.current.trip?.id
+      if (tripId && service.publishRiderPoint) void service.publishRiderPoint(tripId, point).catch(() => undefined)
     })
-  }, [launch.freeze, ready, state.trip?.leg])
+  }, [launch.freeze, ready, service, state.trip?.leg])
 
   useEffect(() => {
     if (!state.trip || launch.freeze) return
+    if (service.refreshTrip) {
+      const tripId = state.trip.id
+      const tick = () => {
+        void service.refreshTrip?.(tripId).then((trip) => {
+          if (!trip) {
+            setState((current) =>
+              current.trip?.id === tripId
+                ? { ...current, notice: 'This ride is no longer active.', phase: 'home', trip: null, driverPoint: null }
+                : current,
+            )
+            return
+          }
+          setState((current) =>
+            current.trip?.id === tripId ? { ...current, trip, driverPoint: trip.driver } : current,
+          )
+        })
+      }
+      tick()
+      const id = window.setInterval(tick, 2000)
+      return () => window.clearInterval(id)
+    }
     const target = state.trip.leg === 'to-pickup' ? state.trip.pickupPoint : state.trip.dropoffPoint
     const id = window.setInterval(() => {
       setState((current) => {
@@ -150,7 +173,7 @@ export function useRide(launch: LaunchParams) {
       })
     }, 1000)
     return () => window.clearInterval(id)
-  }, [launch.freeze, state.trip])
+  }, [launch.freeze, service, state.trip])
 
   const list = listRides(state.pool, state.filters)
   const standbyActive = state.phase === 'request' && state.remainingSeconds > 0
@@ -297,19 +320,36 @@ export function useRide(launch: LaunchParams) {
         return
       }
       if (current.phase === 'dropoff' && current.pickup) {
-        await beginRequest(current.pickup, current.draft)
+        try {
+          await beginRequest(current.pickup, current.draft)
+        } catch (caught) {
+          const message = caught instanceof Error ? caught.message : 'Could not price this ride.'
+          setState((next) => ({ ...next, notice: message }))
+        }
       }
     },
     async requestFromHome() {
       const current = stateRef.current
       if (!current.pickup || !current.dropoff) return
       if (!service.containsPickup(current.pickup)) return
-      await beginRequest(current.pickup, current.dropoff)
+      try {
+        await beginRequest(current.pickup, current.dropoff)
+      } catch (caught) {
+        const message = caught instanceof Error ? caught.message : 'Could not price this ride.'
+        setState((next) => ({ ...next, notice: message }))
+      }
     },
     async confirmFare() {
       const current = stateRef.current
       if (!current.selectedId) return
-      const result = await service.recheck(current.selectedId, new Date())
+      let result
+      try {
+        result = await service.recheck(current.selectedId, new Date())
+      } catch (caught) {
+        const message = caught instanceof Error ? caught.message : 'Could not confirm this fare.'
+        setState((next) => ({ ...next, notice: message }))
+        return
+      }
       if (result.changed) {
         setState((next) => ({
           ...next,

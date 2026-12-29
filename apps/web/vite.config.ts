@@ -118,5 +118,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    include: ['**/*.{test,spec}.?(c|m)[jt]s?(x)', '../../supabase/functions/rides/handler.test.ts'],
+    exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
   },
 })

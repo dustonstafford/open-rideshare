@@ -10,6 +10,10 @@ import { assertKnownGeocoder, assertKnownRouter } from './registry'
 import { osrmRouter } from './routers/osrm'
 import { valhallaRouter } from './routers/valhalla'
 
+function browserFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  return fetch(input, init)
+}
+
 function transport(env: MapsEnv, baseUrl: string): Transport | null {
   if (env.demo) return null
   if (env.proxy) {
@@ -21,7 +25,7 @@ function transport(env: MapsEnv, baseUrl: string): Transport | null {
       baseUrl,
       proxyUrl: env.proxyUrl,
       anonKey: env.supabaseAnonKey,
-      fetchImpl: env.fetchImpl ?? fetch,
+      fetchImpl: env.fetchImpl ?? browserFetch,
     }
   }
   if (!baseUrl) return null
@@ -30,7 +34,7 @@ function transport(env: MapsEnv, baseUrl: string): Transport | null {
     baseUrl,
     proxyUrl: '',
     anonKey: '',
-    fetchImpl: env.fetchImpl ?? fetch,
+    fetchImpl: env.fetchImpl ?? browserFetch,
   }
 }
 
@@ -44,7 +48,17 @@ export function createRouter(env: MapsEnv = mapsEnv(), provider: string = operat
   const id = assertKnownRouter(provider)
   const baseUrl = id === 'valhalla' ? env.valhallaUrl : env.osrmUrl
   const link = transport(env, baseUrl)
-  if (!link) return new MockRouter()
+  if (!link) {
+    const liveBackend = !env.demo && Boolean(env.supabaseUrl && env.supabaseAnonKey)
+    if (liveBackend) {
+      throw new Error(
+        id === 'valhalla'
+          ? 'Routing is not configured. Set VITE_VALHALLA_URL.'
+          : 'Routing is not configured. Set VITE_OSRM_URL.',
+      )
+    }
+    return new MockRouter()
+  }
   return id === 'valhalla' ? valhallaRouter(link) : osrmRouter(link)
 }
 

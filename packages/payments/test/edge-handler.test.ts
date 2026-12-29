@@ -79,6 +79,30 @@ const settleArgs = {
 }
 
 describe('payments edge handler', () => {
+  it('refuses ledger-only settlement unless the operator setting is on', async () => {
+    const { runtime } = runtimeFor((call) => {
+      if (call.url.includes('/rpc/ride_settings')) return jsonResponse(200, { ledger_only_settlement: false })
+      return jsonResponse(500, { error: call.url })
+    }, { STRIPE_SECRET_KEY: '' })
+    const response = await handlePaymentsRequest(actionRequest('settle', settleArgs), runtime)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'Stripe is not configured and ledger-only settlement is off' })
+  })
+
+  it('settles on the ledger when Stripe is absent and the operator turned ledger-only on', async () => {
+    const { runtime, calls } = runtimeFor((call) => {
+      if (call.url.includes('/rpc/ride_settings')) return jsonResponse(200, { ledger_only_settlement: true })
+      if (call.url.includes('/rpc/settle_trip_payment')) return jsonResponse(200, 'pay-ledger')
+      return jsonResponse(500, { error: call.url })
+    }, { STRIPE_SECRET_KEY: '' })
+    const response = await handlePaymentsRequest(
+      actionRequest('settle', { ...settleArgs, paymentMethodId: undefined }),
+      runtime,
+    )
+    expect(response.status).toBe(200)
+    expect(calls.some((call) => call.url.includes('/rpc/settle_trip_payment'))).toBe(true)
+  })
+
   it('rejects a settle without an idempotency key before charging', async () => {
     const { runtime, calls } = runtimeFor(() => jsonResponse(500, { error: 'should not run' }))
     const response = await handlePaymentsRequest(actionRequest('settle', { ...settleArgs, p_key: '' }), runtime)

@@ -22,7 +22,7 @@ enabled = true
 sql_paths = ["./seed.sql"]
 
 [realtime]
-enabled = false
+enabled = true
 
 [studio]
 enabled = true
@@ -73,15 +73,19 @@ skip_nonce_check = true
 [auth.rate_limit]
 email_sent = 100
 
-# maps-proxy is a stub in supabase/functions/maps-proxy. Leave this off
-# until that function is deployed. See docs/MAPS.md.
+# Local ride quotes and settlement run in Edge Functions.
+# maps-proxy stays a stub. See docs/MAPS.md.
 [edge_runtime]
-enabled = false
+enabled = true
 
 # Stripe webhooks send no Supabase JWT. The function still verifies the
 # Stripe signature, and other actions still require the server token.
 [functions.payments]
 verify_jwt = false
+
+# The rides function checks the user JWT itself and then calls RPCs as that user.
+[functions.rides]
+verify_jwt = true
 
 [analytics]
 enabled = false

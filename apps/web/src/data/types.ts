@@ -114,6 +114,9 @@ export interface RideService {
   tripByToken(token: string): SharedTrip | null
   applyTip(receiptId: string, tipCents: number): Receipt | null
   reportSafety(report: { id: string; source: 'trip' | 'receipt'; details: string }): void
+  /** Live trips poll the matched driver's current point. Demo trips omit this. */
+  refreshTrip?(tripId: string): Promise<ActiveTrip | null>
+  publishRiderPoint?(tripId: string, point: LngLat): Promise<void>
 }
 
 /**

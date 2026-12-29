@@ -60,6 +60,15 @@ export function DriverDesk({
   onOnlineChange,
   onRideOffer,
   offlineSignal,
+  liveRequests,
+  liveTrip,
+  livePilotMode,
+  onLiveAccept,
+  onLiveDecline,
+  onLiveArrive,
+  onLiveStart,
+  onLiveEnd,
+  onLiveSimulate,
 }: {
   initialView: DriverView
   page: 'home' | 'earnings' | 'rates' | 'hotspots'
@@ -83,6 +92,16 @@ export function DriverDesk({
   onRideOffer?: (offer: { id: string; riderName: string; fareLabel: string }) => void
   /** Increment to force the desk offline after a denied location prompt. */
   offlineSignal?: number
+  /** Live offers from the rides function. Demo mode leaves this unset and uses samples. */
+  liveRequests?: RiderRequest[]
+  liveTrip?: RiderRequest | null
+  livePilotMode?: boolean
+  onLiveAccept?: (request: RiderRequest) => void
+  onLiveDecline?: (request: RiderRequest) => void
+  onLiveArrive?: (request: RiderRequest) => void | boolean | Promise<void | boolean>
+  onLiveStart?: (request: RiderRequest) => void | Promise<void>
+  onLiveEnd?: (request: RiderRequest) => void | Promise<void>
+  onLiveSimulate?: (request: RiderRequest) => void
 }) {
   const [view, setView] = useState<DriverView>(initialView)
   useEffect(() => {
@@ -99,7 +118,11 @@ export function DriverDesk({
     maxWaitMinutes: acceptStops ? 15 : 10,
   }))
   const [accepted, setAccepted] = useState<RiderRequest | null>(
-    initialView === 'navigate' || initialView === 'arrived' || initialView === 'trip' ? sampleRequests[0] ?? null : null,
+    liveRequests !== undefined
+      ? null
+      : initialView === 'navigate' || initialView === 'arrived' || initialView === 'trip'
+        ? sampleRequests[0] ?? null
+        : null,
   )
   const payoutView = payouts ?? (demoMode ? demoDriverPayouts : emptyDriverPayouts)
   const [earned, setEarned] = useState(earnings ?? payoutView.trips)
@@ -111,12 +134,13 @@ export function DriverDesk({
     if (earnings) setEarned(earnings)
   }, [earnings])
 
+  const live = liveRequests !== undefined
   const visible = useMemo(
     () =>
       online && !idleDemo && offersVisible(multiHome, 'open-rideshare')
-        ? sampleRequests.filter((request) => requestPasses(request, filters))
+        ? (live ? liveRequests : sampleRequests).filter((request) => requestPasses(request, filters))
         : [],
-    [online, idleDemo, filters, multiHome],
+    [online, idleDemo, filters, multiHome, live, liveRequests],
   )
   const offer = (focusRequestId ? visible.find((request) => request.id === focusRequestId) : undefined) ?? visible[0] ?? null
   const onlineChangeRef = useRef(onOnlineChange)
@@ -148,6 +172,13 @@ export function DriverDesk({
   )
 
   function accept(request: RiderRequest) {
+    if (live) {
+      onLiveAccept?.(request)
+      setAccepted(request)
+      setHeadingZoneLabel(null)
+      setView('navigate')
+      return
+    }
     try {
       const next = acceptOnOperator(multiHome, multiLock, 'open-rideshare', request.id)
       setMultiHome(next)
@@ -159,11 +190,32 @@ export function DriverDesk({
     setView('navigate')
   }
 
+  useEffect(() => {
+    if (!live) return
+    if (liveTrip) {
+      setAccepted(liveTrip)
+      setView((current) => {
+        if (current === 'earnings' || current === 'rates' || current === 'hotspots') return current
+        if (liveTrip.tripStatus === 'arrived') return 'arrived'
+        if (liveTrip.tripStatus === 'in_trip') return 'trip'
+        return 'navigate'
+      })
+      return
+    }
+    setAccepted(null)
+    setView((current) => (current === 'navigate' || current === 'arrived' || current === 'trip' ? 'home' : current))
+  }, [live, liveTrip])
+
   return (
     <>
       {view === 'home' && (
         <section className="sheet tall" aria-labelledby="driver-home-title">
           <h1 id="driver-home-title">{online ? 'You are online' : 'You are offline'}</h1>
+          {livePilotMode && (
+            <p className="note" role="status">
+              Pilot test mode is on. Simulated movement is labeled and is not available in production.
+            </p>
+          )}
           <div className="presence" role="group" aria-label="Online or offline">
             <button type="button" aria-pressed={online} className={online ? 'is-on' : ''} onClick={() => setOnline(true)}>
               Online
@@ -212,13 +264,33 @@ export function DriverDesk({
           request={offer}
           reviewsBeforeRated={reviewsBeforeRated}
           onAccept={(request) => accept(request)}
+          onDecline={live ? (request) => onLiveDecline?.(request) : undefined}
           onBack={() => setView('home')}
         />
       )}
       {view === 'navigate' && accepted && (
         <NavigateCard
           request={accepted}
-          onStart={() => setView('trip')}
+          live={live}
+          pilotMode={livePilotMode}
+          onArrive={() => {
+            if (!live) {
+              setView('arrived')
+              return
+            }
+            void Promise.resolve(onLiveArrive?.(accepted)).then((ok) => {
+              if (ok === false) return
+              setView('arrived')
+            })
+          }}
+          onStart={() => {
+            if (!live) {
+              setView('trip')
+              return
+            }
+            void Promise.resolve(onLiveStart?.(accepted)).then(() => setView('trip')).catch(() => undefined)
+          }}
+          onSimulate={live && livePilotMode ? () => onLiveSimulate?.(accepted) : undefined}
           onBack={() => setView('home')}
         />
       )}
@@ -239,6 +311,17 @@ export function DriverDesk({
             }}
           />
           <p className="lede">{accepted.pickupLabel}</p>
+          <PrimaryButton
+            onClick={() => {
+              if (!live) {
+                setView('trip')
+                return
+              }
+              void Promise.resolve(onLiveStart?.(accepted)).then(() => setView('trip')).catch(() => undefined)
+            }}
+          >
+            Start trip
+          </PrimaryButton>
         </section>
       )}
       {view === 'trip' && accepted && (
@@ -251,6 +334,13 @@ export function DriverDesk({
           <NavigateLinks latitude={accepted.latitude} longitude={accepted.longitude} />
           <PrimaryButton
             onClick={() => {
+              if (live) {
+                void Promise.resolve(onLiveEnd?.(accepted)).then(() => {
+                  setAccepted(null)
+                  onNavigate('earnings')
+                })
+                return
+              }
               setEarned((rows) => [
                 { id: `live-${accepted.id}`, when: 'Today', route: `${accepted.pickupLabel} to ${accepted.dropoffLabel}`, cents: accepted.fareCents },
                 ...rows,
@@ -357,11 +447,13 @@ function IncomingRequest({
   request,
   reviewsBeforeRated,
   onAccept,
+  onDecline,
   onBack,
 }: {
   request: RiderRequest | null
   reviewsBeforeRated: number
   onAccept: (request: RiderRequest) => void
+  onDecline?: (request: RiderRequest) => void
   onBack: () => void
 }) {
   if (!request) {
@@ -397,8 +489,15 @@ function IncomingRequest({
       </p>
       <p className="fare">{formatCents(request.fareCents)}</p>
       <PrimaryButton onClick={() => onAccept(request)}>Accept</PrimaryButton>
-      <button type="button" className="text-button" onClick={onBack}>
-        Not now
+      <button
+        type="button"
+        className="text-button"
+        onClick={() => {
+          if (onDecline) onDecline(request)
+          else onBack()
+        }}
+      >
+        {onDecline ? 'Decline' : 'Not now'}
       </button>
     </section>
   )
@@ -419,11 +518,19 @@ function NavigateLinks({ latitude, longitude }: { latitude: number; longitude: n
 
 function NavigateCard({
   request,
+  live,
+  pilotMode,
+  onArrive,
   onStart,
+  onSimulate,
   onBack,
 }: {
   request: RiderRequest
+  live?: boolean
+  pilotMode?: boolean
+  onArrive: () => void
   onStart: () => void
+  onSimulate?: () => void
   onBack: () => void
 }) {
   return (
@@ -432,6 +539,12 @@ function NavigateCard({
       <h1 id="nav-title">Pick up {request.riderName}</h1>
       <p className="lede">{request.pickupLabel} to {request.dropoffLabel}</p>
       <NavigateLinks latitude={request.latitude} longitude={request.longitude} />
+      {pilotMode && onSimulate && (
+        <button type="button" className="text-button" onClick={onSimulate}>
+          Pilot: simulate movement along the route
+        </button>
+      )}
+      {live && <PrimaryButton onClick={onArrive}>Arrived</PrimaryButton>}
       <PrimaryButton onClick={onStart}>Start trip</PrimaryButton>
       <button type="button" className="text-button" onClick={onBack}>
         Decline
