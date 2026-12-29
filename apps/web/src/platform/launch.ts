@@ -44,6 +44,8 @@ export type DemoScreen =
   | 'av-consent'
   | 'fleet'
   | 'compare-operators'
+  | 'location-permission'
+  | 'notify-permission'
 
 export type DriverStatus = 'none' | 'pending' | 'approved'
 
@@ -103,6 +105,8 @@ const screens = new Set<DemoScreen>([
   'av-consent',
   'fleet',
   'compare-operators',
+  'location-permission',
+  'notify-permission',
 ])
 
 export function parseLaunchUrl(href: string): LaunchParams {

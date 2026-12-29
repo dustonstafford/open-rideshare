@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { isNativePlatform } from '../../platform/native'
 import type { BackendConfig } from '../config'
 
 let client: SupabaseClient | null = null
@@ -12,7 +13,8 @@ export function supabaseClient(config: BackendConfig): SupabaseClient {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true,
+        detectSessionInUrl: !isNativePlatform(),
+        flowType: 'pkce',
       },
     })
     clientKey = key

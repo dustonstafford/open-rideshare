@@ -1,0 +1,81 @@
+name: Android debug APK
+
+on:
+  push:
+    paths:
+      - "apps/web/**"
+      - "scripts/native-sync.sh"
+      - "scripts/setup-native.sh"
+      - "scripts/apply-native-brand.mjs"
+      - "scripts/check-app-bundle-secrets.mjs"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "scripts/native-sync.sh"
+      - "scripts/setup-native.sh"
+      - "scripts/apply-native-brand.mjs"
+      - "scripts/check-app-bundle-secrets.mjs"
+      - ".github/workflows/android-apk.yml"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Use the Android SDK already on the runner
+        run: |
+          test -d "$ANDROID_HOME"
+          sdkmanager=""
+          for candidate in \
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/bin/sdkmanager" \
+            "$ANDROID_HOME/tools/bin/sdkmanager"
+          do
+            if [ -x "$candidate" ]; then
+              sdkmanager="$candidate"
+              break
+            fi
+          done
+          if [ -z "$sdkmanager" ]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          fi
+          test -n "$sdkmanager"
+          "$sdkmanager" --list >/dev/null
+          yes | "$sdkmanager" --licenses >/dev/null
+          "$sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: npm ci
+      - name: Sync the native project
+        run: bash scripts/native-sync.sh
+      - name: Build a debug APK
+        working-directory: apps/web/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Scan the APK for server secrets
+        run: |
+          apk=apps/web/android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$apk"
+          mkdir -p /tmp/apk-scan
+          unzip -q "$apk" -d /tmp/apk-scan
+          node scripts/check-app-bundle-secrets.mjs /tmp/apk-scan
+          if grep -R --binary-files=text -E 'service_role|sk_live_|sk_test_|whsec_' /tmp/apk-scan; then
+            echo "The APK contains a server secret marker."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: apps/web/android/app/build/outputs/apk/debug/app-debug.apk

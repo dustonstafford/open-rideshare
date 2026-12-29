@@ -5,11 +5,13 @@ on:
     paths:
       - "packages/payments/**"
       - "supabase/functions/payments/**"
+      - "supabase/examples/**"
       - ".github/workflows/payments.yml"
   pull_request:
     paths:
       - "packages/payments/**"
       - "supabase/functions/payments/**"
+      - "supabase/examples/**"
       - ".github/workflows/payments.yml"
 
 jobs:

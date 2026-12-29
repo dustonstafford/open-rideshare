@@ -10,10 +10,16 @@ import { applyBrand } from './brand/applyBrand'
 import './regions/active'
 import './maps/active'
 import { App } from './App'
+import { isNativePlatform } from './platform/native'
+import { unregisterServiceWorkers } from './platform/shell'
 import './styles/app.css'
 
 applyBrand(operator)
-registerSW({ immediate: true })
+if (isNativePlatform()) {
+  void unregisterServiceWorkers()
+} else {
+  registerSW({ immediate: true })
+}
 
 const root = document.getElementById('root')
 if (root) {

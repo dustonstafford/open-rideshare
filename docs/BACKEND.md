@@ -1,6 +1,6 @@
 # Backend
 
-Phase 1 stores accounts and personal data. Matching still uses the in-memory stand-in. Payments now have a ledger, a processor-agnostic provider, and a Stripe Connect adapter locked to test mode. The demo and the tests do not move real money. The public operator profile, fee disclosure, and driver busy lock are in `supabase/migrations/20261228120000_operator_competition.sql`. Anon may read the public directory. A driver may hold only their own busy lock. Quote requests are not stored.
+Phase 1 stores accounts and personal data. Matching still uses the in-memory stand-in. Payments now have a ledger, a processor-agnostic provider, and a Stripe Connect adapter locked to test mode. The demo and the tests do not move real money. The public operator profile, fee disclosure, and driver busy lock are in `supabase/migrations/20261228120000_operator_competition.sql`. Anon may read the public directory. A driver may hold only their own busy lock. Quote requests are not stored. Online driver presence is one current point per driver in `supabase/migrations/20261230010000_driver_presence.sql`. The driver writes only their own row. Operators at `aal2` can read current points. Matching reads them through a service-role function. Going offline deletes the row. Reads ignore a row older than 2 minutes. Matching deletes stale rows, and an optional scheduler in [`supabase/examples/driver-presence-scheduler.sql`](../supabase/examples/driver-presence-scheduler.sql) can do the same. That example stays off by default and is not a migration. The table keeps no history.
 
 Supabase is the default database and sign-in. The screens do not call it. They call the interfaces below, and a factory picks the Supabase implementation or the in-memory mock. Another backend replaces the Supabase folder and the factory branch. The screens stay as they are.
 
@@ -85,17 +85,20 @@ supabase test db
 2. Apply the SQL in `supabase/migrations`, in filename order. The CLI command against a linked project is `supabase db push`. The SQL editor works too.
 3. In the rider app, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for the build. The anon key is public. The service-role key stays in the operator's shell or the dashboard. Do not put it in `operator.config.ts`, a Vite env file that gets bundled, or git.
 4. Set the same URL and anon key on `auth` in `operator.config.ts` for the staff site, or supply them the way that app already reads them.
-5. Auth settings: site URL is the rider origin, for example `https://rides.example.com`. Add that origin to the redirect allow list. Email magic links can stay on. Turn on confirmations if you want them. This repo's local config leaves confirmations off so the seed accounts can sign in immediately.
+5. Auth settings: site URL is the rider origin, for example `https://rides.example.com`. Add that origin to the redirect allow list. For the phone apps, also add `{urlScheme}://auth/callback`, for example `openrideshare://auth/callback`. Email magic links can stay on. Turn on confirmations if you want them. This repo's local config leaves confirmations off so the seed accounts can sign in immediately.
 6. Google: create an OAuth client the operator owns. The authorized redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`. Enable the Google provider in the Supabase dashboard and paste the client id and secret there. Set `VITE_GOOGLE_CLIENT_ID` to that client id for the rider build. For local Google, export `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and set `[auth.external.google] enabled = true` in `supabase/config.toml`. Do not commit the secret.
 7. A new account becomes a rider. Driver approval is an update of `driver_approvals` by an operator admin at `aal2`, or a service-role update of `raw_app_meta_data.app_role` for a one-off. Staff roles are `app_metadata.operator_role`, separate from `app_role`. See [Self-hosting](design/SELF_HOSTING.md).
 
 Do not commit `.env`, `.env.local`, or `supabase/.temp`.
+
+The payments `release` and `dispatch` actions can be called on a timer. That scheduler is optional and off by default. Store the function URL and `PAYMENTS_SERVER_TOKEN` in Supabase Vault, then run the example in [`supabase/examples/payments-scheduler.sql`](../supabase/examples/payments-scheduler.sql) by hand. Do not put that example in `supabase/migrations`. A release that omits `now` uses the function clock.
 
 ## See also
 
 - [Self-hosting](design/SELF_HOSTING.md) — two sites, staff authenticator, Cloudflare Access
 - [Driver records](design/DRIVER_DATA.md) — what sign-in attaches to
 - [Payments](design/PAYMENTS.md) — the four payment operations
+- [Mobile apps](MOBILE.md) — Capacitor wrap, deep links, and the OAuth return URL
 - [Routing](design/ROUTING.md) — Valhalla
 - [Maps](MAPS.md) — provider ids, keys, and license warnings
 - [Decisions](DECISIONS.md)

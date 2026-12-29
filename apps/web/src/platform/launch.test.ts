@@ -11,6 +11,8 @@ describe('deep links', () => {
     expect(parseLaunchUrl('http://localhost:4173/?screen=av-consent').screen).toBe('av-consent')
     expect(parseLaunchUrl('http://localhost:4173/?screen=driver-positioning').screen).toBe('driver-positioning')
     expect(parseLaunchUrl('http://localhost:4173/?screen=compare-operators').screen).toBe('compare-operators')
+    expect(parseLaunchUrl('http://localhost:4173/?screen=location-permission').screen).toBe('location-permission')
+    expect(parseLaunchUrl('http://localhost:4173/?screen=notify-permission').screen).toBe('notify-permission')
     expect(demo.freeze).toBe(true)
     expect(demo.handoff).toBeNull()
   })

@@ -24,7 +24,7 @@ Early planning. Contributions are welcome. The design docs are the source of the
 
 ## Rider app
 
-The installable app for riders and drivers is in `apps/web`. One operator config file supplies the name, logo, colors, map style, and legal links. [Operator app](docs/OPERATOR_APP.md) covers rebranding, deploying the PWA, and an optional store wrap. Approved drivers use `/drive`, with its own navigation. Riders apply from Account. Riders can add stops or save a ride that opens a booking only if they tap the reminder.
+The installable app for riders and drivers is in `apps/web`. One operator config file supplies the name, logo, colors, map style, and legal links. [Operator app](docs/OPERATOR_APP.md) covers rebranding and deploying the PWA. The web app stays the primary client. One Capacitor wrapper produces the Android and iOS apps from that same build. See [Mobile apps](docs/MOBILE.md). Approved drivers use `/drive`, with its own navigation. Riders apply from Account. Riders can add stops or save a ride that opens a booking only if they tap the reminder.
 
 ```bash
 cd apps/web
@@ -124,7 +124,8 @@ npm run serve
 - [Compliance modules](docs/design/COMPLIANCE_MODULES.md) — wage rules, insurance requirements, and background checks, off until the operator turns them on
 - [Autonomous fleets](docs/AV_FLEETS.md) — a robotaxi fleet on the operator's network
 - [Operator settings](docs/OPERATOR_SETTINGS.md) — legal and local rules, personal choices, market tuning, and core rules
-- [Operator app](docs/OPERATOR_APP.md) — rebrand, deploy the PWA, and optionally wrap it for the stores
+- [Operator app](docs/OPERATOR_APP.md) — rebrand, deploy the PWA, and wrap it for the stores
+- [Mobile apps](docs/MOBILE.md) — Capacitor Android and iOS wrap of the same web build
 - [Operator signals](docs/design/OPERATOR_SIGNALS.md) — aggregate price and supply signals for the operator
 - [Auto-tuning](docs/design/AUTO_TUNING.md) — one goal per market-tuning setting, from real paid trips
 - [Matching](docs/design/MATCHING.md) — the rider list, the grace window, fleets, and engaged time
@@ -132,7 +133,7 @@ npm run serve
 - [Driver flow](docs/design/DRIVER_FLOW.md) — going online, offline standby, auto-accept, the grace window, and price changes
 - [Reviews](docs/design/REVIEWS.md) — who can rate a driver
 - [Cancellation](docs/design/CANCELLATION.md) — who is charged when a trip is cancelled, and how an off-app cancel is flagged
-- [Routing](docs/design/ROUTING.md) — the operator's Valhalla service, driver speeds, and GPS gaps when the driver app is backgrounded
+- [Routing](docs/design/ROUTING.md) — the operator's Valhalla service, driver speeds, and GPS gaps when a build cannot read a background position
 - [Maps](docs/MAPS.md) — map tiles, routing, and address search: the provider ids, costs, and keys
 - [Privacy](docs/design/PRIVACY.md) — live location is shared only from booking until pickup
 - [Payments](docs/design/PAYMENTS.md) — Stripe Connect by default, and a small provider interface

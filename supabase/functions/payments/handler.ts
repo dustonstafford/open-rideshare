@@ -75,6 +75,15 @@ function requireInt(value: unknown, label: string, minimum: number): number {
   return amount
 }
 
+/** A scheduler may omit `now`. The function clock is the safe default. */
+export function releaseClock(value: unknown, runtime: PaymentsRuntime): string {
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = new Date(value)
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString()
+  }
+  return (runtime.now?.() ?? new Date()).toISOString()
+}
+
 function pick(args: Record<string, unknown>, keys: string[]): Record<string, unknown> {
   const picked: Record<string, unknown> = {}
   for (const key of keys) {
@@ -453,7 +462,7 @@ export async function handlePaymentsRequest(req: Request, runtime: PaymentsRunti
     }
 
     if (action === 'release') {
-      const released = await rpc(runtime, 'release_due_holds', { p_now: body.now })
+      const released = await rpc(runtime, 'release_due_holds', { p_now: releaseClock(body.now, runtime) })
       await releaseTransfers(runtime)
       return json(200, { released })
     }

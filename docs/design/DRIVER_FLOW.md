@@ -120,7 +120,7 @@ Cancels in a row also put the driver offline. The default is 2. The operator set
 
 From booking until pickup, the driver's live location is shared with the rider, and the rider's live location is shared with the driver. Sharing stops once the rider is picked up. Sharing also stops the moment the ride is canceled. Once the rider is picked up, the rider's phone stops sharing its location. The driver's GPS covers the trip. Live location is the most sensitive data this software handles. It must be minimized. See [Privacy](PRIVACY.md).
 
-Driver background GPS is web-only for now. Where that build cannot read a background position, the route estimate fills the miles and minutes. The app stays ready to wrap with Capacitor so an operator can publish their own store apps. See [Self-hosting](SELF_HOSTING.md).
+The web app stays the primary client. One Capacitor wrapper produces the Android and iOS apps from that same build. In those phone apps, driver background location runs only while the driver is online, and Android shows a foreground-service notice. Going offline stops it. The browser still cannot read a background position. Where a build cannot read a background position, the route estimate fills the miles and minutes. See [Mobile apps](../MOBILE.md) and [Self-hosting](SELF_HOSTING.md).
 
 ## Which point to drive to
 
@@ -225,7 +225,7 @@ If the operator applied the California preset, a zero-tolerance complaint sets `
 
 Onboarding tells the driver that locations from the drive to the pickup and from the trip can be used to build road speeds. Those traces are map-matched and then aggregated. A speed is stored for a road segment, not as a profile of that driver. A segment speed is used only after enough distinct trips contribute. The default is 5. Raw traces are deleted within 7 days at most. Online time with no ride is not part of this by default. If the operator turns idle location probes on, the driver can opt in. That operator setting is off unless the operator turns it on, and the driver's own switch stays off until the driver turns it on. The rider's location is not used. Once the rider is picked up, the rider's phone stops sharing its location.
 
-The current driver app is a web page. An operator can wrap that build with Capacitor. Turn-by-turn is handed off to Google Maps, Waze, or Apple Maps. While the web page is in the background, GPS stops. Where the running build cannot read a background position, the gap is filled from the route. The ride's state is on the server, so opening this app again resumes the trip. See [Routing](ROUTING.md).
+The driver app is the same web build, wrapped with Capacitor for the stores. Turn-by-turn is handed off to Google Maps, Waze, or Apple Maps. While the web page is in the background, GPS stops. In the phone apps, location continues while the driver is online, including after that handoff. Where the running build cannot read a background position, the gap is filled from the route. The ride's state is on the server, so opening this app again resumes the trip. See [Routing](ROUTING.md).
 
 ## Deferred
 

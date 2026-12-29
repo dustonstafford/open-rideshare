@@ -40,8 +40,9 @@ export function deployArgs(): string[] {
 export function nativeSetupLines(): string[] {
   return [
     'bash scripts/setup-native.sh',
-    'That script adds the Capacitor iOS and Android projects and copies the Fastlane files.',
-    'It does not upload to the App Store or Google Play.',
-    'Commit the native projects only if GitHub Actions should build them. Do not commit a keystore or .env.',
+    'bash scripts/native-sync.sh',
+    'Those scripts add the Capacitor iOS and Android projects, apply the operator brand, copy the Fastlane files, and sync the local web build.',
+    'They do not upload to the App Store or Google Play.',
+    'Do not commit a keystore, google-services.json, or .env.',
   ]
 }

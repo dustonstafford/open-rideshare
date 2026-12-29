@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DriverDesk } from './DriverDesk'
 import { demoDriverPayouts, emptyDriverPayouts } from '../driver/payouts'
 
@@ -18,6 +18,33 @@ describe('driver offer', () => {
     expect(screen.getByText('New')).toBeInTheDocument()
     expect(screen.queryByText(/★/)).toBeNull()
     expect(screen.queryByRole('link', { name: 'Google Maps' })).toBeNull()
+  })
+
+  it('reports a ride offer by id once while the driver stays online', () => {
+    const onRideOffer = vi.fn()
+    const { rerender } = render(
+      <DriverDesk
+        initialView="home"
+        page="home"
+        initialOnline
+        reviewsBeforeRated={5}
+        onNavigate={() => undefined}
+        onRideOffer={onRideOffer}
+      />,
+    )
+    expect(onRideOffer).toHaveBeenCalledTimes(1)
+    expect(onRideOffer.mock.calls[0]?.[0]).toMatchObject({ id: 'alex' })
+    rerender(
+      <DriverDesk
+        initialView="home"
+        page="home"
+        initialOnline
+        reviewsBeforeRated={5}
+        onNavigate={() => undefined}
+        onRideOffer={onRideOffer}
+      />,
+    )
+    expect(onRideOffer).toHaveBeenCalledTimes(1)
   })
 
   it('shows Online as pressed while the driver is online, and Offline when they switch', () => {

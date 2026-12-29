@@ -1,125 +1,82 @@
-import { Capacitor, registerPlugin } from '@capacitor/core'
+import { App as CapApp } from '@capacitor/app'
 import type { LngLat } from '../domain/geo'
+import { isAllowedAppUrl } from './allowlist'
 import {
   browserCurrentPosition,
-  browserNotify,
   browserNotificationPermission,
   browserRequestNotification,
   browserWatchPosition,
   type NotifyPermission,
 } from './browser'
+import {
+  latestOnlineDriverPoint,
+  locationPermissionState,
+  nativeCurrentPosition,
+  nativeWatchPosition,
+  requestLocationPermission as requestNativeOrBrowserLocation,
+  watchDriverOnlinePosition,
+} from './location'
+import { isNativePlatform } from './native'
+import {
+  announceRideNotice,
+  nativeNotificationPermission,
+  nativeNotify,
+  nativeRequestNotification,
+  startPushPlumbing,
+  subscribeRideNotices,
+  unregisterPush,
+  type RideNotice,
+} from './push'
 
 /**
  * Platform features go through these functions.
- * On the web they use the browser. Inside a Capacitor shell the same names
- * call the native plugins when those packages are installed (`cap sync`).
- * The PWA does not need the native packages to build.
+ * The browser uses web geolocation and the Notification API.
+ * The Capacitor apps use native location, push, and deep links.
  */
 
-interface GeoPlugin {
-  getCurrentPosition(options?: {
-    enableHighAccuracy?: boolean
-    timeout?: number
-  }): Promise<{ coords: { latitude: number; longitude: number } }>
-  watchPosition(
-    options: { enableHighAccuracy?: boolean },
-    callback: (position: { coords: { latitude: number; longitude: number } } | null, err?: unknown) => void,
-  ): Promise<string>
-  clearWatch(options: { id: string }): Promise<void>
-}
+export { isNativePlatform }
+export { latestOnlineDriverPoint, locationPermissionState, watchDriverOnlinePosition }
+export { announceRideNotice, startPushPlumbing, subscribeRideNotices, unregisterPush }
+export type { NotifyPermission, RideNotice }
 
-interface AppPlugin {
-  getLaunchUrl(): Promise<{ url: string } | undefined>
-  addListener(event: 'appUrlOpen', handler: (event: { url: string }) => void): Promise<{ remove: () => Promise<void> }>
-}
-
-interface LocalNotificationsPlugin {
-  checkPermissions(): Promise<{ display: NotifyPermission }>
-  requestPermissions(): Promise<{ display: NotifyPermission }>
-  schedule(options: { notifications: { id: number; title: string; body: string }[] }): Promise<void>
-}
-
-const Geolocation = registerPlugin<GeoPlugin>('Geolocation')
-const AppPluginRef = registerPlugin<AppPlugin>('App')
-const LocalNotifications = registerPlugin<LocalNotificationsPlugin>('LocalNotifications')
-
-export function isNativePlatform(): boolean {
-  try {
-    return Capacitor.isNativePlatform()
-  } catch {
-    return false
-  }
+export async function requestLocationPermission(): Promise<boolean> {
+  return requestNativeOrBrowserLocation()
 }
 
 export async function getCurrentPosition(): Promise<LngLat | null> {
-  if (isNativePlatform()) {
-    try {
-      const position = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 8000 })
-      return { lng: position.coords.longitude, lat: position.coords.latitude }
-    } catch {
-      return browserCurrentPosition()
-    }
-  }
+  if (isNativePlatform()) return nativeCurrentPosition()
   return browserCurrentPosition()
 }
 
 export function watchPosition(onChange: (point: LngLat) => void): () => void {
   if (!isNativePlatform()) return browserWatchPosition(onChange)
-  let watchId: string | null = null
-  let stopped = false
-  void Geolocation.watchPosition({ enableHighAccuracy: true }, (position) => {
-    if (position) onChange({ lng: position.coords.longitude, lat: position.coords.latitude })
-  })
-    .then((id) => {
-      watchId = id
-      if (stopped) void Geolocation.clearWatch({ id })
-    })
-    .catch(() => undefined)
-  return () => {
-    stopped = true
-    if (watchId) void Geolocation.clearWatch({ id: watchId })
-  }
+  return nativeWatchPosition(onChange)
 }
 
 export async function notificationPermission(): Promise<NotifyPermission> {
   if (!isNativePlatform()) return browserNotificationPermission()
-  try {
-    const result = await LocalNotifications.checkPermissions()
-    return result.display
-  } catch {
-    return browserNotificationPermission()
-  }
+  return nativeNotificationPermission()
 }
 
 export async function requestNotificationPermission(): Promise<NotifyPermission> {
   if (!isNativePlatform()) return browserRequestNotification()
-  try {
-    const result = await LocalNotifications.requestPermissions()
-    return result.display
-  } catch {
-    return browserRequestNotification()
-  }
+  return nativeRequestNotification()
 }
 
 export async function notify(title: string, body: string): Promise<void> {
   if (!isNativePlatform()) {
+    const { browserNotify } = await import('./browser')
     await browserNotify(title, body)
     return
   }
-  try {
-    await LocalNotifications.schedule({
-      notifications: [{ id: Date.now() % 1_000_000, title, body }],
-    })
-  } catch {
-    await browserNotify(title, body)
-  }
+  await nativeNotify(title, body)
 }
 
 export async function getInitialUrl(): Promise<string> {
   if (isNativePlatform()) {
     try {
-      const launch = await AppPluginRef.getLaunchUrl()
-      if (launch?.url) return launch.url
+      const launch = await CapApp.getLaunchUrl()
+      if (launch?.url && isAllowedAppUrl(launch.url)) return launch.url
     } catch {
       /* fall through to the web view location */
     }
@@ -127,14 +84,12 @@ export async function getInitialUrl(): Promise<string> {
   return window.location.href
 }
 
-export type { NotifyPermission }
-
 export function subscribeToUrls(onUrl: (url: string) => void): () => void {
   let removeNative: (() => Promise<void>) | undefined
   let disposed = false
   if (isNativePlatform()) {
-    void AppPluginRef.addListener('appUrlOpen', (event) => {
-      if (event.url) onUrl(event.url)
+    void CapApp.addListener('appUrlOpen', (event) => {
+      if (event.url && isAllowedAppUrl(event.url)) onUrl(event.url)
     })
       .then((handle) => {
         if (disposed) void handle.remove()

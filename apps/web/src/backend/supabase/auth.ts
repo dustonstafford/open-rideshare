@@ -1,6 +1,9 @@
+import { Browser } from '@capacitor/browser'
 import type { Session as SupabaseSession, User } from '@supabase/supabase-js'
 import { appRoleFromUser } from '../../auth/claims'
 import type { AuthService, Session, SignInResult } from '../../auth/types'
+import { nativeAuthRedirect, webAuthRedirect } from '../../platform/allowlist'
+import { isNativePlatform } from '../../platform/native'
 import type { BackendConfig } from '../config'
 import { supabaseClient } from './client'
 
@@ -27,7 +30,8 @@ function fromSupabase(session: SupabaseSession | null): Session | null {
 export function createSupabaseAuth(config: BackendConfig): AuthService {
   const client = supabaseClient(config)
   let cached: Session | null = null
-  const redirectTo = () => `${window.location.origin}${window.location.pathname}`
+  const redirectTo = () =>
+    isNativePlatform() ? nativeAuthRedirect() : webAuthRedirect(window.location.origin, window.location.pathname)
 
   return {
     current() {
@@ -46,11 +50,13 @@ export function createSupabaseAuth(config: BackendConfig): AuthService {
     },
     async signInWithGoogle() {
       const queryParams = config.googleClientId ? { client_id: config.googleClientId } : undefined
-      const { error } = await client.auth.signInWithOAuth({
+      const native = isNativePlatform()
+      const { data, error } = await client.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: redirectTo(), queryParams },
+        options: { redirectTo: redirectTo(), queryParams, skipBrowserRedirect: native },
       })
       if (error) throw new Error(error.message)
+      if (native && data.url) await Browser.open({ url: data.url })
       return { status: 'redirect' }
     },
     async signInWithEmail(email) {

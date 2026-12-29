@@ -12,7 +12,7 @@ A scheduled ride reminder is a database job. On Supabase that job can be pg_cron
 
 The operator dashboard shows aggregates on most pages. The coverage page shows current online positions and does not keep a location trail. See [Operator signals](OPERATOR_SIGNALS.md).
 
-Each operator white-labels the app, wraps it with Capacitor, and publishes their own store apps. The code stays ready for that wrap. The project does not publish one global app. Driver background GPS is web-only for now. Where that build cannot read a background position, the route estimate fills the miles and minutes.
+Each operator white-labels the app, wraps it with Capacitor, and publishes their own store apps. The web app stays the primary client. One Capacitor wrapper produces both the Android and iOS apps from that same local build. The project does not publish one global app. In the phone apps, driver background location runs only while the driver is online. Where a build cannot read a background position, the route estimate fills the miles and minutes. See [Mobile apps](../MOBILE.md).
 
 `npm run setup` is the first-run wizard. It writes public settings, including map, routing, and address-search ids, into `operator.config.ts`. Secrets, including map API keys, go in the gitignored `.env`. It then publishes with the script below. See [Setup wizard](../SETUP_WIZARD.md). A one-command Docker Compose deploy is still a roadmap goal. See [Roadmap](../ROADMAP.md).
 

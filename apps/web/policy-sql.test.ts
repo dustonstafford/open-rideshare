@@ -31,4 +31,23 @@ describe('supabase role policies', () => {
     expect(sql).not.toContain('grant update (wav_verified')
     expect(sql).toContain('wav_verified = false')
   })
+
+  it('keeps one latest driver presence row with tight read and write rules', () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), '../../supabase/migrations/20261230010000_driver_presence.sql'),
+      'utf8',
+    )
+    expect(sql).toContain('driver_user_id uuid primary key')
+    expect(sql).toContain('driver_user_id = auth.uid()')
+    expect(sql).toContain('public.is_operator()')
+    expect(sql).toContain('matching_online_driver_presence')
+    expect(sql).toContain('expire_stale_driver_presence')
+    expect(sql).toContain('revoke all on table public.driver_presence from public, anon, authenticated')
+    expect(sql).toContain('revoke all on function public.touch_driver_presence() from public, anon, authenticated')
+    expect(sql).toContain('public.is_operator()')
+    expect(sql).toContain('updated_at >= now() - public.driver_presence_stale_after()')
+    const trigger = sql.slice(sql.indexOf('create or replace function public.touch_driver_presence'))
+    expect(trigger.slice(0, trigger.indexOf('create trigger'))).not.toContain('expire_stale_driver_presence')
+    expect(sql).not.toContain('history')
+  })
 })
