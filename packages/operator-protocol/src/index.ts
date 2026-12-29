@@ -26,8 +26,14 @@ export { operatorInRange, parseDiscovery, parseFeeSchedule, pointInBounds } from
 export type { DirectoryDocument, OperatorDiscovery, PublicFeeSchedule, ServiceBounds } from './discovery.js'
 export { buildQuote, parseQuote, quoteRequestKey } from './quote.js'
 export type { PublicQuote } from './quote.js'
-export { rankQuotes } from './rank.js'
-export type { RankedQuote } from './rank.js'
+export {
+  BEST_MATCH_ETA_CAP_MINUTES,
+  BEST_MATCH_NEAR_TIE_RATIO,
+  BEST_MATCH_TIME_VALUE_CENTS_PER_MINUTE,
+  bestMatchScore,
+  rankQuotes,
+} from './rank.js'
+export type { CompareSort, RankableQuote, RankedQuote } from './rank.js'
 export { buildHandoffUrl, parseHandoff } from './handoff.js'
 export type { HandoffInput } from './handoff.js'
 export { RateLimiter, TokenBucket } from './rate-limit.js'

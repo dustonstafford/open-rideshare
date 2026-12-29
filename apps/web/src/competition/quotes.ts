@@ -11,6 +11,7 @@ import {
   parseQuote,
   rankQuotes,
   verifyDocument,
+  type RankableQuote,
   type RankedQuote,
 } from '@open-rideshare/operator-protocol'
 import { operator } from '../../operator.config'
@@ -45,7 +46,7 @@ async function compareDemoQuotes(
   pickup: { lat: number; lng: number },
   dropoff: { lat: number; lng: number },
 ): Promise<RankedQuote[]> {
-  const quotes: Array<RankedQuote> = []
+  const quotes: RankableQuote[] = []
 
   for (const row of DEMO_SERVERS) {
     const discovery = parseDiscovery(await signDiscovery(row.discovery, row.key))
@@ -72,7 +73,6 @@ async function compareDemoQuotes(
       home: row.discovery.operatorId === operator.competition.operatorId,
       operatorName: discovery.name,
       handoffUrl: discovery.handoffUrl,
-      bestMatch: false,
     })
   }
 
@@ -86,7 +86,7 @@ async function compareLiveQuotes(
   const homeUrl =
     operator.competition.discoveryUrl.trim() || `https://${operator.domain}${DISCOVERY_PATH}`
   const urls = [homeUrl, ...operator.competition.peerDiscoveryUrls]
-  const quotes: RankedQuote[] = []
+  const quotes: RankableQuote[] = []
   for (const discoveryUrl of urls) {
     const row = await quoteFromDiscovery(discoveryUrl, pickup, dropoff, discoveryUrl === homeUrl)
     if (row) quotes.push(row)
@@ -99,7 +99,7 @@ async function quoteFromDiscovery(
   pickup: { lat: number; lng: number },
   dropoff: { lat: number; lng: number },
   home: boolean,
-): Promise<RankedQuote | null> {
+): Promise<RankableQuote | null> {
   const discovery = parseDiscovery(await fetchPublicJson(discoveryUrl))
   if (!(await verifyDocument(discovery, discovery.signingPublicKey))) return null
   if (!operatorInRange(discovery, pickup)) return null
@@ -118,7 +118,6 @@ async function quoteFromDiscovery(
     home: home || discovery.operatorId === operator.competition.operatorId,
     operatorName: discovery.name,
     handoffUrl: discovery.handoffUrl,
-    bestMatch: false,
   }
 }
 

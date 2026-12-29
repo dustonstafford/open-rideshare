@@ -14,9 +14,11 @@ import {
   parseHandoff,
   parseQuoteQuery,
   parseQuoteRequest,
+  bestMatchScore,
   rankQuotes,
   signDocument,
   verifyDocument,
+  type RankableQuote,
 } from '../src/index.js'
 
 const pickup = { lat: 32.715736, lng: -117.161087 }
@@ -157,7 +159,8 @@ describe('compare ranking and handoff', () => {
     ])
     expect(ranked[0]?.bestMatch).toBe(true)
     expect(ranked.some((row) => row.home)).toBe(true)
-    expect(ranked[0]!.priceCents).toBeLessThanOrEqual(ranked[1]!.priceCents + 400)
+    expect(ranked.some((row) => row.cheapest)).toBe(true)
+    expect(ranked.some((row) => row.fastest)).toBe(true)
 
     const href = buildHandoffUrl({
       handoffUrl: DEMO_OPERATORS.harbor.handoffUrl,
@@ -171,7 +174,112 @@ describe('compare ranking and handoff', () => {
     expect(parseHandoff(href)?.quoteId).toBe(harbor.quoteId)
     expect(() => parseHandoff(`${href}&email=rider@example.com`)).toThrow(/personal/)
   })
+
+  it('does not let a short ETA and a high fee beat a clearly cheaper quote', () => {
+    const ranked = rankQuotes([
+      sampleQuote({
+        operatorId: 'mesa-local',
+        operatorName: 'Mesa Local',
+        priceCents: 1677,
+        etaMinutes: 4,
+        operatorFeeCents: 190,
+        driverShareCents: 1487,
+        rating: 4.6,
+      }),
+      sampleQuote({
+        operatorId: 'open-rideshare',
+        operatorName: 'Open Rideshare',
+        home: true,
+        priceCents: 1616,
+        etaMinutes: 6,
+        operatorFeeCents: 86,
+        driverShareCents: 1530,
+        rating: 4.8,
+      }),
+      sampleQuote({
+        operatorId: 'harbor-coop',
+        operatorName: 'Harbor Co-op',
+        priceCents: 1485,
+        etaMinutes: 8,
+        operatorFeeCents: 42,
+        driverShareCents: 1443,
+        rating: 4.9,
+      }),
+    ])
+    expect(bestMatchScore({ priceCents: 1485, etaMinutes: 8 })).toBe(1485 + 8 * 25)
+    expect(ranked.map((row) => row.operatorId)).toEqual(['harbor-coop', 'open-rideshare', 'mesa-local'])
+    expect(ranked[0]?.bestMatch).toBe(true)
+    expect(ranked.find((row) => row.operatorId === 'harbor-coop')?.cheapest).toBe(true)
+    expect(ranked.find((row) => row.operatorId === 'mesa-local')?.fastest).toBe(true)
+    expect(rankQuotes(ranked, 'cheapest')[0]?.operatorId).toBe('harbor-coop')
+    expect(rankQuotes(ranked, 'fastest')[0]?.operatorId).toBe('mesa-local')
+  })
+
+  it('breaks a Best Match near-tie toward the lower operator fee', () => {
+    const ranked = rankQuotes([
+      sampleQuote({
+        operatorId: 'high-fee',
+        operatorName: 'High Fee',
+        priceCents: 2000,
+        etaMinutes: 5,
+        operatorFeeCents: 200,
+        driverShareCents: 1800,
+        rating: 4.9,
+      }),
+      sampleQuote({
+        operatorId: 'low-fee',
+        operatorName: 'Low Fee',
+        priceCents: 2020,
+        etaMinutes: 5,
+        operatorFeeCents: 40,
+        driverShareCents: 1980,
+        rating: 4.5,
+      }),
+    ])
+    const high = bestMatchScore({ priceCents: 2000, etaMinutes: 5 })
+    const low = bestMatchScore({ priceCents: 2020, etaMinutes: 5 })
+    expect(low - high).toBeLessThanOrEqual(high * 0.03)
+    expect(ranked[0]?.operatorId).toBe('low-fee')
+    expect(ranked[0]?.bestMatch).toBe(true)
+  })
+
+  it('caps the ETA value so a long wait cannot dominate the fare', () => {
+    expect(bestMatchScore({ priceCents: 1000, etaMinutes: 15 })).toBe(1000 + 15 * 25)
+    expect(bestMatchScore({ priceCents: 1000, etaMinutes: 40 })).toBe(1000 + 15 * 25)
+  })
 })
+
+function sampleQuote(
+  partial: Pick<
+    RankableQuote,
+    'operatorId' | 'operatorName' | 'priceCents' | 'etaMinutes' | 'operatorFeeCents' | 'driverShareCents' | 'rating'
+  > & { home?: boolean },
+): RankableQuote {
+  const priceCents = partial.priceCents
+  return {
+    protocol: 'open-rideshare-operator',
+    version: 1,
+    operatorId: partial.operatorId,
+    quoteId: `${partial.operatorId}-1`,
+    expiresAt: '2026-12-29T00:00:00.000Z',
+    etaMinutes: partial.etaMinutes,
+    rating: partial.rating,
+    reviewCount: 10,
+    currency: 'USD',
+    pickup: { lat: 32.716, lng: -117.161 },
+    dropoff: { lat: 32.734, lng: -117.145 },
+    available: true,
+    priceCents,
+    operatorFeeCents: partial.operatorFeeCents,
+    driverShareCents: partial.driverShareCents,
+    operatorFeeBps: Math.round((partial.operatorFeeCents * 10_000) / priceCents),
+    driverShareBps: 10_000 - Math.round((partial.operatorFeeCents * 10_000) / priceCents),
+    signature: 'test',
+    home: partial.home === true,
+    operatorName: partial.operatorName,
+    handoffUrl: 'https://rides.example.com/',
+  }
+}
 
 describe('assignment lock', () => {
   it('uses the same hold for a driver that fleets use for a car', () => {

@@ -22,7 +22,17 @@ Anonymous traffic is rate-limited. A pickup outside the operator's bounds is ref
 
 ## Rider compare
 
-After the pickup and drop-off are set, the rider can open Compare operators. The view asks the home operator and other discovered operators in range. Each row shows price, ETA, operator fee percent, driver share percent, and rating. Labels mark Home, Other operator, and Best Match. The list is sorted by Best Match, the same fare-and-wait balance as the in-operator list.
+After the pickup and drop-off are set, the rider can open Compare operators. The view asks the home operator and other discovered operators in range. Each row shows price, ETA, operator fee percent, driver share percent, and rating. Labels mark Home and Other operator. The lowest-price quote is always badged Cheapest. The shortest ETA is always badged Fastest. The Best Match quote is always badged Best Match. The rider can sort by Best Match, Cheapest, or Fastest. The default is Best Match.
+
+Best Match values rider time with constants that no operator can change:
+
+- One minute of ETA costs 25 cents.
+- Only the first 15 minutes of ETA count. A longer wait adds no more time cost.
+- The score is `priceCents + min(etaMinutes, 15) * 25`. A lower score is better.
+- Quotes whose scores are within 3% of the best score are a near-tie. The near-tie goes to the lower operator fee in cents.
+- Rating is only a later tie-break. Home status, operator name, and any other operator setting do not change the order.
+
+A shorter ETA wins Best Match only when the minutes saved are worth at least the extra fare at 25 cents a minute, and only inside the 15-minute cap. A high operator fee cannot buy the top place with a short ETA when the fare gap is larger than that time value.
 
 Picking the home operator continues in this app. Picking another operator opens a handoff screen, then that operator's app with `handoff=1`, the quote id, and the coarse trip. The rider's name, phone, and account are not on that URL.
 

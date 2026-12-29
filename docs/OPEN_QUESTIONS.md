@@ -398,7 +398,7 @@ Decided. Each driver has a training completion flag and the date they finished. 
 
 ## 77. How does a rider see more than one operator?
 
-Decided. A rider can compare operators from the home operator's app through the public directory and quote protocol, then book with one operator. The quote request carries coarse coordinates and no rider personal data. This supersedes the 2026-12-08 rejection of a directory and a quote protocol. A driver may still be online for several operators. That is question 78. See [Operator competition](design/OPERATOR_COMPETITION.md) and [More than one operator](design/MULTI_OPERATOR.md).
+Decided. A rider can compare operators from the home operator's app through the public directory and quote protocol, then book with one operator. The quote request carries coarse coordinates and no rider personal data. The list can be sorted by Best Match, Cheapest, or Fastest. Best Match prices one minute of ETA at 25 cents, counts only the first 15 minutes, and breaks a score within 3% toward the lower operator fee. This supersedes the 2026-12-08 rejection of a directory and a quote protocol. A driver may still be online for several operators. That is question 78. See [Operator competition](design/OPERATOR_COMPETITION.md) and [More than one operator](design/MULTI_OPERATOR.md).
 
 ## 78. May a driver be online for two operators at once?
 

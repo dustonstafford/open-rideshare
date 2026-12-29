@@ -1,8 +1,14 @@
-import { useEffect, useState } from 'react'
-import { buildHandoffUrl, type RankedQuote } from '@open-rideshare/operator-protocol'
+import { useEffect, useMemo, useState } from 'react'
+import { buildHandoffUrl, rankQuotes, type CompareSort, type RankedQuote } from '@open-rideshare/operator-protocol'
 import { formatCents } from '../domain/money'
 import { compareOperatorQuotes, formatShare, type CompareTrip } from '../competition/quotes'
 import { PrimaryButton } from './PrimaryButton'
+
+const sorts: { id: CompareSort; label: string }[] = [
+  { id: 'best', label: 'Best Match' },
+  { id: 'cheapest', label: 'Cheapest' },
+  { id: 'fastest', label: 'Fastest' },
+]
 
 export function CompareOperators({
   trip,
@@ -14,8 +20,10 @@ export function CompareOperators({
   onClose: () => void
 }) {
   const [quotes, setQuotes] = useState<RankedQuote[] | null>(null)
+  const [sort, setSort] = useState<CompareSort>('best')
   const [error, setError] = useState<string | null>(null)
   const [handoff, setHandoff] = useState<RankedQuote | null>(null)
+  const ranked = useMemo(() => (quotes ? rankQuotes(quotes, sort) : null), [quotes, sort])
 
   useEffect(() => {
     let cancel = false
@@ -64,13 +72,29 @@ export function CompareOperators({
     )
   }
 
+  const sortLabel = sorts.find((item) => item.id === sort)?.label ?? 'Best Match'
+
   return (
     <section className="sheet tall" aria-labelledby="compare-title" data-testid="compare-operators">
       <h1 id="compare-title">Compare operators</h1>
       <p className="lede">
-        Quotes from your operator and other operators in range. Sorted by Best Match. No account is sent until you pick
+        Quotes from your operator and other operators in range. Sorted by {sortLabel}. No account is sent until you pick
         one.
       </p>
+      <div className="mode-picker" role="radiogroup" aria-label="Compare sort">
+        {sorts.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="radio"
+            aria-checked={sort === item.id}
+            className={sort === item.id ? 'is-on' : ''}
+            onClick={() => setSort(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
       <p className="note">
         {trip.pickup.name} → {trip.dropoff.name}
       </p>
@@ -79,12 +103,12 @@ export function CompareOperators({
           {error}
         </p>
       )}
-      {!quotes && !error && <p className="note">Loading signed quotes…</p>}
-      {quotes?.map((quote) => (
+      {!ranked && !error && <p className="note">Loading signed quotes…</p>}
+      {ranked?.map((quote, index) => (
         <button
           key={quote.operatorId}
           type="button"
-          className={quote.bestMatch ? 'option-card is-selected' : 'option-card'}
+          className={index === 0 ? 'option-card is-selected' : 'option-card'}
           data-testid="operator-quote"
           onClick={() => {
             if (quote.home) onPickHome()
@@ -95,10 +119,14 @@ export function CompareOperators({
             <p className="fare">{formatCents(quote.priceCents)}</p>
             <p className="eta">{quote.etaMinutes} min</p>
           </div>
-          <p className="driver-line">
-            <span>{quote.operatorName}</span>
-            {quote.home ? <span className="badge-new">Home</span> : <span className="badge-av">Other operator</span>}
-            {quote.bestMatch && <span className="badge-new">Best Match</span>}
+          <p className="driver-line compare-line">
+            <span className="compare-name">{quote.operatorName}</span>
+            <span className="compare-badges">
+              {quote.home ? <span className="badge-new">Home</span> : <span className="badge-av">Other operator</span>}
+              {quote.bestMatch && <span className="badge-new">Best Match</span>}
+              {quote.cheapest && <span className="badge-new">Cheapest</span>}
+              {quote.fastest && <span className="badge-av">Fastest</span>}
+            </span>
           </p>
           <p className="note">
             Operator fee {formatShare(quote.operatorFeeBps)} · Driver share {formatShare(quote.driverShareBps)}
@@ -109,7 +137,7 @@ export function CompareOperators({
           </p>
         </button>
       ))}
-      {quotes && quotes.length === 0 && <p className="note">No operator in range returned a quote.</p>}
+      {ranked && ranked.length === 0 && <p className="note">No operator in range returned a quote.</p>}
       <button type="button" className="text-btn" onClick={onClose}>
         Back
       </button>

@@ -21,3 +21,5 @@ A quote request may include protocol version, coarse pickup and dropoff, region,
 Every quote includes `priceCents`, `etaMinutes`, `operatorFeeCents`, `driverShareCents`, `operatorFeeBps`, and `driverShareBps`. Those cents add up. Responses are signed with the operator's Ed25519 key. The discovery document publishes the public key.
 
 Anonymous traffic is rate-limited. See [Operator competition](../../docs/design/OPERATOR_COMPETITION.md).
+
+Compare Best Match scores a quote as `priceCents + min(etaMinutes, 15) * 25`. Scores within 3% of the best score go to the lower operator fee. Cheapest sorts by price. Fastest sorts by ETA.
